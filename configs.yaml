@@ -1843,6 +1843,20 @@
   systemPrompt: default
   maxTokens: 32768
 
+# Caveling 2 Mini (caveman-so, Inkling-2-Mini fine-tune; only the attention
+# projections differ, Apache-2.0). Card: huggingface.co/caveman-so/caveling-2-mini.
+# Main repo is NVFP4/MXFP8 safetensors for vLLM/SGLang, which won't run here.
+# The official GGUF repo has NVFP4 and Q4_K_M (BF16 attention); Q4_K_M is the
+# safe pick on Metal. Same inkling2_loop arch, so llama.cpp >= 1.1.0. No MLX
+# conversion exists and mlx_lm lacks the arch (see inkling-2-mini-mlx).
+- id: caveling-2-mini-llamacpp
+  artifact: caveman-so/caveling-2-mini-GGUF
+  runtime: llamacpp
+  quant: Q4_K_M
+  temperature: 1.0
+  systemPrompt: default
+  maxTokens: 32768
+
 # Spark-X2.6-1.7B (XHToken, spark2_5 dense, Apache-2.0). Card
 # (huggingface.co/XHToken/Spark-X2.6-1.7B): temperature 1.0, top_p 0.95,
 # top_k -1 (off), repetition_penalty 1. The template thinks by default
