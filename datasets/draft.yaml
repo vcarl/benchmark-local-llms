@@ -1902,4 +1902,26 @@ bundles:
   - ea96d5da2abaae6995ffa26b05026719dc2b47c420e4618e0f0658cb7cc342f3 # inkling-2-mini-llamacpp · toolcall
   - 4c7445d2dc4c62b8b2c88aeeb93f009cd98afea2fb167f539257da69e0864eaa # inkling-2-mini-llamacpp · transform
   - 109653da62792f58a82cf753cdc3ef17f3592ed3b8856184dcb13871456aa330 # inkling-2-mini-llamacpp · trust
-  - eb3496f81fca98ad7b8b367b7075f150c01f8f16abf362c4a6fc2283b7e11948
+  - 1504c15461e8320d4ca17d77ddcc8824135de93d5e31368df5a149901f165ea0 # caveling-2-mini-llamacpp · toolcall
+  - 19fae5434f9560f27ca1ff65e2e50bfcc540707499f8e642e70ddf25d2e8a5b8 # caveling-2-mini-llamacpp · constraint
+  - 260915560720ebf60f9f3103791ab677ce8309178272a3d03f711fdf161a59d6 # caveling-2-mini-llamacpp · regex
+  - 2fa944eef92669cd9293054a5b9399b93b0361a5adecd8ae1adb133819343069 # caveling-2-mini-llamacpp · economics
+  - 3cd692f5ccdc3e02efc97da8205bec6ca19d4ab00f39b96a4a2c4782bb07ba47 # caveling-2-mini-llamacpp · dates
+  - 4a7250fa23c88281fdbcd864a41f5cad0175e0f8547a62c58a0e5b62b8ab2b99 # caveling-2-mini-llamacpp · math
+  - 4d2eda58a955fe9e452eec74bd4efa02ba769e576110ddf9d64ac681cd79c8ad # caveling-2-mini-llamacpp · codefix
+  - 617d9b2f9604f98d9bba36ddf9a24edab0a849378f6d634aee1345064673c47c # caveling-2-mini-llamacpp · followups
+  - 6660d95857b7de6b7a311a06db117111cfd49985a871a5de2cf68fbaf470dd91 # caveling-2-mini-llamacpp · classify
+  - 731c604da69f44e159f470b4027005b239b2c2dc441d80cb4fcb5c002ee3ee5d # caveling-2-mini-llamacpp · longctx
+  - 770490878bd4b5c2546c9565a15904a37dcd27c5f70a14f6b96580adf37e8b15 # caveling-2-mini-llamacpp · stretch
+  - 7962129b08679ad6756a56ce75efbf9ce48c18db43545d0972f2c25267ab5956 # caveling-2-mini-llamacpp · code
+  - 819fdaf656667cb90ab5fca6c858f817e53fe566bb3444931f7da5bea824c0d4 # caveling-2-mini-llamacpp · smoke
+  - 8d080e96e0c36cbb243b95a2ba0fe3c4e50a889726e9fcfb304121b7783fdafc # caveling-2-mini-llamacpp · factual
+  - 9372db8263c005bf0611481e4abaac29b73578cfc2bbbc267b12114327c297a6 # caveling-2-mini-llamacpp · trust
+  - b830c818d909de19599906c3ec393343ae828eff06f93160c1cb03f98aed00e7 # caveling-2-mini-llamacpp · sql
+  - c8280cdf3575bf382c01188da6896853d63063cb3b5a59483be2308034b56ce9 # caveling-2-mini-llamacpp · ifeval
+  - d49ee77bc829ba7af946cfc0011450dfc4154f5caf91170e7ea1767fdc0581f2 # caveling-2-mini-llamacpp · effect-ts
+  - d547252578c9b40d86d1d17aec9c668a1c245343d61f1d126c98e4e7dfd6bf52 # caveling-2-mini-llamacpp · transform
+  - e19f44dec6e5d4822f3fce1aea27b4a60839a0d9ed0b94012a097468f883c1b4 # caveling-2-mini-llamacpp · chains
+  - e46d617c95c0536ea104ebfa97424921b3e53738ac8d47f39a87a3983d4f6f9b # caveling-2-mini-llamacpp · logic
+  - eb3496f81fca98ad7b8b367b7075f150c01f8f16abf362c4a6fc2283b7e11948 # caveling-2-mini-llamacpp · financial
+  - eb3f943fdd4182653e05ab655688387cf9aa1a6b643201d35e813567080d036b # caveling-2-mini-llamacpp · extraction
