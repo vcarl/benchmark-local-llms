@@ -1925,3 +1925,26 @@ bundles:
   - e46d617c95c0536ea104ebfa97424921b3e53738ac8d47f39a87a3983d4f6f9b # caveling-2-mini-llamacpp · logic
   - eb3496f81fca98ad7b8b367b7075f150c01f8f16abf362c4a6fc2283b7e11948 # caveling-2-mini-llamacpp · financial
   - eb3f943fdd4182653e05ab655688387cf9aa1a6b643201d35e813567080d036b # caveling-2-mini-llamacpp · extraction
+  - 078c132358ba1beb48f73d9de8a250ef818e5d4d74767a5d0505cbcc127dec7b # qwen4-35b-a3b-llamacpp · constraint
+  - 0803cfea2cf65182be0098d2cbbd33307b910d117ba5318f094654bf90145415 # qwen4-35b-a3b-llamacpp · stretch
+  - 088a0c82a753d936c4e09acff89f185403c8c6e81881974a4fa201b8f0a48829 # qwen4-35b-a3b-llamacpp · longctx
+  - 1a1171a73a595490fe9b274547c2ab68a3edc1b0030a24f37bdca76e2f09a27b # qwen4-35b-a3b-llamacpp · transform
+  - 1b29d56ef0409dbd66db664ec22154cf270c99903d316bc77e21811fbcd992f9 # qwen4-35b-a3b-llamacpp · ifeval
+  - 1f4b22e3ced4d890e345b44dbb9fd478d546787aea38b4f5c4928d8775d336d8 # qwen4-35b-a3b-llamacpp · dates
+  - 4713baa7ab24d542d00ae2e99f37d35de6a4b3c1e2fdc4a76931a4fb165484af # qwen4-35b-a3b-llamacpp · toolcall
+  - 576df663125e5b9330fe7ce8d23e86653dfb26b09481b1ec9c34c7faf1b5401b # qwen4-35b-a3b-llamacpp · extraction
+  - 6700b5d4038151e27f3c243614ecc14a05e491238c4da3d842c1bc44070666d4 # qwen4-35b-a3b-llamacpp · code
+  - 714ceb7916bd8648d52c7d80ab19b468a90fe2134591c3f67d46b12fb02567e5 # qwen4-35b-a3b-llamacpp · logic
+  - 93df60cdd351c7bfb9fef891a994c08353b30a8a8366205317569809f9a7ce69 # qwen4-35b-a3b-llamacpp · regex
+  - 9c1a9a52799512404bc7c54a057f9977119c5f4a7094d7c29423d933515ebc88 # qwen4-35b-a3b-llamacpp · economics
+  - 9f7c2da06871edcee4b2dacd1b409d2c6eb2b59110372a2035a8fe1398e57eaa # qwen4-35b-a3b-llamacpp · chains
+  - a024c161e7e4763fd97e4055d452f394efb422284d3b5ca51f0b3af03ce97909 # qwen4-35b-a3b-llamacpp · financial
+  - a1589e5423ceb7238cbcf4b89026ecf7f0ade3a8627b92874cf845da88123e1a # qwen4-35b-a3b-llamacpp · smoke
+  - b0c2d46bd8e82e93b0e1072bd24cb51fa9fd2f0dfe2ac17c0ef87b8a38c80c05 # qwen4-35b-a3b-llamacpp · sql
+  - b6d786dba85bd4f49d6f570e007b6a9e9d0e7ab60684cdacc9f8fedfe7658493 # qwen4-35b-a3b-llamacpp · factual
+  - c31b98697e299b2fdc82eb066baa87e395cc6b3b637c1fb0a3a24d3f771cfa5b # qwen4-35b-a3b-llamacpp · math
+  - c9cdf856b6ad0271a5a4b8ba9b494e7a4f43d89e235a3a610a69e92b9332159d # qwen4-35b-a3b-llamacpp · codefix
+  - cc64932e6ce9c9a5633efcc4f7eba48710cb3ca14e22d463b44472b68519450f # qwen4-35b-a3b-llamacpp · trust
+  - dce37db0b36be6ae25e8c69cdd302538ecfc3f97d51ec23a6d61d803456d45f4 # qwen4-35b-a3b-llamacpp · effect-ts
+  - eee3aca0004abf70d715b3b5eb5d31a723f83c0b6ed705d29dc048cf72bd5bee # qwen4-35b-a3b-llamacpp · followups
+  - ef5dce76cb461d1e705de8342e46dbd9dbd3431b29defc340d6ee4d1750d8eb3 # qwen4-35b-a3b-llamacpp · classify
