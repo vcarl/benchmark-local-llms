@@ -285,6 +285,29 @@
   systemPrompt: default
   maxTokens: 32768
 
+# ── Qwen4 35B-A3B (MoE + 20B n-gram embedding, Apache-2.0) ───────────────────
+# Card (huggingface.co/Qwen/Qwen4-35B-A3B) thinking mode: "temperature=1.0,
+# top_p=0.95, top_k=20, min_p=0.0, presence_penalty=0.0, repetition_penalty=1.0"
+# (penalties are server defaults, so unset). Thinking is the template default
+# (reasoning_effort "high"), so no chatTemplateKwargs. ggml-org's GGUF is the
+# one the Qwen4 blog links (`qwen4exp` arch, `qwen4` pre-tokenizer). llama.cpp
+# 1.1.0 (b12774) has the arch but not the tokenizer; it needs PR #33626
+# (merged 2026-12-03; b12986 has it). Run with a pinned build ahead on PATH
+# (llama-cpp-guide.md).
+# Q4_K_M is a 3-way split; the resolver takes shard 1.
+# No mlx entry: mlx_lm 0.31.3 lacks qwen4_moe (unmerged mlx-lm PR #2140).
+- id: qwen4-35b-a3b-llamacpp
+  artifact: ggml-org/Qwen4-35B-A3B-GGUF
+  runtime: llamacpp
+  quant: Q4_K_M
+  temperature: 1.0
+  topP: 0.95
+  topK: 20
+  minP: 0.0
+  systemPrompt: default
+  maxTokens: 32768
+  ctxSize: 65536
+
 # ── Qwen 3.8 27B (dense) — mlx vs oMLX across three quants ───────────────────
 # Qwen3.8-27B ships as a vision-language checkpoint (`model_type: qwen3_5`,
 # with `vision_config` + `text_config`). Both runtimes serve it as text: mlx_lm
