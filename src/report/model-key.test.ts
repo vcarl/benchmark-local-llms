@@ -36,6 +36,9 @@ describe("model groups of configs.yaml", () => {
     );
     expect(sorted).toMatchInlineSnapshot(`
       {
+        "caveling-2-mini": [
+          "caveman-so/caveling-2-mini-GGUF",
+        ],
         "cyber-tiel-coder-35b-a3b": [
           "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF",
         ],
@@ -256,6 +259,12 @@ describe("model groups of configs.yaml", () => {
         ],
         "qwen3.8-flash-next": [
           "unsloth/Qwen3.8-Flash-Next-GGUF",
+        ],
+        "qwen4-35b-a3b": [
+          "ggml-org/Qwen4-35B-A3B-GGUF",
+        ],
+        "qwen4-35b-a3b-text": [
+          "mlx-community/Qwen4-35B-A3B-4bit-text",
         ],
         "qwq-32b": [
           "Qwen/QwQ-32B-GGUF",
