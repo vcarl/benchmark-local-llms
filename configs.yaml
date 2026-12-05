@@ -296,6 +296,9 @@
 # (llama-cpp-guide.md).
 # Q4_K_M is a 3-way split; the resolver takes shard 1.
 # No mlx entry: mlx_lm 0.31.3 lacks qwen4_moe (unmerged mlx-lm PR #2140).
+# oMLX 0.8.5 serves qwen4_moe with its vendored Qwen4-Exp model. The 4bit-text
+# conversion uses the standard tokenizer + the tokenizer-compat Jinja template,
+# so no trust_remote_code (the oQ4e quants need it; the harness can't set it).
 - id: qwen4-35b-a3b-llamacpp
   artifact: ggml-org/Qwen4-35B-A3B-GGUF
   runtime: llamacpp
@@ -307,6 +310,17 @@
   systemPrompt: default
   maxTokens: 32768
   ctxSize: 65536
+
+- id: qwen4-35b-a3b-omlx
+  artifact: mlx-community/Qwen4-35B-A3B-4bit-text
+  runtime: omlx
+  quant: 4bit
+  temperature: 1.0
+  topP: 0.95
+  topK: 20
+  minP: 0.0
+  systemPrompt: default
+  maxTokens: 32768
 
 # ── Qwen 3.8 27B (dense) — mlx vs oMLX across three quants ───────────────────
 # Qwen3.8-27B ships as a vision-language checkpoint (`model_type: qwen3_5`,
