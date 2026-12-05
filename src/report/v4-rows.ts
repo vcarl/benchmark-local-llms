@@ -193,11 +193,14 @@ export const v4RowsOf = (
         if (!complete) continue;
         if (chosen === undefined || later(b, chosen.bundle)) chosen = { bundle: b, items };
       }
-      cells[ch.id] = buildCell(
-        ch,
-        keys.map((k) => chosen?.items.get(k) ?? new Map()),
-        "not_run",
-      );
+      cells[ch.id] = {
+        ...buildCell(
+          ch,
+          keys.map((k) => chosen?.items.get(k) ?? new Map()),
+          "not_run",
+        ),
+        weight: ch.weight,
+      };
     }
     hardware[header.env.hardwareId] = header.env.hardware;
     rows.push({

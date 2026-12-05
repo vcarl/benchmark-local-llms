@@ -108,6 +108,7 @@ export const makeChallenge = (): ResolvedChallenge => {
     id: "store-ch",
     version: 1,
     passThreshold: 0.5,
+    weight: 1,
     items: [item],
   };
 };

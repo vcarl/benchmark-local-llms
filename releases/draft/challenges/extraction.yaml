@@ -1,6 +1,7 @@
 id: extraction
 version: 1
 passThreshold: 0.8
+weight: 0.5
 items:
   # key: {"invoice_number":"INV-5711","vendor":"Pellucid Glassworks","issue_date":"2023-02-09","currency":"GBP","line_items":[{"description":"desk lamp","quantity":12,"unit_price":25.45},{"description":"roll of packing tape","quantity":7,"unit_price":2.82},{"description":"box of nitrile gloves","quantity":4,"unit_price":18.45}],"total":398.94}
   - name: extract_invoice_s0

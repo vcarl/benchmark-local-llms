@@ -271,6 +271,21 @@ export function chainItem(
   };
 }
 
+/**
+ * Headline weights of the generated suites that differ from the default 1
+ * (docs/SCORING.md § The pass-rate formula). Hand-written suites declare
+ * `weight:` in their YAML directly.
+ */
+export const SUITE_WEIGHTS: Readonly<Record<string, number>> = {
+  stretch: 2,
+  financial: 2,
+  extraction: 0.5,
+  ifeval: 0.5,
+  classify: 0.5,
+  codefix: 0.5,
+  sql: 0.5,
+};
+
 /** Build the suite YAML with a `# why` comment above each item. */
 export function suiteYaml(
   id: string,
@@ -278,7 +293,14 @@ export function suiteYaml(
   version = 1,
   passThreshold = 0.8,
 ): string {
-  const doc = new Document({ id, version, passThreshold, items: authored.map((a) => a.item) });
+  const weight = SUITE_WEIGHTS[id];
+  const doc = new Document({
+    id,
+    version,
+    passThreshold,
+    ...(weight === undefined ? {} : { weight }),
+    items: authored.map((a) => a.item),
+  });
   const seq = doc.get("items");
   if (isSeq(seq)) {
     seq.items.forEach((node, i) => {

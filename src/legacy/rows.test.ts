@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AttemptManifest, ItemResult } from "../schema/attempt.js";
 import type { LoadedAttempt } from "./load-attempts.js";
-import { buildRows, type RowsInput, type SetChallenge } from "./rows.js";
+import { buildRows, type RowsInput, type SetChallenge, weightedRate } from "./rows.js";
 
 const T = (day: number, sec = 0) => new Date(Date.UTC(2026, 0, day, 0, 0, sec)).toISOString();
 
@@ -461,5 +461,36 @@ describe("buildRows model identity and cost", () => {
       ]),
     ]);
     expect(row.cells["c1"]?.cost?.genTps).toBe(20);
+  });
+});
+
+describe("weightedRate", () => {
+  it("is the weighted mean of cell pass rates, a missing cell counting 0 at its weight", () => {
+    const cells = [
+      { weight: 2, items: 10, passed: 5, families: { a: [10, 5] as [number, number] } },
+      { weight: 1, items: 40, passed: 36, families: { b: [40, 36] as [number, number] } },
+      { weight: 1, items: 20, passed: 0, families: { c: [20, 0] as [number, number] } },
+      { weight: 0, items: 3, passed: 3, families: { d: [3, 3] as [number, number] } },
+    ];
+    // (2·0.5 + 1·0.9 + 1·0 + 0·1) / 4
+    expect(weightedRate(cells).passRate).toBeCloseTo(0.475, 12);
+  });
+
+  it("without weights is the pooled item rate (alpha)", () => {
+    const cells = [
+      { items: 10, passed: 5, families: { a: [10, 5] as [number, number] } },
+      { items: 40, passed: 36, families: { b: [40, 36] as [number, number] } },
+    ];
+    expect(weightedRate(cells).passRate).toBe(41 / 50);
+  });
+
+  it("scales family clusters by w/items for the CR1 SE (same case as webapp model.test.ts)", () => {
+    const { passRate, se } = weightedRate([
+      { weight: 2, items: 4, passed: 2, families: { a: [2, 2], b: [2, 0] } },
+      { weight: 1, items: 6, passed: 4, families: { c: [3, 3], d: [3, 1] } },
+      { weight: 1, items: 2, passed: 1, families: { e: [2, 1] } },
+    ]);
+    expect(passRate).toBeCloseTo(2.1666666666666665 / 4, 12);
+    expect(se).toBeCloseTo(0.21076059969060734, 12);
   });
 });

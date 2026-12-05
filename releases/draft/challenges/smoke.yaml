@@ -1,6 +1,7 @@
 id: smoke
 version: 1
 passThreshold: 0.5
+weight: 0
 items:
   - name: code_two_sum_direct
     category: code

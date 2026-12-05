@@ -48,6 +48,46 @@ const row = (rowId: string, cells: Record<string, Cell>, o: Partial<Row> = {}): 
 const ALL = { items: "all" as const, challenges: [] };
 
 describe("scopeRow", () => {
+  it("scores the weighted mean of challenge pass rates, a missing challenge counting 0 at its weight", () => {
+    const r = scopeRow(
+      row("w", {
+        c1: cell({ items: 10, passed: 5, weight: 2 }),
+        c2: cell({ items: 40, passed: 36, weight: 1 }),
+        c3: { ...missing(20), weight: 1 },
+        smoke: cell({ items: 3, passed: 0, weight: 0 }),
+      }),
+      ALL,
+    );
+    // (2·5/10 + 1·36/40 + 1·0 + 0) / 4; running over the scored, weighted cells: (2·0.5 + 0.9) / 3.
+    expect(r.score).toBeCloseTo(0.475, 12);
+    expect(r.running).toBeCloseTo(1.9 / 3, 12);
+    expect([r.passed, r.items]).toEqual([41, 73]);
+  });
+
+  it("clusters items at w/items, so the CR1 SE is that of the weighted score", () => {
+    const fam = (f: Cell["families"]): Partial<Cell> => ({ families: f, scopeFamilies: { core: f } });
+    const r = scopeRow(
+      row("w", {
+        c1: cell({ items: 4, passed: 2, weight: 2, ...fam({ a: [2, 2], b: [2, 0] }) }),
+        c2: cell({ items: 6, passed: 4, weight: 1, ...fam({ c: [3, 3], d: [3, 1] }) }),
+        c3: cell({ items: 2, passed: 1, weight: 1, ...fam({ e: [2, 1] }) }),
+      }),
+      ALL,
+    );
+    // Factors 2/4, 1/6, 1/2 → clusters (n, y): a (1, 1), b (1, 0), c (0.5, 0.5), d (0.5, 1/6), e (1, 0.5); Σn = Σw = 4.
+    const p = 2.1666666666666665 / 4;
+    const ss = [
+      [1, 1],
+      [1, 0],
+      [0.5, 0.5],
+      [0.5, 1 / 6],
+      [1, 0.5],
+    ].reduce((s, [n, y]) => s + ((y as number) - p * (n as number)) ** 2, 0);
+    expect(r.score).toBeCloseTo(p, 12);
+    expect(r.se).toBeCloseTo(Math.sqrt((5 / 4) * ss) / 4, 12);
+    expect(r.se).toBeCloseTo(0.21076059969060734, 12);
+  });
+
   it("an incomplete row shows its partial pass rate but ranks by the coverage-adjusted one", () => {
     // Complete: 70/100. Incomplete: 45/50 run (90%), the other 50 items missing → 45%.
     const complete = scopeRow(row("a", { c1: cell({ items: 50, passed: 35 }), c2: cell({ items: 50, passed: 35 }) }), ALL);

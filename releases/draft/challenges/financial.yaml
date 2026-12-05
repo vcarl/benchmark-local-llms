@@ -1,6 +1,7 @@
 id: financial
 version: 1
 passThreshold: 0.8
+weight: 2
 items:
   # At $12, Flagship survives only by underpaying Supply (best-effort), so the shortfall cascades and Brand goes negative by month 19. $13 funds the full chain — note the system breakeven ($13) exceeds Flagship's standalone breakeven ($12).
   - name: financial_breakeven_liquidity_cascade

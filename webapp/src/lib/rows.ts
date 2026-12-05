@@ -16,6 +16,8 @@ export interface CellCost {
 
 export interface Cell {
   status: CellStatus;
+  /** Headline weight of the challenge; absent on alpha cells (item-weighted, see scopeRow). */
+  weight?: number;
   items: number;
   passed: number;
   nearMissCredit: number;
