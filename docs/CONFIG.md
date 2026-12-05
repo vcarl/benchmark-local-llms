@@ -105,6 +105,7 @@ items:
 | `id` | `string` | yes | Challenge identifier. |
 | `version` | `number` | yes | Suite version. A different version is a distinct challenge. |
 | `passThreshold` | `number` | yes | Fraction of items scoring perfect for the attempt to pass. |
+| `weight` | `number ≥ 0` | no | Weight of the challenge's pass rate in the headline; default 1. Metadata: unhashed, not in `release.json` ([SCORING.md § The pass-rate formula](./SCORING.md#the-pass-rate-formula)). Generated suites set it via `SUITE_WEIGHTS` in `scripts/author/emit.ts`. |
 | `items` | `array` | yes | Ordered list of inline scored items. |
 
 Each entry in `items` is a complete item:

@@ -80,6 +80,12 @@ type Span = [number, number];
 
 export interface Cell {
   readonly status: CellStatus;
+  /**
+   * The challenge's headline weight (its YAML `weight`, default 1); absent on
+   * legacy (alpha) cells, whose rows keep the item-weighted rate they were
+   * published with ({@link weightedRate}).
+   */
+  readonly weight?: number;
   readonly items: number;
   readonly passed: number;
   readonly nearMissCredit: number;
@@ -128,6 +134,7 @@ export interface Row {
   readonly cells: Record<string, Cell>;
   readonly passed: number;
   readonly items: number;
+  /** Weighted mean of the cells' pass rates ({@link weightedRate}). */
   readonly passRate: number;
   /** Family-clustered CR1 standard error of `passRate`; null below 5 families. */
   readonly se: number | null;
@@ -222,6 +229,33 @@ const ratioSE = (clusters: ReadonlyArray<readonly [number, number]>): number | n
   const ss = clusters.reduce((s, [k, y]) => s + (y - r * k) ** 2, 0);
   const c = clusters.length;
   return Math.sqrt((c / (c - 1)) * ss) / n;
+};
+
+/**
+ * Headline pass rate and its SE over cells (docs/SCORING.md § The pass-rate
+ * formula): Σ_c w_c·passed_c/items_c / Σ_c w_c. Each item of cell c counts
+ * with factor a_c = w_c / items_c, so the rate is Σ a·y / Σ a·n and the
+ * family clusters are scaled the same way. A cell without a weight has
+ * a_c = 1: the item-weighted rate Σ passed / Σ items. Zero-weight clusters
+ * drop out. Mirrored by `scopeRow` in webapp/src/lib/model.ts.
+ */
+export const weightedRate = (
+  cells: Iterable<Pick<Cell, "weight" | "items" | "passed" | "families">>,
+): { passRate: number; se: number | null } => {
+  let num = 0;
+  let den = 0;
+  const families: Counts = {};
+  for (const c of cells) {
+    if (c.items === 0) continue;
+    const a = c.weight === undefined ? 1 : c.weight / c.items;
+    num += a * c.passed;
+    den += a * c.items;
+    for (const [f, [n, y]] of Object.entries(c.families)) bump(families, f, a * n, a * y);
+  }
+  return {
+    passRate: den === 0 ? 0 : num / den,
+    se: ratioSE(Object.values(families).filter(([n]) => n > 0)),
+  };
 };
 
 /**
@@ -458,6 +492,7 @@ export const assembleRows = (input: {
     const { rowId, hardwareId, cells } = src;
     meta.set(rowId, src);
     const scored = Object.values(cells).filter((c) => c.status === "scored");
+    const { passRate, se } = weightedRate(Object.values(cells));
     const families: Counts = {};
     const scopes: Counts = {};
     const failureKinds: Record<string, number> = {};
@@ -497,8 +532,8 @@ export const assembleRows = (input: {
       cells,
       passed,
       items,
-      passRate: items === 0 ? 0 : passed / items,
-      se: ratioSE(Object.values(families)),
+      passRate,
+      se,
       scopes,
       families,
       nearMissCredit: sum((c) => c.nearMissCredit),

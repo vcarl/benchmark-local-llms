@@ -1,6 +1,7 @@
 id: stretch
 version: 1
 passThreshold: 0.8
+weight: 2
 items:
   # q1=(a−2c1+c2)/(2b)=54, q2=(a+2c1−3c2)/(4b)=18, P=38, π_L=(P−c1)·q1=1458. Cournot π_L=1296. gold: 1458
   - name: stackelberg_leader_profit

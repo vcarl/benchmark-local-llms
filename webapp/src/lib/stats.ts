@@ -5,14 +5,17 @@
 // or the challenge (Miller 2024, "Adding Error Bars to Evals": cluster only on a
 // shared context). Families come from the challenge YAML; an item with none is
 // its own family, and a family may span challenges (a chain and the battery it
-// decomposes); the report carries them per cell (src/report/rows.ts). Both
+// decomposes); the report carries them per cell (src/legacy/rows.ts). Both
 // estimators below are the cluster-robust (CR1) sandwich variance of a ratio
-// estimator Σy / Σn with one cluster per family. Too few
+// estimator Σy / Σn with one cluster per family. The headline weights each
+// challenge's pass rate, so model.ts enters an item of cell c at a_c =
+// w_c / items_c: then Σn = Σw is fixed, Σy / Σn is the weighted score, and the
+// same CR1 formula is its linearized variance. Too few
 // clusters makes that variance unreliable, so the functions return null.
 // Intervals use the Student-t critical value with C − 1 degrees of freedom
 // (C = cluster count): with few clusters z = 1.96 is far too narrow.
 
-/** One family's contribution: `n` scored items, `y` passed (or a paired difference). */
+/** One family's contribution: `n` weighted items, `y` weighted passes (or a paired difference). */
 export interface Cluster {
   readonly n: number;
   readonly y: number;
@@ -67,7 +70,8 @@ export const pairedDiff = (
   const d: Cluster[] = [];
   for (const [id, ca] of a) {
     const cb = b.get(id);
-    if (cb !== undefined && cb.n === ca.n) d.push({ n: ca.n, y: ca.y - cb.y });
+    // n is a float sum of item factors; equal item sets give equal n up to rounding.
+    if (cb !== undefined && Math.abs(cb.n - ca.n) < 1e-9) d.push({ n: ca.n, y: ca.y - cb.y });
   }
   const se = ratioSE(d);
   if (se === null) return null;

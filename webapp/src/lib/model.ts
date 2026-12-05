@@ -1,5 +1,5 @@
 // Scope → per-row score, ranking and grouping. Every number is summed from the
-// row's cells (src/report/rows.ts); the report already chose the evidence.
+// row's cells (src/legacy/rows.ts); the report already chose the evidence.
 import type { CellCost, Row } from "./rows";
 import { ci95, type Cluster, pairedDiff, passRateSE, type PairedDiff } from "./stats";
 
@@ -17,9 +17,13 @@ export interface ScopedRow {
   row: Row;
   passed: number;
   items: number;
-  /** Ranking score: passed / items, a missing item counting as a fail. */
+  /**
+   * Ranking score: the weighted mean of the in-scope cells' pass rates,
+   * Σ w·passed/items / Σ w, a missing item counting as a fail. A cell without
+   * a weight (alpha) counts each item once: passed / items pooled.
+   */
   score: number;
-  /** passed / items of the scored cells; null when nothing in scope was scored. */
+  /** The same weighted mean over the scored cells only; null when no weighted in-scope cell was scored. */
   running: number | null;
   /** [scored, total] challenges with items in scope. */
   challenges: [number, number];
@@ -27,7 +31,11 @@ export interface ScopedRow {
   se: number | null;
   /** 95% CI half-width of `score`: t with (families − 1) df times `se`. */
   ci: number | null;
-  /** Family clusters of every in-scope cell, a missing cell's items counting 0 passed (the `se` of `score`). */
+  /**
+   * Family clusters of every in-scope cell, a missing cell's items counting 0
+   * passed (the `se` of `score`). Each item enters at its cell's factor
+   * w/items (1 without a weight), so Σy / Σn is `score`.
+   */
   clusters: Map<string, Cluster>;
   /**
    * Family clusters of the scored cells only, keyed by family and the scored
@@ -87,7 +95,11 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
   const ids = scope.challenges.length === 0 ? Object.keys(row.cells) : scope.challenges;
   let passed = 0;
   let items = 0;
-  let scoredItems = 0;
+  // Weighted sums: each item counts a = weight / in-scope items of its cell (1 without a weight).
+  let wPassed = 0;
+  let wItems = 0;
+  let wScoredPassed = 0;
+  let wScoredItems = 0;
   let scored = 0;
   let total = 0;
   const clusters = new Map<string, Cluster>();
@@ -103,25 +115,31 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
     total++;
     items += n;
     passed += y;
+    const a = c.weight === undefined ? 1 : c.weight / n;
+    wItems += a * n;
+    wPassed += a * y;
     const fams = scope.items === "all" ? c.families : (c.scopeFamilies[scope.items] ?? {});
-    for (const [f, [fn, fy]] of Object.entries(fams)) {
-      const k = clusters.get(f);
-      clusters.set(f, { n: (k?.n ?? 0) + fn, y: (k?.y ?? 0) + fy });
-    }
+    if (a > 0)
+      for (const [f, [fn, fy]] of Object.entries(fams)) {
+        const k = clusters.get(f);
+        clusters.set(f, { n: (k?.n ?? 0) + a * fn, y: (k?.y ?? 0) + a * fy });
+      }
     if (c.status !== "scored") continue;
-    for (const [f, [fn, fy]] of Object.entries(fams)) {
-      const k = scoredFams.get(f);
-      scoredFams.set(f, { n: (k?.n ?? 0) + fn, y: (k?.y ?? 0) + fy, ch: [...(k?.ch ?? []), id] });
-    }
+    if (a > 0)
+      for (const [f, [fn, fy]] of Object.entries(fams)) {
+        const k = scoredFams.get(f);
+        scoredFams.set(f, { n: (k?.n ?? 0) + a * fn, y: (k?.y ?? 0) + a * fy, ch: [...(k?.ch ?? []), id] });
+      }
     scored++;
-    scoredItems += n;
+    wScoredItems += a * n;
+    wScoredPassed += a * y;
     if (c.cost !== null) {
       costs.push(c.cost);
       costItems += c.items;
     }
     if (c.executedTo !== null && (executedTo === null || c.executedTo > executedTo)) executedTo = c.executedTo;
   }
-  const score = items === 0 ? 0 : passed / items;
+  const score = wItems === 0 ? 0 : wPassed / wItems;
   const tokens = costs.reduce((s, c) => s + c.tokens, 0);
   const tokensPerItem = costItems === 0 ? null : tokens / costItems;
   const se = passRateSE(clusters);
@@ -133,7 +151,7 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
     passed,
     items,
     score,
-    running: scoredItems === 0 ? null : passed / scoredItems,
+    running: wScoredItems === 0 ? null : wScoredPassed / wScoredItems,
     challenges: [scored, total],
     complete: scored === total,
     se,

@@ -51,29 +51,42 @@ Ref: `src/schema/scorer.ts`, `src/scoring/score-result.ts`.
 
 ## Per-execution score vs pass rate
 
-The `[0, 1]` values above are **per-item** scores. The report and the webapp turn them into one pass rate per row. An item passes only when its score is exactly 1 (`passFraction` in `src/schema/attempt.ts`). Partial credit and execution errors both count as fails. `./bench report` selects each row's evidence ([Report rows](#report-rows)); the webapp sums the row's cells and never chooses evidence.
+The `[0, 1]` values above are **per-item** scores. The report and the webapp turn them into one pass rate per row, a weighted mean of per-challenge pass rates. An item passes only when its score is exactly 1 (`passFraction` in `src/schema/attempt.ts`). Partial credit and execution errors both count as fails. `./bench report` selects each row's evidence ([Report rows](#report-rows)); the webapp sums the row's cells and never chooses evidence.
 
 ### Repeated samples
 
-An item can hold several generations (samples) for one config — `./bench run --samples k`, optionally limited to some items with `--items` (see [ARCHIVE-FORMAT.md § Complete runs](./ARCHIVE-FORMAT.md#complete-runs)). A resampled item counts **once**, at its **pass fraction**: the share of its samples scoring exactly 1. A cell's passed count and each family's passed count add that fraction, so the pass rate is the mean over items of the per-item mean — unbiased, and lower-variance than one draw. An item with one sample contributes 0 or 1, exactly as a single-sample item. Cost (generation tokens, wall time) and near-miss credit likewise add the per-item mean over samples, so cost stays that of one execution of the challenge; failure kinds count sample lines. In the clustered SE below, a resampled item enters its family's `y_f` as its fraction; family clustering is unchanged.
+An item can hold several generations (samples) for one config — `./bench run --samples k`, optionally limited to some items with `--items` (see [ARCHIVE-FORMAT.md § Complete runs](./ARCHIVE-FORMAT.md#complete-runs)). A resampled item counts **once**, at its **pass fraction**: the share of its samples scoring exactly 1. A cell's passed count and each family's passed count add that fraction, so the pass rate is the mean over items of the per-item mean — unbiased, and lower-variance than one draw. An item with one sample contributes 0 or 1, exactly as a single-sample item. Cost (generation tokens, wall time) and near-miss credit likewise add the per-item mean over samples, so cost stays that of one execution of the challenge; failure kinds count sample lines. In the clustered SE below, a resampled item enters its family's `y_f` as its fraction (times its challenge's factor); family clustering is unchanged.
 
 The drilldown shows a resampled item once (its first sample) with `k/n samples` beside its score; the summary counts (`passed/items`) print to one decimal when fractional.
 
 ### The pass-rate formula
 
-A row's pass rate is computed over the challenge set of its dataset, read from the challenge directory at report time:
+A row's pass rate is the weighted mean of its per-challenge pass rates over the challenge set of its dataset, read from the challenge directory at report time:
 
 ```
-                 Σ over set challenges c of passed(row, c)
-pass rate   =   ───────────────────────────────────────────
-                 Σ over set challenges c of items(c)
+                 Σ over set challenges c of w(c) · passed(row, c) / items(c)
+pass rate   =   ─────────────────────────────────────────────────────────────
+                 Σ over set challenges c of w(c)
 ```
 
-A challenge the row never ran, ran only at a stale content hash, or only interrupted, contributes 0 passed items while its items stay in the denominator. That is the coverage adjustment: a config cannot score higher by running fewer or easier challenges. The pass rate is item-weighted: a 40-item challenge moves it four times as much as a 10-item one.
+`w(c)` is the challenge's `weight` (top-level in its YAML, default 1; [CONFIG.md](./CONFIG.md#challengesyaml)). The draft weights:
 
-The webapp ranks by this pass rate. An incomplete row also shows its **partial pass rate**, passed over the items of the challenges it ran, muted and with its completeness (`86% · 5/11`), so a higher displayed figure can sit below a lower one.
+| Weight | Challenges |
+|---|---|
+| 2 | `stretch`, `effect-ts`, `financial` |
+| 1 | `chains`, `constraint`, `dates`, `economics`, `followups`, `longctx`, `math`, `regex`, `toolcall`, `transform`, `trust` |
+| 0.5 | `extraction`, `ifeval`, `classify`, `code`, `codefix`, `factual`, `logic`, `sql` |
+| 0 | `smoke` |
 
-**Scope.** The webapp's scoring controls recompute every row from its cells: the dataset (chosen in the dataset column left of the scatter, which groups datasets under their release — the alpha challenge set (release 0), the pre-release draft, `YYYY.N` releases — and lists each one's title, execution dates, row and challenge counts, eval version, snapshot digest, and `alpha`/`legacy`/`unranked` tags), core or stretch items only, or a subset of challenges. The formula is the same over the selected cells and items; a challenge with no items in scope drops out. When the plotted points change, the scatter slides each point (matched across datasets by model, runtime and quant) and the axes to their new positions; points without a match fade in.
+So a challenge's size no longer sets its influence: a 240-item challenge and a 12-item one at weight 1 count alike, each item counting `w(c)/items(c)`. Within a challenge, a resampled item still counts at its pass fraction. Like `family`, `weight` is metadata: it enters no hash and no `release.json`, and changing it needs no erratum or re-score.
+
+A challenge the row never ran, ran only at a stale content hash, or only interrupted, contributes a pass rate of 0 while its weight stays in the denominator. That is the coverage adjustment: a config cannot score higher by running fewer or easier challenges.
+
+**Alpha keeps its published rate.** The report puts each challenge's weight on its cells (`weight`) for v4 datasets only. Alpha's cells carry none, and a cell without a weight counts each item once (`w(c) = items(c)`), so alpha's pass rate stays item-weighted, Σ passed / Σ items, and its pinned `rowsDigest` holds.
+
+The webapp ranks by this pass rate, recomputed from the cells (`scopeRow` in `webapp/src/lib/model.ts`, mirroring `weightedRate` in `src/legacy/rows.ts`). An incomplete row also shows its **partial pass rate**, the same weighted mean over the challenges it ran, muted and with its completeness (`86% · 5/11`), so a higher displayed figure can sit below a lower one.
+
+**Scope.** The webapp's scoring controls recompute every row from its cells: the dataset (chosen in the dataset column left of the scatter, which groups datasets under their release — the alpha challenge set (release 0), the pre-release draft, `YYYY.N` releases — and lists each one's title, execution dates, row and challenge counts, eval version, snapshot digest, and `alpha`/`legacy`/`unranked` tags), core or stretch items only, or a subset of challenges. The formula is the same over the selected cells and items: under core or stretch, a challenge's rate is its passed over its in-scope items, at its full weight; a challenge with no items in scope drops out. When the plotted points change, the scatter slides each point (matched across datasets by model, runtime and quant) and the axes to their new positions; points without a match fade in.
 
 **Releases and disclosure.** The webapp opens on the newest release's dataset, the pre-release draft counting as newest (`set=<label>` selects another); a preset chip (`Alpha set`) switches to the newest dataset of another release. The column shows each dataset's current snapshot. Each release has a notes page (`#/release/<release>`: label, dates, item-set digest, challenge and item counts, the snapshots to cite with their full digests, and what a reader can verify: `./bench release verify <release>` over the published challenge files and blobs; a snapshot digest is a citation, and rebuilding a snapshot also needs the execution bundles, which are unpublished), and an errata page (`#/errata?release=<release>`) giving each erratum's measured `scoresChanged`. A challenge cell carries ✱ when a scoring erratum since `<release>.0` changed recorded scores on that challenge's items.
 
@@ -83,13 +96,15 @@ Items that share a scenario — one story, one set of numbers, one game — have
 
 `family` is metadata: it enters no hash, so changing it never re-identifies an item, needs no erratum, and needs no re-score. The report reads families from the dataset's release (`releases/<release>/challenges/`); each cell carries `families`, the `[items, passed]` count per family, and `scopeFamilies`, the same split by scope (detail items carry `family`). An archived item the current challenges do not name stands alone.
 
-`webapp/src/lib/stats.ts` treats each family `f` of the selected cells as a cluster with `n_f` items and `y_f` passed (0 in a non-scored cell), so `p = Σy / Σn` is exactly the score. Its standard error is the cluster-robust (CR1) variance of that ratio:
+`webapp/src/lib/stats.ts` treats each family `f` of the selected cells as a cluster. An item of challenge `c` enters at factor `a_c = w(c) / items(c)` (its in-scope items; `a_c = 1` on an alpha cell), so `n_f = Σ a_c` and `y_f = Σ a_c · pass` over the family's items (pass 0 in a non-scored cell). Then `Σ_f n_f = Σ_c w(c)` and `p = Σy / Σn` is exactly the weighted score. Its standard error is the cluster-robust (CR1) variance of that ratio:
 
 ```
 SE(p) = sqrt( F/(F−1) · Σ_f (y_f − p·n_f)² ) / Σ_f n_f        F = number of families
 ```
 
-Two rows are compared **paired** over the families both rows **scored**: each family's clusters come from scored cells only and are keyed by the family and the challenges it was scored in, so a pair covers identical items (within one dataset a scored cell ran exactly the set's items). A family missing from either row, or scored in different challenges, drops out of the comparison rather than counting as a deficit; the headline `p` still counts missing items as fails. Then `d_f = y_A,f − y_B,f`, `D = Σd / Σn`, and `SE(D)` is the same formula applied to `d_f`. Pairing cancels the per-family difficulty both rows face, so the difference is far better resolved than two independent intervals would suggest.
+Derivation: `p = Σ_f y_f / W` with `W = Σ w(c)` fixed by the set, so `Var(p) = Σ_f Var(y_f) / W²` for independent families; the CR1 estimate of `Var(y_f)` is the squared residual `(y_f − p·n_f)²` (each item's pass has mean `p` under the fit), with the `F/(F−1)` small-sample factor. Unweighted (`a_c = 1`), it is the usual ratio estimator. A family only in zero-weight challenges (`n_f = 0`) is no cluster.
+
+Two rows are compared **paired** over the families both rows **scored**: each family's clusters come from scored cells only and are keyed by the family and the challenges it was scored in, so a pair covers identical items (within one dataset a scored cell ran exactly the set's items). A family missing from either row, or scored in different challenges, drops out of the comparison rather than counting as a deficit; the headline `p` still counts missing items as fails. Then `d_f = y_A,f − y_B,f` (weighted as above), `D = Σd / Σn`, and `SE(D)` is the same formula applied to `d_f`. Pairing cancels the per-family difficulty both rows face, so the difference is far better resolved than two independent intervals would suggest.
 
 95% intervals use the Student-t critical value with `C − 1` degrees of freedom, `C` the number of clusters behind the estimate: `p ± t·SE(p)` and `D ± t·SE(D)`. With few clusters a normal 1.96 is far too narrow (t₄ = 2.776 at the 5-cluster minimum); `t` approaches 1.96 as `C` grows. Both estimators return nothing below 5 clusters, where a clustered variance is too unstable to show.
 

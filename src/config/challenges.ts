@@ -41,6 +41,8 @@ export interface ResolvedChallenge {
   readonly id: string;
   readonly version: number;
   readonly passThreshold: number;
+  /** Headline weight: the YAML `weight`, else 1. Metadata only, like `family`. */
+  readonly weight: number;
   readonly items: ReadonlyArray<ResolvedItem>;
 }
 
@@ -377,6 +379,7 @@ export const resolveChallenge = (
       id: challenge.id,
       version: challenge.version,
       passThreshold: challenge.passThreshold,
+      weight: challenge.weight ?? 1,
       items,
     };
   });

@@ -1,6 +1,7 @@
 id: sql
 version: 1
 passThreshold: 0.8
+weight: 0.5
 items:
   # reference: SELECT COUNT(*), SUM(amount) FROM orders WHERE status = 'shipped' AND placed_on LIKE '2023-07-%';
   - name: sql_filter_aggregate_s0

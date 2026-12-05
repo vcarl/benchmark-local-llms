@@ -180,6 +180,8 @@ export const Challenge = Schema.Struct({
   id: Schema.String,
   version: Schema.Number,
   passThreshold: Schema.Number,
+  /** Weight of the suite's pass rate in the headline (docs/SCORING.md § The pass-rate formula); absent → 1. Metadata, unhashed. */
+  weight: Schema.optional(Schema.Number.pipe(Schema.finite(), Schema.nonNegative())),
   items: Schema.Array(ChallengeItem),
 });
 export type Challenge = typeof Challenge.Type;
