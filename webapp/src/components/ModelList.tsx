@@ -12,7 +12,7 @@ import type { PairedDiff } from "../lib/stats";
 
 interface Props {
   groups: Group[];
-  /** Rows with fewer than half their challenges run, behind the expando at the bottom. */
+  /** Rows with half or fewer of their challenges run, behind the expando at the bottom. */
   sparse: Group[];
   showSparse: boolean;
   onToggleSparse: () => void;
@@ -210,7 +210,7 @@ export function ModelList(props: Props) {
       {props.groups.map((g, i) => renderGroup(g, i))}
       {props.sparse.length > 0 && (
         <button type="button" className={styles.sparseToggle} onClick={props.onToggleSparse} aria-expanded={props.showSparse}>
-          {props.showSparse ? "Hide" : "Show"} {props.sparse.length} with fewer than half the challenges run
+          {props.showSparse ? "Hide" : "Show"} {props.sparse.length} with half or fewer of the challenges run
         </button>
       )}
       {props.showSparse && props.sparse.map((g, i) => renderGroup(g, props.groups.length + i))}

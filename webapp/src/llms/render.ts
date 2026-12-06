@@ -34,7 +34,7 @@ interface Ranked {
 /** Every in-scope row ranked by pass rate, one tier per config (the webapp's score sort, grouping `none`). */
 const rank = (ds: RowsDataset): Ranked[] => {
   const sorted = sortRows(ds.rows.map((r) => scopeRow(r, ALL)).filter(inScope), "score");
-  // As on the page: rows with fewer than half their challenges run go last, untiered.
+  // As on the page: rows with half or fewer of their challenges run go last, untiered.
   const groups = [
     ...groupRows(sorted.filter((s) => !s.sparse), "none", "score", ds.dataset.ranked),
     ...groupRows(sorted.filter((s) => s.sparse), "none", "score", false),
@@ -117,7 +117,7 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
       page(
         `# Leaderboard: ${ds.dataset.title}`,
         `> ${cite} ${ranked.length} configs over ${ds.challengeSet.length} challenges (${ds.challengeSet.reduce((n, c) => n + c.items, 0)} items).`,
-        `Ranked by pass rate: the weighted mean of the per-challenge pass rates over every challenge of the set (each challenge file's weight; on the alpha set, items passed over every item), a missing or failed item counting as a fail. ± is the 95% interval half-width in points (clustered by item family); a config whose paired interval against its tier's head excludes 0 starts a new tier, so configs within a tier are not resolved from each other. † marks a config that ran more than half but not all challenges: its pass rate is over only the challenges it ran, and it is placed directly below the lowest config that beat it on those challenges. Configs that ran fewer than half the challenges are listed last, without a tier. Core and stretch are the pass rates over each item scope. Each config is one model on one stack (runtime, quant, chat template, sampler settings) on one machine. Method: [methodology](${links.methodology}). Interactive view: ${siteUrl}`,
+        `Ranked by pass rate: the weighted mean of the per-challenge pass rates over every challenge of the set (each challenge file's weight; on the alpha set, items passed over every item), a missing or failed item counting as a fail. ± is the 95% interval half-width in points (clustered by item family); a config whose paired interval against its tier's head excludes 0 starts a new tier, so configs within a tier are not resolved from each other. † marks a config that ran more than half but not all challenges: its pass rate is over only the challenges it ran, and it is placed directly below the lowest config that beat it on those challenges. Configs that ran half or fewer of the challenges are listed last, without a tier. Core and stretch are the pass rates over each item scope. Each config is one model on one stack (runtime, quant, chat template, sampler settings) on one machine. Method: [methodology](${links.methodology}). Interactive view: ${siteUrl}`,
         table(
           ["Rank", "Tier", "Config", "Model", "Runtime", "Quant", "Pass rate ± 95% CI", "Core", "Stretch", "Challenges run"],
           ranked.map(({ s, rank, tier, key }) => [

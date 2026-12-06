@@ -90,7 +90,7 @@ function Shell({ index }: { index: IndexEntry[] }) {
 
   // Ephemeral cross-component hover keyed on rowId: one scatter point ⇄ one list row.
   const [hovered, setHovered] = useState<string | null>(null);
-  // Rows with fewer than half their challenges run sit behind the list's bottom expando; closed, the scatter drops them too.
+  // Rows with half or fewer of their challenges run sit behind the list's bottom expando; closed, the scatter drops them too.
   const [showSparse, setShowSparse] = useState(false);
 
   const entry = entryFor(index, view.set);

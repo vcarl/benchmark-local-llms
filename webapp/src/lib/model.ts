@@ -33,7 +33,7 @@ export interface ScopedRow {
    * others on its own scored challenges only (see sortRows), marked † in the list.
    */
   normalized: boolean;
-  /** Fewer than half its challenges scored: listed after the rest, behind an expando, and off the scatter until opened. */
+  /** At most half its challenges scored: listed after the rest, behind an expando, and off the scatter until opened. */
   sparse: boolean;
   /** Per in-scope challenge: [Σ a·n, Σ a·y, scored]; sortRows rescores other rows over a normalized row's challenges. */
   parts: Map<string, [number, number, boolean]>;
@@ -166,7 +166,7 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
     challenges: [scored, total],
     complete: scored === total,
     normalized: scored < total && scored * 2 > total,
-    sparse: scored * 2 < total,
+    sparse: scored * 2 <= total,
     parts,
     se,
     ci: se === null ? null : ci95(se, clusters.size),

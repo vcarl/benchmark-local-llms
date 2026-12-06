@@ -93,7 +93,7 @@ describe("scopeRow", () => {
     const complete = scopeRow(row("a", { c1: cell({ items: 50, passed: 35 }), c2: cell({ items: 50, passed: 35 }) }), ALL);
     const partial = scopeRow(row("b", { c1: cell({ items: 50, passed: 45 }), c2: missing(50) }), ALL);
     expect(complete).toMatchObject({ score: 0.7, running: 0.7, complete: true, challenges: [2, 2] });
-    expect(partial).toMatchObject({ score: 0.45, running: 0.9, complete: false, challenges: [1, 2] });
+    expect(partial).toMatchObject({ score: 0.45, running: 0.9, complete: false, challenges: [1, 2], sparse: true, normalized: false });
     expect(sortRows([partial, complete], "score").map((r) => r.row.rowId)).toEqual(["a", "b"]);
   });
 
