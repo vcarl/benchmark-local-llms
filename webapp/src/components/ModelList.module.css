@@ -92,3 +92,7 @@
   cursor: pointer;
 }
 .more:hover { color: var(--text-primary); }
+
+/* Expando for rows with half or fewer of their challenges run. */
+.sparseToggle { display: block; width: 100%; margin-top: 8px; padding: 8px 12px; border: 0; border-top: 1px solid var(--border-subtle); background: none; color: var(--text-faint); font: inherit; font-size: var(--fz-12); text-align: left; cursor: pointer; }
+.sparseToggle:hover { color: inherit; }

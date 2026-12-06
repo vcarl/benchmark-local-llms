@@ -93,8 +93,24 @@ describe("scopeRow", () => {
     const complete = scopeRow(row("a", { c1: cell({ items: 50, passed: 35 }), c2: cell({ items: 50, passed: 35 }) }), ALL);
     const partial = scopeRow(row("b", { c1: cell({ items: 50, passed: 45 }), c2: missing(50) }), ALL);
     expect(complete).toMatchObject({ score: 0.7, running: 0.7, complete: true, challenges: [2, 2] });
-    expect(partial).toMatchObject({ score: 0.45, running: 0.9, complete: false, challenges: [1, 2] });
+    expect(partial).toMatchObject({ score: 0.45, running: 0.9, complete: false, challenges: [1, 2], sparse: true, normalized: false });
     expect(sortRows([partial, complete], "score").map((r) => r.row.rowId)).toEqual(["a", "b"]);
+  });
+
+  it("a row with more than half its challenges run ranks head-to-head on those challenges (†)", () => {
+    const three = (id: string, a: number, b: number, c: Cell) =>
+      scopeRow(row(id, { c1: cell({ items: 10, passed: a }), c2: cell({ items: 10, passed: b }), c3: c }), ALL);
+    // A complete 87%-ish but 95% on c1+c2; P ran 2/3 at 90%; B complete, 80% on c1+c2.
+    const a = three("a", 10, 9, cell({ items: 10, passed: 7 }));
+    const b = three("b", 8, 8, cell({ items: 10, passed: 9 }));
+    const p = three("p", 9, 9, missing(10));
+    expect(p).toMatchObject({ normalized: true, running: 0.9, challenges: [2, 3] });
+    expect(a.normalized).toBe(false);
+    // By score P (60%) would trail B (83%); head-to-head on c1+c2 it sits between A (95%) and B (80%).
+    expect(sortRows([b, p, a], "score").map((r) => r.row.rowId)).toEqual(["a", "p", "b"]);
+    // Beats everyone on its challenges → first.
+    const top = three("t", 10, 10, missing(10));
+    expect(sortRows([b, top, a], "score").map((r) => r.row.rowId)).toEqual(["t", "a", "b"]);
   });
 
   it("a challenge subset recomputes score, completeness and cost from those cells", () => {
