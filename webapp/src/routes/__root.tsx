@@ -90,6 +90,8 @@ function Shell({ index }: { index: IndexEntry[] }) {
 
   // Ephemeral cross-component hover keyed on rowId: one scatter point ⇄ one list row.
   const [hovered, setHovered] = useState<string | null>(null);
+  // Rows with fewer than half their challenges run sit behind the list's bottom expando; closed, the scatter drops them too.
+  const [showSparse, setShowSparse] = useState(false);
 
   const entry = entryFor(index, view.set);
   const snapshot = useSnapshot(entry);
@@ -99,9 +101,10 @@ function Shell({ index }: { index: IndexEntry[] }) {
   const scoped = useMemo(() => (dataset?.rows ?? []).map((r) => scopeRow(r, view.scope)), [dataset, scopeKey]);
   const scopedIn = useMemo(() => withEfficiency(scoped.filter(inScope)), [scoped]);
   const visible = useMemo(() => sortRows(applyFilters(scopedIn, view.filters), view.sort), [scopedIn, view.filters, view.sort]);
+  const plotted = useMemo(() => (showSparse ? visible : visible.filter((r) => !r.sparse)), [visible, showSparse]);
   const points = useMemo<ScatterPoint[]>(
     () =>
-      visible.flatMap((r) =>
+      plotted.flatMap((r) =>
         r.cost === null
           ? []
           : [
@@ -122,7 +125,7 @@ function Shell({ index }: { index: IndexEntry[] }) {
               },
             ],
       ),
-    [visible],
+    [plotted],
   );
   // The zoom filters the list: clamped into the extent the scatter fits to the
   // filtered points (as the scatter does), then one more row filter. The scatter
@@ -142,7 +145,11 @@ function Shell({ index }: { index: IndexEntry[] }) {
     [dataset, scoped, visible, vp, listed],
   );
   const ranked = dataset?.dataset.ranked ?? true;
-  const groups = useMemo(() => groupRows(listed, view.group, view.sort, ranked), [listed, view.group, view.sort, ranked]);
+  const groups = useMemo(
+    () => groupRows(listed.filter((r) => !r.sparse), view.group, view.sort, ranked),
+    [listed, view.group, view.sort, ranked],
+  );
+  const sparseGroups = useMemo(() => groupRows(listed.filter((r) => r.sparse), view.group, view.sort, false), [listed, view.group, view.sort]);
   const tpsDomain = useMemo(() => computeTpsDomain(points), [points]);
   const legendFamilies = useMemo(
     () => [...new Set(points.map((p) => p.family))].map((name) => ({ name, color: familyColor(name) })),
@@ -277,6 +284,9 @@ function Shell({ index }: { index: IndexEntry[] }) {
               <div className={styles.listScroll}>
                 <ModelList
                   groups={groups}
+                  sparse={sparseGroups}
+                  showSparse={showSparse}
+                  onToggleSparse={() => setShowSparse((v) => !v)}
                   dataset={dataset}
                   ranked={ranked}
                   tpsDomain={tpsDomain}

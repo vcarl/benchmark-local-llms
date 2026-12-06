@@ -12,6 +12,10 @@ import type { PairedDiff } from "../lib/stats";
 
 interface Props {
   groups: Group[];
+  /** Rows with fewer than half their challenges run, behind the expando at the bottom. */
+  sparse: Group[];
+  showSparse: boolean;
+  onToggleSparse: () => void;
   dataset: RowsDataset;
   /** False: no rank numbers. */
   ranked: boolean;
@@ -152,21 +156,7 @@ export function ModelList(props: Props) {
       return n;
     });
 
-  return (
-    <div className={styles.list} ref={ref}>
-      <div className={styles.head}>
-        <span />
-        <span className={styles.rank}>#</span>
-        <span>Model</span>
-        <span className={styles.score}>Pass rate</span>
-        <span className={styles.stat} title="Pass rate per token cost; see docs/SCORING.md">eff</span>
-        <span className={styles.stat}>tok</span>
-        <span className={styles.stat}>tok/s</span>
-        <span className={styles.stat}>GB</span>
-        <span className={styles.stat}>wall</span>
-      </div>
-      {props.groups.length === 0 && <div className={styles.empty}>No rows match the current filters.</div>}
-      {props.groups.map((g, i) => {
+  const renderGroup = (g: Group, i: number) => {
         const [lead, ...rest] = g.rows;
         if (lead === undefined) return null;
         const expanded = open.has(g.key);
@@ -201,7 +191,29 @@ export function ModelList(props: Props) {
               ))}
           </div>
         );
-      })}
+      };
+
+  return (
+    <div className={styles.list} ref={ref}>
+      <div className={styles.head}>
+        <span />
+        <span className={styles.rank}>#</span>
+        <span>Model</span>
+        <span className={styles.score}>Pass rate</span>
+        <span className={styles.stat} title="Pass rate per token cost; see docs/SCORING.md">eff</span>
+        <span className={styles.stat}>tok</span>
+        <span className={styles.stat}>tok/s</span>
+        <span className={styles.stat}>GB</span>
+        <span className={styles.stat}>wall</span>
+      </div>
+      {props.groups.length + props.sparse.length === 0 && <div className={styles.empty}>No rows match the current filters.</div>}
+      {props.groups.map((g, i) => renderGroup(g, i))}
+      {props.sparse.length > 0 && (
+        <button type="button" className={styles.sparseToggle} onClick={props.onToggleSparse} aria-expanded={props.showSparse}>
+          {props.showSparse ? "Hide" : "Show"} {props.sparse.length} with fewer than half the challenges run
+        </button>
+      )}
+      {props.showSparse && props.sparse.map((g, i) => renderGroup(g, props.groups.length + i))}
     </div>
   );
 }
