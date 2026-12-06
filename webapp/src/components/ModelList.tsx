@@ -31,6 +31,8 @@ const scoreTitle = (r: ScopedRow): string => {
   if (r.complete)
     return r.ci === null ? pct(r.score, 1) : `${pct(r.score, 1)} ± ${(r.ci * 100).toFixed(1)} (95% CI)`;
   const [done, total] = r.challenges;
+  if (r.normalized)
+    return `† Partial pass rate ${pct(r.running ?? 0, 1)} over the ${done} of ${total} challenges run; ranked against the others on those ${done} challenges only.`;
   return `Ranked at ${pct(r.score, 1)}. Partial pass rate ${r.running === null ? "—" : pct(r.running, 1)} over the ${done} of ${total} challenges run; missing challenges count as fails.`;
 };
 
@@ -113,7 +115,7 @@ function ListRow({
             </span>
           ) : (
             <>
-              <span className={`${styles.pct} ${styles.partial}`}>{r.running === null ? "—" : pct(r.running)}</span>
+              <span className={r.normalized ? styles.pct : `${styles.pct} ${styles.partial}`}>{r.running === null ? "—" : pct(r.running)}</span>
               <span className={styles.done}>
                 {r.challenges[0]}/{r.challenges[1]}
               </span>
@@ -181,7 +183,7 @@ export function ModelList(props: Props) {
             )}
             <ListRow
               r={lead}
-              rank={props.ranked ? String(i + 1) : ""}
+              rank={props.ranked ? `${i + 1}${lead.normalized ? "†" : ""}` : ""}
               title={g.name}
               sub={false}
               props={props}

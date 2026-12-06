@@ -113,17 +113,17 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
       page(
         `# Leaderboard: ${ds.dataset.title}`,
         `> ${cite} ${ranked.length} configs over ${ds.challengeSet.length} challenges (${ds.challengeSet.reduce((n, c) => n + c.items, 0)} items).`,
-        `Ranked by pass rate: the weighted mean of the per-challenge pass rates over every challenge of the set (each challenge file's weight; on the alpha set, items passed over every item), a missing or failed item counting as a fail. ± is the 95% interval half-width in points (clustered by item family); a config whose paired interval against its tier's head excludes 0 starts a new tier, so configs within a tier are not resolved from each other. Core and stretch are the pass rates over each item scope. Each config is one model on one stack (runtime, quant, chat template, sampler settings) on one machine. Method: [methodology](${links.methodology}). Interactive view: ${siteUrl}`,
+        `Ranked by pass rate: the weighted mean of the per-challenge pass rates over every challenge of the set (each challenge file's weight; on the alpha set, items passed over every item), a missing or failed item counting as a fail. ± is the 95% interval half-width in points (clustered by item family); a config whose paired interval against its tier's head excludes 0 starts a new tier, so configs within a tier are not resolved from each other. † marks a config that ran more than half but not all challenges: its pass rate is over only the challenges it ran, and it is placed directly below the lowest config that beat it on those challenges. Core and stretch are the pass rates over each item scope. Each config is one model on one stack (runtime, quant, chat template, sampler settings) on one machine. Method: [methodology](${links.methodology}). Interactive view: ${siteUrl}`,
         table(
           ["Rank", "Tier", "Config", "Model", "Runtime", "Quant", "Pass rate ± 95% CI", "Core", "Stretch", "Challenges run"],
           ranked.map(({ s, rank, tier, key }) => [
-            String(rank),
+            `${rank}${s.normalized ? "†" : ""}`,
             tier === null ? "—" : String(tier),
             `[${s.row.configId}](${links.config(key)})${s.row.variantLabel === "" ? "" : ` (${s.row.variantLabel})`}`,
             s.row.modelName,
             s.row.runtime,
             s.row.quant ?? "—",
-            rateCI(s),
+            s.normalized ? `${pct(s.running ?? 0)} on those run` : rateCI(s),
             scopeRate(s.row, "core"),
             scopeRate(s.row, "stretch"),
             `${s.challenges[0]}/${s.challenges[1]}${s.complete ? "" : " (partial)"}`,

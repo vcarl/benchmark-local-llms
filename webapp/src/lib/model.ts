@@ -28,6 +28,13 @@ export interface ScopedRow {
   /** [scored, total] challenges with items in scope. */
   challenges: [number, number];
   complete: boolean;
+  /**
+   * Incomplete with more than half its challenges scored: ranked against the
+   * others on its own scored challenges only (see sortRows), marked † in the list.
+   */
+  normalized: boolean;
+  /** Per in-scope challenge: [Σ a·n, Σ a·y, scored]; sortRows rescores other rows over a normalized row's challenges. */
+  parts: Map<string, [number, number, boolean]>;
   se: number | null;
   /** 95% CI half-width of `score`: t with (families − 1) df times `se`. */
   ci: number | null;
@@ -107,6 +114,7 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
   const costs: CellCost[] = [];
   let costItems = 0;
   let executedTo: string | null = null;
+  const parts = new Map<string, [number, number, boolean]>();
   for (const id of ids) {
     const c = row.cells[id];
     if (c === undefined) continue;
@@ -118,6 +126,7 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
     const a = c.weight === undefined ? 1 : c.weight / n;
     wItems += a * n;
     wPassed += a * y;
+    parts.set(id, [a * n, a * y, c.status === "scored"]);
     const fams = scope.items === "all" ? c.families : (c.scopeFamilies[scope.items] ?? {});
     if (a > 0)
       for (const [f, [fn, fy]] of Object.entries(fams)) {
@@ -154,6 +163,8 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
     running: wScoredItems === 0 ? null : wScoredPassed / wScoredItems,
     challenges: [scored, total],
     complete: scored === total,
+    normalized: scored < total && scored * 2 > total,
+    parts,
     se,
     ci: se === null ? null : ci95(se, clusters.size),
     clusters,
@@ -190,7 +201,51 @@ const sortValue = (r: ScopedRow, key: SortKey): number | null => {
   }
 };
 
-export const sortRows = (rows: ScopedRow[], key: SortKey): ScopedRow[] =>
+// `r`'s weighted pass rate over the challenges `on` scored (a challenge `r` missed counts 0); null when they share none.
+const scoreOn = (r: ScopedRow, on: ScopedRow): number | null => {
+  let w = 0;
+  let wy = 0;
+  for (const [id, [wn, , scored]] of on.parts) {
+    if (!scored || wn === 0) continue;
+    const p = r.parts.get(id);
+    if (p === undefined) continue;
+    w += p[0];
+    wy += p[2] ? p[1] : 0;
+  }
+  return w === 0 ? null : wy / w;
+};
+
+/**
+ * Score order. Rows not `normalized` rank by `score` (missing challenges count
+ * 0). Each normalized row goes directly below the lowest of those rows that
+ * beats its partial pass rate on its own scored challenges; normalized rows
+ * landing in the same gap order by partial pass rate.
+ */
+const rankByScore = (rows: ScopedRow[]): ScopedRow[] => {
+  const base = sortBy(rows.filter((r) => !r.normalized), "score");
+  const slot = new Map<ScopedRow, number>();
+  for (const p of rows.filter((r) => r.normalized)) {
+    let at = 0;
+    base.forEach((q, i) => {
+      if ((scoreOn(q, p) ?? -1) > (p.running ?? 0)) at = i + 1;
+    });
+    slot.set(p, at);
+  }
+  const inserted = [...slot.keys()].sort(
+    (a, b) => (slot.get(a) as number) - (slot.get(b) as number) || (b.running ?? 0) - (a.running ?? 0) || a.row.rowId.localeCompare(b.row.rowId),
+  );
+  const out: ScopedRow[] = [];
+  let j = 0;
+  for (let i = 0; i <= base.length; i++) {
+    while (j < inserted.length && slot.get(inserted[j] as ScopedRow) === i) out.push(inserted[j++] as ScopedRow);
+    if (i < base.length) out.push(base[i] as ScopedRow);
+  }
+  return out;
+};
+
+export const sortRows = (rows: ScopedRow[], key: SortKey): ScopedRow[] => (key === "score" ? rankByScore(rows) : sortBy(rows, key));
+
+const sortBy = (rows: ScopedRow[], key: SortKey): ScopedRow[] =>
   [...rows].sort((a, b) => {
     const va = sortValue(a, key);
     const vb = sortValue(b, key);
