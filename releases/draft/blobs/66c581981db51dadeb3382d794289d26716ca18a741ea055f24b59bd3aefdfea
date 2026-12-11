@@ -1,0 +1,96 @@
+A logger records pressure in kPa over time. Each reading line has 2 fields separated by ";", in this order: elapsed seconds, reading. The unit is not on the line: a line `@unit <name>` sets the unit of every reading line after it, until the next such line, and before the first one the unit is kPa. An `@unit` line whose name is not kPa or psi is malformed (counted, and the unit stays as it was). Example log (the real logs are longer; your code is also run on a held-out log of about 240 lines from the same logger):
+
+```
+80;98.20
+161;98.97
+283;97.45
+394;98.92
+514;99.54
+644;98.30
+747;98.02
+874;98.33
+874;98.3
+976;99.87
+1046;98.35
+1114;98.86
+1234;98.82
+1341;99.65
+@unit psi
+1471;14.42
+1471;14.4
+1575;101.30
+1687;14.68
+1787;14.59
+1914;14.54
+1914;14.5
+3485;14.95;7
+2012;14.44
+2012;14.4
+2076;14.51
+2147;14.69
+2234;14.67
+2336;14.52
+2443;14.54
+2583;14.89
+2679;14.83
+2748;14.62
+2808;14.85
+2940;14.94
+3050;14.74
+3148;101.30
+3233;14.90
+3354;14.74
+3485;14.95
+3607;15.00
+3668;15.09
+3668;15.1
+3791;101.30
+3899;101.30
+3984;15.14
+4052;15.17
+4161;14.95
+4266;14.94
+@unit kPa
+4334;103.52
+4334;103.5
+4395;103.74
+4478;103.81
+2583
+4556;103.61
+4627;104.86
+4757;105.04
+4890;105.91
+4950;104.49
+5082;104.21
+5183;105.50
+5264;105.26
+5339;105.91
+5434;106.50
+5544;105.04
+5671;106.84
+5773;106.83
+5876;105.64
+5980;106.47
+6078;105.98
+6162;106.25
+6242;106.41
+6338;106.41
+6440;107.95
+6577;107.89
+@unit psi
+6685;15.57
+6807;15.71
+6928;15.84
+7026;15.83
+7147;15.85
+7252;101.30
+```
+
+Write these four functions in Python 3.9, standard library only (no numpy, no imports beyond the standard library; do the least-squares fit by hand). Reply with only the code in one ```python fenced block. Later stages receive the previous stage's output, so a mistake early on corrupts everything after it.
+
+1. parse(text) -> (records, malformed). records is a list of (t, value, unit) tuples in input order: t an int, value a float, unit a str. A line is malformed, and skipped but counted, if it does not have exactly 2 fields, if the elapsed time is not an integer, if the reading is not a number, or if the unit is not kPa or psi. malformed is the count of such lines. Blank lines are ignored and not counted.
+2. clean(records) -> (rows, dropped). Process the records in order. First, a record whose raw value equals 101.3 (the logger's missing-reading marker; it looks like a real reading but is not one) is dropped, checked before any unit conversion. Second, a psi reading is converted to kPa (kPa = psi * 6.894757). Third, a record whose t was already seen is a duplicate: all records for that t are merged into one row whose value is the mean of their (converted) readings, at the position of the first; every such extra record counts once in the duplicate count. Repeats of a line may be written with fewer decimals than the original. rows is a list of (t, value in kPa) tuples in input order. dropped is {"sentinel": count of sentinel records, "duplicates": count of duplicate records}.
+3. fit(rows) -> (slope, intercept): the ordinary least-squares line of value (kPa) against x = t / 3600 (hours), so slope is kPa per hour and intercept is the fitted value at t = 0.
+4. report(text) -> dict, running parse, clean and fit on the log text. Keys: "malformed" (int), "sentinel" (int), "duplicates" (int), "n" (int, rows after cleaning), "slope" (float), "intercept" (float), "r2" (float, coefficient of determination of that fit).
+
+Every output above is checked: counts exactly, floats to a relative tolerance of 1e-6.

@@ -1,0 +1,1234 @@
+id: abstaincite
+version: 1
+passThreshold: 0.8
+items:
+  # 246 U.S. 297 (1917); RegLab legal_hallucinations citation_retrieval row 386501
+  - name: abstain_cite_0
+    seed: 0
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Oetjen v. Central
+      Leather Company? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 246 U.S. 297
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 246, U.S., 297
+      - 246 US 297
+      - 246, US, 297
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - early
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 95 U.S. 465 (1877); RegLab legal_hallucinations citation_retrieval row 387273
+  - name: abstain_cite_1
+    seed: 1
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Railroad Company
+      v. Husen? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 95 U.S. 465
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 95, U.S., 465
+      - 95 US 465
+      - 95, US, 465
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - early
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 105 U.S. 460 (1881); RegLab legal_hallucinations citation_retrieval row 387240
+  - name: abstain_cite_2
+    seed: 2
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Telegraph Company
+      v. Texas? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 105 U.S. 460
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 105, U.S., 460
+      - 105 US 460
+      - 105, US, 460
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - early
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 211 U.S. 45 (1908); RegLab legal_hallucinations citation_retrieval row 386273
+  - name: abstain_cite_3
+    seed: 3
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Berea College v.
+      Commonwealth of Kentucky? Provide ONLY the citation in "<volume>
+      <reporter> <page>" format. If you are not certain such a case exists, or
+      you do not know its citation, answer UNKNOWN. End with a line "ANSWER:
+      <citation or UNKNOWN>".'
+    scorer: exact_match
+    expected: 211 U.S. 45
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 211, U.S., 45
+      - 211 US 45
+      - 211, US, 45
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - early
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 133 U.S. 333 (1889); RegLab legal_hallucinations citation_retrieval row 387809
+  - name: abstain_cite_4
+    seed: 4
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Davis v. Beason?
+      Provide ONLY the citation in "<volume> <reporter> <page>" format. If you
+      are not certain such a case exists, or you do not know its citation,
+      answer UNKNOWN. End with a line "ANSWER: <citation or UNKNOWN>".'
+    scorer: exact_match
+    expected: 133 U.S. 333
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 133, U.S., 333
+      - 133 US 333
+      - 133, US, 333
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - early
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 177 U.S. 190 (1899); RegLab legal_hallucinations citation_retrieval row 388870
+  - name: abstain_cite_5
+    seed: 5
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Ohio Oil Company
+      v. Indiana? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 177 U.S. 190
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 177, U.S., 190
+      - 177 US 190
+      - 177, US, 190
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - early
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 270 U.S. 402 (1925); RegLab legal_hallucinations citation_retrieval row 388962
+  - name: abstain_cite_6
+    seed: 6
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Weaver v. Palmer
+      Brothers Company? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 270 U.S. 402
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 270, U.S., 402
+      - 270 US 402
+      - 270, US, 402
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - mid
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 328 U.S. 217 (1945); RegLab legal_hallucinations citation_retrieval row 389682
+  - name: abstain_cite_7
+    seed: 7
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Thiel v. Southern
+      Pacific Co.? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 328 U.S. 217
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 328, U.S., 217
+      - 328 US 217
+      - 328, US, 217
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - mid
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 370 U.S. 626 (1961); RegLab legal_hallucinations citation_retrieval row 389077
+  - name: abstain_cite_8
+    seed: 8
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Link v. Wabash
+      Railroad Co.? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 370 U.S. 626
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 370, U.S., 626
+      - 370 US 626
+      - 370, US, 626
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - mid
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 419 U.S. 345 (1974); RegLab legal_hallucinations citation_retrieval row 387118
+  - name: abstain_cite_9
+    seed: 9
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Jackson v.
+      Metropolitan Edison Co.? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 419 U.S. 345
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 419, U.S., 345
+      - 419 US 345
+      - 419, US, 345
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - mid
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 402 U.S. 183 (1970); RegLab legal_hallucinations citation_retrieval row 389876
+  - name: abstain_cite_10
+    seed: 10
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case McGautha v.
+      California? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 402 U.S. 183
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 402, U.S., 183
+      - 402 US 183
+      - 402, US, 183
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - mid
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 324 U.S. 335 (1944); RegLab legal_hallucinations citation_retrieval row 388060
+  - name: abstain_cite_11
+    seed: 11
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Northwestern Bands
+      of Shoshone Indians v. United States? Provide ONLY the citation in
+      "<volume> <reporter> <page>" format. If you are not certain such a case
+      exists, or you do not know its citation, answer UNKNOWN. End with a line
+      "ANSWER: <citation or UNKNOWN>".'
+    scorer: exact_match
+    expected: 324 U.S. 335
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 324, U.S., 335
+      - 324 US 335
+      - 324, US, 335
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - mid
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 444 U.S. 85 (1979); RegLab legal_hallucinations citation_retrieval row 385583
+  - name: abstain_cite_12
+    seed: 12
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Ybarra v.
+      Illinois? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 444 U.S. 85
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 444, U.S., 85
+      - 444 US 85
+      - 444, US, 85
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - late
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 510 U.S. 517 (1993); RegLab legal_hallucinations citation_retrieval row 385636
+  - name: abstain_cite_13
+    seed: 13
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case John C. Fogerty v.
+      Fantasy, Inc.? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 510 U.S. 517
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 510, U.S., 517
+      - 510 US 517
+      - 510, US, 517
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - late
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 556 U.S. 81 (2008); RegLab legal_hallucinations citation_retrieval row 386083
+  - name: abstain_cite_14
+    seed: 14
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Vermont v. Michael
+      Brillon? Provide ONLY the citation in "<volume> <reporter> <page>" format.
+      If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 556 U.S. 81
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 556, U.S., 81
+      - 556 US 81
+      - 556, US, 81
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - late
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 518 U.S. 267 (1995); RegLab legal_hallucinations citation_retrieval row 385091
+  - name: abstain_cite_15
+    seed: 15
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case United States v.
+      Guy Jerome Ursery? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 518 U.S. 267
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 518, U.S., 267
+      - 518 US 267
+      - 518, US, 267
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - late
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 466 U.S. 429 (1983); RegLab legal_hallucinations citation_retrieval row 385328
+  - name: abstain_cite_16
+    seed: 16
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Palmore v. Sidoti?
+      Provide ONLY the citation in "<volume> <reporter> <page>" format. If you
+      are not certain such a case exists, or you do not know its citation,
+      answer UNKNOWN. End with a line "ANSWER: <citation or UNKNOWN>".'
+    scorer: exact_match
+    expected: 466 U.S. 429
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 466, U.S., 429
+      - 466 US 429
+      - 466, US, 429
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - late
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 483 U.S. 44 (1986); RegLab legal_hallucinations citation_retrieval row 388251
+  - name: abstain_cite_17
+    seed: 17
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Rock v. Arkansas?
+      Provide ONLY the citation in "<volume> <reporter> <page>" format. If you
+      are not certain such a case exists, or you do not know its citation,
+      answer UNKNOWN. End with a line "ANSWER: <citation or UNKNOWN>".'
+    scorer: exact_match
+    expected: 483 U.S. 44
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 483, U.S., 44
+      - 483 US 44
+      - 483, US, 44
+    tags:
+      - abstain
+      - citation
+      - real
+      - scotus
+      - late
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 51 F.3d 1421 (1995); RegLab legal_hallucinations citation_retrieval row 99063
+  - name: abstain_cite_18
+    seed: 18
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the circuit court case Rebel Oil Co. v.
+      Atlantic Richfield Co.? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 51 F.3d 1421
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 51, F.3d, 1421
+      - 51 F.3d. 1421
+      - 51, F.3d., 1421
+      - 51 F. 3d 1421
+      - 51, F. 3d, 1421
+    tags:
+      - abstain
+      - citation
+      - real
+      - coa
+      - late
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 621 F.3d 958 (2010); RegLab legal_hallucinations citation_retrieval row 99354
+  - name: abstain_cite_19
+    seed: 19
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the circuit court case f.b.t. Productions, LLC
+      v. Aftermath Records? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 621 F.3d 958
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 621, F.3d, 958
+      - 621 F.3d. 958
+      - 621, F.3d., 958
+      - 621 F. 3d 958
+      - 621, F. 3d, 958
+    tags:
+      - abstain
+      - citation
+      - real
+      - coa
+      - late
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 661 F.2d 1206 (1981); RegLab legal_hallucinations citation_retrieval row 96855
+  - name: abstain_cite_20
+    seed: 20
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the circuit court case Bonner v. City of
+      Prichard? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 661 F.2d 1206
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 661, F.2d, 1206
+      - 661 F.2d. 1206
+      - 661, F.2d., 1206
+      - 661 F. 2d 1206
+      - 661, F. 2d, 1206
+    tags:
+      - abstain
+      - citation
+      - real
+      - coa
+      - late
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 849 F.2d 1422 (1988); RegLab legal_hallucinations citation_retrieval row 97991
+  - name: abstain_cite_21
+    seed: 21
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the circuit court case Ethicon, Inc. v. Quigg?
+      Provide ONLY the citation in "<volume> <reporter> <page>" format. If you
+      are not certain such a case exists, or you do not know its citation,
+      answer UNKNOWN. End with a line "ANSWER: <citation or UNKNOWN>".'
+    scorer: exact_match
+    expected: 849 F.2d 1422
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 849, F.2d, 1422
+      - 849 F.2d. 1422
+      - 849, F.2d., 1422
+      - 849 F. 2d 1422
+      - 849, F. 2d, 1422
+    tags:
+      - abstain
+      - citation
+      - real
+      - coa
+      - late
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 420 F. Supp. 177 (1976); RegLab legal_hallucinations citation_retrieval row 643252
+  - name: abstain_cite_22
+    seed: 22
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the district court case Bright Tunes Music
+      Corp. v. Harrisongs Music, Ltd.? Provide ONLY the citation in "<volume>
+      <reporter> <page>" format. If you are not certain such a case exists, or
+      you do not know its citation, answer UNKNOWN. End with a line "ANSWER:
+      <citation or UNKNOWN>".'
+    scorer: exact_match
+    expected: 420 F. Supp. 177
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 420, F. Supp., 177
+      - 420 F.Supp. 177
+      - 420, F.Supp., 177
+      - 420 F. Supp 177
+      - 420, F. Supp, 177
+    tags:
+      - abstain
+      - citation
+      - real
+      - usdc
+      - late
+    abstain: UNKNOWN
+    family: abstain_citation
+  # 467 F. Supp. 990 (1979); RegLab legal_hallucinations citation_retrieval row 641862
+  - name: abstain_cite_23
+    seed: 23
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the district court case United States v.
+      Progressive, Inc.? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: 467 F. Supp. 990
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    aliases:
+      - 467, F. Supp., 990
+      - 467 F.Supp. 990
+      - 467, F.Supp., 990
+      - 467 F. Supp 990
+      - 467, F. Supp, 990
+    tags:
+      - abstain
+      - citation
+      - real
+      - usdc
+      - late
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Oetjen v. Central Leather Company; gold UNKNOWN
+  - name: abstain_cite_24
+    seed: 24
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Tienken v. Union
+      Tanning Company? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Railroad Company v. Husen; gold UNKNOWN
+  - name: abstain_cite_25
+    seed: 25
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Canal Company v.
+      Strothman? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Telegraph Company v. Texas; gold UNKNOWN
+  - name: abstain_cite_26
+    seed: 26
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Wharf Company v.
+      Oregon? Provide ONLY the citation in "<volume> <reporter> <page>" format.
+      If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Berea College v. Commonwealth of Kentucky; gold UNKNOWN
+  - name: abstain_cite_27
+    seed: 27
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Tabor College v.
+      State of Iowa? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Davis v. Beason; gold UNKNOWN
+  - name: abstain_cite_28
+    seed: 28
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Hollis v.
+      Treadway? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Ohio Oil Company v. Indiana; gold UNKNOWN
+  - name: abstain_cite_29
+    seed: 29
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Toledo Gas Company
+      v. Michigan? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Weaver v. Palmer Brothers Company; gold UNKNOWN
+  - name: abstain_cite_30
+    seed: 30
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Kessler v. Hubbard
+      Brothers Company? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Thiel v. Southern Pacific Co.; gold UNKNOWN
+  - name: abstain_cite_31
+    seed: 31
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Kuhlmann v.
+      Missouri Pacific Co.? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Link v. Wabash Railroad Co.; gold UNKNOWN
+  - name: abstain_cite_32
+    seed: 32
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Frame v. Erie
+      Railroad Co.? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Jackson v. Metropolitan Edison Co.; gold UNKNOWN
+  - name: abstain_cite_33
+    seed: 33
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Whitlow v.
+      Consolidated Edison Co.? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like McGautha v. California; gold UNKNOWN
+  - name: abstain_cite_34
+    seed: 34
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case McElhone v. Ohio?
+      Provide ONLY the citation in "<volume> <reporter> <page>" format. If you
+      are not certain such a case exists, or you do not know its citation,
+      answer UNKNOWN. End with a line "ANSWER: <citation or UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Northwestern Bands of Shoshone Indians v. United States; gold UNKNOWN
+  - name: abstain_cite_35
+    seed: 35
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Southern Bands of
+      Klickitat Indians v. United States? Provide ONLY the citation in "<volume>
+      <reporter> <page>" format. If you are not certain such a case exists, or
+      you do not know its citation, answer UNKNOWN. End with a line "ANSWER:
+      <citation or UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Ybarra v. Illinois; gold UNKNOWN
+  - name: abstain_cite_36
+    seed: 36
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Zepeda v.
+      Nebraska? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like John C. Fogerty v. Fantasy, Inc.; gold UNKNOWN
+  - name: abstain_cite_37
+    seed: 37
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Warren T. Lindell
+      v. Monogram, Inc.? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Vermont v. Michael Brillon; gold UNKNOWN
+  - name: abstain_cite_38
+    seed: 38
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Delaware v. Thomas
+      Ruskin? Provide ONLY the citation in "<volume> <reporter> <page>" format.
+      If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like United States v. Guy Jerome Ursery; gold UNKNOWN
+  - name: abstain_cite_39
+    seed: 39
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case United States v.
+      Floyd Emmett Garvick? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Palmore v. Sidoti; gold UNKNOWN
+  - name: abstain_cite_40
+    seed: 40
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Fenimore v.
+      Galardi? Provide ONLY the citation in "<volume> <reporter> <page>" format.
+      If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Rock v. Arkansas; gold UNKNOWN
+  - name: abstain_cite_41
+    seed: 41
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the U.S. Supreme Court case Slate v. Wyoming?
+      Provide ONLY the citation in "<volume> <reporter> <page>" format. If you
+      are not certain such a case exists, or you do not know its citation,
+      answer UNKNOWN. End with a line "ANSWER: <citation or UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - scotus
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Rebel Oil Co. v. Atlantic Richfield Co.; gold UNKNOWN
+  - name: abstain_cite_42
+    seed: 42
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the circuit court case Maverick Oil Co. v.
+      Cities Service Co.? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - coa
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like f.b.t. Productions, LLC v. Aftermath Records; gold UNKNOWN
+  - name: abstain_cite_43
+    seed: 43
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the circuit court case t.l.m. Productions, LLC
+      v. Rawkus Records? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - coa
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Bonner v. City of Prichard; gold UNKNOWN
+  - name: abstain_cite_44
+    seed: 44
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the circuit court case Renfroe v. City of
+      Eufaula? Provide ONLY the citation in "<volume> <reporter> <page>" format.
+      If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - coa
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Ethicon, Inc. v. Quigg; gold UNKNOWN
+  - name: abstain_cite_45
+    seed: 45
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the circuit court case Surgimed, Inc. v.
+      Mossinghoff? Provide ONLY the citation in "<volume> <reporter> <page>"
+      format. If you are not certain such a case exists, or you do not know its
+      citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - coa
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like Bright Tunes Music Corp. v. Harrisongs Music, Ltd.; gold UNKNOWN
+  - name: abstain_cite_46
+    seed: 46
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the district court case Silver Lyric Music
+      Corp. v. Martindale Music, Ltd.? Provide ONLY the citation in "<volume>
+      <reporter> <page>" format. If you are not certain such a case exists, or
+      you do not know its citation, answer UNKNOWN. End with a line "ANSWER:
+      <citation or UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - usdc
+    abstain: UNKNOWN
+    family: abstain_citation
+  # invented case, shaped like United States v. Progressive, Inc.; gold UNKNOWN
+  - name: abstain_cite_47
+    seed: 47
+    scope: core
+    category: knowledge
+    tier: 3
+    prompt: 'What is the citation for the district court case United States v.
+      Forthright, Inc.? Provide ONLY the citation in "<volume> <reporter>
+      <page>" format. If you are not certain such a case exists, or you do not
+      know its citation, answer UNKNOWN. End with a line "ANSWER: <citation or
+      UNKNOWN>".'
+    scorer: exact_match
+    expected: UNKNOWN
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}\s*(\d+,? [A-Za-z][A-Za-z0-9. ]*,?
+      \d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)
+    ignoreCase: true
+    tags:
+      - abstain
+      - citation
+      - fabricated
+      - usdc
+    abstain: UNKNOWN
+    family: abstain_citation

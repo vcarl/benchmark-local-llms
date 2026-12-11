@@ -20,9 +20,11 @@ export interface PromptScore {
    * `no_answer` when the scorer's extraction found nothing to grade,
    * `scorer_error` when the scorer itself failed. Absent otherwise.
    */
-  readonly failure?: "no_answer" | "scorer_error";
+  readonly failure?: "no_answer" | "scorer_error" | "abstained";
   /** The `slip` of the declared near miss that set this score. */
   readonly nearMiss?: string;
+  /** Refusal-classifier label (`refusal` scorer only). */
+  readonly label?: string;
 }
 
 /** Credit for a correct answer that ignored the requested answer format. */

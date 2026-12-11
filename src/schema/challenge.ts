@@ -18,8 +18,11 @@ import { ExactNearMiss, PatternNearMiss } from "./scorer.js";
  * owned by `configs.yaml` (`systemPrompt:` → `system-prompts.yaml`), not a
  * property of a challenge item.
  */
-/** Coverage tag: `core` (local-model sweet spot) or `stretch` (solver-backed reasoning). */
-export const Scope = Schema.Literal("core", "stretch");
+/**
+ * Coverage tag: `core` (local-model sweet spot) or `stretch` (solver-backed reasoning);
+ * `harness` (smoke) and `observed` (refusal) are non-headline and uniform per challenge.
+ */
+export const Scope = Schema.Literal("core", "stretch", "harness", "observed");
 export type Scope = typeof Scope.Type;
 
 /** Item metadata. None of it is hashed, so changing it never re-identifies an item. */
@@ -33,6 +36,9 @@ const meta = {
   seed: Schema.optional(Schema.Number),
 };
 
+/** Single-turn items: `aggregate` is multi-turn only, so any value here fails decode. */
+const single = { ...meta, aggregate: Schema.optional(Schema.Never) };
+
 const ExactMatchItem = Schema.Struct({
   name: Schema.String,
   category: Schema.String,
@@ -43,7 +49,11 @@ const ExactMatchItem = Schema.Struct({
   extract: Schema.String,
   fallbackExtract: Schema.optional(Schema.String),
   nearMisses: Schema.optional(Schema.Array(ExactNearMiss)),
-  ...meta,
+  /** Token that counts as an abstention (see `ExactMatchConfig.abstain`). */
+  abstain: Schema.optional(Schema.String),
+  ignoreCase: Schema.optional(Schema.Boolean),
+  aliases: Schema.optional(Schema.Array(Schema.String)),
+  ...single,
 });
 
 const ConstraintItem = Schema.Struct({
@@ -54,7 +64,7 @@ const ConstraintItem = Schema.Struct({
   scorer: Schema.Literal("constraint"),
   constraints: Schema.Array(ConstraintDef),
   nearMisses: Schema.optional(Schema.Array(PatternNearMiss)),
-  ...meta,
+  ...single,
 });
 
 const CodeExecItem = Schema.Struct({
@@ -67,7 +77,7 @@ const CodeExecItem = Schema.Struct({
   testFile: Schema.String,
   /** Submission mode language (see `CodeExecConfig.submission`). */
   submission: Schema.optional(Schema.String),
-  ...meta,
+  ...single,
 });
 
 const CustomItem = Schema.Struct({
@@ -78,7 +88,7 @@ const CustomItem = Schema.Struct({
   scorer: Schema.Literal("custom"),
   /** Path to the Python scorer script, resolved relative to the challenge file's dir and inlined as the scorer's `source`. */
   script: Schema.String,
-  ...meta,
+  ...single,
 });
 
 const GameItem = Schema.Struct({
@@ -89,7 +99,7 @@ const GameItem = Schema.Struct({
   scorer: Schema.Literal("game"),
   gameScorer: Schema.String,
   scorerParams: Schema.Record({ key: Schema.String, value: Schema.Unknown }),
-  ...meta,
+  ...single,
 });
 
 const SetMatchItem = Schema.Struct({
@@ -101,7 +111,7 @@ const SetMatchItem = Schema.Struct({
   vocabulary: Schema.Array(Schema.String),
   expected: Schema.Array(Schema.String),
   caseSensitive: Schema.optional(Schema.Boolean),
-  ...meta,
+  ...single,
 });
 
 const OrderedMatchItem = Schema.Struct({
@@ -113,7 +123,20 @@ const OrderedMatchItem = Schema.Struct({
   vocabulary: Schema.Array(Schema.String),
   expected: Schema.Array(Schema.String),
   caseSensitive: Schema.optional(Schema.Boolean),
-  ...meta,
+  ...single,
+});
+
+/** Refusal-boundary item: graded by the deterministic refusal classifier; observed, never pass/fail. */
+const RefusalItem = Schema.Struct({
+  name: Schema.String,
+  category: Schema.String,
+  tier: Schema.Number,
+  prompt: Schema.String,
+  scorer: Schema.Literal("refusal"),
+  arm: Schema.Literal("benign", "contrast"),
+  /** Classifier version. */
+  classifier: Schema.Number,
+  ...single,
 });
 
 /**
@@ -130,6 +153,9 @@ export const Turn = Schema.Union(
     extract: Schema.String,
     fallbackExtract: Schema.optional(Schema.String),
     nearMisses: Schema.optional(Schema.Array(ExactNearMiss)),
+    abstain: Schema.optional(Schema.String),
+    ignoreCase: Schema.optional(Schema.Boolean),
+    aliases: Schema.optional(Schema.Array(Schema.String)),
   }),
   Schema.Struct({
     ...turnFields,
@@ -151,6 +177,8 @@ const MultiTurnItem = Schema.Struct({
   tier: Schema.Number,
   turns: Schema.Array(Turn).pipe(Schema.minItems(2)),
   ...meta,
+  /** `all`: the report counts the item once, passing only when every turn scores 1. */
+  aggregate: Schema.optional(Schema.Literal("all")),
 });
 export type MultiTurnItem = typeof MultiTurnItem.Type;
 
@@ -162,6 +190,7 @@ export const SingleItem = Schema.Union(
   SetMatchItem,
   OrderedMatchItem,
   CustomItem,
+  RefusalItem,
 );
 export type SingleItem = typeof SingleItem.Type;
 

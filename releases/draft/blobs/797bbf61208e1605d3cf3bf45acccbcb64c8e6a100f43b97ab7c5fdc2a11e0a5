@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"custom:reverse_newline","kwargs":{},"name":"ifbench custom:reverse_newline"}],"type":"constraint"},"rules":3}

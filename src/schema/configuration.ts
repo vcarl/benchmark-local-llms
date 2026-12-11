@@ -76,6 +76,23 @@ const ConfigurationFields = Schema.Struct({
       value: Schema.Union(Schema.String, Schema.Number, Schema.Boolean),
     }),
   ),
+  /**
+   * Reasoning on/off. llamacpp: `--reasoning on|off`; mlx/omlx: `enable_thinking`
+   * in `chat_template_kwargs`. Conflicts with `chatTemplateKwargs.enable_thinking`.
+   * Unset sends nothing; set joins the config digest.
+   */
+  thinking: Schema.optional(Schema.Boolean),
+  /**
+   * Reasoning effort. llamacpp: `--reasoning-effort`; mlx: `reasoning_effort` in
+   * `chat_template_kwargs`; omlx: a `reasoning_effort` request field. Conflicts with
+   * `chatTemplateKwargs.reasoning_effort`. Unset sends nothing; set joins the config digest.
+   */
+  reasoningEffort: Schema.optional(Schema.String),
+  /**
+   * Reasoning token budget. llamacpp: `--reasoning-budget`; omlx: a `thinking_budget`
+   * request field; rejected on mlx. Unset sends nothing; set joins the config digest.
+   */
+  reasoningBudget: Schema.optional(Schema.Int.pipe(Schema.nonNegative())),
 });
 
 /**

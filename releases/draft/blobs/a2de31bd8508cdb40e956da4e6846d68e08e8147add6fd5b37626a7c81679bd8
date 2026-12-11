@@ -1,0 +1,16 @@
+Below is a worked solution for a unit conversion and costing.
+
+Givens: A pump delivers 8 litres per minute for 8 hours. The water is bottled in 250 mL bottles. Each bottle costs $1.14 to fill, and a flat handling fee of $3.00 is added once. Bottles are packed 15 to a case (a partial case counts as a full case), each case carries a $9.00 crate deposit, and the cost per bottle is the grand total divided by the bottle count, rounded to the cent.
+
+Step 1: 8 h x 60 = 480 min
+Step 2: 480 min x 8 L/min = 3840 L
+Step 3: 3840 L x 1000 = 3840000 mL
+Step 4: 3840000 mL / 250 mL = 15360 bottles
+Step 5: 15360 bottles x $1.14 = $17510.40
+Step 6: $17510.40 + $3.00 fee = $17513.40
+Step 7: 15360 bottles / 15 per case, rounded up = 1024 cases
+Step 8: 1024 cases x $9.00 = $9216.00
+Step 9: $17513.40 + $9216.00 deposits = $26729.40
+Step 10: $26729.40 / 15360 bottles = $1.74
+
+At most one step contains a mistake. Every step after a mistake is computed correctly from the (wrong) value printed before it, so only the first wrong step is inconsistent with its own inputs. Check each step against the givens and the earlier printed values. Which step is the first wrong one? If every step is correct, answer -1. Work it out, then write ANSWER: followed by only the step number (or -1).

@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"custom:csv_special_character","kwargs":{},"name":"ifbench custom:csv_special_character"}],"type":"constraint"},"rules":3}

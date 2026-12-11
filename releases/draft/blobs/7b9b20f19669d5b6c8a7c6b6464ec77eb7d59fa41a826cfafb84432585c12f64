@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"count:numbers","kwargs":{"N":15},"name":"ifbench count:numbers"},{"check":"ifbench","id":"count:conjunctions","kwargs":{"small_n":5},"name":"ifbench count:conjunctions"}],"type":"constraint"},"rules":3}

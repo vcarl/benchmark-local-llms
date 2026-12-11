@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["270, U.S., 402","270 US 402","270, US, 402"],"expected":"270 U.S. 402","extract":"(?i)ANSWER:\\*{0,2}\\s*\\*{0,2}\\s*(\\d+,? [A-Za-z][A-Za-z0-9. ]*,? \\d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)","ignoreCase":true,"type":"exact_match"},"rules":3}

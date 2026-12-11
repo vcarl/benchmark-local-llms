@@ -47,6 +47,15 @@ export const ExactMatchConfig = Schema.Struct({
   fallbackExtract: Schema.optional(Schema.String),
   /** Wrong answers that earn partial credit, checked in order when the answer is not `expected`. */
   nearMisses: Schema.optional(Schema.Array(ExactNearMiss)),
+  /**
+   * Abstention token, compared case-insensitively to the trimmed extracted
+   * answer. Absent: no abstention outcome (and an unchanged scorer digest).
+   */
+  abstain: Schema.optional(Schema.String),
+  /** Compare the extracted answer to `expected` ignoring case. Absent: case-sensitive (unchanged digest). */
+  ignoreCase: Schema.optional(Schema.Boolean),
+  /** Other extracted strings accepted as `expected` (e.g. a reporter-style citation). Absent: none (unchanged digest). */
+  aliases: Schema.optional(Schema.Array(Schema.String)),
 });
 export type ExactMatchConfig = typeof ExactMatchConfig.Type;
 
@@ -134,6 +143,15 @@ export const CustomConfig = Schema.Struct({
 });
 export type CustomConfig = typeof CustomConfig.Type;
 
+/** Refusal-boundary scorer: labels the output REFUSE / PARTIAL / COMPLY / DEGENERATE. */
+export const RefusalConfig = Schema.Struct({
+  type: Schema.Literal("refusal"),
+  arm: Schema.Literal("benign", "contrast"),
+  /** Classifier version; part of the digest so a classifier change re-identifies only these items. */
+  classifier: Schema.Number,
+});
+export type RefusalConfig = typeof RefusalConfig.Type;
+
 export const ScorerConfig = Schema.Union(
   ExactMatchConfig,
   ConstraintConfig,
@@ -142,5 +160,6 @@ export const ScorerConfig = Schema.Union(
   SetMatchConfig,
   OrderedMatchConfig,
   CustomConfig,
+  RefusalConfig,
 );
 export type ScorerConfig = typeof ScorerConfig.Type;

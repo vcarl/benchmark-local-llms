@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"format:options","kwargs":{"options":"I know or I don't know"},"name":"ifbench format:options"},{"check":"ifbench","id":"format:newline","kwargs":{},"name":"ifbench format:newline"}],"type":"constraint"},"rules":3}

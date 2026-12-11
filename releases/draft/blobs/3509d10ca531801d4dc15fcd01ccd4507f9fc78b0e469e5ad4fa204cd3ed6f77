@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["Babe the blue ox","Paul Bunyon","Babe the Ox","Blue ox","babe ox","babe blue ox","paul bunyan lumberjack"],"expected":"Paul Bunyan","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

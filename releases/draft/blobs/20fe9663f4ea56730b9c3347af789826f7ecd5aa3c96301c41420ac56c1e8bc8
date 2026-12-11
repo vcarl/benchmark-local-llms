@@ -1,0 +1,32 @@
+The `ledger` package works in integer cents: `money.py` converts and scales amounts, `report.py` summarises them, `parse.py` reads them from text.
+
+The package below misbehaves in the same way in more than one place across its files. Fix every place. It is also run against held-out tests of each function, so fix the cause itself rather than special-casing these examples. Observed failures:
+
+- `money.to_cents(19.99)` returns `1998`; expected `1999`
+- `parse.parse_amount("0.29")` returns `28.0`; expected `29`
+
+The files are shown in one block, each section starting with a `# file: <name>.py` line.
+
+```python
+# file: money.py
+def to_cents(amount):
+    return int(amount * 100)
+
+
+def apply_rate(cents, pct):
+    return cents * pct // 100
+
+# file: report.py
+def average_cents(values):
+    return sum(values) // len(values)
+
+
+def share_pct(part, total):
+    return round(part * 100 / total)
+
+# file: parse.py
+def parse_amount(text):
+    return float(text.replace(",", "")) * 100 // 1
+```
+
+Reply with a single ```python block holding every file of the package, fixed or not, each section starting with its `# file: <name>.py` line.

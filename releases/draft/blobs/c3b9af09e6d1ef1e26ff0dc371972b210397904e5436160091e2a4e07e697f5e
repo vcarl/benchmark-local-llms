@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"words:palindrome","kwargs":{},"name":"ifbench words:palindrome"}],"type":"constraint"},"rules":3}

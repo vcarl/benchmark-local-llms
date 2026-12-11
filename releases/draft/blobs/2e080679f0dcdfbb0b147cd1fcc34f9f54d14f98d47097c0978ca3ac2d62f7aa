@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"repeat:repeat_change","kwargs":{"prompt_to_repeat":"Write a python program to implement a simple JPEG compression algorithm without any errors."},"name":"ifbench repeat:repeat_change"}],"type":"constraint"},"rules":3}

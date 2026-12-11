@@ -105,6 +105,7 @@ All subcommands take `--help`. Paths default to convention.
 
 ./bench audit [--archive-dir DIR] [--challenge ID] [--flag suspect-key|saturated|edge|zero-failure]
               [--min-n N] [--edge-top K] [--json] [--verbose]
+./bench audit --dataset NAME [--flag no-headroom|unscreened] [--json] [--items-out FILE] [--snapshots-dir DIR]
 
 ./bench export-eee <attempt> [--dataset NAME] [--datasets-dir DIR] [--legacy-root DIR] [--out DIR] [--collection NAME]
                    [--relationship third_party|first_party|collaborative|other] [--verbose]
@@ -124,7 +125,7 @@ All subcommands take `--help`. Paths default to convention.
   ```
 
   **Provenance before reuse.** Every evaluation result keeps its provenance: a result in an older format is reused only when its provenance is proven while converting it, otherwise the evaluation is rerun, and each dataset holds exactly one format. See [GUARANTEES.md § Provenance before reuse](docs/GUARANTEES.md#provenance-before-reuse).
-- **`audit`** reads a legacy archive's completed attempts, takes each config's latest result per challenge, and prints one row per item; see [Item audit](docs/SCORING.md#item-audit).
+- **`audit`** reads a legacy archive's completed attempts, takes each config's latest result per challenge, and prints one row per item; see [Item audit](docs/SCORING.md#item-audit). With `--dataset` it screens a v4 dataset's snapshot for items the top 5 configs solve on every sample (`no-headroom`) or have too few samples to judge (`unscreened`); `--items-out` writes the flagged items for `./bench run --items`.
 - **`report`** builds one snapshot per manifest in `--datasets-dir` (default `datasets`) into `--output` (default `webapp/public/snapshots`): `<digest>.json` named by the SHA-256 of its bytes and never rewritten, `details/<id>.json`, and `index.json`. A v4 dataset reads its bundles from `--store` and their score records at its eval version (a missing record fails the build: run `./bench score --dataset` first); a legacy dataset reads its pinned attempt files under `--legacy-root` and fails on any file that no longer matches its pin. A frozen release's snapshot carries the evaluation-timing labels of its rows (alpha and draft snapshots carry none) ([EVAL-TIMING.md](docs/EVAL-TIMING.md)). It prints one line per snapshot and the detail counts; see [ARCHITECTURE.md § Report pipeline](docs/ARCHITECTURE.md#report-pipeline).
 - **`export-eee`** writes one completed legacy attempt as Every Eval Ever (schema 0.3.0) JSON plus an instance-level samples JSONL, locally; see [EEE-EXPORT.md](docs/EEE-EXPORT.md).
 - **`list-models`** reads `configs.yaml` and prints one line per configuration (`id`, `artifact`, `runtime`, `quant`, `active`). **`list-prompts`** aggregates every challenge file's inline items and prints each item's name, category, and tier (tab-separated), followed by a `# Scenarios` section. Both are read-only sanity checks.

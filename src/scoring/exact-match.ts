@@ -17,8 +17,13 @@ import { asFormatFlaw, type PromptScore } from "./score-result.js";
  *    answer (verbatim comment from runner.py:175).
  * 3. Strip commas from the extracted string (for numeric answers like
  *    `2,395,912`).
- * 4. Compare to `config.expected` — exact, case-sensitive string equality.
- * 5. When `extract` finds nothing and `fallbackExtract` is set, grade the
+ * 4. Compare to `config.expected` — exact string equality, case-sensitive unless
+ *    `ignoreCase` is set or `expected` is the `abstain` token (always case-insensitive).
+ *    `aliases` are further accepted spellings of `expected`.
+ * 5. With `abstain` set, an extracted answer equal to that token (trimmed,
+ *    case-insensitive) while `expected` differs scores 0 with `failure:
+ *    "abstained"`. When `expected` is the token, matching it scores 1 above.
+ * 6. When `extract` finds nothing and `fallbackExtract` is set, grade the
  *    fallback's match instead: a correct answer found that way is a format
  *    flaw (`asFormatFlaw`); anything else keeps the `no_answer` zero.
  *
@@ -35,6 +40,8 @@ export const scoreExactMatch = (
     if (primary.failure !== "no_answer" || config.fallbackExtract === undefined) return primary;
     // ponytail: a near miss found only by the fallback earns nothing; scale its credit if that matters.
     const fallback = grade(output, config, config.fallbackExtract);
+    // A fallback reading of the abstain token is never a format flaw: no credit, still no_answer.
+    if (config.expected === config.abstain) return primary;
     return fallback.score === 1 ? asFormatFlaw(fallback, "no answer marker") : primary;
   });
 
@@ -53,8 +60,25 @@ const grade = (output: string, config: ExactMatchConfig, extract: string): Promp
   }
   const raw = last[1] ?? last[0];
   const extracted = raw.replace(/,/g, "");
-  if (extracted === config.expected) {
+  const ci =
+    config.ignoreCase === true ||
+    (config.abstain !== undefined && config.expected === config.abstain);
+  const eq = (a: string, b: string) =>
+    ci ? a.trim().toLowerCase() === b.trim().toLowerCase() : a === b;
+  const same = [config.expected, ...(config.aliases ?? [])].some((e) => eq(extracted, e));
+  if (same) {
     return { kind: "prompt", score: 1, details: `correct: ${extracted}` };
+  }
+  if (
+    config.abstain !== undefined &&
+    extracted.trim().toLowerCase() === config.abstain.trim().toLowerCase()
+  ) {
+    return {
+      kind: "prompt",
+      score: 0,
+      details: `abstained: expected ${config.expected}, got ${extracted}`,
+      failure: "abstained",
+    };
   }
   const near = config.nearMisses?.find((n) => n.expected === extracted);
   if (near !== undefined) {

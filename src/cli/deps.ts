@@ -123,6 +123,13 @@ export const makeLlmServerFactory =
             ...(llamaServerBinary !== undefined ? { binPath: llamaServerBinary } : {}),
             ...(model.ctxSize !== undefined ? { ctxSize: model.ctxSize } : {}),
             ...(chatTemplatePath !== undefined ? { chatTemplatePath } : {}),
+            ...(model.thinking !== undefined ? { thinking: model.thinking } : {}),
+            ...(model.reasoningEffort !== undefined
+              ? { reasoningEffort: model.reasoningEffort }
+              : {}),
+            ...(model.reasoningBudget !== undefined
+              ? { reasoningBudget: model.reasoningBudget }
+              : {}),
           });
         });
       case "mlx":

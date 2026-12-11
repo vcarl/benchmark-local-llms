@@ -1,0 +1,19 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+Jen got 3 fish.  They each need $1 worth of food a day.  How much does she spend on food in the month of May?
+
+Solution:
+Step 0: Let's break it down step by step! First, Jen has 3 fish, and each fish needs $1 worth of food per day.
+
+Step 1: To find out how much she spends on food in a day, we multiply the number of fish by the cost of food per fish: 3 fish x $1/fish = $3/day.
+
+Step 2: Since we want to know how much she spends on food in the month of May, we need to find out how many days are in May.
+
+Step 3: There are 31 days in May.
+
+Step 4: Now, we multiply the daily food cost by the number of days in May: $3/day x 31 days = $93.
+
+Step 5: So, Jen spends $\boxed{\$93}$ on food for her 3 fish in the month of May.
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

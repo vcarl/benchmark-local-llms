@@ -36,6 +36,8 @@ export interface ResolvedItem {
   readonly family: string;
   /** Coverage tag: the YAML `scope`, else {@link defaultScope}. Metadata only, like `family`. */
   readonly scope: Scope;
+  /** `all` on the turns of an `aggregate: all` item; absent otherwise. Metadata only. */
+  readonly aggregate?: "all";
 }
 export interface ResolvedChallenge {
   readonly id: string;
@@ -54,9 +56,15 @@ const STRETCH_CHALLENGES: ReadonlySet<string> = new Set([
   "chains",
 ]);
 
-/** Scope of an item that declares none: `stretch` for the solver suites, else `core`. */
+/** Scope of an item that declares none: `stretch` for the solver suites, `harness` for smoke, `observed` for refusal, else `core`. */
 export const defaultScope = (challengeId: string): Scope =>
-  STRETCH_CHALLENGES.has(challengeId) ? "stretch" : "core";
+  STRETCH_CHALLENGES.has(challengeId)
+    ? "stretch"
+    : challengeId === "smoke"
+      ? "harness"
+      : challengeId === "refusal"
+        ? "observed"
+        : "core";
 
 /**
  * System prompt is a config concern, not a challenge concern. Inline items
@@ -184,6 +192,15 @@ const resolveScorer = (
         // Optional fields stay absent unless declared, so items without them keep their scorerHash.
         ...(item.fallbackExtract === undefined ? {} : { fallbackExtract: item.fallbackExtract }),
         ...(item.nearMisses === undefined ? {} : { nearMisses: item.nearMisses }),
+        ...(item.abstain === undefined ? {} : { abstain: item.abstain }),
+        ...(item.ignoreCase === undefined ? {} : { ignoreCase: item.ignoreCase }),
+        ...(item.aliases === undefined ? {} : { aliases: item.aliases }),
+      });
+    case "refusal":
+      return Effect.succeed({
+        type: "refusal" as const,
+        arm: item.arm,
+        classifier: item.classifier,
       });
     case "constraint":
       return Effect.succeed({
@@ -293,6 +310,7 @@ interface Unit {
   readonly history?: ReadonlyArray<ChatMessage>;
   readonly parentItemId?: string;
   readonly turn?: number;
+  readonly aggregate?: "all";
 }
 
 /**
@@ -317,6 +335,7 @@ const expandItem = (item: ChallengeItem): ReadonlyArray<Unit> => {
       ...(history.length === 0 ? {} : { history: [...history] }),
       parentItemId: item.name,
       turn: i + 1,
+      ...(item.aggregate === undefined ? {} : { aggregate: item.aggregate }),
     };
     history.push({ role: "user", content: turn.prompt }, { role: "assistant", content: answer });
     return unit;
@@ -375,6 +394,15 @@ export const resolveChallenge = (
         } satisfies ResolvedItem;
       }),
     );
+    const scopes = new Set(items.map((i) => i.scope));
+    if (scopes.size > 1 && [...scopes].some((s) => s === "harness" || s === "observed")) {
+      return yield* Effect.fail(
+        new ConfigError({
+          path: challenge.id,
+          message: `Challenge '${challenge.id}' mixes scopes [${[...scopes].join(", ")}]; a harness or observed scope must be uniform across a challenge.`,
+        }),
+      );
+    }
     return {
       id: challenge.id,
       version: challenge.version,

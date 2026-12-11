@@ -32,6 +32,7 @@ export const echoesTruncatedReasoning = (r: {
  *     with reasoning                    → thinking_truncated (split-reasoning runtime ran out thinking)
  *   stopReason "length"                 → length_cutoff
  *   scorer failed                       → scorer_error
+ *   scorer abstained                    → abstained
  *   empty output, or scorer found
  *     nothing to extract                → no_answer
  *   otherwise                           → wrong (incl. partial credit)
@@ -52,6 +53,7 @@ export const classifyFailure = (
     return empty && item.reasoning !== null ? "thinking_truncated" : "length_cutoff";
   }
   if (scored?.failure === "scorer_error") return "scorer_error";
+  if (scored?.failure === "abstained") return "abstained";
   if (empty || scored?.failure === "no_answer") return "no_answer";
   return "wrong";
 };

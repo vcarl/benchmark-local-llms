@@ -30,7 +30,6 @@ const EXPECTED_COUNTS: Record<string, number> = {
   longctx: 8,
   stretch: 15,
   toolcall: 240,
-  classify: 12,
   followups: 12,
 };
 

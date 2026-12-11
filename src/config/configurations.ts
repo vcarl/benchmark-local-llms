@@ -42,6 +42,20 @@ export const loadConfigurations = (
             }),
           );
         }
+        const conflict =
+          c.thinking !== undefined && c.chatTemplateKwargs?.["enable_thinking"] !== undefined
+            ? "thinking and chatTemplateKwargs.enable_thinking are both set"
+            : c.reasoningEffort !== undefined &&
+                c.chatTemplateKwargs?.["reasoning_effort"] !== undefined
+              ? "reasoningEffort and chatTemplateKwargs.reasoning_effort are both set"
+              : c.reasoningBudget !== undefined && c.runtime === "mlx"
+                ? "reasoningBudget is not supported for runtime 'mlx'"
+                : undefined;
+        if (conflict !== undefined) {
+          return yield* Effect.fail(
+            new ConfigError({ path, message: `Configuration '${c.id}': ${conflict}.` }),
+          );
+        }
         const chatTemplateDigest =
           c.chatTemplate === undefined
             ? undefined

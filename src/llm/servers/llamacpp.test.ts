@@ -111,6 +111,31 @@ describe("llamacppServer", () => {
     expect(run.log.args.filter((a) => a === "--jinja")).toHaveLength(1);
   });
 
+  it("passes reasoning flags only when set", async () => {
+    ts = await startHealthyServer();
+    const argsFor = async (extra: object) => {
+      const mock = makeMockExecutor({ behaviour: "alive" });
+      await Effect.runPromise(
+        Effect.scoped(
+          llamacppServer({
+            artifactPath: "/tmp/fake.gguf",
+            port: ts?.port ?? 0,
+            healthTimeoutSec: 2,
+            ...extra,
+          }),
+        ).pipe(Effect.provide(Layer.mergeAll(mock.layer, httpClientLayer))),
+      );
+      return mock.runs[0]?.log.args ?? [];
+    };
+    const none = await argsFor({});
+    for (const f of ["--reasoning", "--reasoning-effort", "--reasoning-budget"])
+      expect(none).not.toContain(f);
+    const all = await argsFor({ thinking: false, reasoningEffort: "high", reasoningBudget: 0 });
+    expect(all[all.indexOf("--reasoning") + 1]).toBe("off");
+    expect(all[all.indexOf("--reasoning-effort") + 1]).toBe("high");
+    expect(all[all.indexOf("--reasoning-budget") + 1]).toBe("0");
+  });
+
   it("always passes --jinja even when chatTemplatePath is absent", async () => {
     ts = await startHealthyServer();
     const mock = makeMockExecutor({ behaviour: "alive" });

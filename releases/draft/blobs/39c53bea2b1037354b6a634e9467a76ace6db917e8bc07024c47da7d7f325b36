@@ -1,0 +1,10 @@
+Two players, Row and Column, play the following game once, choosing simultaneously. Row picks Up or Down, Column picks Left or Right. Payoffs are listed as (Row's, Column's), and x is a parameter with 0 ≤ x ≤ 3:
+
+|      | Left | Right |
+|------|------|-------|
+| Up   | (1 + x, 6) | (9, 3) |
+| Down | (5, 0 + x) | (3, 5) |
+
+For every x in that range the game has exactly one Nash equilibrium. Give Column's expected payoff in the game's Nash equilibrium as a function of x.
+
+Reply with only a ```python fenced block containing one Python expression in the variable x, built from numbers, x, + - * / ** and parentheses (sqrt, exp and log may be called). It is graded by evaluating it at several values of x between 0 and 3 and comparing with the exact answer to a relative tolerance of 1e-6.

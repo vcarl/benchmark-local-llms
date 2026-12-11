@@ -1,0 +1,3 @@
+Two firms sell an identical product. Inverse demand is P = 107 − 2·Q, where Q is total output. Firm 1 has a constant marginal cost of 15 and firm 2 of 50; there are no fixed costs. Firm 2's plant can produce at most 15 units. Firm 1 chooses its output first; firm 2 observes it and then chooses its own output. Each firm maximises its own profit. In the subgame-perfect equilibrium, what output does firm 1 produce ("q1") and what profit does it earn ("profit1")?
+
+Answer with one JSON object with exactly these keys: "q1", "profit1". Give every value as a JSON number, not a string. A value is accepted when it is within the stated tolerance of the exact result (q1 within 0.001; profit1 within 0.05). All fields must be right.

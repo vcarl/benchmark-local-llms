@@ -1,0 +1,297 @@
+A inventory module is not behaving as designed. Design note:
+
+`warehouse.py` fronts a stock book of received lots (`lots.py`) and short-lived order holds (`reservations.py`). Stock is consumed first-in-first-out by receipt time (`received`), not by the order in which lots were entered, so a delivery entered late but dated earlier is used first; ties go to the lower lot id. Reserving for an order places a hold of `qty` units on a SKU for `hold_ttl` seconds (a hold stops counting at its expiry time); reserving again for the same order and SKU re-arms that one hold at the new quantity and does not add a second one. Available stock is on-hand minus live holds. When a reservation does not fit, the order is backordered. Backorders are served strictly in arrival order per SKU: a later backorder for a SKU never overtakes an earlier one that cannot yet be filled, and a SKU with a waiting backorder queues every new order for it. Shipping an order consumes stock for its live holds and reports the cost of what it took; returning units puts them back into the lots they came from, most recently consumed first, and refunds their original cost.
+
+Reported symptoms:
+
+- Since we started entering weekend deliveries on Monday with their real receipt dates, the cost reported on shipments no longer matches our FIFO valuation.
+- A large backorder placed first can sit waiting while smaller orders for the same SKU, placed after it, get filled from new deliveries.
+
+These reports come from users and may not cover every defect: the code must satisfy every rule in the design note.
+
+The code is below, 3 files, each section starting with a `# file: <name>.py` line. Find and fix the faults so the code behaves as the design note says. Keep every public name and signature. Your fix is run against held-out behavioural tests that you cannot see, so fix the underlying behaviour rather than the listed examples.
+
+```python
+# file: lots.py
+"""Stock lots: what was received, when, and at what unit cost."""
+
+import bisect
+
+
+class ShortageError(Exception):
+    """Raised when a take asks for more than is on hand."""
+
+
+class Lot:
+    __slots__ = ("lot_id", "sku", "qty", "cost", "received")
+
+    def __init__(self, lot_id, sku, qty, cost, received):
+        self.lot_id = lot_id
+        self.sku = sku
+        self.qty = qty
+        self.cost = cost
+        self.received = received
+
+    def key(self):
+        return (self.received, self.lot_id)
+
+    def __repr__(self):
+        return "Lot(%d, %s, qty=%s, cost=%s, received=%s)" % (
+            self.lot_id,
+            self.sku,
+            self.qty,
+            self.cost,
+            self.received,
+        )
+
+
+class LotBook:
+    """Lots per SKU, kept in first-in-first-out order."""
+
+    def __init__(self):
+        self._lots = {}  # sku -> [Lot] with qty > 0, sorted by Lot.key()
+        self._by_id = {}  # every lot ever received, depleted or not
+        self._next_id = 1
+
+    def receive(self, sku, qty, cost, now):
+        """Add a lot received at `now`; return its id."""
+        if qty <= 0:
+            raise ValueError("qty must be positive")
+        lot = Lot(self._next_id, sku, qty, cost, now)
+        self._next_id += 1
+        self._by_id[lot.lot_id] = lot
+        self._insert(lot)
+        return lot.lot_id
+
+    def _insert(self, lot):
+        lots = self._lots.setdefault(lot.sku, [])
+        lots.append(lot)
+
+    def on_hand(self, sku):
+        return sum(lot.qty for lot in self._lots.get(sku, ()))
+
+    def value(self, sku):
+        """Total cost of the stock on hand for `sku`."""
+        return sum(lot.qty * lot.cost for lot in self._lots.get(sku, ()))
+
+    def take(self, sku, qty):
+        """Remove `qty` units oldest first; return [(lot_id, qty, unit_cost)].
+
+        Nothing is removed when the stock cannot cover the request.
+        """
+        if qty <= 0:
+            raise ValueError("qty must be positive")
+        if self.on_hand(sku) < qty:
+            raise ShortageError("%s: want %s, have %s" % (sku, qty, self.on_hand(sku)))
+        taken = []
+        need = qty
+        lots = self._lots[sku]
+        while need > 0:
+            lot = lots[0]
+            used = min(lot.qty, need)
+            lot.qty -= used
+            need -= used
+            taken.append((lot.lot_id, used, lot.cost))
+            if lot.qty == 0:
+                lots.pop(0)
+        return taken
+
+    def put_back(self, allocations):
+        """Return units to the lots named in `allocations` (as `take` reported them)."""
+        for lot_id, qty, _cost in allocations:
+            lot = self._by_id[lot_id]
+            if lot.qty == 0:
+                self._insert(lot)
+            lot.qty += qty
+
+    def expire(self, now, shelf_life):
+        """Discard lots that are `shelf_life` old or older; return {sku: units discarded}."""
+        dropped = {}
+        for sku, lots in self._lots.items():
+            keep = []
+            for lot in lots:
+                if lot.received + shelf_life <= now:
+                    dropped[sku] = dropped.get(sku, 0) + lot.qty
+                    lot.qty = 0
+                else:
+                    keep.append(lot)
+            lots[:] = keep
+        return dropped
+
+    def lots(self, sku):
+        """Copies of the live lots for `sku`, oldest first."""
+        return [Lot(l.lot_id, l.sku, l.qty, l.cost, l.received) for l in self._lots.get(sku, ())]
+
+    def skus(self):
+        return sorted(s for s, lots in self._lots.items() if lots)
+
+# file: reservations.py
+"""Short-lived holds that keep stock aside for an order."""
+
+
+class Hold:
+    __slots__ = ("order_id", "sku", "qty", "expires_at")
+
+    def __init__(self, order_id, sku, qty, expires_at):
+        self.order_id = order_id
+        self.sku = sku
+        self.qty = qty
+        self.expires_at = expires_at
+
+
+class Reservations:
+    def __init__(self, ttl=60.0):
+        if ttl <= 0:
+            raise ValueError("ttl must be positive")
+        self.ttl = ttl
+        self._holds = {}  # (order_id, sku) -> Hold
+
+    def _live(self, now):
+        """Drop holds that have reached their expiry time."""
+        for key in [k for k, h in self._holds.items() if h.expires_at <= now]:
+            del self._holds[key]
+
+    def hold(self, order_id, sku, qty, now):
+        """Hold `qty` of `sku` for `order_id` until now + ttl."""
+        if qty <= 0:
+            raise ValueError("qty must be positive")
+        self._live(now)
+        key = (order_id, sku)
+        prev = self._holds.get(key)
+        total = qty + (prev.qty if prev else 0)
+        self._holds[key] = Hold(order_id, sku, total, now + self.ttl)
+
+    def held(self, sku, now):
+        """Units of `sku` currently held across all orders."""
+        self._live(now)
+        return sum(h.qty for h in self._holds.values() if h.sku == sku)
+
+    def holds_for(self, order_id, now):
+        """[(sku, qty)] held for the order, in SKU order."""
+        self._live(now)
+        return sorted((h.sku, h.qty) for h in self._holds.values() if h.order_id == order_id)
+
+    def release(self, order_id, sku=None):
+        """Drop the order's holds (one SKU, or all); return the units released."""
+        freed = 0
+        for key in [k for k in self._holds if k[0] == order_id and (sku is None or k[1] == sku)]:
+            freed += self._holds.pop(key).qty
+        return freed
+
+    def expires_at(self, order_id, sku):
+        hold = self._holds.get((order_id, sku))
+        return None if hold is None else hold.expires_at
+
+    def orders(self, now):
+        self._live(now)
+        return sorted({h.order_id for h in self._holds.values()})
+
+# file: warehouse.py
+"""Warehouse: lots + holds + backorders behind one interface."""
+
+from lots import LotBook, ShortageError
+from reservations import Reservations
+
+
+class Backorder:
+    def __init__(self, order_id, sku, qty):
+        self.order_id = order_id
+        self.sku = sku
+        self.qty = qty
+
+
+class Warehouse:
+    def __init__(self, hold_ttl=60.0):
+        self.book = LotBook()
+        self.holds = Reservations(hold_ttl)
+        self.backorders = []  # arrival order
+        self._shipped = {}  # (order_id, sku) -> [[lot_id, qty, unit_cost]], in consumption order
+
+    def available(self, sku, now):
+        """On-hand units not spoken for by a live hold."""
+        return self.book.on_hand(sku) - self.holds.held(sku, now)
+
+    def receive(self, sku, qty, cost, now):
+        """Book a delivery; return the order ids whose backorders it released."""
+        self.book.receive(sku, qty, cost, now)
+        return self._fulfil(now)
+
+    def reserve(self, order_id, sku, qty, now):
+        """Hold stock for the order, or queue it. Returns "reserved" or "backordered"."""
+        queued = any(b.sku == sku for b in self.backorders)
+        if queued or self._shortfall(order_id, sku, qty, now) > 0:
+            self.backorders.append(Backorder(order_id, sku, qty))
+            return "backordered"
+        self.holds.hold(order_id, sku, qty, now)
+        return "reserved"
+
+    def _shortfall(self, order_id, sku, qty, now):
+        """How many units short a hold of `qty` would be (an existing hold of the order is replaced)."""
+        mine = dict(self.holds.holds_for(order_id, now)).get(sku, 0)
+        return max(0, qty - (self.available(sku, now) + mine))
+
+    def _fulfil(self, now):
+        """Serve backorders in arrival order; a SKU's queue stops at its first one that cannot be filled."""
+        released = []
+        waiting = []
+        blocked = set()
+        for bo in self.backorders:
+            if bo.sku not in blocked and self._shortfall(bo.order_id, bo.sku, bo.qty, now) == 0:
+                self.holds.hold(bo.order_id, bo.sku, bo.qty, now)
+                released.append(bo.order_id)
+            else:
+                waiting.append(bo)
+        self.backorders = waiting
+        return released
+
+    def cancel(self, order_id, now):
+        """Drop the order's holds and backorders; stock freed may release other backorders."""
+        self.holds.release(order_id)
+        self.backorders = [b for b in self.backorders if b.order_id != order_id]
+        return self._fulfil(now)
+
+    def ship(self, order_id, now):
+        """Consume the order's live holds; return {sku: total cost taken}."""
+        lines = self.holds.holds_for(order_id, now)
+        if not lines:
+            raise KeyError(order_id)
+        for sku, qty in lines:
+            if self.book.on_hand(sku) < qty:
+                raise ShortageError(sku)
+        costs = {}
+        for sku, qty in lines:
+            allocs = self.book.take(sku, qty)
+            self._shipped[(order_id, sku)] = [list(a) for a in allocs]
+            costs[sku] = sum(q * c for _, q, c in allocs)
+        self.holds.release(order_id)
+        return costs
+
+    def return_units(self, order_id, sku, qty, now):
+        """Take back `qty` shipped units; return the cost refunded. Late returns are fine."""
+        shipped = self._shipped.get((order_id, sku))
+        if shipped is None or qty <= 0 or qty > sum(a[1] for a in shipped):
+            raise ValueError("cannot return %s of %s from %s" % (qty, sku, order_id))
+        back = []
+        need = qty
+        for alloc in reversed(shipped):
+            used = min(alloc[1], need)
+            if used:
+                alloc[1] -= used
+                need -= used
+                back.append((alloc[0], used, alloc[2]))
+        self.book.put_back(back)
+        self._fulfil(now)
+        return sum(q * c for _, q, c in back)
+
+    def on_hand(self, sku):
+        return self.book.on_hand(sku)
+
+    def stock_value(self, sku):
+        return self.book.value(sku)
+
+    def queue(self, sku=None):
+        """[(order_id, sku, qty)] of waiting backorders."""
+        return [(b.order_id, b.sku, b.qty) for b in self.backorders if sku in (None, b.sku)]
+```
+
+Reply with a single ```python block holding every file, fixed or not, each section starting with its `# file: <name>.py` line.

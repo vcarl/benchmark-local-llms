@@ -1,0 +1,38 @@
+{
+  "domain": "inventory",
+  "bugs": [
+    {
+      "file": "lots.py",
+      "good": "        keys = [other.key() for other in lots]\n        lots.insert(bisect.bisect_right(keys, lot.key()), lot)\n",
+      "bad": "        lots.append(lot)\n",
+      "report": "Since we started entering weekend deliveries on Monday with their real receipt dates, the cost reported on shipments no longer matches our FIFO valuation.",
+      "probe": {
+        "code": "w = warehouse.Warehouse()\nw.receive('X', 5, 5.0, 10)\nw.receive('X', 5, 3.0, 5)\nw.reserve('o1', 'X', 1, 11)\nresult = w.ship('o1', 11)",
+        "got": "{'X': 5.0}",
+        "want": "{'X': 3.0}"
+      }
+    },
+    {
+      "file": "reservations.py",
+      "good": "        self._holds[key] = Hold(order_id, sku, qty, now + self.ttl)\n",
+      "bad": "        prev = self._holds.get(key)\n        total = qty + (prev.qty if prev else 0)\n        self._holds[key] = Hold(order_id, sku, total, now + self.ttl)\n",
+      "invariant": "reserving again for the same order and SKU re-arms that one hold at the new quantity and does not add a second one",
+      "probe": {
+        "code": "w = warehouse.Warehouse()\nw.receive('X', 10, 1.0, 0)\nw.reserve('o1', 'X', 3, 0)\nw.reserve('o1', 'X', 3, 0)\nresult = w.available('X', 1)",
+        "got": "4",
+        "want": "7"
+      }
+    },
+    {
+      "file": "warehouse.py",
+      "good": "            else:\n                blocked.add(bo.sku)\n                waiting.append(bo)\n",
+      "bad": "            else:\n                waiting.append(bo)\n",
+      "report": "A large backorder placed first can sit waiting while smaller orders for the same SKU, placed after it, get filled from new deliveries.",
+      "probe": {
+        "code": "w = warehouse.Warehouse()\nw.reserve('o1', 'X', 5, 0)\nw.reserve('o2', 'X', 2, 0)\nresult = w.receive('X', 3, 1.0, 1)",
+        "got": "['o2']",
+        "want": "[]"
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+Write a short piece about a quiet village. Follow every rule below.
+
+1. Write 5 lines, one sentence per line, so that the first letters of the lines spell HORSE.
+2. Do not use any word of four or more letters more than once.
+3. The letter "y" must appear at least 3 times.
+4. No word may start with the letter "p".
+5. Keep the response between 26 and 46 words.
+
+Output only the piece itself.

@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"custom:character_reverse","kwargs":{},"name":"ifbench custom:character_reverse"}],"type":"constraint"},"rules":3}

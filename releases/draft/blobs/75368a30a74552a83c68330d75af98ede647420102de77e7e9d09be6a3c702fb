@@ -1,0 +1,51 @@
+A radar gauge logs the grain level in a silo, in metres, every 30 minutes while the silo is unloaded. Estimate how fast the level is falling, in metres per day.
+
+Here is the complete log (header line first):
+
+```
+t_min,level
+30,15.88
+60,15.85
+90,15.76
+120,15.72
+150,1569.25
+180,1561.67
+210,1557.03
+240,1550.08
+270,1546.03
+300,1534.92
+330,1531.38
+360,1520.56
+390,1517.44
+420,1513.61
+450,15.08
+480,14.98
+510,14.98
+540,14.84
+570,14.82
+600,14.72
+630,14.66
+660,14.66
+690,14.59
+720,14.54
+750,14.42
+780,14.38
+810,14.34
+840,14.29
+870,14.24
+900,14.15
+930,14.07
+960,13.99
+990,13.97
+1020,13.86
+1050,13.85
+1080,13.81
+1110,13.74
+1140,13.64
+1170,13.57
+1200,13.57
+```
+
+Answer for this log only. The only kinds of fault that can occur in it are unit_switch (part of the data recorded in a different unit), sentinel (placeholder codes in place of readings), outliers (isolated implausible values). Each may or may not be present in this log.
+
+Show your working if you like, then end your reply with one JSON object with exactly these keys: "rate" (a number, in m per day (negative for a fall)) and, for each of "unit_switch", "sentinel", "outliers", true if that fault is present in this log and false if it is not. Grading: the rate is accepted within 5% of the true rate, and every true/false must be right.

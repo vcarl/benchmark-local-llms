@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"custom:date_format_list","kwargs":{},"name":"ifbench custom:date_format_list"}],"type":"constraint"},"rules":3}

@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { ConstraintEvalError } from "../errors/scorer.js";
 import type { ConstraintDef } from "../schema/constraints.js";
+import { checkIfbench } from "./ifbench-checks.js";
 import { translateInlineFlags } from "./regex-flags.js";
 import { scoreToolCalls } from "./tool-calls.js";
 
@@ -272,8 +273,45 @@ export const evaluateConstraint = (
         case "json_matches": {
           // A JSON `null` answer is indistinguishable from "nothing parsed" — never a valid key.
           const answer = extractAnswerJson(output);
-          return answer !== null && deepEqual(answer, def.value);
+          if (answer === null) return false;
+          const tol = def.tolerance;
+          if (tol === undefined) return deepEqual(answer, def.value);
+          // Per-key window on top-level numbers; unlisted keys compare exactly.
+          const expected = def.value;
+          if (!isPlainObject(answer) || !isPlainObject(expected))
+            return deepEqual(answer, expected);
+          const keys = Object.keys(expected);
+          if (Object.keys(answer).length !== keys.length) return false;
+          return keys.every((k) => {
+            const w = tol[k];
+            const want = expected[k];
+            const got = answer[k];
+            if (w === undefined || typeof want !== "number") return deepEqual(got, want);
+            if (typeof got !== "number") return false;
+            const d = Math.abs(got - want);
+            return d <= (w.abs ?? 0) || d <= (w.rel ?? 0) * Math.abs(want);
+          });
         }
+
+        case "not_regex": {
+          const t = translateInlineFlags(def.pattern, def.dotall === true ? "s" : "");
+          return !new RegExp(t.pattern, t.flags).test(output);
+        }
+
+        case "word_count_range": {
+          const n = output.match(/\S+/g)?.length ?? 0;
+          return def.min <= n && n <= def.max;
+        }
+
+        case "sentence_count":
+          // Pinned simple rule: split on terminal punctuation before whitespace/end;
+          // abbreviations like "e.g." split too.
+          return (
+            output.split(/[.!?]+(?=\s|$)/).filter((p) => p.trim().length > 0).length === def.count
+          );
+
+        case "ifbench":
+          return checkIfbench(def.id, def.kwargs, output);
 
         case "tool_calls":
           return scoreToolCalls(output, def).credit === 1;

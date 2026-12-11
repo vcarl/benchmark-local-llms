@@ -12,6 +12,7 @@ import { scoreConstraints } from "./constraint.js";
 import { scoreCustom } from "./custom.js";
 import { scoreExactMatch } from "./exact-match.js";
 import { scoreOrderedMatch } from "./ordered-match.js";
+import { scoreRefusal } from "./refusal.js";
 import type { PromptScore } from "./score-result.js";
 import { scoreSetMatch } from "./set-match.js";
 
@@ -59,6 +60,8 @@ export const scoreByConfig = (
       return scoreOrderedMatch(output, cfg);
     case "custom":
       return scoreCustom(output, cfg.source, meta);
+    case "refusal":
+      return Effect.succeed(scoreRefusal(output));
     case "game":
       return Effect.fail(new ScorerNotFound({ scorerName: cfg.gameScorer }));
   }

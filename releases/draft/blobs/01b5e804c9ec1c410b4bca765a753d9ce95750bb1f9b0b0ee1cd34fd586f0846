@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"custom:csv_quotes","kwargs":{},"name":"ifbench custom:csv_quotes"}],"type":"constraint"},"rules":3}

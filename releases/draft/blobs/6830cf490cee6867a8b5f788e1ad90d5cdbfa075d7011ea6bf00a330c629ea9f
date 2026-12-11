@@ -1,0 +1,17 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+John sublets his apartment to 3 people who each pay $400 per month.  He rents the apartment for $900 a month.  How much profit does he make in a year?
+
+Solution:
+Step 0: John earns 3 x $400 = $1200 per month from subletting.
+
+Step 1: His total monthly earnings from the apartment is $1200 + $900 = $2100.
+
+Step 2: In a year, he earns $2100 x 12 = $25,200.
+
+Step 3: But he also pays rent for the apartment, which is $900 x 12 = $10,800.
+
+Step 4: Therefore, his profit is $25,200 - $10,800 = $14,400 per year. 
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["569, U.S., 483","569 US 483","569, US, 483"],"expected":"569 U.S. 483","extract":"(?i)ANSWER:\\*{0,2}\\s*\\*{0,2}\\s*(\\d+,? [A-Za-z][A-Za-z0-9. ]*,? \\d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)","ignoreCase":true,"type":"exact_match"},"rules":3}
