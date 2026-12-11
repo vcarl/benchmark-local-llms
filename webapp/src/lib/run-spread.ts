@@ -55,7 +55,7 @@ export const challengeBoxes = (runs: ScopedRow[], scope: Scope): Box[] => {
   return ids.flatMap((id) => {
     const values = runs.flatMap((r) => {
       const c = r.row.cells[id];
-      if (c === undefined) return [];
+      if (c === undefined || c.side === true) return [];
       const [n, y] = scopedCounts(c, scope);
       return n === 0 ? [] : [y / n];
     });
@@ -71,7 +71,7 @@ export const failureProfiles = (runs: ScopedRow[]): FailureProfile[] => {
   for (const r of runs) {
     // Kinds are tallied per sample; results archived before failure kinds existed carry none.
     const kinds: Record<string, number> = { untagged: 0 };
-    for (const c of Object.values(r.row.cells)) {
+    for (const c of Object.values(r.row.cells).filter((c) => c.side !== true)) {
       let tagged = 0;
       for (const [k, n] of Object.entries(c.failureKinds)) {
         kinds[k] = (kinds[k] ?? 0) + n;

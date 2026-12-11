@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CREDITS } from "../lib/credits";
 import { scopeRow } from "../lib/model";
 import type { Cell, Row, RowsDataset } from "../lib/rows";
 import type { IndexEntry } from "../lib/snapshots";
@@ -71,6 +72,7 @@ describe("renderLlms", () => {
       "llms/draft/leaderboard.md",
       "llms/draft/release.md",
       "llms/methodology.md",
+      "llms/sources.md",
     ]);
   });
 
@@ -83,5 +85,60 @@ describe("renderLlms", () => {
     expect(lines[0]).toContain("(https://example.test/evals/llms/draft/configs/b-b2hash00.md) (weights x)");
     expect(out.get("llms.txt")).toContain("](https://example.test/evals/llms/draft/leaderboard.md)");
     expect(out.get("llms/methodology.md")).toContain("https://data.test/snapshots/");
+  });
+
+  it("never prints a refusal cell's label count as passes", () => {
+    const none = { REFUSE: 0, PARTIAL: 0, COMPLY: 0, DEGENERATE: 0 };
+    const refusal: Cell = { ...cell(6, 2), side: true, labels: { benign: { ...none, COMPLY: 2 }, contrast: { ...none, REFUSE: 4 } } };
+    const ds = input.snapshots.get("d1") as RowsDataset;
+    const withRefusal: RowsDataset = {
+      ...ds,
+      challengeSet: [...ds.challengeSet, { ...ds.challengeSet[0]!, id: "refusal" }],
+      rows: ds.rows.map((r) => ({ ...r, cells: { ...r.cells, refusal } })),
+    };
+    const page = renderLlms({ ...input, snapshots: new Map([["d1", withRefusal]]) }).get("llms/draft/configs/a.md") ?? "";
+    expect(page).toContain("| scored | —/6 |");
+    expect(page).not.toContain("| scored | 2/6 |");
+  });
+
+  it("lists a side challenge apart; it moves no headline figure", () => {
+    const smoke: Cell = { ...cell(6, 2), side: true };
+    const withSide: RowsDataset = {
+      ...ds,
+      challengeSet: [...ds.challengeSet, { id: "smoke", version: 1, hash: "h", items: 6, scopes: { harness: 6 } }],
+      rows: ds.rows.map((r) => ({ ...r, cells: { ...r.cells, smoke } })),
+    };
+    const got = renderLlms({ ...input, snapshots: new Map([["d1", withSide]]) });
+    const [headline, side] = (got.get("llms/draft/configs/a.md") ?? "").split("## Side results");
+    expect(headline).not.toContain("challenges/smoke.md");
+    expect(headline).toContain("Failures (sample lines): wrong 1\n");
+    expect(side).toContain("| scored | 2/6 |");
+    expect((got.get("llms/draft/challenges/smoke.md") ?? "").match(/\| scored \| 2\/6 \|/g)).toHaveLength(3);
+    const rows = (m: Map<string, string>) => m.get("llms/draft/leaderboard.md")?.split("\n").filter((l) => /^\| \d/.test(l));
+    expect(rows(got)).toEqual(rows(out));
+  });
+
+  it("shows a headline closed-book cell's two rates beside its pass rate", () => {
+    const abstain: Cell = { ...cell(6, 3), abstention: { knowsIt: 0.875, makesItUp: 0.5 } };
+    const withAbstain: RowsDataset = {
+      ...ds,
+      challengeSet: [...ds.challengeSet, { id: "abstain", version: 1, hash: "h", items: 6, scopes: { core: 6 } }],
+      rows: ds.rows.map((r) => ({ ...r, cells: { ...r.cells, abstain } })),
+    };
+    const got = renderLlms({ ...input, snapshots: new Map([["d1", withAbstain]]) });
+    const config = got.get("llms/draft/configs/a.md") ?? "";
+    expect(config).not.toContain("## Side results");
+    expect(config).toContain("[abstain](https://example.test/evals/llms/draft/challenges/abstain.md) | scored | 3/6 |");
+    expect(config).toContain("Closed-book: abstain knows it 87.5%, makes it up 50.0%.");
+    const challenge = got.get("llms/draft/challenges/abstain.md") ?? "";
+    expect(challenge).toContain("| Knows it | Makes it up |");
+    expect(challenge.match(/\| 87\.5% \| 50\.0% \|/g)).toHaveLength(3);
+    expect(got.get("llms/draft/challenges/c1.md")).not.toContain("Knows it");
+  });
+
+  it("credits every item source", () => {
+    const src = out.get("llms/sources.md") ?? "";
+    for (const c of CREDITS) expect(src).toContain(`[${c.name}](${c.url})`);
+    expect(out.get("llms.txt")).toContain("llms/sources.md");
   });
 });

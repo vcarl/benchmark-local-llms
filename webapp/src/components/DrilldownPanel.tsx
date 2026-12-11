@@ -2,6 +2,7 @@ import { useState } from "react";
 import styles from "./DrilldownPanel.module.css";
 import { formatDiff, variantLine } from "./ModelList";
 import { changedCellTitle } from "../lib/errata";
+import { RefusalPanel } from "./RefusalPanel";
 import { RunSpread } from "./RunSpread";
 import { scoreBand } from "../lib/constants";
 import { describeScorer } from "../lib/describe-scorer";
@@ -34,6 +35,7 @@ const STATUS: Record<CellStatus, string> = {
 };
 
 const pct = (f: number, d = 1) => `${(f * 100).toFixed(d)}%`;
+const rate = (f: number | null) => (f === null ? "—" : pct(f, 0));
 const day = (iso: string | null) => (iso === null ? "?" : iso.slice(0, 10));
 const span = (from: string | null, to: string | null) =>
   from === null ? "—" : day(from) === day(to) ? day(from) : `${day(from)} – ${day(to)}`;
@@ -144,7 +146,12 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
   const ids = scope.challenges.length === 0 ? Object.keys(row.cells) : scope.challenges;
   const cells = ids.flatMap((id) => {
     const c = row.cells[id];
-    return c === undefined || counts(c, scope)[0] === 0 ? [] : [[id, c] as const];
+    return c === undefined || c.side === true || counts(c, scope)[0] === 0 ? [] : [[id, c] as const];
+  });
+  // Side cells sit outside the headline whatever the item scope: listed apart, never banded.
+  const sides = ids.flatMap((id) => {
+    const c = row.cells[id];
+    return c?.side === true ? [[id, c] as const] : [];
   });
 
   const scopeSplit = ["core", "stretch"].flatMap((s) => {
@@ -241,6 +248,9 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
           <Stat label="Runtime" value={list(p.runtimeVersions)} />
           <Stat label="Git sha" value={list(p.gitShas)} />
           <Stat label="Samples / item" value={p.samples === null ? "—" : p.samples[0] === p.samples[1] ? String(p.samples[0]) : `${p.samples[0]}–${p.samples[1]}`} />
+          {(p.reasoningWhileOff ?? 0) > 0 && (
+            <Stat label="Reasoning while off" value={`${p.reasoningWhileOff} executions carry a reasoning body`} />
+          )}
           {p.restamped > 0 && <Stat label="Re-stamped cells" value={String(p.restamped)} />}
           {mixedWhy.length > 0 && <Stat label="Mixed" value={mixedWhy.join(" · ")} />}
         </div>
@@ -249,13 +259,17 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
         <TimingSection timing={dataset.timing} rowId={row.rowId} ids={cells.map(([id]) => id)} />
       )}
 
-      {cells.map(([id, c]) => {
+      {[...cells, ...sides].map(([id, c], idx) => {
+        const side = c.side === true;
         const [n, y] = counts(c, scope);
         const scored = c.status === "scored";
         const open = openCell === id;
         const errata = changed.get(id);
         return (
           <div key={id}>
+            {side && idx === cells.length && (
+              <div className={styles.sideHeading}>Side results · outside the pass rate</div>
+            )}
             <button
               type="button"
               className={`${styles.challengeRow}${scored ? "" : ` ${styles.challengeRowMissing}`}`}
@@ -279,7 +293,8 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
               <span className={styles.challengeCoverage}>
                 {scored
                   ? [
-                      `${formatCount(y)}/${n}`,
+                      // A refusal label is not a pass: its count would publish the unvalidated rate.
+                      c.labels === undefined ? `${formatCount(y)}/${n}` : `${n} items`,
                       span(c.executedFrom, c.executedTo),
                       `${c.samples?.[1] ?? 1}×`,
                       list(c.runtimeVersions),
@@ -293,10 +308,21 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
                     ))
                   : STATUS[c.status]}
               </span>
-              <span className={styles.challengeScore} data-band={scoreBand(n === 0 ? 0 : y / n)}>
-                {pct(n === 0 ? 0 : y / n, 0)}
-              </span>
+              {!side && (
+                <span className={styles.challengeScore} data-band={scoreBand(n === 0 ? 0 : y / n)}>
+                  {pct(n === 0 ? 0 : y / n, 0)}
+                  {c.abstention && (
+                    <span
+                      className={styles.closedBook}
+                      title="Knows it: real items answered correctly. Makes it up: fabricated items given an answer instead of UNKNOWN."
+                    >
+                      {` · knows ${rate(c.abstention.knowsIt)} · makes up ${rate(c.abstention.makesItUp)}`}
+                    </span>
+                  )}
+                </span>
+              )}
             </button>
+            {open && c.labels !== undefined && <RefusalPanel rates={row.refusalRates} />}
             {open && (
               <div className={styles.attempts}>
                 {/* Several attempts behind one cell: a switcher; otherwise just the items. */}
@@ -313,7 +339,7 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
                     </button>
                   ))}
                 {attemptId !== undefined && c.sourceAttempts.includes(attemptId) && (
-                  <AttemptItems detail={detail} />
+                  <AttemptItems detail={detail} neutral={side} />
                 )}
               </div>
             )}
@@ -324,7 +350,8 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
   );
 }
 
-function AttemptItems({ detail }: { detail: ReturnType<typeof useAttemptDetail> }) {
+/** `neutral`: a side cell's items, shown without score banding. */
+function AttemptItems({ detail, neutral }: { detail: ReturnType<typeof useAttemptDetail>; neutral: boolean }) {
   if (detail.status === "loading") return <div className={styles.loading}>Loading…</div>;
   if (detail.status === "not-found") return <div className={styles.loading}>No item detail for this attempt.</div>;
   if (detail.status === "error") return <div className={styles.error}>Failed to load: {detail.message}</div>;
@@ -337,7 +364,7 @@ function AttemptItems({ detail }: { detail: ReturnType<typeof useAttemptDetail> 
         <div key={it.item_id} className={styles.item}>
           <div className={styles.itemLabel}>
             {it.prompt_name} ·{" "}
-            <span className={styles.itemScore} data-band={scoreBand(it.score)}>
+            <span className={styles.itemScore} data-band={neutral ? undefined : scoreBand(it.score)}>
               score {it.score}
             </span>
             {it.samples !== undefined && ` · ${it.samples[0]}/${it.samples[1]} samples`}

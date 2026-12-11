@@ -293,3 +293,57 @@ describe("tiers", () => {
     expect(groupRows(sortRows(withEfficiency(rows), "efficiency"), "none", "efficiency").every((x) => x.tier === undefined)).toBe(true);
   });
 });
+
+describe("side cells", () => {
+  const side = (o: Partial<Cell> = {}) => cell({ items: 10, passed: 0, side: true, ...o });
+  const six = (rid: string, extra: Record<string, Cell> = {}) =>
+    row(rid, { c1: cell({ items: 10, passed: 5 }), c2: cell({ items: 10, passed: 5 }), c3: cell({ items: 10, passed: 5 }), c4: cell({ items: 10, passed: 5 }), c5: cell({ items: 10, passed: 5 }), ...extra });
+
+  it("never move passRate, SE, items or completeness", () => {
+    const base = scopeRow(six("a"), ALL);
+    const withSide = scopeRow(six("a", { smoke: side(), refusal: side({ labels: undefined }) }), ALL);
+    expect(withSide.score).toBe(base.score);
+    expect(withSide.se).toBe(base.se);
+    expect(withSide.items).toBe(base.items);
+    expect(withSide.challenges).toEqual(base.challenges);
+    expect(withSide.cost).toEqual(base.cost);
+  });
+
+  it("never move a weighted row's score, SE, completeness, sparse/† state or head-to-head rank", () => {
+    const ids = ["c1", "c2", "c3", "c4", "c5", "c6"];
+    // The first `run` of six challenges scored (weights 1–6, own families), the rest missing.
+    const weighted = (rid: string, run: number, passed: number, extra: Record<string, Cell> = {}) =>
+      scopeRow(
+        row(rid, {
+          ...Object.fromEntries(
+            ids.map((id, i) => {
+              const y = i < run ? passed - (i % 2) : 0;
+              const base = i < run ? cell({ items: 10, passed: y }) : missing(10);
+              return [id, { ...base, weight: i + 1, families: { [id]: [10, y] as [number, number] } }];
+            }),
+          ),
+          ...extra,
+        }),
+        ALL,
+      );
+    // Families shared with the headline, heavy weights; a scored and an unscored set of side cells.
+    const s = (o: Partial<Cell>) => side({ weight: 50, families: { c1: [10, o.passed ?? 0] }, ...o });
+    const scoredSides = { s1: s({ passed: 10 }), s2: s({ passed: 10 }), s3: s({ passed: 10 }) };
+    const unrunSides = Object.fromEntries(Object.keys(scoredSides).map((k) => [k, s({ status: "not_run", cost: null })]));
+    // 6 of 6 complete, 4 of 6 normalized (†), 3 of 6 hidden.
+    for (const [run, state] of [[6, "complete"], [4, "normalized"], [3, "sparse"]] as const) {
+      const { row: _, ...want } = weighted("r", run, 8);
+      expect(want.se).not.toBeNull();
+      expect(want[state]).toBe(true);
+      for (const extra of [scoredSides, unrunSides]) {
+        const { row: _, ...got } = weighted("r", run, 8, extra);
+        expect(got).toEqual(want);
+      }
+    }
+    const order = (full: Record<string, Cell>, part: Record<string, Cell>) =>
+      sortRows([weighted("a", 6, 9, full), weighted("b", 6, 7, full), weighted("p", 4, 8, part)], "score").map((r) => r.row.rowId);
+    expect(order({}, {})).toEqual(["a", "p", "b"]);
+    expect(order(unrunSides, scoredSides)).toEqual(["a", "p", "b"]);
+    expect(order(scoredSides, unrunSides)).toEqual(["a", "p", "b"]);
+  });
+});
