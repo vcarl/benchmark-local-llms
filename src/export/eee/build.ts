@@ -8,6 +8,7 @@
 import { createHash } from "node:crypto";
 import { FileSystem, Path } from "@effect/platform";
 import { Effect, Option, Schema } from "effect";
+import { defaultScope } from "../../config/challenges.js";
 import { shortSha256 } from "../../legacy/identity.js";
 import {
   type BlobReader,
@@ -16,6 +17,7 @@ import {
   type ReconstructedAttempt,
   type ReconstructedItem,
 } from "../../legacy/reconstruct.js";
+import { isHeadlineScope } from "../../legacy/rows.js";
 import { groupSamples } from "../../schema/attempt.js";
 import type { ScorerConfig } from "../../schema/scorer.js";
 
@@ -355,6 +357,13 @@ export const exportEee = <E>(
         e instanceof NotReconstructible ? new Error(`${e.path}: ${e.reason}`) : e,
       ),
     );
+    if (!isHeadlineScope(defaultScope(recon.manifest.challengeId))) {
+      return yield* Effect.fail(
+        new Error(
+          `${archiveFile}: ${recon.manifest.challengeId} is a side challenge, not exported`,
+        ),
+      );
+    }
     const bytes = yield* fs
       .readFile(archiveFile)
       .pipe(Effect.mapError((cause) => new Error(`read ${archiveFile}: ${String(cause)}`)));

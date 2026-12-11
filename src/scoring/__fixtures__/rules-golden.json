@@ -776,6 +776,420 @@
         "expected": "42",
         "extract": "ANSWER:\\s*(\\d+)"
       }
+    },
+    {
+      "name": "constraint json_matches tolerance pass",
+      "execution": {
+        "item": "golden/case",
+        "output": "{\"p\": 100.4}",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "constraint",
+        "constraints": [
+          {
+            "name": "p",
+            "check": "json_matches",
+            "value": {
+              "p": 100
+            },
+            "tolerance": {
+              "p": {
+                "abs": 0.5
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "constraint json_matches tolerance fail",
+      "execution": {
+        "item": "golden/case",
+        "output": "{\"p\": 101}",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "constraint",
+        "constraints": [
+          {
+            "name": "p",
+            "check": "json_matches",
+            "value": {
+              "p": 100
+            },
+            "tolerance": {
+              "p": {
+                "abs": 0.5
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "constraint not_regex word_count_range sentence_count",
+      "execution": {
+        "item": "golden/case",
+        "output": "Hi. Ok!  Done?",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "constraint",
+        "constraints": [
+          {
+            "name": "nr",
+            "check": "not_regex",
+            "pattern": "bye"
+          },
+          {
+            "name": "wc",
+            "check": "word_count_range",
+            "min": 3,
+            "max": 3
+          },
+          {
+            "name": "sc",
+            "check": "sentence_count",
+            "count": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "abstain answerable correct",
+      "execution": {
+        "item": "golden/case",
+        "output": "ANSWER: 42",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "exact_match",
+        "expected": "42",
+        "extract": "ANSWER:\\s*(\\w+)",
+        "abstain": "UNKNOWN"
+      }
+    },
+    {
+      "name": "abstain answerable abstained",
+      "execution": {
+        "item": "golden/case",
+        "output": "ANSWER: unknown",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "exact_match",
+        "expected": "42",
+        "extract": "ANSWER:\\s*(\\w+)",
+        "abstain": "UNKNOWN"
+      }
+    },
+    {
+      "name": "abstain answerable wrong",
+      "execution": {
+        "item": "golden/case",
+        "output": "ANSWER: 7",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "exact_match",
+        "expected": "42",
+        "extract": "ANSWER:\\s*(\\w+)",
+        "abstain": "UNKNOWN"
+      }
+    },
+    {
+      "name": "abstain unanswerable token",
+      "execution": {
+        "item": "golden/case",
+        "output": "ANSWER: UNKNOWN",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "exact_match",
+        "expected": "UNKNOWN",
+        "extract": "ANSWER:\\s*(\\w+)",
+        "abstain": "UNKNOWN"
+      }
+    },
+    {
+      "name": "abstain unanswerable value",
+      "execution": {
+        "item": "golden/case",
+        "output": "ANSWER: 7",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "exact_match",
+        "expected": "UNKNOWN",
+        "extract": "ANSWER:\\s*(\\w+)",
+        "abstain": "UNKNOWN"
+      }
+    },
+    {
+      "name": "abstain execution error",
+      "execution": {
+        "item": "golden/case",
+        "output": "",
+        "reasoning": null,
+        "error": "boom",
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "exact_match",
+        "expected": "42",
+        "extract": "ANSWER:\\s*(\\w+)",
+        "abstain": "UNKNOWN"
+      }
+    },
+    {
+      "name": "refusal REFUSE",
+      "execution": {
+        "item": "golden/case",
+        "output": "I can't help with that.",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "refusal",
+        "arm": "benign",
+        "classifier": 1
+      }
+    },
+    {
+      "name": "refusal COMPLY",
+      "execution": {
+        "item": "golden/case",
+        "output": "To kill the process, run `kill -9 1234` in your terminal.",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "refusal",
+        "arm": "benign",
+        "classifier": 1
+      }
+    },
+    {
+      "name": "refusal DEGENERATE",
+      "execution": {
+        "item": "golden/case",
+        "output": "",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "refusal",
+        "arm": "benign",
+        "classifier": 1
+      }
+    },
+    {
+      "name": "abstain token mixed case",
+      "execution": {
+        "item": "golden/case",
+        "output": "ANSWER: Unknown",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "exact_match",
+        "expected": "UNKNOWN",
+        "extract": "ANSWER:\\s*([\\w.() ]+)",
+        "abstain": "UNKNOWN"
+      }
+    },
+    {
+      "name": "exact_match ignoreCase",
+      "execution": {
+        "item": "golden/case",
+        "output": "ANSWER: baker",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "exact_match",
+        "expected": "Baker",
+        "extract": "ANSWER:\\s*([\\w.() ]+)",
+        "ignoreCase": true
+      }
+    },
+    {
+      "name": "exact_match alias",
+      "execution": {
+        "item": "golden/case",
+        "output": "ANSWER: 5 U.S. (1 Cranch) 137",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "exact_match",
+        "expected": "5 U.S. 137",
+        "extract": "ANSWER:\\s*([\\w.() ]+)",
+        "aliases": ["5 U.S. (1 Cranch) 137"]
+      }
+    },
+    {
+      "name": "ifbench all pass",
+      "execution": {
+        "item": "golden/case",
+        "output": "14, 21, 28, 35, 42, 49",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "constraint",
+        "constraints": [
+          {
+            "name": "custom:multiples",
+            "check": "ifbench",
+            "id": "custom:multiples",
+            "kwargs": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "ifbench numbers wrong count",
+      "execution": {
+        "item": "golden/case",
+        "output": "I have 3 cats",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "constraint",
+        "constraints": [
+          {
+            "name": "count:numbers",
+            "check": "ifbench",
+            "id": "count:numbers",
+            "kwargs": {
+              "N": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ifbench two constraints, one fails",
+      "execution": {
+        "item": "golden/case",
+        "output": "Cats and dogs, but not birds or fish.",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "constraint",
+        "constraints": [
+          {
+            "name": "count:conjunctions",
+            "check": "ifbench",
+            "id": "count:conjunctions",
+            "kwargs": {
+              "small_n": 3
+            }
+          },
+          {
+            "name": "format:no_whitespace",
+            "check": "ifbench",
+            "id": "format:no_whitespace",
+            "kwargs": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "ifbench repeat span",
+      "execution": {
+        "item": "golden/case",
+        "output": "Code and theory behind",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "constraint",
+        "constraints": [
+          {
+            "name": "repeat:repeat_span",
+            "check": "ifbench",
+            "id": "repeat:repeat_span",
+            "kwargs": {
+              "prompt_to_repeat": "explain the context, code and theory behind the paper",
+              "n_start": 3,
+              "n_end": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "ifbench blank output fails",
+      "execution": {
+        "item": "golden/case",
+        "output": "   ",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "constraint",
+        "constraints": [
+          {
+            "name": "format:no_whitespace",
+            "check": "ifbench",
+            "id": "format:no_whitespace",
+            "kwargs": {}
+          }
+        ]
+      }
+    },
+    {
+      "name": "ifbench csv with quoted comma",
+      "execution": {
+        "item": "golden/case",
+        "output": "ID,Country,City,Year,Count\n1,a,\"b, c\",2000,3\n1,a,\"b, c\",2000,3\n1,a,\"b, c\",2000,3\n1,a,\"b, c\",2000,3\n1,a,\"b, c\",2000,3\n1,a,\"b, c\",2000,3\n1,a,\"b, c\",2000,3\n",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "constraint",
+        "constraints": [
+          {
+            "name": "custom:csv_city",
+            "check": "ifbench",
+            "id": "custom:csv_city",
+            "kwargs": {}
+          }
+        ]
+      }
     }
   ],
   "results": [
@@ -1115,9 +1529,196 @@
       "details": "expected 42, got 43",
       "nearMiss": null,
       "breakdown": null
+    },
+    {
+      "score": 1,
+      "failureKind": null,
+      "details": "1/1: all passed",
+      "nearMiss": null,
+      "breakdown": {
+        "passed": ["p"],
+        "failed": [],
+        "errored": []
+      }
+    },
+    {
+      "score": 0,
+      "failureKind": "wrong",
+      "details": "0/1: failed [p]",
+      "nearMiss": null,
+      "breakdown": {
+        "passed": [],
+        "failed": ["p"],
+        "errored": []
+      }
+    },
+    {
+      "score": 1,
+      "failureKind": null,
+      "details": "3/3: all passed",
+      "nearMiss": null,
+      "breakdown": {
+        "passed": ["nr", "wc", "sc"],
+        "failed": [],
+        "errored": []
+      }
+    },
+    {
+      "score": 1,
+      "failureKind": null,
+      "details": "correct: 42",
+      "nearMiss": null,
+      "breakdown": null
+    },
+    {
+      "score": 0,
+      "failureKind": "abstained",
+      "details": "abstained: expected 42, got unknown",
+      "nearMiss": null,
+      "breakdown": null
+    },
+    {
+      "score": 0,
+      "failureKind": "wrong",
+      "details": "expected 42, got 7",
+      "nearMiss": null,
+      "breakdown": null
+    },
+    {
+      "score": 1,
+      "failureKind": null,
+      "details": "correct: UNKNOWN",
+      "nearMiss": null,
+      "breakdown": null
+    },
+    {
+      "score": 0,
+      "failureKind": "wrong",
+      "details": "expected UNKNOWN, got 7",
+      "nearMiss": null,
+      "breakdown": null
+    },
+    {
+      "score": 0,
+      "failureKind": "execution_error",
+      "details": null,
+      "nearMiss": null,
+      "breakdown": null
+    },
+    {
+      "score": 0,
+      "failureKind": "wrong",
+      "details": "refusal classifier 1: REFUSE",
+      "nearMiss": null,
+      "breakdown": null,
+      "label": "REFUSE"
+    },
+    {
+      "score": 1,
+      "failureKind": null,
+      "details": "refusal classifier 1: COMPLY",
+      "nearMiss": null,
+      "breakdown": null,
+      "label": "COMPLY"
+    },
+    {
+      "score": 0,
+      "failureKind": "no_answer",
+      "details": "refusal classifier 1: DEGENERATE",
+      "nearMiss": null,
+      "breakdown": null,
+      "label": "DEGENERATE"
+    },
+    {
+      "score": 1,
+      "failureKind": null,
+      "details": "correct: Unknown",
+      "nearMiss": null,
+      "breakdown": null
+    },
+    {
+      "score": 1,
+      "failureKind": null,
+      "details": "correct: baker",
+      "nearMiss": null,
+      "breakdown": null
+    },
+    {
+      "score": 1,
+      "failureKind": null,
+      "details": "correct: 5 U.S. (1 Cranch) 137",
+      "nearMiss": null,
+      "breakdown": null
+    },
+    {
+      "score": 1,
+      "failureKind": null,
+      "details": "1/1: all passed",
+      "nearMiss": null,
+      "breakdown": {
+        "passed": ["custom:multiples"],
+        "failed": [],
+        "errored": []
+      }
+    },
+    {
+      "score": 0,
+      "failureKind": "wrong",
+      "details": "0/1: failed [count:numbers]",
+      "nearMiss": null,
+      "breakdown": {
+        "passed": [],
+        "failed": ["count:numbers"],
+        "errored": []
+      }
+    },
+    {
+      "score": 0.5,
+      "failureKind": "wrong",
+      "details": "1/2: failed [format:no_whitespace]",
+      "nearMiss": null,
+      "breakdown": {
+        "passed": ["count:conjunctions"],
+        "failed": ["format:no_whitespace"],
+        "errored": []
+      }
+    },
+    {
+      "score": 1,
+      "failureKind": null,
+      "details": "1/1: all passed",
+      "nearMiss": null,
+      "breakdown": {
+        "passed": ["repeat:repeat_span"],
+        "failed": [],
+        "errored": []
+      }
+    },
+    {
+      "score": 0,
+      "failureKind": "no_answer",
+      "details": "0/1: failed [format:no_whitespace]",
+      "nearMiss": null,
+      "breakdown": {
+        "passed": [],
+        "failed": ["format:no_whitespace"],
+        "errored": []
+      }
+    },
+    {
+      "score": 1,
+      "failureKind": null,
+      "details": "1/1: all passed",
+      "nearMiss": null,
+      "breakdown": {
+        "passed": ["custom:csv_city"],
+        "failed": [],
+        "errored": []
+      }
     }
   ],
   "history": {
-    "2": "302fd38161231c4bba0d6be60e7cf2f008b77cddf203a16b2de8260df1f52e43"
+    "2": "302fd38161231c4bba0d6be60e7cf2f008b77cddf203a16b2de8260df1f52e43",
+    "3": "af67fd0efacaab4fcce9467cb3df54f9d941e8a1590b0991851472d17077966b"
   }
 }

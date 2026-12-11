@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["610°C","610"],"expected":"610 °C","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

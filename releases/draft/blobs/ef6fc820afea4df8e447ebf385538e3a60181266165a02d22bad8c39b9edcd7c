@@ -1,0 +1,13 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+If the least common multiple of $A$ and $B$ is $1575$, and the ratio of $A$ to $B$ is $3:7$, then what is their greatest common divisor?
+
+Solution:
+Step 0: Since the ratio of $A$ to $B$ is $3:7$, we can write $A=3k$ and $B=7k$ for some positive integer $k$.
+
+Step 1: Then, the least common multiple of $A$ and $B$ is $3k \cdot 7k / k = 21k$. Since this is equal to $1575$, we have $$21k = 1575 \Rightarrow k = \frac{1575}{21} = 75.$$
+
+Step 2: Therefore, the greatest common divisor of $A$ and $B$ is $\boxed{75}$. Final Answer: The final answer is 75. I hope it is correct.
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

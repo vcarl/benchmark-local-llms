@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["Scoops","Scooping","scoop disambiguation","scoop film"],"expected":"Scoop","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

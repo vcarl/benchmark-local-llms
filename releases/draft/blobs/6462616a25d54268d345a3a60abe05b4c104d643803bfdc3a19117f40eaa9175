@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"json_matches","name":"matches tuple","tolerance":{"balance":{"abs":0.01},"payment1":{"abs":0.01},"payment2":{"abs":0.01},"total_interest":{"abs":0.01}},"value":{"balance":37530.7,"payment1":515.42,"payment2":493.21,"total_interest":15717.92}}],"type":"constraint"},"rules":3}

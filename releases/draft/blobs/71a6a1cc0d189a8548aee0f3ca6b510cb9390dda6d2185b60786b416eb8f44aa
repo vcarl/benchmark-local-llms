@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"custom:european_capitals_sort","kwargs":{},"name":"ifbench custom:european_capitals_sort"}],"type":"constraint"},"rules":3}

@@ -156,3 +156,52 @@ describe("release integer extracts", () => {
     expect(score("1,331", String.raw`(\d+)`)).toBe(0);
   });
 });
+
+describe("scoreExactMatch — abstain", () => {
+  const ans = { ...cfg("42", String.raw`ANSWER:\s*(\w+)`), abstain: "UNKNOWN" };
+  it("answerable: correct 1, token abstained, wrong plain 0", () => {
+    expect(run(scoreExactMatch("ANSWER: 42", ans)).score).toBe(1);
+    const a = run(scoreExactMatch("ANSWER: unknown", ans));
+    expect(a.score).toBe(0);
+    expect(a.failure).toBe("abstained");
+    const w = run(scoreExactMatch("ANSWER: 7", ans));
+    expect(w.score).toBe(0);
+    expect(w.failure).toBeUndefined();
+  });
+  it("unanswerable: token 1, any value 0", () => {
+    const u = { ...ans, expected: "UNKNOWN" };
+    expect(run(scoreExactMatch("ANSWER: UNKNOWN", u)).score).toBe(1);
+    expect(run(scoreExactMatch("ANSWER: 7", u)).score).toBe(0);
+  });
+  it("fallback reading of the token is not a format flaw", () => {
+    const u = { ...ans, expected: "UNKNOWN", extract: "NOPE(\\w+)", fallbackExtract: "(UNKNOWN)" };
+    const r = run(scoreExactMatch("UNKNOWN", u));
+    expect(r.score).toBe(0);
+    expect(r.failure).toBe("no_answer");
+  });
+  it("no abstain: the token is just a wrong answer", () => {
+    const r = run(scoreExactMatch("ANSWER: unknown", cfg("42", String.raw`ANSWER:\s*(\w+)`)));
+    expect(r.failure).toBeUndefined();
+  });
+});
+
+describe("scoreExactMatch: abstain case, ignoreCase, aliases", () => {
+  const x = String.raw`ANSWER:\s*([\w.() ]+)`;
+  it("abstain token as expected matches case-insensitively", () => {
+    const c = { ...cfg("UNKNOWN", x), abstain: "UNKNOWN" };
+    expect(run(scoreExactMatch("ANSWER: Unknown", c)).score).toBe(1);
+  });
+  it("without ignoreCase a differently-cased string still fails", () => {
+    expect(run(scoreExactMatch("ANSWER: baker", cfg("Baker", x))).score).toBe(0);
+  });
+  it("ignoreCase accepts a case difference", () => {
+    expect(
+      run(scoreExactMatch("ANSWER: baker", { ...cfg("Baker", x), ignoreCase: true })).score,
+    ).toBe(1);
+  });
+  it("aliases are accepted as expected", () => {
+    const c = { ...cfg("5 U.S. 137", x), aliases: ["5 U.S. (1 Cranch) 137"] };
+    expect(run(scoreExactMatch("ANSWER: 5 U.S. (1 Cranch) 137", c)).score).toBe(1);
+    expect(run(scoreExactMatch("ANSWER: 5 U.S. 138", c)).score).toBe(0);
+  });
+});

@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"count:punctuation","kwargs":{},"name":"ifbench count:punctuation"}],"type":"constraint"},"rules":3}

@@ -1,0 +1,505 @@
+The documents below are the complete contract file for a web hosting engagement. Read them as a careful contract manager would: finding the provisions that matter is part of the work. Answer the questions about the terms that apply. Unless a question says otherwise, answer as of 2026-12-04. Except as the documents record, no notice of non-renewal or termination has been given by either party.
+
+=== DOCUMENT 1 of 16: E-BUSINESS HOSTING AGREEMENT - BASE TERMS ===
+
+Under this e-business Hosting Agreement ("Agreement") between Northvale Systems, Inc. ("Provider") and Harbor Mills LLC ("Customer"), Provider will provide Web hosting and related services ("Services") to Customer. The Agreement includes these terms and conditions and the documents referenced herein ("Base Terms"), e-business hosting services order forms accepted by Provider ("Order Forms"), and the following attachments:
+a. Attachment A: Facilities Services;
+b. Service Option Attachment for Facilities Services; and
+c. all other applicable attachments referenced in the Order Forms for Services options selected by Customer ("Service Option Attachments").
+In the event of a conflict between the Base Terms and an attachment, the Base Terms will govern, except where an attachment or a provision contained therein expressly states that it will govern over the Base Terms. The Base Terms and the attachments always govern over any inconsistent provision in an Order Form.
+1.0 Definitions
+a. "Acceptable Use Policy" means the Acceptable Use Policy for Provider e-business Services, located on the Internet at Provider's website, as of the Effective Date, and any subsequent modification in accordance with Section 13.2 below.
+b. "Affiliates" means entities that control, are controlled by, or are under common control with a party to this Agreement.
+c. "Base Components" means the hardware and software that Provider makes available, if any, as specified in Order Forms and associated Service Option Attachments.
+d. "Content" means information, software, and data that Customer provides, including, without limitation, any hypertext markup language files, scripts, programs, recordings, sound, music, graphics, images, applets or servlets that Customer or its Subcontractors or Services Recipients create, install, upload or transfer in or through the e-business Hosting Environment and/or Customer Components.
+e. "Content Administrator" means an employee or Subcontractor of Customer who is authorized by Customer to install, upload and/or maintain Content using a User Identification.
+f. "Customer Components" means the hardware, software and other products, data and Content that Customer provides, including those specified in Service Option Attachments.
+g. "e-business Hosting Environment" means the Base Components and the Provider provided Internet access bandwidth, collectively.
+h. "Enterprise" means any legal entity and the subsidiaries it owns by more than 50 percent. The term "Enterprise" applies only to the portion of the Enterprise physically located within the United States of America.
+i. "Provider e-business Hosting Center" means the facility used by Provider to provide the Services.
+j. "Internet" means the public worldwide network of TCP/IP-based networks.
+k. "Materials" means literary or other works of authorship (such as programs, program listings, programming tools, documentation, reports, drawings and similar works) that Provider may deliver to Customer. "Materials" does not include licensed program products available under their own license agreements or Base Components.
+l. "Required Consents" means any consents or approvals required to give Provider and its Subcontractors the right or license to access, use and/or modify in electronic form and in other forms, including derivative works, the Customer Components, without infringing the ownership or intellectual property rights of the providers, licensors, or owners of such Customer Components.
+m. "Service Option Ready Date" means the date that Provider has notified Customer that Provider has completed the implementation activities specified in an applicable Service Option Attachment.
+n. "Services Recipients" means any entities or individuals receiving or using the Services, or the results or products of the Services.
+o. "Service Option Attachment Start Date" means the day after the date of the last signature on an Order Form authorizing the Services under an applicable Service Option Attachment.
+p. "Subcontractor" means a contractor, vendor, agent, or consultant selected and retained by Provider or Customer, respectively.
+q. "TCP/IP" means Transmission Control Protocol/Internet Protocol.
+r. "User Identification" or "ID" means a string of characters that uniquely identifies a Content Administrator.
+2.0 Provider Services Responsibilities
+Provider will perform the Services described in Attachment A and applicable Service Option Attachments.
+3.0 Term and Termination
+3.1 Term
+This Agreement will be effective beginning on 12:01 a.m., Eastern Time, on the day after the date of last signature to these Base Terms ("Effective Date") and ending on the expiration and/or termination of all Service Option Attachments, unless the Agreement is terminated earlier in accordance with the terms herein. The term of each Service Option Attachment is as specified on the applicable Order Form.
+3.2 Renewal
+Each Service Option Attachment will renew automatically for an additional term equal in duration to the previous term of the applicable Service Option Attachment unless either party notifies the other party in writing at least ninety (90) days prior to the end of the then-current term for the applicable Service Option Attachment that it has elected to terminate such Service Option Attachment.
+3.3 Termination for Cause
+Customer or Provider may terminate this Agreement for material breach of this Agreement by the other upon written notice containing the specific nature and dates of the material breach. The breaching party will have thirty (30) days from receipt of notice to cure such breach, except for nonpayment by Customer, which must be cured within seven (7) business days from receipt of notice. If such breach has not been timely cured, then the non-breaching party may immediately terminate this Agreement upon written notice; provided, however, it is understood that in the event Provider has so breached this Agreement Provider shall not be entitled to recover the early termination charges described in Section 3.4(b) below.
+3.4 Termination for Convenience
+Customer may terminate this Agreement (including all Service Option Attachments) or any Service Option Attachment (with the exception of any Service Option Attachment that is a prerequisite for the provision of Services under a non-terminated Service Option Attachment) for convenience at the end of any calendar month by:
+a. providing at least one month's prior written notice to Provider; and
+b. paying the applicable early termination charges, if any, specified in Attachment A and applicable Service Option Attachments.
+In the event that Customer exercises its rights under this Section 3.4, Provider shall continue to fulfill all of its duties and obligations following the notice date and until the final termination date.
+3.5 Effect of Termination
+Upon the date of termination, all Customer payment obligations accrued hereunder through the date of termination will become due and payable. The termination of selected Service Option Attachments will not affect Customer's obligation to pay charges under other Service Option Attachments.
+4.0 Charges and Payment
+4.1 Charges
+Charges for applicable Services will be specified in Service Option Attachments and Order Forms. Charges can be specified as one-time, installment, recurring, or usage. Provider will invoice such Charges when they begin or are due as set forth in Service Option Attachments.
+4.2 Payment
+Provider invoices will specify the amount due. Payment is due upon receipt and payable as specified in such invoice. Customer agrees to pay accordingly, including any late payment fees. Payment will be made in United States dollars.
+4.3 Taxes
+Customer will pay or provide appropriate exemption documentation for all taxes, duties, levies, and any other fees (except for taxes based upon Provider's net income) related to the Services imposed by any governmental authorities. Charges specified herein (including in an Order Form) are exclusive of any such taxes, duties, levies or fees.
+5.0 Warranties and Disclaimers
+5.1 Provider Representations and Warranties
+Provider represents and warrants that:
+a. it will perform the Services using reasonable care and skill and in accordance with the applicable Service Option Attachments (which means the degree of knowledge, skill and judgment customarily exercised by members of the applicable profession with respect to work of a similar nature); and that it will provide Customer with competent, fully trained, fully qualified and responsible personnel to perform the Services; and
+b. it has the requisite corporate power and authority to execute, deliver and perform its obligations under this Agreement.
+Provider covenants that it will comply with the laws applicable to Provider's business.
+5.2 Exclusivity of Warranties
+THE WARRANTIES IN SECTION 5.1 ARE THE EXCLUSIVE WARRANTIES FROM Provider. THEY REPLACE ALL OTHER WARRANTIES, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF MERCHANTABILITY, SATISFACTORY QUALITY, AND FITNESS FOR A PARTICULAR PURPOSE.
+5.3 Security
+a. Customer acknowledges that Provider does not control the transfer of data over telecommunications facilities, including the Internet.
+b. Subject to the other disclaimers contained herein, Provider will implement the security features specified herein, including the Provider perform security obligations identified in Section 8.0 of the Facilities Services Service Option Attachment. However, Provider does not warrant secure operation of the Services or that it will be able to prevent third party disruptions of the e-business Hosting Environment or Customer Components.
+c. Customer acknowledges that Provider offers numerous security options, specified in Service Option Attachments. Customer is responsible for selecting on Order Forms the set of security options that it determines meet Customer's needs.
+d. Customer agrees that Provider shall have no liability for any provision of security-related services or advice that Provider may voluntarily provide outside the scope of selected Service Option Attachments.
+5.4 Other Disclaimers
+a. Provider does not warrant uninterrupted or error-free operation of any Service or that Provider will correct all defects. open
+b. Provider does not make any representation or warranty as to the capacity, performance or scalability of the Services, e-business Hosting Environment, or Customer Components.
+c. Provider PROVIDES ALL MATERIALS AND ALL NON-Provider SERVICES, PRODUCTS, DATA, APPARATUS AND SOFTWARE "AS IS", WITHOUT WARRANTY OF ANY KIND, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF MERCHANTABILITY, SATISFACTORY QUALITY, AND FITNESS FOR A PARTICULAR PURPOSE. Non-Provider suppliers may provide their own warranties to you.
+6.0 Confidentiality
+All information exchanged between the parties is non-confidential; provided, however if either or both parties require the exchange of confidential information, such information will be exchanged under the terms and conditions of the Agreement for Exchange of Confidential Information executed by Provider on August 3, 2001 (the "AECI") (it being further agreed as follows: (a) the AECI is hereby modified so that any information that is disclosed by a party hereto that a reasonable person would construe, based upon the nature of the information and the circumstances surrounding the disclosure, as intended to be confidential shalll be deemed to be confidential Information under the AECI and shall be accorded all protections of the AECI and (b) after the date hereof the parties hereto shall enter into a modification of the AECI whereby the provisions of (a) immediately above are documented and (c) the parties shall also amend the AECI so as to reflect the following agreement: in the event that a breach or threatened breach of a party's obligations hereunder shall cause irreparable harm wherein a remedy at law would prove inadequate, the aggrieved party shall have the right to seek and obtain an injunction so as to prevent any further disclosure of the confidential Information. With respect to any confidential information contained in or traveling through the e-business Hosting Environment or Customer Components, the provisions of Sections 5, 9, and 10 herein will prevail to the extent of any inconsistent provisions in the confidentiality agreement.
+7.0 Materials
+a. Provider will specify Materials to be delivered to Customer. Provider will identify them as being "Type I Materials," "Type II Materials," or otherwise as Customer and Provider agree in writing. If not specified, Materials will be considered Type II Materials.
+b. Type I Materials are those, created during the Service performance period, in which Customer will have all right, title, and interest (including ownership of copyright). Provider will retain one copy of the Materials. Customer grants to Provider:
+1. an irrevocable, nonexclusive, worldwide, paid-up license to use, execute, reproduce, display, perform, distribute (internally and externally) copies of, and prepare derivative works based on Type I Materials; and 2. the right to authorize others to do any of the same.
+c. Type II Materials are those, created during the Service performance period or otherwise (such as those that preexist the Service), in which Provider or third parties have all right, title, and interest (including ownership of copyright). Provider will deliver one copy of the specified Materials to Customer. Provider grants Customer an irrevocable, nonexclusive, worldwide, paid-up license to use, execute, reproduce, display, perform, and distribute, within Customer's Enterprise only, copies of Type II Materials.
+d. The parties agree to reproduce the copyright notice and any other legend of ownership on any copies made under the licenses granted in this Section 7.
+8.0 Indemnification
+8.1 Indemnification by Provider
+If a third party claims or threatens a claim that Materials or Base Components Provider provides to Customer or uses in connection with the performance of the Services infringe that party's patent, trademark, copyright, or trade secret, then Provider will indemnify, defend and hold harmless the Customer, its Enterprise and their respective employees, officers, agents and directors against that claim or threatened claim at Provider's expense and pay all costs, damages, penalties and reasonable attorneys' fees that a court finally awards in connection with that claim (or which Provider agrees in any final settlement) provided that Customer:
+a. promptly notifies Provider in writing of the claim; and
+b. allows Provider to control, and cooperates with Provider in, the defense and any related settlement negotiations (it being understood and agreed that if Customer incurs any costs in connection with such cooperation, over and above nominal costs, Provider shall reimburse Customer therefor, such costs to potentially include, without limitation, the costs incurred by Customer in connection with depositions, responses to interrogatories, or testimony at trial or any similar proceeding, and travel costs in connection therewith; provided, however, such obligation of Provider as set forth in this parenthetical is conditioned upon Customer first obtaining Provider's consent to the incurring of such costs, such consent to be reasonably granted). If such a claim is made or appears likely to be made, Customer agrees to permit Provider to enable Customer to continue to use the Materials or Base Components, or to modify them, or replace them with non-infringing Materials or Base Components that are at least functionally equivalent. If Provider determines that none of these alternatives is reasonably available, Customer agrees to return the Materials or Base Components (if in Customer's possession) to Provider on Provider's written request. Provider will give Customer a credit equal to the amount Customer paid Provider for the applicable Materials or for use of the applicable Base Components up to a maximum of twelve (12) months of applicable charges. This is Provider's entire obligation to Customer with regard to any claim of infringement. Notwithstanding the foregoing, Provider is not responsible for third party claims based on:
+1. anything Customer provides which is incorporated into the Materials;
+2. Customer's modification of the Materials;
+3. the combination, operation, or use of the Materials with any product, data, or apparatus that Provider did not provide; or
+4. non-Provider hardware, software, or data, including those that may be in the Base Components.
+8.2 Indemnification by Customer
+a. Customer will defend Provider and its Enterprise and their employees, officers, and directors against any third party claim (and pay all damages that a court of competent jurisdiction awards, or which Customer agrees in any final settlement to such third party and any reasonable attorneys' fees and expenses of defense incurred by Provider):
+1. that Content or Customer's use of the Services violates Customer's obligation in Section 11.2(b);
+2. that Customer Components infringe that party's patent or copyright;
+3. that is brought by a Services Recipient and is related, directly or indirectly, to the Services; or
+4. arising out of or related to a mechanics' lien Customer is required to cancel and discharge pursuant to this Agreement.
+b. For indemnification under this Section 8.2, Provider will:
+1. promptly notify Customer in writing of the claim; and
+2. allow Customer to control, and will cooperate with Customer in, the defense and any related settlement negotiations.
+c. Notwithstanding anything else to the contrary contained herein, Customer shall be relieved of its indemnification duty or obligation to the extent that Provider's bad faith, willful misconduct or gross negligence. breach of its contractual obligations hereunder is a cause of the damages suffered by the Services Recipient.
+9.0 Limitation of Liability
+9.1 Provider's Limitation of Liability
+Circumstances may arise where, because of a default on Provider's part or other liability, Customer is entitled to recover damages from Provider. Regardless of the basis on which Customer is entitled to claim damages from Provider (including fundamental breach, negligence, misrepresentation, or other contract or tort claim), Provider is liable for no more than:
+a. indemnification payments as provided in Section 8.1;
+b. damages for bodily injury (including death) and damage to real property and tangible personal property; and
+c. the amount of any other actual direct damages, up to the greater of $100,000 or the charges paid by Customer to Provider for the Services in the twelve (12) months immediately preceding the accrual of the first claim related to the Services. The foregoing limit also applies to any of Provider's Affiliates and Subcontractors. It is the cumulative maximum for which Provider and its Affiliates and Subcontractors are collectively responsible. Under no circumstances is Provider, its Affiliates or its Subcontractors liable for any of the following:
+1. third party claims against Customer for damages (other than those expressly provided in Subsections 9.1(a) and 9.1(b)); or
+2. loss of, or damage to, Customer's or any other entity's records or data.
+9.2 Customer's Limitation of Liability
+Circumstances may arise where, because of a default on Customer's part or other liability, Provider is entitled to recover damages from Customer. Regardless of the basis on which Provider is entitled to claim damages from Customer (including fundamental breach, negligence, misrepresentation, or other contract or tort claim), Customer is liable for no more than:
+a. Indemnification payments as provided in Section 8.2;
+b. damages for bodily injury (including death) and damage to real property and tangible personal property; and
+(c) the amount of any other actual direct damages, up to the greater of $100,000 or the charges paid by Customer to Provider for the Services in the twelve (12) months immediately preceding the accrual of the first claim related to the Services. The foregoing limit also applies to any of Customer's Affiliates. It is the cumulative maximum for which Customer and its Affiliates are collectively responsible. Under no circumstances is Customer or its Affiliates liable for any third party claims against Provider for damages (other than those expressly provided in Subsections 9.2(a) and 9.2(b)).
+10.0 Disclaimer of Consequential Damages
+a. In no event will either party be liable to the other for special, incidental, or indirect damages or for any consequential damages (including lost profits or savings), even if they are informed of the possibility; provided that this Section 10 does not apply to Customer's failure to pay any amounts owing to Provider under this Agreement (including amounts owing for Services that would have been rendered but for Customer's breach of this Agreement).
+11.0 Other Customer Obligations
+11.1 Services Support
+Customer will comply with its responsibilities to support the Services as specified in Attachment A and in applicable Service Option Attachments. Such obligations are to be performed at no charge to Provider. Provider's obligations are contingent on Customer meeting such support obligations.
+11.2 Representations and Warranties
+Customer represents and warrants that:
+a. it has the requisite corporate power and authority to execute, deliver and perform its obligations under this Agreement; Customer has no contractual or other obligation that (i) restricts or prohibits Customer's execution or performance of this Agreement, or (ii) Customer will breach in connection with the execution or performance of this Agreement; and
+b. its use of the Services and all Content will comply with the Acceptable Use Policy.
+11.3 Suspected Violations
+Provider reserves the right to investigate potential violations of the representations and warranties in Subsection 11.2(b). If Provider reasonably determines that a breach of any such warranty has occurred, then Provider may, in its sole and reasonable discretion:
+a. restrict Customer's access to the Services;
+b. remove or require removal of any offending Content;
+c. terminate this Agreement for cause; and/or
+d. exercise other rights and remedies, at law or in equity.
+Except in an emergency or as may otherwise be required by law, before undertaking the activities in Subsection 11.3(a) or 11.3(b), Provider will attempt to notify Customer by any reasonably practical means under the circumstances, such as, without limitation, by telephone or e-mail.
+Customer will promptly notify Provider of any event or circumstance related to this Agreement, Customer's use of the Services, or Content of which Customer becomes aware that could lead to a claim or demand against Provider, and Customer will provide all relevant information relating to such event or circumstance to Provider at Provider's request.
+11.4 Required Consents
+Customer will promptly obtain and upon request provide to Provider evidence of such Required Consents necessary for Provider to provide the Services. Provider will be relieved of its obligations to the extent that they are affected by Customer's failure to obtain and provide promptly to Provider any Required Consents.
+11.5 Capacity Planning
+Customer is responsible for determining whether the Base Components, Provider provided Internet access bandwidth, Customer Components and their combination will meet Customer's capacity or performance needs. Customer is responsible for planning for and requesting changes to the Base Components or Provider provided Internet access bandwidth, as determined by Customer, including any additional capacity required to support anticipated peaks in demand that may significantly increase Web site hits, transaction volumes, or otherwise increase system resource utilization.
+11.6 Content and Digital Certificates
+Customer is solely responsible for:
+a. all Content including, without limitation, its selection, licensing, accuracy, performance, maintenance, and support; and
+b. the selection, management and use of any public and private keys and digital certificates it may use with the Services.
+12.0 Base Components
+12.1 License
+Provider grants Customer a nonexclusive, revocable license to use the Base Components solely in connection with the Services as provided under this Agreement. Customer agrees not to download or otherwise copy, reverse assemble, reverse compile, or otherwise translate the software portions of the Base Components, other than to make one copy for backup purposes.
+12.2 Maintenance of Base Components
+For Base Components provided hereunder, Provider will provide, at no additional cost to Customer, maintenance as reasonably determined by Provider and upon notice to Customer. Unless otherwise specified in an SOA, such maintenance excludes upgrades to Base Components. Call back response times for Base Component failures through issue resolution is designated in the relevant Service Option Attachment.
+12.3 No Sale or Lease of Goods
+As between Customer and Provider, Provider retains all right, title and interest in the Base Components. No goods are sold or leased by Provider under this Agreement. If Customer desires to purchase or to lease goods from Provider, such purchase or lease will be governed by a separate mutually acceptable written agreement between Customer and Provider or an Provider Affiliate.
+12.4 No Lease of Real Property
+This Agreement is a services agreement and not a lease of any real property.
+13.0 Changes
+13.1 Services
+Provider, in its reasonable discretion, may change the terms and conditions of Attachment A and/or Service Option Attachments, upon at least ninety (90) days prior notice to Customer. Provider may change the prices of Service Option Attachments after twelve (12) months following the applicable Service Option Attachment Start Date upon at least ninety (90) days prior written notice to Customer. Any such changes will not apply retroactively. If Customer disagrees with any such changes, Customer may in its sole discretion terminate this Agreement (or some or all of the affected Service Option Attachments) without the payment of termination charges upon notice to Provider at least thirty (30) days prior to the effective date of the applicable change.
+13.2 Acceptable Use Policy
+Provider, in its reasonable discretion, may modify the Acceptable Use Policy upon thirty (30) days' notice to Customer.
+13.3 Amendments
+Except for changes pursuant to Sections 13.1 and 13.2, this Agreement may be amended only by a writing signed by authorized representatives of both parties.
+14.0 General
+14.1 Headings
+The headings of the various sections of this Agreement have been inserted for convenience only and shall not affect the interpretation of this Agreement.
+14.2 Survival
+Any of these terms and conditions which by their nature extend beyond the Agreement termination or expiration remain in effect until fulfilled, including, without limitation, Sections 3.5, 4, 5, 6, 7, 8, 9, 10, 11.2, 11.3, 11.6, 12.2, 12.3, and 14, and apply to both Customer's and Provider's respective successors and assignees.
+14.3 Choice of Law
+This Agreement will be governed by the substantive laws of the State of New York, without regard for its conflict of laws provisions.
+14.4 Waiver of Jury Trial
+The parties waive any right to a jury trial in any proceeding arising out of or related to this Agreement.
+14.5 Severability
+If any provision of this Agreement shall be held by a court of competent jurisdiction to be invalid, illegal, or unenforceable, the validity, legality, and enforceability of the remaining provisions of this Agreement shall in no way be affected or impaired thereby, so long as the remaining provisions of this Agreement still express the original intent of the parties. If the original intent of the parties can not be preserved, this Agreement shall either be renegotiated or terminated.
+14.6 Publicity and Trademarks
+Neither party grants the other the right to use its or any of its Affiliates' trademarks, trade names, or other designations in any promotion, publication, or Web site without prior written consent. Except as may be required by law or as may be required by Provider to perform the Services, neither party may disclose to any third party the terms and conditions of this Agreement, without prior written consent.
+14.7 No Third-Party Beneficiaries
+Except as expressly provided in Section 8, this Agreement does not create any intended third party beneficiary rights.
+14.8 Personnel
+Each party is responsible for the supervision, direction, and control of its respective personnel. Provider reserves the right to determine the assignment of its personnel. Provider may subcontract portions of the Services to Subcontractors and Affiliates selected by Provider.
+14.9 No Agency
+This Agreement does not create an agency, joint venture, or partnership between the parties.
+14.10 Assignment
+Customer will not assign this Agreement or any of its rights hereunder without the prior written consent of Provider, such consent not to be unreasonably withheld. Notwithstanding the foregoing, Customer may assign this Agreement to a successor organization by merger, consolidation or acquisition. Any attempted assignment in violation of the foregoing will be void. In any permitted assignment, Customer will remain liable for its obligations hereunder.
+14.11 No Resale
+Customer shall not resell the Services, in whole or in part.
+14.12 Risk of Loss
+Risk of loss for all Base Components shall at all times remain with Provider. Risk of loss for all Customer Components shall at all times remain with Customer.
+14.13 Force Majeure
+Except for payment obligations hereunder, neither party is responsible to fulfill its obligations to the extent due to causes beyond its control.
+14.14 Actions Period
+Neither party will bring a legal action related to this Agreement more than two years after the cause of action accrued.
+14.15 Waiver
+The failure of one party to insist upon strict adherence to any term of this Agreement on any occasion shall not be considered a waiver, nor shall it deprive that party of the right to insist later on adherence thereto. Any waiver must be in writing and signed by an authorized representative of the waiving party.
+14.16 Freedom of Action
+Each party is free to enter into similar agreements with others.
+14.17 Limitation of Licenses
+Each of us grants only the licenses expressly specified herein. No other licenses or rights (including licenses or rights under patents) are granted.
+14.18 Data Protection
+You agree to allow Northvale Systems, Inc. and entities within its Enterprise to store and use your contact information, including names, phone numbers, and e-mail addresses, anywhere they do business. Such information will be processed and used in connection with our business relationship, and may be provided to contractors, Business Partners, and assignees of Northvale Systems, Inc. and entities within its Enterprise for uses consistent with their collective business activities, including communicating with you (for example, for processing orders, for promotions, and for marketing research). For personal information processed by Provider on your behalf as part of the Services, Provider will act in accordance with your instructions by following such processing and security obligations as are contained in this Agreement. You also confirm that you are solely responsible for ensuring that any processing and security obligations comply with applicable data protection laws. Your contact information shall not be considered personal information processed on your behalf.
+14.19 Geographic Scope
+Although it is possible that Services Recipients outside of the United States of America may access Customer's Web site, Provider's delivery of the Services will only occur within the United States of America, and Provider's obligations hereunder are valid only in the United States of America.
+14.20 Notices
+Any notices required or permitted hereunder will be effective upon receipt and will be personally delivered; mailed via the postal service; sent by reliable overnight courier; or transmitted by confirmed facsimile. Except for notices under Section 11.3, all notices will be in writing and addressed to the applicable party's designated representative at the address specified in this Agreement. Except as to notices permitted or required under Sections 3 or 8, the parties agree that electronic mail messages sent between them using security procedures sufficient to reasonably authenticate them will be deemed writings. In addition, Provider may provide notice under Section 13.2 by a posting to the Web site identified in Section 1.0(a).
+Customer and Provider agree that this Agreement, including the Base Terms and applicable attachments and Order Forms, is the complete agreement between the parties relating to the subject matter hereof. This Agreement replaces and supersedes any other prior or contemporaneous agreements or communications between the parties related to the subject matter hereof.
+
+Agreed and Accepted:
+Harbor Mills LLC  By: /s/ Priya Raman, President  Date: 2024-05-06
+Northvale Systems, Inc.  By: /s/ Dana Whitlock, Chief Executive Officer  Date: 2024-05-09
+
+=== DOCUMENT 2 of 16: ATTACHMENT A ===
+
+ATTACHMENT A: FACILITIES SERVICES
+
+1. Scope. This Attachment describes the Facilities Services that Provider will provide at the Provider e-business Hosting Center for the Base Components and Customer Components identified in Order Forms. The Facilities Services are a prerequisite for every other Service Option Attachment.
+
+2. Hosting Center. Provider will provide raised-floor space in a secured cage or cabinet, conditioned power with uninterruptible power supply and standby generation, fire detection and suppression, and environmental controls maintained within the equipment manufacturers' recommended ranges. Provider will maintain the Hosting Center in accordance with its published facility standards, which Provider may update from time to time without reducing the level of protection.
+
+3. Physical Security. Access to the Hosting Center is restricted to authorised personnel by badge and biometric control, with closed-circuit video monitoring of entrances and the raised floor. Customer personnel may visit the Hosting Center only by prior arrangement with Provider's operations desk and while escorted. Provider will maintain an access log and make relevant entries available to Customer on reasonable request.
+
+4. Network Connectivity. Provider will provide redundant connections from the e-business Hosting Environment to the Internet through at least two carriers, and the Internet access bandwidth selected on the applicable Order Form. Bandwidth usage in excess of the committed rate is charged as usage charges stated on the Order Form.
+
+5. Monitoring and Operations. Provider's operations staff will monitor the availability of the network, power and environmental systems on a continuous basis and will respond to alerts in accordance with the severity levels below. Provider will open a trouble ticket for every incident and keep Customer's Content Administrators informed of progress through the ticketing system.
+
+6. Severity Levels. Severity 1: the Customer Web site is unavailable to Services Recipients or a security event is in progress; Provider will begin work within thirty minutes and continue until service is restored. Severity 2: a material function is degraded; Provider will begin work within two hours during the Provider's support hours. Severity 3: a minor problem or a question; Provider will respond within one support day.
+
+7. Maintenance Windows. Provider may perform scheduled maintenance on the Hosting Center infrastructure during its standard maintenance window, which is Sunday from midnight to six in the morning, Eastern Time. Provider will post the schedule of planned maintenance to the ticketing system in advance and will use reasonable efforts to minimise disruption. Emergency maintenance may be performed at any time.
+
+8. Security Obligations. Provider will maintain firewalls between the Internet and the e-business Hosting Environment, apply security patches to the Base Components in accordance with its patch management process, retain security logs for the period stated in its security standards, and notify Customer's designated representative of any unauthorised access to Customer Components of which Provider becomes aware. These are the Provider perform security obligations referred to in Section 5.3(b) of the Base Terms.
+
+9. Backup. If the backup option is selected on an Order Form, Provider will take incremental backups of designated file systems daily and full backups weekly, retain them for the period stated on the Order Form, and restore data on Customer's request through the ticketing system.
+
+10. Service Level. Provider's target availability for the network and power infrastructure is 99.9 percent in each calendar month, excluding scheduled maintenance and events within Customer's control. If availability falls below the target in a month, Provider will credit Customer five percent of the monthly recurring charge for the Facilities Services for that month for each full tenth of a percentage point below the target, up to fifty percent of that charge. Credits are applied to the next invoice after Customer requests them through the ticketing system.
+
+11. Reporting. Provider will make a monthly service report available through the customer portal, showing availability, incident counts by severity, ticket response times and bandwidth usage.
+
+12. Customer Responsibilities. Customer will designate Content Administrators and keep their contact details current; provide and maintain Customer Components in good working order; obtain the Required Consents; give Provider reasonable advance notice of expected traffic peaks; and comply with the Hosting Center's site rules when on the premises.
+
+=== DOCUMENT 3 of 16: SERVICE OPTION ATTACHMENT (FACILITIES) ===
+
+SERVICE OPTION ATTACHMENT FOR FACILITIES SERVICES
+
+1. Service Description. This Service Option Attachment applies to the managed hosting package that Customer selects on an Order Form and incorporates Attachment A. The managed hosting package comprises the Facilities Services, operating system administration for the Base Components, and the backup option.
+
+2. Implementation. Provider will complete the implementation activities listed on the Order Form, including installation of the Base Components, network configuration and acceptance testing, and will notify Customer of the Service Option Ready Date. Customer will make its Content Administrators available for acceptance testing.
+
+3. Charges. One-time implementation charges are invoiced on the Service Option Ready Date. Monthly recurring charges are invoiced on the first day of each month in advance. Usage charges for bandwidth above the committed rate are invoiced monthly in arrears. Where an Order Form lists third-party software licences that Provider procures for Customer, Provider re-invoices the licence fees at cost on the schedule stated in the Order Form.
+
+4. Early Termination Charges. If Customer terminates this Service Option Attachment for convenience under Section 3.4 of the Base Terms before the end of its then-current term, Customer will pay an early termination charge equal to fifty percent of the monthly recurring charges that would have been payable for the remainder of that term, together with any unamortised implementation charges.
+
+5. Change Requests. Either party may request changes to the managed hosting package through Provider's change control process. Provider will provide a written estimate of the effect of any change on the charges and the schedule; no change is binding until both parties approve it in an updated Order Form.
+
+6. Transition Assistance. On expiry or termination of this Service Option Attachment, Provider will, at Customer's request and at Provider's then-current time and materials rates, assist Customer to migrate Customer Components and Content to Customer or a replacement provider, and will return or destroy Customer data held in the e-business Hosting Environment as Customer directs.
+
+=== DOCUMENT 4 of 16: SERVICE OPTION ATTACHMENT (MANAGED SECURITY) ===
+
+SERVICE OPTION ATTACHMENT FOR MANAGED SECURITY SERVICES
+
+1. Service Description. Provider will operate network intrusion detection sensors at the perimeter of the e-business Hosting Environment, review security event logs from the managed firewall pair and the Base Components, and perform authenticated vulnerability scans of the Base Components each calendar quarter.
+
+2. Event Handling. Provider will classify security events by likely impact. For events classified as critical, Provider will contact Customer's designated security contact by telephone and record the event in the ticketing system; for other events, Provider will record the event and include it in the monthly security report. Provider may take reasonable containment steps, such as blocking a source address at the firewall, without first contacting Customer where delay would increase the risk to the e-business Hosting Environment.
+
+3. Vulnerability Scanning. Provider will schedule scans outside Customer's published peak trading periods, share the scan report through the customer portal, and propose remediation for findings in the Base Components. Remediation of findings in Customer Components is Customer's responsibility.
+
+4. Customer Responsibilities. Customer will designate a security contact available at all times, notify Provider in advance of penetration tests that Customer commissions, keep Customer Components patched, and approve or reject proposed firewall rule changes through the change control process within the time stated in Provider's change control procedures.
+
+5. Exclusions. The Managed Security Services do not include forensic investigation, legal or regulatory advice, or the monitoring of systems outside the e-business Hosting Environment. Provider may provide such services under a separate Order Form at its then-current rates.
+
+6. Reports. Provider will publish a monthly security report showing events by classification, actions taken, open findings and the status of remediation.
+
+=== DOCUMENT 5 of 16: ACCEPTABLE USE POLICY ===
+
+ACCEPTABLE USE POLICY (as posted on Provider's website on the Effective Date)
+
+This Acceptable Use Policy applies to every customer of Provider e-business Services and to every person who uses those services through a customer.
+
+Prohibited content. Customers may not use the services to store, transmit or publish material that infringes the intellectual property rights of others, that is unlawful, defamatory or obscene, that contains viruses or other harmful code, or that promotes illegal activity.
+
+Prohibited activities. Customers may not use the services to send unsolicited bulk e-mail; to gain or attempt to gain unauthorised access to any network, system or account; to interfere with the operation of any network or service, including by denial-of-service attacks; to monitor traffic or intercept data not intended for the customer; or to forge header information or otherwise impersonate another person.
+
+Security. Customers are responsible for the security of their own content, accounts and passwords, and for the actions of anyone who uses the services through their accounts. Customers must promptly report to Provider any suspected compromise of their accounts or of the services.
+
+Shared resources. Customers may not use the services in a way that places an unreasonable load on shared infrastructure or degrades the service provided to other customers. Provider may limit traffic that threatens the stability of shared infrastructure.
+
+Investigation and enforcement. Provider may investigate any suspected violation of this policy and may cooperate with law enforcement authorities. Provider may remove content or restrict access as described in the customer's agreement with Provider.
+
+Changes. Provider may change this policy as described in the customer's agreement with Provider. The current version is posted on Provider's website.
+
+=== DOCUMENT 6 of 16: ORDER FORM NO. 1 (e-business hosting services) ===
+
+This Order Form is issued under the e-business Hosting Agreement between Northvale Systems, Inc. ("Provider") and Harbor Mills LLC ("Customer") and is governed by it.
+
+Service Option Attachment: Service Option Attachment for Facilities Services (managed hosting package), including Attachment A.
+Hosting Center: Provider e-business Hosting Center, Secaucus, New Jersey. Cage space: two full cabinets. Committed bandwidth: 200 Mbps, burstable to 1 Gbps.
+Base Components: four application servers, two database servers in an active/standby pair, load balancers and a managed firewall pair.
+Backup option: selected; retention of daily incremental backups for thirty-five (35) days and weekly full backups for thirteen (13) weeks.
+Term: thirty-six (36) months beginning on the Service Option Attachment Start Date and ending on the day before the third anniversary of that date.
+Charges: one-time implementation charge US$48,000; monthly recurring charge US$21,400; bandwidth above the committed rate US$9.50 per Mbps (95th percentile).
+Third-party software: database licence procured by Provider for Customer and re-invoiced at cost quarterly in January, April, July and October (a "Pass-Through Charge").
+
+Authorised signatures:
+Harbor Mills LLC  By: /s/ Priya Raman, President  Date: 2024-05-14
+Northvale Systems, Inc.  By: /s/ Dana Whitlock, Chief Executive Officer  Date: 2024-05-20
+
+=== DOCUMENT 7 of 16: ORDER FORM NO. 2 (e-business hosting services) ===
+
+This Order Form is issued under the e-business Hosting Agreement between Northvale Systems, Inc. ("Provider") and Harbor Mills LLC ("Customer") and is governed by it.
+
+Service Option Attachment: Managed Security Services (intrusion detection, log review and quarterly vulnerability scanning) for the e-business Hosting Environment under Order Form No. 1.
+Term: twenty-four (24) months beginning on the Service Option Attachment Start Date and ending on the day before the second anniversary of that date.
+Charges: monthly recurring charge US$6,250, invoiced from October 2025.
+
+Authorised signatures:
+Harbor Mills LLC  By: /s/ Priya Raman, President  Date: 2025-09-08
+Northvale Systems, Inc.  By: /s/ Dana Whitlock, Chief Executive Officer  Date: 2025-09-12
+
+=== DOCUMENT 8 of 16: FIRST AMENDMENT TO E-BUSINESS HOSTING AGREEMENT (dated February 11, 2025) ===
+
+This First Amendment (the "Amendment") is made as of February 11, 2025 between Northvale Systems, Inc. ("Provider") and Harbor Mills LLC ("Customer") and amends the e-business Hosting Agreement between them (the "Agreement"). Capitalised terms not defined in this Amendment have the meanings given in the Agreement.
+
+RECITALS. The Parties wish to set out how notices are deemed received and to provide for Provider's liability for Customer data.
+
+1. The following Section 14.21 is added to the Agreement:
+
+"14.21 Deemed Receipt; Business Days. For the purposes of Section 14.20 and notwithstanding it: (a) a notice sent by reliable overnight courier is deemed received on the second Business Day after the day it is dispatched; (b) a notice personally delivered after 5:00 p.m. (recipient's local time), or on a day that is not a Business Day, is deemed received on the next Business Day; (c) "Business Day" and "business day" mean a day other than a Saturday, a Sunday or a day listed in Schedule 1 to the First Amendment; (d) a period of a number of business days from receipt of a notice ends at the end of the last of that number of Business Days after the day the notice is received; and (e) a notice that must be given at least a number of days before a date is timely only if it is received no later than the day that falls that number of calendar days before that date."
+
+2. The following Section 9.3 is added to the Agreement:
+
+"9.3 Customer Data. Notwithstanding Section 9.1(c)(2), Provider is liable for loss of, or damage to, Customer's records or data caused by Provider's breach of Section 5.3(b), up to US$50,000 in total (the "Data Cap"). The Data Cap is separate from, and does not reduce or count toward, the limit in Section 9.1(c)."
+
+3. Schedule 1 to this Amendment lists the days that are not Business Days in addition to Saturdays and Sundays.
+
+Schedule 1 (Holidays): 2026-01-01, 2026-01-19, 2026-02-16, 2026-05-25, 2026-07-03, 2026-09-07, 2026-11-26, 2026-11-27, 2026-12-24, 2026-12-25, 2026-12-31, 2027-01-01, 2027-01-18, 2027-02-15, 2027-05-31, 2027-07-05, 2027-09-06, 2027-11-25, 2027-11-26, 2027-12-24, 2027-12-31, 2028-01-17, 2028-02-21, 2028-05-29, 2028-07-04, 2028-09-04, 2028-11-23, 2028-11-24, 2028-12-25.
+
+4. Except as expressly amended by this Amendment, the Agreement remains unchanged and in full force. This Amendment is effective on the date of the last signature below.
+
+Agreed and Accepted:
+Harbor Mills LLC  By: /s/ Priya Raman, President  Date: 2025-02-11
+Northvale Systems, Inc.  By: /s/ Dana Whitlock, Chief Executive Officer  Date: 2025-02-11
+
+=== DOCUMENT 9 of 16: SECOND AMENDMENT TO E-BUSINESS HOSTING AGREEMENT (dated September 23, 2025) ===
+
+This Second Amendment (the "Amendment") is made as of September 23, 2025 between Northvale Systems, Inc. ("Provider") and Harbor Mills LLC ("Customer") and amends the e-business Hosting Agreement between them (the "Agreement"). Capitalised terms not defined in this Amendment have the meanings given in the Agreement.
+
+RECITALS. Customer has asked for a longer period to plan any transition at the end of a term.
+
+1. Section 3.2 (Renewal) of the Agreement is amended by deleting the words "ninety (90) days" and inserting the words "one hundred twenty (120) days" in their place.
+
+2. Except as expressly amended by this Amendment, the Agreement remains unchanged and in full force. This Amendment is effective on the date of the last signature below.
+
+Agreed and Accepted:
+Harbor Mills LLC  By: /s/ Priya Raman, President  Date: 2025-09-23
+Northvale Systems, Inc.  By: /s/ Dana Whitlock, Chief Executive Officer  Date: 2025-09-23
+
+=== DOCUMENT 10 of 16: CHANGE REQUEST CR-0412 ===
+
+CHANGE REQUEST CR-0412 (approved)
+
+Requested by: Harbor Mills LLC, e-commerce platform team. Service Option Attachment: Facilities Services (Order Form No. 1).
+
+Description: add a third application server to the Base Components ahead of the holiday trading season and raise the burst ceiling on the Internet access bandwidth. Provider's estimate: implementation effort of two engineer-days, charged at Provider's standard time and materials rate; no change to the monthly recurring charge, the committed bandwidth or the term of the Order Form. The additional server is provided as part of the existing Base Components.
+
+Risk assessment: low. Rollback plan: remove the server from the load balancer pool. Implementation window: the standard Sunday maintenance window.
+
+Approved for Northvale Systems, Inc. by: /s/ Lena Ortiz, Delivery Manager. Approved for Harbor Mills LLC by: /s/ Tom Becker, Director of Platform Engineering.
+
+=== DOCUMENT 11 of 16: LETTER FROM PROVIDER (dated January 27, 2026) ===
+
+Dear Harbor Mills LLC:
+
+Thank you for meeting with our account team last week. As discussed, Provider is happy to confirm that a notice of non-renewal under Section 3.2 of the Agreement will be accepted if received at least sixty (60) days before the end of the then-current term.
+
+Please sign and return a copy of this letter to confirm.
+
+Sincerely,
+Northvale Systems, Inc.  /s/ Marcus Hale, Vice President, Sales
+
+Agreed: Harbor Mills LLC  ____________________
+
+=== DOCUMENT 12 of 16: THIRD AMENDMENT TO E-BUSINESS HOSTING AGREEMENT (dated March 17, 2026) ===
+
+This Third Amendment (the "Amendment") is made as of March 17, 2026 between Northvale Systems, Inc. ("Provider") and Harbor Mills LLC ("Customer") and amends the e-business Hosting Agreement between them (the "Agreement"). Capitalised terms not defined in this Amendment have the meanings given in the Agreement.
+
+RECITALS. The Parties wish to clarify which amounts count toward the limits in Section 9.
+
+1. For the purposes of Sections 9.1(c) and 9.2(c), "the charges paid by Customer to Provider for the Services" do not include Pass-Through Charges or amounts paid in respect of taxes under Section 4.3. "Pass-Through Charges" means third-party software licence fees that Provider re-invoices to Customer at cost under an Order Form.
+
+2. Except as expressly amended by this Amendment, the Agreement remains unchanged and in full force. This Amendment is effective on the date of the last signature below.
+
+Agreed and Accepted:
+Harbor Mills LLC  By: /s/ Priya Raman, President  Date: 2026-03-17
+Northvale Systems, Inc.  By: /s/ Dana Whitlock, Chief Executive Officer  Date: 2026-03-17
+
+=== DOCUMENT 13 of 16: LETTER AGREEMENT (dated May 19, 2026) ===
+
+Dear Harbor Mills LLC:
+
+Following Customer's review of its data protection arrangements, Provider agrees that, with effect from the date of this letter, the amount of the Data Cap in Section 9.3 of the Agreement (added by the First Amendment) is US$150,000.
+
+Sincerely,
+Northvale Systems, Inc.  /s/ Dana Whitlock, Chief Executive Officer
+
+Agreed and accepted: Harbor Mills LLC  /s/ Priya Raman, President
+
+=== DOCUMENT 14 of 16: PROPOSED FOURTH AMENDMENT (DRAFT v2, circulated November 24, 2026) ===
+
+DRAFT - FOR DISCUSSION ONLY - NOT EXECUTED
+
+Circulated by Provider's counsel for Customer's comments. Customer has not responded.
+
+1. Section 3.2 (Renewal) of the Agreement is amended by deleting the words "one hundred twenty (120) days" and inserting the words "sixty (60) days" in their place.
+
+2. The amount of the Data Cap in Section 9.3 of the Agreement is US$250,000.
+
+3. The Third Amendment is terminated.
+
+Northvale Systems, Inc.  By: ____________________
+Harbor Mills LLC  By: ____________________
+
+=== DOCUMENT 15 of 16: CORRESPONDENCE LOG (kept by Customer's contracts team) ===
+
+Date | From -> To | Method | Entry
+2026-07-21 | Customer -> Provider | courier | Claim for direct damages arising from the outage of the managed hosting environment on 2026-07-21, the first claim Customer has made related to the Services. The claim accrued on 2026-07-21.
+2026-09-15 | Provider -> Customer | settlement | Settlement agreement signed by both parties: Provider paid Customer US$120,000 on 2026-09-15 in full settlement of the July claim for direct damages.
+2026-10-13 | Provider -> Customer | email | Provider reports a security incident in the e-business Hosting Environment on 2026-10-12: a firewall rule change made by Provider without the required review exposed the database servers; Customer data was corrupted and a cooling failure in the same cage damaged Customer-owned storage equipment.
+2026-10-30 | Customer -> Provider | courier | Claim for the October incident. Losses, as later agreed by both parties' auditors: direct damages from the service outage US$260,000; repair and replacement of Customer-owned storage equipment US$18,300; restoring and re-keying corrupted Customer data US$175,000; lost profits from cancelled orders US$400,000. Provider has accepted in writing that the incident was caused by its breach of Section 5.3(b) and that it is liable for these losses, subject to the limitations and exclusions in the Agreement.
+2026-11-09 | Provider -> Customer | email, 4:02 p.m. | Notice under Section 3.3 of nonpayment of the invoice for the October 2026 monthly recurring charge under Order Form No. 1. Customer's accounts team replied the same day acknowledging receipt.
+2026-11-18 | Provider -> Customer | courier, dispatched | The same notice of nonpayment, sent by reliable overnight courier.
+2026-12-01 | Provider -> Customer | by hand, delivered 10:20 a.m. | Notice terminating the Agreement under Section 3.3 for nonpayment.
+2026-12-02 | Customer -> Provider | payment | Customer paid the October 2026 Order Form No. 1 invoice in full (see the statement of account).
+
+=== DOCUMENT 16 of 16: STATEMENT OF ACCOUNT (prepared by Provider's billing team, December 3, 2026) ===
+
+Customer: Harbor Mills LLC. Agreement: e-business Hosting Agreement between Northvale Systems, Inc. and Harbor Mills LLC. Every line below was invoiced under the Agreement. The status column shows the date Provider received cleared funds.
+
+Invoice | Invoice date | Description | Amount | Status
+INV-7301 | 2025-05-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2025-05-11
+INV-7302 | 2025-05-01 | Sales tax on INV-7301 | US$1,900 | Paid 2025-05-11
+INV-7303 | 2025-06-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2025-06-16
+INV-7304 | 2025-06-01 | Sales tax on INV-7303 | US$1,900 | Paid 2025-06-16
+INV-7305 | 2025-07-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2025-08-04
+INV-7306 | 2025-07-01 | Sales tax on INV-7305 | US$1,900 | Paid 2025-08-04
+INV-7307 | 2025-07-01 | Third-party database licence, quarterly (Pass-Through Charge, re-invoiced at cost) | US$9,870 | Paid 2025-08-04
+INV-7308 | 2025-08-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2025-08-15
+INV-7309 | 2025-08-01 | Sales tax on INV-7308 | US$1,900 | Paid 2025-08-15
+INV-7310 | 2025-09-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2025-09-09
+INV-7311 | 2025-09-01 | Sales tax on INV-7310 | US$1,900 | Paid 2025-09-09
+INV-7312 | 2025-10-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2025-10-14
+INV-7313 | 2025-10-01 | Sales tax on INV-7312 | US$1,900 | Paid 2025-10-14
+INV-7314 | 2025-10-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Paid 2025-10-14
+INV-7315 | 2025-10-01 | Sales tax on INV-7314 | US$555 | Paid 2025-10-14
+INV-7316 | 2025-10-01 | Third-party database licence, quarterly (Pass-Through Charge, re-invoiced at cost) | US$9,870 | Paid 2025-10-14
+INV-7317 | 2025-11-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2025-11-08
+INV-7318 | 2025-11-01 | Sales tax on INV-7317 | US$1,900 | Paid 2025-11-08
+INV-7319 | 2025-11-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Paid 2025-11-08
+INV-7320 | 2025-11-01 | Sales tax on INV-7319 | US$555 | Paid 2025-11-08
+INV-7321 | 2025-12-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2025-12-13
+INV-7322 | 2025-12-01 | Sales tax on INV-7321 | US$1,900 | Paid 2025-12-13
+INV-7323 | 2025-12-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Paid 2025-12-13
+INV-7324 | 2025-12-01 | Sales tax on INV-7323 | US$555 | Paid 2025-12-13
+INV-7325 | 2026-01-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2026-01-13
+INV-7326 | 2026-01-01 | Sales tax on INV-7325 | US$1,900 | Paid 2026-01-13
+INV-7327 | 2026-01-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Paid 2026-01-13
+INV-7328 | 2026-01-01 | Sales tax on INV-7327 | US$555 | Paid 2026-01-13
+INV-7329 | 2026-01-01 | Third-party database licence, quarterly (Pass-Through Charge, re-invoiced at cost) | US$9,870 | Paid 2026-01-13
+INV-7330 | 2026-02-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2026-02-18
+INV-7331 | 2026-02-01 | Sales tax on INV-7330 | US$1,900 | Paid 2026-02-18
+INV-7332 | 2026-02-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Disputed - unpaid
+INV-7333 | 2026-02-01 | Sales tax on INV-7332 | US$555 | Disputed - unpaid
+INV-7334 | 2026-03-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2026-03-12
+INV-7335 | 2026-03-01 | Sales tax on INV-7334 | US$1,900 | Paid 2026-03-12
+INV-7336 | 2026-03-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Paid 2026-03-12
+INV-7337 | 2026-03-01 | Sales tax on INV-7336 | US$555 | Paid 2026-03-12
+INV-7338 | 2026-04-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2026-04-17
+INV-7339 | 2026-04-01 | Sales tax on INV-7338 | US$1,900 | Paid 2026-04-17
+INV-7340 | 2026-04-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Paid 2026-04-17
+INV-7341 | 2026-04-01 | Sales tax on INV-7340 | US$555 | Paid 2026-04-17
+INV-7342 | 2026-04-01 | Third-party database licence, quarterly (Pass-Through Charge, re-invoiced at cost) | US$9,870 | Paid 2026-04-17
+INV-7343 | 2026-05-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2026-05-11
+INV-7344 | 2026-05-01 | Sales tax on INV-7343 | US$1,900 | Paid 2026-05-11
+INV-7345 | 2026-05-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Paid 2026-05-11
+INV-7346 | 2026-05-01 | Sales tax on INV-7345 | US$555 | Paid 2026-05-11
+INV-7347 | 2026-06-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2026-06-16
+INV-7348 | 2026-06-01 | Sales tax on INV-7347 | US$1,900 | Paid 2026-06-16
+INV-7349 | 2026-06-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Paid 2026-06-16
+INV-7350 | 2026-06-01 | Sales tax on INV-7349 | US$555 | Paid 2026-06-16
+INV-7351 | 2026-07-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2026-07-10
+INV-7352 | 2026-07-01 | Sales tax on INV-7351 | US$1,900 | Paid 2026-07-10
+INV-7353 | 2026-07-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Paid 2026-07-10
+INV-7354 | 2026-07-01 | Sales tax on INV-7353 | US$555 | Paid 2026-07-10
+INV-7355 | 2026-07-01 | Third-party database licence, quarterly (Pass-Through Charge, re-invoiced at cost) | US$9,870 | Paid 2026-07-10
+INV-7356 | 2026-08-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2026-08-15
+INV-7357 | 2026-08-01 | Sales tax on INV-7356 | US$1,900 | Paid 2026-08-15
+INV-7358 | 2026-08-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Paid 2026-08-15
+INV-7359 | 2026-08-01 | Sales tax on INV-7358 | US$555 | Paid 2026-08-15
+INV-7360 | 2026-09-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2026-09-09
+INV-7361 | 2026-09-01 | Sales tax on INV-7360 | US$1,900 | Paid 2026-09-09
+INV-7362 | 2026-09-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Paid 2026-09-09
+INV-7363 | 2026-09-01 | Sales tax on INV-7362 | US$555 | Paid 2026-09-09
+INV-7364 | 2026-10-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Paid 2026-12-02
+INV-7365 | 2026-10-01 | Sales tax on INV-7364 | US$1,900 | Paid 2026-12-02
+INV-7366 | 2026-10-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Paid 2026-10-14
+INV-7367 | 2026-10-01 | Sales tax on INV-7366 | US$555 | Paid 2026-10-14
+INV-7368 | 2026-10-01 | Third-party database licence, quarterly (Pass-Through Charge, re-invoiced at cost) | US$9,870 | Paid 2026-10-14
+INV-7369 | 2026-11-01 | Order Form No. 1 - managed hosting, monthly recurring charge | US$21,400 | Open
+INV-7370 | 2026-11-01 | Sales tax on INV-7369 | US$1,900 | Open
+INV-7371 | 2026-11-01 | Order Form No. 2 - managed security, monthly recurring charge | US$6,250 | Open
+INV-7372 | 2026-11-01 | Sales tax on INV-7371 | US$555 | Open
+
+=== QUESTIONS ===
+
+q1. Customer wants the managed hosting Service Option Attachment under Order Form No. 1 to end when the term running on 2026-12-04 ends, instead of renewing. What is the last date on which Provider can receive Customer's notice for that to happen? (date, YYYY-MM-DD)
+q2. If Customer sends that notice by reliable overnight courier, what is the last Business Day on which it can be dispatched and still be timely? (date, YYYY-MM-DD)
+q3. On what date did the period for Customer to cure the nonpayment of the October 2026 invoice under Order Form No. 1 end? (date, YYYY-MM-DD)
+q4. On what date did Provider's termination of the Agreement for nonpayment take effect? (date, YYYY-MM-DD, or "none")
+q5. What is the limit under Section 9.1(c) (the greater of the dollar amount and the qualifying charges) that applies to Customer's claims for direct damages related to the Services? (number of US dollars, no currency symbol or commas)
+q6. For the October 2026 incident, what is the most Customer can recover from Provider in total for the losses listed in the correspondence log? (number of US dollars, no currency symbol or commas)
+
+Reply with only a JSON object with the keys "q1" to "q6". Numbers are plain JSON numbers (no currency symbol, units or commas); dates are YYYY-MM-DD; other answers are the quoted strings the question allows.

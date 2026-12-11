@@ -32,5 +32,9 @@ export const ModelConfig = Schema.Struct({
    * the llamacpp path ignores it.
    */
   extraArgs: Schema.optional(Schema.Array(Schema.String)),
+  /** Reasoning settings the llamacpp server takes as flags (see {@link Configuration}). */
+  thinking: Schema.optional(Schema.Boolean),
+  reasoningEffort: Schema.optional(Schema.String),
+  reasoningBudget: Schema.optional(Schema.Number),
 });
 export type ModelConfig = typeof ModelConfig.Type;

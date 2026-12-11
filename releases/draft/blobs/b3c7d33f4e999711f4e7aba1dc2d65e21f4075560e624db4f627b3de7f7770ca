@@ -1,0 +1,40 @@
+The `booking` package checks values against limits (`ranges.py`), looks up tiered rates and late fees (`rates.py`) and schedules time slots (`booking.py`).
+
+The package below misbehaves in the same way in more than one place across its files. Fix every place. It is also run against held-out tests of each function, so fix the cause itself rather than special-casing these examples. Observed failures:
+
+- `ranges.in_range(10, 0, 10)` returns `False`; expected `True`
+- `booking.overlaps(1, 3, 3, 5)` returns `True`; expected `False`
+
+The files are shown in one block, each section starting with a `# file: <name>.py` line.
+
+```python
+# file: ranges.py
+def in_range(x, lo, hi):
+    return x in range(lo, hi)
+
+# file: rates.py
+TIERS = [(100, 5), (500, 4)]
+
+
+def unit_rate(units):
+    for limit, rate in TIERS:
+        if limit > units:
+            return rate
+    return 3
+
+
+def late_fee(days_late, grace=3):
+    if days_late > grace:
+        return 10 + (days_late - grace) * 2
+    return 0
+
+# file: booking.py
+def fits(start, end, open_at, close_at):
+    return start >= open_at and close_at > end
+
+
+def overlaps(a_start, a_end, b_start, b_end):
+    return not (a_end < b_start or b_end < a_start)
+```
+
+Reply with a single ```python block holding every file of the package, fixed or not, each section starting with its `# file: <name>.py` line.

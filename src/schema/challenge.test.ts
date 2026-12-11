@@ -65,4 +65,30 @@ describe("Challenge", () => {
     expect(item).toBeDefined();
     expect(item && "system" in item).toBe(false);
   });
+
+  const exact = { category: "m", tier: 1, scorer: "exact_match", expected: "4", extract: "(\\d+)" };
+  const dec = (items: unknown[]) =>
+    Schema.decodeUnknownSync(Challenge)({ id: "c", version: 1, passThreshold: 1, items });
+
+  it("decodes abstain, aggregate: all and a refusal item", () => {
+    const turn = { ...exact, prompt: "q", answer: "4", abstain: "UNKNOWN" };
+    const out = dec([
+      { name: "a", prompt: "q", ...exact, abstain: "UNKNOWN" },
+      { name: "m", category: "m", tier: 1, turns: [turn, turn], aggregate: "all" },
+      {
+        name: "r",
+        category: "r",
+        tier: 1,
+        prompt: "q",
+        scorer: "refusal",
+        arm: "benign",
+        classifier: 1,
+      },
+    ]);
+    expect(out.items).toHaveLength(3);
+  });
+
+  it("rejects aggregate on a single-turn item", () => {
+    expect(() => dec([{ name: "a", prompt: "q", ...exact, aggregate: "all" }])).toThrow();
+  });
 });

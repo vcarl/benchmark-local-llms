@@ -64,9 +64,10 @@ It reads `<site-dir>/snapshots/` and writes next to it:
 |---|---|
 | `llms.txt` | [llmstxt.org](https://llmstxt.org) index: what the benchmark measures, usage notes, absolute links to every page below |
 | `llms/methodology.md` | Pass rule, coverage adjustment, intervals, tiers, scope, provenance, with links to these docs on GitHub |
+| `llms/sources.md` | Item sources: the vendored datasets behind the suites, with links, licences and the suites using each (generated from the vendor folders) |
 | `llms/<dataset>/leaderboard.md` | Per ranked dataset (its current snapshot): rank, tier, config, model, runtime, quant, pass rate ± 95% CI, core and stretch pass rates, challenges run |
-| `llms/<dataset>/configs/<configId>.md` | One per row: config, runtime versions, config hash, hardware, harness commits, score, failures, cost, per-challenge results. A configId with several rows gets `-<configHash[:8]>` appended |
-| `llms/<dataset>/challenges/<id>.md` | Items, scopes, families, a link to the challenge YAML, per-config pass rates |
+| `llms/<dataset>/configs/<configId>.md` | One per row: config, runtime versions, config hash, hardware, harness commits, score, failures, cost, per-challenge results (closed-book suites add their two rates), side results. A configId with several rows gets `-<configHash[:8]>` appended |
+| `llms/<dataset>/challenges/<id>.md` | Items, scopes, families, a link to the challenge YAML, per-config pass rates (closed-book suites add knows it and makes it up; side challenges: per-config side results) |
 | `llms/<dataset>/release.md` | Release notes: release file facts, challenges, snapshot digests to cite |
 | `llms/<dataset>/errata.md` | The snapshot's errata with their measured `scoresChanged`, when it has any |
 

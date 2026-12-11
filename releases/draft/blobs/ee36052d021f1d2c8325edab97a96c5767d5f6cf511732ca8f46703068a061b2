@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"count:keywords_multiple","kwargs":{"keyword1":"kaleidoscope","keyword2":"nebula","keyword3":"whisper","keyword4":"labyrinth","keyword5":"paradox"},"name":"ifbench count:keywords_multiple"}],"type":"constraint"},"rules":3}

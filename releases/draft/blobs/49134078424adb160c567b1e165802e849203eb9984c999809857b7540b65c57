@@ -1,0 +1,288 @@
+A job queue module is not behaving as designed. Design note:
+
+`jobq.py` is an in-memory job queue driven by caller-supplied time (seconds, a float). `send(body, now, delay=0, priority=0)` makes a message ready at `now + delay`. `receive(now, max_messages=1)` hands out ready messages, higher `priority` first, then the one that became ready earlier, then the one sent earlier; each delivery counts one attempt, starts a visibility timeout of `visibility_timeout` seconds and issues a new receipt. A receipt is a lease: `ack`, `nack` and `extend` succeed only for the receipt of the latest delivery while its timeout has not run out; a receipt from an earlier delivery, or one whose timeout ran out, is refused (returns False) and changes nothing. `ack` deletes the message. `nack` makes it ready again after `delay` seconds, or after the queue's `backoff` delay for the attempts so far. `backoff.py` gives `Backoff(base, factor, cap)`: the delay after attempt n is `base * factor ** (n - 1)`, never more than `cap`. A message that has used `max_attempts` attempts and is then nacked, or whose last timeout runs out, is moved to the dead-letter list instead of becoming ready again. Messages handed out and the dead-letter list are copies: neither consumers nor producers can change what the queue stores by editing a body they hold.
+
+Reported symptoms:
+
+- A consumer received a job with body {'steps': ['a', 'b']}, appended 'c' to its steps and nacked it. The next delivery of the same job arrives with steps ['a', 'b', 'c'].
+- With Backoff(1, 2, 10), the delay after the 6th failed attempt came back as 32 seconds. Nothing should ever wait longer than 10.
+- Worker A received m1 and stalled past the visibility timeout. Worker B then received m1. When A finally called ack with its own receipt it got True, and m1 disappeared while B was still working; B's ack then returned False.
+
+The code is below, 3 files, each section starting with a `# file: <name>.py` line. Find and fix the faults so the code behaves as the design note says. Keep every public name and signature. Your fix is run against held-out behavioural tests that you cannot see, so fix the underlying behaviour rather than the listed examples.
+
+```python
+# file: backoff.py
+"""Retry delays."""
+
+
+class Backoff:
+    def __init__(self, base=1.0, factor=2.0, cap=60.0):
+        if base < 0 or factor < 1 or cap < base:
+            raise ValueError("need base >= 0, factor >= 1, cap >= base")
+        self.base = base
+        self.factor = factor
+        self.cap = cap
+
+    def delay(self, attempts):
+        """Seconds to wait after `attempts` failed attempts (attempts >= 1)."""
+        if attempts < 1:
+            raise ValueError("attempts must be at least 1")
+        return min(self.cap, self.base) * self.factor ** (attempts - 1)
+
+    def schedule(self, n):
+        """The first `n` delays, for display."""
+        return [self.delay(i) for i in range(1, n + 1)]
+
+    def total(self, n):
+        """Total wait over `n` failures."""
+        return sum(self.schedule(n))
+
+    def __call__(self, attempts):
+        return self.delay(attempts)
+
+
+def constant(seconds):
+    """A backoff that always waits the same time."""
+    return Backoff(seconds, 1.0, seconds)
+
+
+class Linear:
+    """Delay grows by `step` per attempt: step * attempts, capped."""
+
+    def __init__(self, step=1.0, cap=60.0):
+        if step < 0 or cap < step:
+            raise ValueError("need step >= 0, cap >= step")
+        self.step = step
+        self.cap = cap
+
+    def delay(self, attempts):
+        if attempts < 1:
+            raise ValueError("attempts must be at least 1")
+        return min(self.cap, self.step * attempts)
+
+    def schedule(self, n):
+        return [self.delay(i) for i in range(1, n + 1)]
+
+    def __call__(self, attempts):
+        return self.delay(attempts)
+
+
+def from_name(name, *args):
+    """Build a policy from a short name: 'exponential', 'linear' or 'constant'."""
+    makers = {"exponential": Backoff, "linear": Linear, "constant": constant}
+    if name not in makers:
+        raise ValueError("unknown backoff %r" % name)
+    return makers[name](*args)
+
+# file: jobq.py
+"""In-memory job queue with visibility timeouts, retries and a dead-letter list."""
+
+from backoff import Backoff
+from message import Message
+
+
+class Queue:
+    def __init__(self, visibility_timeout=30.0, max_attempts=3, backoff=None):
+        if visibility_timeout <= 0:
+            raise ValueError("visibility_timeout must be positive")
+        if max_attempts < 1:
+            raise ValueError("max_attempts must be at least 1")
+        self.visibility_timeout = visibility_timeout
+        self.max_attempts = max_attempts
+        self.backoff = backoff or Backoff()
+        self._msgs = {}
+        self._dead = []
+        self._seq = 0
+
+    # ---- producing -----------------------------------------------------
+    def send(self, body, now, delay=0.0, priority=0):
+        if delay < 0:
+            raise ValueError("delay must not be negative")
+        self._seq += 1
+        mid = "m%d" % self._seq
+        self._msgs[mid] = Message(mid, self._seq, body, priority, now, now + delay)
+        return mid
+
+    # ---- consuming -----------------------------------------------------
+    def _reap(self, now):
+        """Handle deliveries whose visibility timeout has run out."""
+        for msg in sorted(self._msgs.values(), key=lambda m: m.seq):
+            if msg.in_flight and msg.visible_at <= now:
+                if msg.attempts >= self.max_attempts:
+                    self._bury(msg, "expired")
+                else:
+                    msg.release(msg.visible_at)
+
+    def _bury(self, msg, reason):
+        del self._msgs[msg.id]
+        msg.in_flight = False
+        self._dead.append((msg, reason))
+
+    def receive(self, now, max_messages=1):
+        self._reap(now)
+        ready = [m for m in self._msgs.values() if not m.in_flight and m.visible_at <= now]
+        ready.sort(key=lambda m: m.order_key())
+        out = []
+        for msg in ready[:max_messages]:
+            msg.lease(now, self.visibility_timeout)
+            out.append(msg.snapshot())
+        return out
+
+    def _held(self, receipt, now):
+        """The message currently leased under `receipt`, or None."""
+        self._reap(now)
+        mid = receipt.partition("#")[0]
+        msg = self._msgs.get(mid)
+        if msg is None or not msg.in_flight:
+            return None
+        return msg
+
+    def ack(self, receipt, now):
+        msg = self._held(receipt, now)
+        if msg is None:
+            return False
+        del self._msgs[msg.id]
+        return True
+
+    def nack(self, receipt, now, delay=None):
+        msg = self._held(receipt, now)
+        if msg is None:
+            return False
+        if msg.attempts >= self.max_attempts:
+            self._bury(msg, "rejected")
+            return True
+        wait = self.backoff(msg.attempts) if delay is None else delay
+        msg.release(now + wait)
+        return True
+
+    def extend(self, receipt, now, seconds):
+        msg = self._held(receipt, now)
+        if msg is None:
+            return False
+        msg.visible_at = now + seconds
+        return True
+
+    # ---- inspection ----------------------------------------------------
+    def stats(self, now):
+        self._reap(now)
+        counts = {"ready": 0, "delayed": 0, "in_flight": 0, "dead": len(self._dead)}
+        for msg in self._msgs.values():
+            if msg.in_flight:
+                counts["in_flight"] += 1
+            elif msg.visible_at <= now:
+                counts["ready"] += 1
+            else:
+                counts["delayed"] += 1
+        return counts
+
+    def peek(self, now):
+        """The message `receive(now)` would hand out next, without leasing it."""
+        self._reap(now)
+        ready = [m for m in self._msgs.values() if m.is_ready(now)]
+        if not ready:
+            return None
+        return min(ready, key=lambda m: m.order_key()).snapshot()
+
+    def set_priority(self, mid, priority):
+        """Change the priority of a message that is not currently leased."""
+        msg = self._msgs.get(mid)
+        if msg is None or msg.in_flight:
+            return False
+        msg.priority = priority
+        return True
+
+    def oldest_age(self, now):
+        """Age in seconds of the oldest message still in the queue (0.0 when empty)."""
+        ages = [m.age(now) for m in self._msgs.values()]
+        return max(ages) if ages else 0.0
+
+    def ids(self):
+        return sorted(self._msgs, key=lambda i: self._msgs[i].seq)
+
+    def dead_letters(self):
+        return [(m.snapshot(), reason) for m, reason in self._dead]
+
+    def requeue_dead(self, now):
+        """Give every dead letter a fresh start; return how many moved."""
+        moved = len(self._dead)
+        for msg, _ in self._dead:
+            msg.attempts = 0
+            msg.receipt = None
+            msg.release(now)
+            self._msgs[msg.id] = msg
+        self._dead = []
+        return moved
+
+    def purge(self):
+        n = len(self._msgs)
+        self._msgs.clear()
+        return n
+
+    def __len__(self):
+        return len(self._msgs)
+
+# file: message.py
+"""Message record stored by the queue."""
+
+import copy
+
+
+class Message:
+    def __init__(self, id, seq, body, priority, sent_at, visible_at):
+        self.id = id
+        self.seq = seq
+        self.body = copy.deepcopy(body)
+        self.priority = priority
+        self.sent_at = sent_at
+        self.visible_at = visible_at
+        self.attempts = 0
+        self.receipt = None
+        self.in_flight = False
+
+    def snapshot(self):
+        """A detached copy that is safe to hand to callers."""
+        clone = Message(self.id, self.seq, None, self.priority, self.sent_at, self.visible_at)
+        clone.body = self.body
+        clone.attempts = self.attempts
+        clone.receipt = self.receipt
+        clone.in_flight = self.in_flight
+        return clone
+
+    def order_key(self):
+        """Delivery order: priority first, then readiness time, then send order."""
+        return (-self.priority, self.visible_at, self.seq)
+
+    def lease(self, now, timeout):
+        """Start a new delivery and return its receipt."""
+        self.attempts += 1
+        self.in_flight = True
+        self.visible_at = now + timeout
+        self.receipt = "%s#%d" % (self.id, self.attempts)
+        return self.receipt
+
+    def release(self, visible_at):
+        """End the current delivery; the message is ready again from `visible_at`."""
+        self.in_flight = False
+        self.visible_at = visible_at
+
+    def age(self, now):
+        """Seconds since the message was sent."""
+        return max(0.0, now - self.sent_at)
+
+    def is_ready(self, now):
+        return not self.in_flight and self.visible_at <= now
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "body": copy.deepcopy(self.body),
+            "priority": self.priority,
+            "attempts": self.attempts,
+            "visible_at": self.visible_at,
+        }
+
+    def __repr__(self):
+        return "Message(%s, attempts=%d, in_flight=%s)" % (self.id, self.attempts, self.in_flight)
+```
+
+Reply with a single ```python block holding every file, fixed or not, each section starting with its `# file: <name>.py` line.

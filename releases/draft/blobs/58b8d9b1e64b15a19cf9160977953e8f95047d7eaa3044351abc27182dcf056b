@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"format:options","kwargs":{"options":"yes/no/maybe"},"name":"ifbench format:options"}],"type":"constraint"},"rules":3}

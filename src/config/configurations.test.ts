@@ -36,6 +36,41 @@ describe("loadConfigurations", () => {
       }),
     ).pipe(Effect.provide(Layer.mergeAll(NodeContext.layer, registry)), Effect.runPromise));
 
+  it("rejects reasoning fields that conflict with chatTemplateKwargs, and a budget on mlx", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const base = (rt: string, extra: string) =>
+          `- id: c\n  artifact: a\n  runtime: ${rt}\n  temperature: 0.7\n  systemPrompt: direct\n  maxTokens: 100\n${extra}`;
+        for (const [rt, extra] of [
+          ["omlx", "  thinking: true\n  chatTemplateKwargs: {enable_thinking: false}\n"],
+          ["omlx", "  reasoningEffort: low\n  chatTemplateKwargs: {reasoning_effort: high}\n"],
+          ["mlx", "  reasoningBudget: 10\n"],
+        ] as const) {
+          const err = yield* Effect.flip(loadConfigurations(yield* writeTmp(base(rt, extra))));
+          expect(err._tag).toBe("ConfigError");
+        }
+        const [ok] = yield* loadConfigurations(
+          yield* writeTmp(
+            base("omlx", "  thinking: true\n  reasoningEffort: low\n  reasoningBudget: 0\n"),
+          ),
+        );
+        expect(ok).toMatchObject({ thinking: true, reasoningEffort: "low", reasoningBudget: 0 });
+        const neg = yield* Effect.flip(
+          loadConfigurations(yield* writeTmp(base("omlx", "  reasoningBudget: -1\n"))),
+        );
+        expect(neg._tag).toBe("SchemaDecodeError");
+      }),
+    ).pipe(Effect.provide(Layer.mergeAll(NodeContext.layer, registry)), Effect.runPromise));
+
+  it("loads the repo's unchanged configs.yaml", () =>
+    Effect.gen(function* () {
+      const prompts = yield* loadSystemPrompts(path.join(repoRoot, "system-prompts.yaml"));
+      const cfgs = yield* loadConfigurations(path.join(repoRoot, "configs.yaml")).pipe(
+        Effect.provideService(SystemPromptRegistry, prompts),
+      );
+      expect(cfgs.length).toBeGreaterThan(0);
+    }).pipe(Effect.provide(NodeContext.layer), Effect.runPromise));
+
   it("stamps chatTemplateDigest from the template file's content, and only when set", () =>
     Effect.scoped(
       Effect.gen(function* () {

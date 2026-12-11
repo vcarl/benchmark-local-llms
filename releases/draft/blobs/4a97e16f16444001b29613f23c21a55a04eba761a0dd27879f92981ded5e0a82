@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"count:unique_word_count","kwargs":{"N":160},"name":"ifbench count:unique_word_count"}],"type":"constraint"},"rules":3}

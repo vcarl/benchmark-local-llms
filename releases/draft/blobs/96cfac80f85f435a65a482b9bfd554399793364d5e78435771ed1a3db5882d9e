@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"json_matches","name":"matches key","value":{"q1":30,"q2":"no","q3":"none"}}],"type":"constraint"},"rules":3}

@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["5 U.S. (1 Cranch) 137"],"expected":"5 U.S. 137","extract":"(?i)ANSWER:\\*{0,2}\\s*\\*{0,2}\\s*(\\d+ U\\.S\\.(?: \\(\\d+ [A-Za-z.]+\\))? \\d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)","ignoreCase":true,"type":"exact_match"},"rules":3}

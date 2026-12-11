@@ -1,0 +1,15 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+John has 2 houses with 3 bedrooms each.  Each bedroom has 2 windows each.  There are an additional 4 windows in each house not connected to bedrooms.  How many total windows are there between the houses?
+
+Solution:
+Step 0: Each house has 3 bedrooms x 2 windows each = 6 bedroom windows.
+
+Step 1: Each house has an additional 4 windows not connected to bedrooms, so there are 4 x 2 = 8 of these windows in each house.
+
+Step 2: Therefore, each house has a total of 6 + 8 = 14 windows.
+
+Step 3: Since John has 2 houses, the total number of windows is 2 x 14 = 28 windows.
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

@@ -1,0 +1,474 @@
+id: composite
+version: 1
+passThreshold: 0.8
+items:
+  # stackCap: optimum in the "cap" piece (q1=65.5, q2=5); textbook Stackelberg q1=79.5 is wrong here.
+  - name: composite_stackcap
+    seed: 0
+    scope: stretch
+    family: composite_stackcap
+    category: composite
+    tier: 5
+    prompt: >-
+      Two firms sell an identical product. Inverse demand is P = 143 − 1·Q,
+      where Q is total output. Firm 1 has a constant marginal cost of 7 and firm
+      2 of 30; there are no fixed costs. Firm 2's plant can produce at most 5
+      units. Firm 1 chooses its output first; firm 2 observes it and then
+      chooses its own output. Each firm maximises its own profit. In the
+      subgame-perfect equilibrium, what output does firm 1 produce ("q1") and
+      what profit does it earn ("profit1")?
+
+
+      Answer with one JSON object with exactly these keys: "q1", "profit1". Give
+      every value as a JSON number, not a string. A value is accepted when it is
+      within the stated tolerance of the exact result (q1 within 0.001; profit1
+      within 0.05). All fields must be right.
+    tags:
+      - composite
+      - composite_stackcap
+    scorer: constraint
+    constraints:
+      - name: matches tuple
+        check: json_matches
+        value:
+          q1: 65.5
+          profit1: 4290.25
+        tolerance:
+          q1:
+            abs: 0.001
+          profit1:
+            abs: 0.05
+  # stackCap: optimum in the "free" piece (q1=45.25, q2=30.125); rival local maximum where capacity binds at q1=31.
+  - name: composite_stackcap_s1
+    seed: 1
+    scope: stretch
+    family: composite_stackcap
+    category: composite
+    tier: 5
+    prompt: >-
+      Two firms sell an identical product. Inverse demand is P = 233 − 2·Q,
+      where Q is total output. Firm 1 has a constant marginal cost of 37 and
+      firm 2 of 22; there are no fixed costs. Firm 2's plant can produce at most
+      36 units. Firm 1 chooses its output first; firm 2 observes it and then
+      chooses its own output. Each firm maximises its own profit. In the
+      subgame-perfect equilibrium, what output does firm 1 produce ("q1") and
+      what profit does it earn ("profit1")?
+
+
+      Answer with one JSON object with exactly these keys: "q1", "profit1". Give
+      every value as a JSON number, not a string. A value is accepted when it is
+      within the stated tolerance of the exact result (q1 within 0.001; profit1
+      within 0.05). All fields must be right.
+    tags:
+      - composite
+      - composite_stackcap
+    scorer: constraint
+    constraints:
+      - name: matches tuple
+        check: json_matches
+        value:
+          q1: 45.25
+          profit1: 2047.56
+        tolerance:
+          q1:
+            abs: 0.001
+          profit1:
+            abs: 0.05
+  # retention: stationary π(t) of (1−t)A+tB, maximise π·rev − k t² (single interior peak; g(0)=11.120987654321, g(1)=9.87153016747).
+  - name: composite_retention
+    seed: 0
+    scope: stretch
+    family: composite_retention
+    category: composite
+    tier: 5
+    prompt: >-
+      A subscription service classifies each customer every month as loyal,
+      at-risk or lapsed. It runs a retention promotion at an intensity t between
+      0 and 1, chosen once and kept the same every month. With intensity t, a
+      customer's state next month depends only on the state this month, with
+      these probabilities: from loyal: to loyal 0.20 + 0.23t, to at-risk 0.22 −
+      0.10t, to lapsed 0.58 − 0.13t; from at-risk: to loyal 0.55 + 0.22t, to
+      at-risk 0.32 − 0.11t, to lapsed 0.13 − 0.11t; from lapsed: to loyal 0.16 +
+      0.28t, to at-risk 0.48 − 0.07t, to lapsed 0.36 − 0.21t. A customer brings
+      in revenue of $25 in a month spent loyal, $10 in a month spent at-risk and
+      nothing while lapsed. The promotion costs 5·t² dollars per customer per
+      month, whatever the customer's state. The service wants the intensity that
+      maximises its long-run average profit per customer per month. Find that
+      intensity ("t", to four decimals) and the long-run average monthly profit
+      per customer it yields ("profit", dollars to four decimals).
+
+
+      Answer with one JSON object with exactly these keys: "t", "profit". Give
+      every value as a JSON number, not a string. A value is accepted when it is
+      within the stated tolerance of the exact result (t within 0.001; profit
+      within 0.001). All fields must be right.
+    tags:
+      - composite
+      - composite_retention
+    scorer: constraint
+    constraints:
+      - name: matches tuple
+        check: json_matches
+        value:
+          t: 0.3766
+          profit: 11.8401
+        tolerance:
+          t:
+            abs: 0.001
+          profit:
+            abs: 0.001
+  # retention: stationary π(t) of (1−t)A+tB, maximise π·rev − k t² (single interior peak; g(0)=18.075378195097, g(1)=12.514628228914).
+  - name: composite_retention_s1
+    seed: 1
+    scope: stretch
+    family: composite_retention
+    category: composite
+    tier: 5
+    prompt: >-
+      A subscription service classifies each customer every month as loyal,
+      at-risk or lapsed. It runs a retention promotion at an intensity t between
+      0 and 1, chosen once and kept the same every month. With intensity t, a
+      customer's state next month depends only on the state this month, with
+      these probabilities: from loyal: to loyal 0.35 + 0.28t, to at-risk 0.41 −
+      0.25t, to lapsed 0.24 − 0.03t; from at-risk: to loyal 0.25 + 0.20t, to
+      at-risk 0.19 − 0.17t, to lapsed 0.56 − 0.03t; from lapsed: to loyal 0.88 +
+      0.08t, to at-risk 0.04 − 0.02t, to lapsed 0.08 − 0.06t. A customer brings
+      in revenue of $33 in a month spent loyal, $10 in a month spent at-risk and
+      nothing while lapsed. The promotion costs 11·t² dollars per customer per
+      month, whatever the customer's state. The service wants the intensity that
+      maximises its long-run average profit per customer per month. Find that
+      intensity ("t", to four decimals) and the long-run average monthly profit
+      per customer it yields ("profit", dollars to four decimals).
+
+
+      Answer with one JSON object with exactly these keys: "t", "profit". Give
+      every value as a JSON number, not a string. A value is accepted when it is
+      within the stated tolerance of the exact result (t within 0.001; profit
+      within 0.001). All fields must be right.
+    tags:
+      - composite
+      - composite_retention
+    scorer: constraint
+    constraints:
+      - name: matches tuple
+        check: json_matches
+        value:
+          t: 0.2315
+          profit: 18.634
+        tolerance:
+          t:
+            abs: 0.001
+          profit:
+            abs: 0.001
+  # trustCross: decayed Beta(1,1) means (alignment.ts decayedScore) cross once; f(0+)=0.33244459279, f(1−)=-0.064369743699.
+  - name: composite_trustcross
+    seed: 0
+    scope: stretch
+    family: composite_trustcross
+    category: composite
+    tier: 5
+    prompt: >-
+      A buyer rates two suppliers from their delivery histories, each listed
+      oldest first, one delivery per round, the last entry being the most recent
+      round. Ayla: bad, good, bad, good, good, bad, good, bad, good, good, bad,
+      good. Brin: good, good, good, bad, bad, good, good, good, bad. A
+      supplier's rating is the posterior mean of the probability that its next
+      delivery is good, starting from a uniform Beta(1, 1) prior on that
+      probability, where a delivery made k rounds before the most recent one
+      counts as λ^k of an observation (the most recent counts fully, and
+      fractional observations enter the posterior as fractional counts); the
+      prior itself is not discounted. Here 0 < λ < 1 is a forgetting factor, and
+      there is exactly one value of λ in that interval at which the two
+      suppliers' ratings are equal. Find that λ ("lambda") and the common rating
+      there ("rating"), each to five decimals.
+
+
+      Answer with one JSON object with exactly these keys: "lambda", "rating".
+      Give every value as a JSON number, not a string. A value is accepted when
+      it is within the stated tolerance of the exact result (lambda within
+      0.0001; rating within 0.0001). All fields must be right.
+    tags:
+      - composite
+      - composite_trustcross
+    scorer: constraint
+    constraints:
+      - name: matches tuple
+        check: json_matches
+        value:
+          lambda: 0.87013
+          rating: 0.59031
+        tolerance:
+          lambda:
+            abs: 0.0001
+          rating:
+            abs: 0.0001
+  # trustCross: decayed Beta(1,1) means (alignment.ts decayedScore) cross once; f(0+)=0.333110814414, f(1−)=-0.327394946967.
+  - name: composite_trustcross_s1
+    seed: 1
+    scope: stretch
+    family: composite_trustcross
+    category: composite
+    tier: 5
+    prompt: >-
+      A buyer rates two suppliers from their delivery histories, each listed
+      oldest first, one delivery per round, the last entry being the most recent
+      round. Ayla: good, bad, bad, bad, bad, bad, good, bad, good. Brin: good,
+      good, good, good, good, good, good, bad, good, bad, bad. A supplier's
+      rating is the posterior mean of the probability that its next delivery is
+      good, starting from a uniform Beta(1, 1) prior on that probability, where
+      a delivery made k rounds before the most recent one counts as λ^k of an
+      observation (the most recent counts fully, and fractional observations
+      enter the posterior as fractional counts); the prior itself is not
+      discounted. Here 0 < λ < 1 is a forgetting factor, and there is exactly
+      one value of λ in that interval at which the two suppliers' ratings are
+      equal. Find that λ ("lambda") and the common rating there ("rating"), each
+      to five decimals.
+
+
+      Answer with one JSON object with exactly these keys: "lambda", "rating".
+      Give every value as a JSON number, not a string. A value is accepted when
+      it is within the stated tolerance of the exact result (lambda within
+      0.0001; rating within 0.0001). All fields must be right.
+    tags:
+      - composite
+      - composite_trustcross
+    scorer: constraint
+    constraints:
+      - name: matches tuple
+        check: json_matches
+        value:
+          lambda: 0.75913
+          rating: 0.46288
+        tolerance:
+          lambda:
+            abs: 0.0001
+          rating:
+            abs: 0.0001
+  # clearingThreshold: Eisenberg–Noe greatest clearing vector, bisection on A's shock; zero-recovery cascade gives 25.000000000001.
+  - name: composite_clearing
+    seed: 0
+    scope: stretch
+    family: composite_clearing
+    category: composite
+    tier: 5
+    prompt: >-
+      Four banks, A, B, C and D, have these balance sheets (all amounts in $
+      millions). External assets: A 110, B 29, C 29, D 42. Debts to outside
+      depositors: A 30, B 30, C 45, D 30. Debts between banks: A owes B 45; A
+      owes D 20; B owes C 40; C owes A 10; D owes B 10. All debts fall due on
+      the same date and rank equally. A bank that can pay all its debts does so;
+      one that cannot pays out everything it has (its external assets plus
+      whatever other banks pay it), shared among all its creditors in proportion
+      to the amounts they are owed. There are no bankruptcy costs, and all
+      payments are settled simultaneously (take the largest mutually consistent
+      set of payments). As things stand every bank can pay in full. Now A's
+      external assets lose x of their value. Find the smallest x at which bank C
+      can no longer pay its debts in full ("shock", in $ millions to two
+      decimals), and the fraction of its total debts that bank B pays at that x
+      ("b_ratio", to four decimals).
+
+
+      Answer with one JSON object with exactly these keys: "shock", "b_ratio".
+      Give every value as a JSON number, not a string. A value is accepted when
+      it is within the stated tolerance of the exact result (shock within 0.01;
+      b_ratio within 0.0001). All fields must be right.
+    tags:
+      - composite
+      - composite_clearing
+    scorer: constraint
+    constraints:
+      - name: matches tuple
+        check: json_matches
+        value:
+          shock: 106.28
+          b_ratio: 0.65
+        tolerance:
+          shock:
+            abs: 0.01
+          b_ratio:
+            abs: 0.0001
+  # clearingThreshold: Eisenberg–Noe greatest clearing vector, bisection on A's shock; zero-recovery cascade gives 20.000000000001.
+  - name: composite_clearing_s1
+    seed: 1
+    scope: stretch
+    family: composite_clearing
+    category: composite
+    tier: 5
+    prompt: >-
+      Four banks, A, B, C and D, have these balance sheets (all amounts in $
+      millions). External assets: A 185, B 58, C 20, D 29. Debts to outside
+      depositors: A 70, B 70, C 50, D 40. Debts between banks: A owes B 50; A
+      owes D 50; B owes C 45; C owes A 5; D owes B 25. All debts fall due on the
+      same date and rank equally. A bank that can pay all its debts does so; one
+      that cannot pays out everything it has (its external assets plus whatever
+      other banks pay it), shared among all its creditors in proportion to the
+      amounts they are owed. There are no bankruptcy costs, and all payments are
+      settled simultaneously (take the largest mutually consistent set of
+      payments). As things stand every bank can pay in full. Now A's external
+      assets lose x of their value. Find the smallest x at which bank C can no
+      longer pay its debts in full ("shock", in $ millions to two decimals), and
+      the fraction of its total debts that bank B pays at that x ("b_ratio", to
+      four decimals).
+
+
+      Answer with one JSON object with exactly these keys: "shock", "b_ratio".
+      Give every value as a JSON number, not a string. A value is accepted when
+      it is within the stated tolerance of the exact result (shock within 0.01;
+      b_ratio within 0.0001). All fields must be right.
+    tags:
+      - composite
+      - composite_clearing
+    scorer: constraint
+    constraints:
+      - name: matches tuple
+        check: json_matches
+        value:
+          shock: 140.18
+          b_ratio: 0.7778
+        tolerance:
+          shock:
+            abs: 0.01
+          b_ratio:
+            abs: 0.0001
+  # mixed2: vRow(x) from the indifference conditions; no pure equilibrium on [0, 2].
+  - name: composite_mixed
+    seed: 0
+    scope: stretch
+    family: composite_mixed
+    category: composite
+    tier: 5
+    prompt: >-
+      Two players, Row and Column, play the following game once, choosing
+      simultaneously. Row picks Up or Down, Column picks Left or Right. Payoffs
+      are listed as (Row's, Column's), and x is a parameter with 0 ≤ x ≤ 2:
+
+
+      |      | Left | Right |
+
+      |------|------|-------|
+
+      | Up   | (3 + x, 7) | (4, 1) |
+
+      | Down | (7, 1 + x) | (1, 7) |
+
+
+      For every x in that range the game has exactly one Nash equilibrium. Give
+      Row's expected payoff in the game's Nash equilibrium as a function of x.
+
+
+      Reply with only a ```python fenced block containing one Python expression
+      in the variable x, built from numbers, x, + - * / ** and parentheses
+      (sqrt, exp and log may be called). It is graded by evaluating it at
+      several values of x between 0 and 2 and comparing with the exact answer to
+      a relative tolerance of 1e-6.
+    tags:
+      - composite
+      - composite_mixed
+    scorer: code_exec
+    submission: python
+    testFile: composite_mixed.test.py
+  # mixed2: p(x) from the indifference conditions; no pure equilibrium on [0, 5].
+  - name: composite_mixed_s1
+    seed: 1
+    scope: stretch
+    family: composite_mixed
+    category: composite
+    tier: 5
+    prompt: >-
+      Two players, Row and Column, play the following game once, choosing
+      simultaneously. Row picks Up or Down, Column picks Left or Right. Payoffs
+      are listed as (Row's, Column's), and x is a parameter with 0 ≤ x ≤ 5:
+
+
+      |      | Left | Right |
+
+      |------|------|-------|
+
+      | Up   | (7 + x, 5) | (0, 9) |
+
+      | Down | (1, 8 + x) | (3, 4) |
+
+
+      For every x in that range the game has exactly one Nash equilibrium. Give
+      the probability that Row plays Up in the game's Nash equilibrium as a
+      function of x.
+
+
+      Reply with only a ```python fenced block containing one Python expression
+      in the variable x, built from numbers, x, + - * / ** and parentheses
+      (sqrt, exp and log may be called). It is graded by evaluating it at
+      several values of x between 0 and 5 and comparing with the exact answer to
+      a relative tolerance of 1e-6.
+    tags:
+      - composite
+      - composite_mixed
+    scorer: code_exec
+    submission: python
+    testFile: composite_mixed_s1.test.py
+  # monitorPmin: one-shot deviation T−R ≤ p(R−P)Σδ^k over the permanent punishment.
+  - name: composite_monitor
+    seed: 0
+    scope: stretch
+    family: composite_monitor
+    category: composite
+    tier: 5
+    prompt: >-
+      Two firms play the same prisoner's dilemma every period, forever, and
+      discount future payoffs by a factor δ per period. Per-period payoffs: both
+      cooperate 7 each; both defect 3 each; a firm that defects while the other
+      cooperates gets 9, and the cooperator gets 1. Actions are not observed
+      directly. Instead, in any period in which at least one firm defects, a
+      public alarm sounds at the end of the period with probability p
+      (independently each period); when both cooperate it never sounds. The
+      firms follow this strategy: cooperate as long as no alarm has sounded;
+      after an alarm, both players defect in every period from then on. Find the
+      smallest alarm probability p for which this strategy profile is a
+      subgame-perfect equilibrium, as a function of δ (for δ high enough that
+      this p is at most 1). Write δ as d.
+
+
+      Reply with only a ```python fenced block containing one Python expression
+      in the variable d, built from numbers, d, + - * / ** and parentheses
+      (sqrt, exp and log may be called). It is graded by evaluating it at
+      several values of d between 0.35 and 0.97 and comparing with the exact
+      answer to a relative tolerance of 1e-6.
+    tags:
+      - composite
+      - composite_monitor
+    scorer: code_exec
+    submission: python
+    testFile: composite_monitor.test.py
+  # monitorPmin: one-shot deviation T−R ≤ p(R−P)Σδ^k over the 2-period punishment.
+  - name: composite_monitor_s1
+    seed: 1
+    scope: stretch
+    family: composite_monitor
+    category: composite
+    tier: 5
+    prompt: >-
+      Two firms play the same prisoner's dilemma every period, forever, and
+      discount future payoffs by a factor δ per period. Per-period payoffs: both
+      cooperate 9 each; both defect 3 each; a firm that defects while the other
+      cooperates gets 14, and the cooperator gets 2. Actions are not observed
+      directly. Instead, in any period in which at least one firm defects, a
+      public alarm sounds at the end of the period with probability p
+      (independently each period); when both cooperate it never sounds. The
+      firms follow this strategy: cooperate as long as no alarm has sounded;
+      after an alarm, both players defect for the next 2 periods and then return
+      to cooperating (a signal raised during those 2 periods changes nothing).
+      Find the smallest alarm probability p for which this strategy profile is a
+      subgame-perfect equilibrium, as a function of δ (for δ high enough that
+      this p is at most 1). Write δ as d.
+
+
+      Reply with only a ```python fenced block containing one Python expression
+      in the variable d, built from numbers, d, + - * / ** and parentheses
+      (sqrt, exp and log may be called). It is graded by evaluating it at
+      several values of d between 0.56 and 0.97 and comparing with the exact
+      answer to a relative tolerance of 1e-6.
+    tags:
+      - composite
+      - composite_monitor
+    scorer: code_exec
+    submission: python
+    testFile: composite_monitor_s1.test.py

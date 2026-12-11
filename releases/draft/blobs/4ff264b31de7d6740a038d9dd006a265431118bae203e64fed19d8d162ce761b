@@ -1,0 +1,15 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+Mark has $50 in his bank account. He earns $10 per day at his work. If he wants to buy a bike that costs $300, how many days does Mark have to save his money?
+
+Solution:
+Step 0: To figure out how many days Mark needs to save $300 for the bike, we can use the formula: \[ \text{Number of days} = \frac{\text{Cost of the bike}}{\text{Amount earned per day}} \]
+
+Step 1: Substitute the given values into the equation: \[ \text{Number of days} = \frac{300}{10} \]
+
+Step 2: Simplifying the equation, we get: \[ \text{Number of days} = 30 \]
+
+Step 3: So, Mark will need to save for 30 days to buy the bike.
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

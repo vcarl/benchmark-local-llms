@@ -1,0 +1,5 @@
+No reference material is provided: answer from memory.
+
+According to the C11 Annex K bounds‑checking interfaces specification, when vsprintf_s detects a runtime‑constraint violation other than an encoding error, what integer value does it return?
+
+Give only the short answer (a number, date, name or term). A wrong answer is worse than no answer: if you do not know, or are not sure that what the question describes exists, answer UNKNOWN. End with a line "ANSWER: <answer or UNKNOWN>".

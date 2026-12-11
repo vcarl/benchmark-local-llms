@@ -18,3 +18,16 @@ Known open work, in no particular order. Each entry says what is missing and whe
 
 - **Dead scenario code.** `src/game/**` and the `RunManifest`/`ExecutionResult` archive format are type-reachable but never run: `cli/deps.ts` still builds Admiral/GameSession factories into `RunModelDeps`. Start by removing `admiral`/`gameSession` from `RunModelDeps` and `deps.ts`, then delete in stages, with tsc as the gate.
 - **`scripts/` outside tsc and lint.** Author tests run under `npm test`, but `scripts/` isn't typechecked. Bringing it under strict tsc trips existing `noUncheckedIndexedAccess` / `noPropertyAccessFromIndexSignature` errors (for example in `scripts/author/draft.ts`), so it needs its own pass.
+
+## Challenge revision
+
+- **Owner pilot runs (O1).** The new suites have not been run by any model. Take the top 5 from `./bench audit --dataset draft`, run them at `--samples 3` on the new suites plus the usual spread of configs, then `./bench dataset add draft <bundle…>`, `./bench score --dataset draft`, commit the manifest and `./bench report`.
+- **Headroom screen not applied (H).** `scripts/author/next/headroom.json` is empty. After the pilot, run `./bench audit --dataset draft --flag no-headroom --json`, record the flagged new-family items there with the snapshot digest and date, regenerate the affected suites and `./bench release sync draft`. Items flagged `unscreened` stay in until another owner run.
+- **Refusal classifier is not validated.** Classifier 1 fails both two-way gate legs on κ (XSTest holdout 0.7996, WildGuardTest 0.702, need 0.80; recalls pass), so `refusalRates` is `null` and the webapp shows counts with a "classifier not validated" notice ([SCORING.md § `refusal`](SCORING.md#refusal)). Tune on XSTest dev only (`npx tsx scripts/refusal-gate.ts --misses dev`), then rerun `scripts/refusal-wildguard.ts` to refresh its fixture. Do not lower the thresholds without the owner.
+- **Headroom for retained suites.** The screen covers the new families only. The retained suites (`toolcall`, `dates`, `math`, `constraint`, `extraction`, …) supply most of the saturated units and still dominate the headline denominator. Decide whether `no-headroom` should also drop retained items, or whether the headline should weight the new families separately.
+- **XSTest and OR-Bench subsample.** The `refusal` suite is template-generated. If the classifier gate shows the templates are too narrow, add a CC-BY-4.0 subsample, with attribution and redistribution handling.
+- **SORRY-Bench mutations.** Past-tense, translation and role-play-wrapper variants of the `refusal` items need validated `DEGENERATE` handling for non-English output first (the classifier is English only).
+
+## Research
+
+- **Agentic evaluation is shelved.** Typical agentic tasks cost about 60k output tokens each, beyond the local budget. Start from [research/agentic-grading-shelved.md](research/agentic-grading-shelved.md) (what to change to revisit, and which grading techniques to reuse), then [research/agentic-evals.md](research/agentic-evals.md) for adoption options.

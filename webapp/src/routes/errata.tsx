@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import processMd from "../../../docs/ERRATA-PROCESS.md?raw";
+import { CREDITS } from "../lib/credits";
 import {
   type Block,
   errataOnRelease,
@@ -127,6 +128,18 @@ function ErrataPage() {
             </li>
           ))}
         </ol>
+        <h3>Item sources</h3>
+        <p>Real items from these public datasets are vendored, with attribution, into the suites listed.</p>
+        <ul>
+          {CREDITS.map((c) => (
+            <li key={c.folder}>
+              <a href={c.url} target="_blank" rel="noreferrer">
+                {c.name}
+              </a>
+              : licence {c.license}; suites {c.suites.join(", ")}; {c.attribution}.
+            </li>
+          ))}
+        </ul>
       </article>
     </div>
   );

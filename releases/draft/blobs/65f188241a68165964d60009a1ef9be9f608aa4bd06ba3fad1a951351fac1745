@@ -1,0 +1,13 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+Anna's number is obtained by writing down $20$ consecutive positive integers, one after another in arbitrary order. Bob's number is obtained in the same way, but with $21$ consecutive positive integers. Can they obtain the same number?
+
+Solution:
+Step 0: Let's denote Anna's 20 consecutive integers as \(a, a+1, \ldots, a+19\). Since she writes them down in arbitrary order, her resulting number can have any possible arrangement of these digits. Similarly, let's denote Bob's 21 consecutive integers as \(b, b+1, \ldots, b+20\). Again, since he writes them down in arbitrary order, his resulting number can have any possible arrangement of these digits.
+
+Step 1: Now, let's assume that Anna and Bob obtain the same number. This means that their numbers have the same digits, just possibly arranged differently. However, we know that Bob's number has 21 digits, while Anna's number only has 20 digits. Since the digits are the same, this means that one of the digits must be repeated in Bob's number.
+
+Step 2: But wait - we assumed that the numbers were made up of 20 or 21 consecutive integers, which means that each digit can only appear once! If a digit is repeated, it would mean that the integers are not consecutive. Therefore, our assumption that Anna and Bob can obtain the same number must be false. They cannot obtain the same number. \(\boxed{No}\)
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

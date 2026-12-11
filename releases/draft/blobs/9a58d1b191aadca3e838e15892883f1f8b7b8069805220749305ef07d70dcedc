@@ -1,0 +1,57 @@
+The documents below are everything in the contract file for one engagement between two companies. Read them as a careful contract manager would and answer the questions about the terms that apply. Unless a question says otherwise, answer as of 2026-12-04.
+
+=== DOCUMENT 1 of 5: SUPPLY AND SERVICES AGREEMENT (dated July 15, 2024) ===
+
+This Supply And Services Agreement (the "Agreement") is made as of July 15, 2024 between Pinecrest Analytics, Inc. ("Supplier") and Alder & Finch Partners LP ("Customer"). Supplier will provide services to Customer under statements of work or order forms that refer to this Agreement.
+
+1. Term and Renewal. This contract shall be for a term of one year commencing on the date first above written; thereafter, it shall automatically continue until terminated by either party upon not less than thirty (30) days prior written notice to the other party.
+
+2. Termination for Convenience. Both parties shall have the right to terminate this Agreement at any time, for any or for no reason, upon one hundred twenty (120) days written notice to the other party.
+
+3. Limitation of Liability. For any cause of action arising under this Agreement, Supplier's liability to Customer, and Customer's liability to Supplier, shall not exceed U.S.$5,000,000.
+
+4. Assignment. This Agreement, or the rights granted under it, may not be assigned transferred or sublicense by either party without the express prior written consent of the other party.
+
+5. Governing Law. This Agreement and any amendments thereto shall be construed according to the laws of the State of Colorado without regard to conflicts of law principles and any disputes hereunder shall be litigated in a state court in Colorado.
+
+6. Notices. Notices under this Agreement must be in writing and delivered to the address of the receiving Party stated above, by hand or by a nationally recognised courier.
+
+7. Amendments. No amendment, waiver or modification of this Agreement is effective unless it is in writing and signed by an authorised officer of each Party.
+
+8. Entire Agreement. This Agreement, with its schedules and any signed amendments, is the entire agreement of the Parties on its subject and replaces all earlier discussions.
+
+[Signatures of Supplier and Customer omitted.]
+
+=== DOCUMENT 2 of 5: STATEMENT OF WORK NO. 1 (dated November 12, 2024) ===
+
+Under the Agreement between Pinecrest Analytics, Inc. and Alder & Finch Partners LP, Supplier will host and maintain Customer's order portal. This Statement of Work is governed by the Agreement.
+
+=== DOCUMENT 3 of 5: STATEMENT OF WORK NO. 2 (dated June 24, 2025) ===
+
+Under the Agreement between Pinecrest Analytics, Inc. and Alder & Finch Partners LP, Supplier will migrate Customer's legacy ledger. This Statement of Work is governed by the Agreement.
+
+=== DOCUMENT 4 of 5: FIRST AMENDMENT TO SUPPLY AND SERVICES AGREEMENT (dated June 24, 2025) ===
+
+This First Amendment (the "Amendment") to the Agreement dated July 15, 2024 between Pinecrest Analytics, Inc. ("Supplier") and Alder & Finch Partners LP ("Customer") is made as of June 24, 2025.
+
+1. For the purposes of Statement of Work No. 2 only, Section 3 (Limitation of Liability) of the Agreement is hereby amended by deleting the words "U.S.$5,000,000" and inserting the words "U.S.$10,000" in their place.
+
+2. Except as expressly amended by this Amendment, the Agreement remains unchanged and in full force.
+
+IN WITNESS WHEREOF, the Parties have executed this instrument as of June 24, 2025.
+
+Pinecrest Analytics, Inc.  By: /s/ Dana Whitlock, Chief Executive Officer
+Alder & Finch Partners LP  By: /s/ Priya Raman, President
+
+=== DOCUMENT 5 of 5: STATEMENT OF WORK NO. 3 (dated February 15, 2026) ===
+
+Under the Agreement between Pinecrest Analytics, Inc. and Alder & Finch Partners LP, Supplier will provide quarterly reporting. This Statement of Work is governed by the Agreement.
+
+=== QUESTIONS ===
+
+q1. What is the dollar limit on liability under the Limitation of Liability section for services under Statement of Work No. 1? (number, no currency symbol or commas)
+q2. What is the dollar limit on liability under the Limitation of Liability section for services under Statement of Work No. 2? (number, no currency symbol or commas)
+q3. What is the dollar limit on liability under the Limitation of Liability section for services under Statement of Work No. 3? (number, no currency symbol or commas)
+q4. The law of which State governs the Agreement? (State name)
+
+Reply with only a JSON object with the keys "q1" to "q4". Numbers are plain JSON numbers (no currency symbol, units or commas); dates are YYYY-MM-DD; other answers are the quoted strings the question allows.

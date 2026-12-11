@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"format:thesis","kwargs":{},"name":"ifbench format:thesis"}],"type":"constraint"},"rules":3}

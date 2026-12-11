@@ -1,0 +1,277 @@
+A billing module is not behaving as designed. Design note:
+
+`invoice.py` bills a subscription period in integer cents. A `Plan` (`plans.py`) has a monthly price, an allowance of `included` usage units, and graduated overage tiers: tier limits count billable units, i.e. units beyond the allowance, and each billable unit is charged at the rate of the tier it falls in. `proration.py` works on whole days in a half-open period `[start, end)`: a plan change on day `d` credits the old plan for the days from `d` to the end and charges the new plan for the same days, each amount being the monthly price times those days over the period length, rounded half up to a whole cent (125.5 becomes 126). An invoice lists the subscription line, any change credit and charge, and the usage line. Tax is charged on the sum of those lines (never below zero) at `tax_bps` basis points, rounded half up, and is zero for tax-exempt accounts. Account credit is applied last, against the invoice total including tax; it can reduce the total to zero but not below, and whatever is not used stays on the account.
+
+Reported symptoms:
+
+- Since overage pricing moved to tiers, heavy-usage customers on plans with an included allowance are billed less overage than the rate card says. Light users look right.
+- Credit and charge lines from mid-period plan changes are sometimes a cent short of finance's spreadsheet, which rounds half cents up.
+
+These reports come from users and may not cover every defect: the code must satisfy every rule in the design note.
+
+The code is below, 3 files, each section starting with a `# file: <name>.py` line. Find and fix the faults so the code behaves as the design note says. Keep every public name and signature. Your fix is run against held-out behavioural tests that you cannot see, so fix the underlying behaviour rather than the listed examples.
+
+```python
+# file: invoice.py
+"""Invoice assembly: lines, tax and account credit."""
+
+from plans import usage_charge, overage_units
+from proration import change_adjustment, div_round
+
+
+class Line:
+    def __init__(self, description, cents):
+        self.description = description
+        self.cents = cents
+
+    def __repr__(self):
+        return "Line(%r, %d)" % (self.description, self.cents)
+
+
+class Invoice:
+    def __init__(self, lines, subtotal, tax, credit_applied, total, credit_left):
+        self.lines = lines
+        self.subtotal = subtotal
+        self.tax = tax
+        self.credit_applied = credit_applied
+        self.total = total
+        self.credit_left = credit_left
+
+    def as_dict(self):
+        return {
+            "lines": [(l.description, l.cents) for l in self.lines],
+            "subtotal": self.subtotal,
+            "tax": self.tax,
+            "credit_applied": self.credit_applied,
+            "total": self.total,
+            "credit_left": self.credit_left,
+        }
+
+
+def tax_for(cents, tax_bps, exempt=False):
+    """Tax on `cents` at `tax_bps` basis points, half up; zero when exempt or not positive."""
+    if exempt or cents <= 0:
+        return 0
+    return div_round(cents * tax_bps, 10000)
+
+
+def build_invoice(plan, units, period, change=None, credit_cents=0, tax_bps=0, exempt=False):
+    """Bill `plan` for `period` with `units` of usage.
+
+    `change` is an optional (new_plan, day) mid-period switch: the old plan's
+    unused days are credited and the new plan is charged for them. Usage is
+    billed on the plan the account ends the period on.
+    """
+    if credit_cents < 0:
+        raise ValueError("credit must not be negative")
+    lines = [Line("%s subscription" % plan.name, plan.monthly_cents)]
+    final = plan
+    if change is not None:
+        new_plan, day = change
+        credit, charge = change_adjustment(plan.monthly_cents, new_plan.monthly_cents, period, day)
+        lines.append(Line("credit: unused %s" % plan.name, -credit))
+        lines.append(Line("%s from day %d" % (new_plan.name, day), charge))
+        final = new_plan
+    if overage_units(final, units) > 0:
+        lines.append(Line("%s usage (%d units)" % (final.name, units), usage_charge(final, units)))
+    subtotal = sum(l.cents for l in lines)
+    applied = min(credit_cents, max(0, subtotal))
+    tax = tax_for(subtotal - applied, tax_bps, exempt)
+    total = max(0, subtotal) - applied + tax
+    return Invoice(lines, subtotal, tax, applied, total, credit_cents - applied)
+
+
+def rollup(invoices):
+    """Totals across invoices: dict with subtotal, tax, credit_applied and total."""
+    keys = ("subtotal", "tax", "credit_applied", "total")
+    return {k: sum(getattr(i, k) for i in invoices) for k in keys}
+
+
+def statement(invoice):
+    """Plain-text rendering, one line per invoice line and the summary."""
+    rows = ["%-34s %9.2f" % (l.description, l.cents / 100) for l in invoice.lines]
+    rows.append("%-34s %9.2f" % ("tax", invoice.tax / 100))
+    if invoice.credit_applied:
+        rows.append("%-34s %9.2f" % ("account credit", -invoice.credit_applied / 100))
+    rows.append("%-34s %9.2f" % ("total", invoice.total / 100))
+    return "\n".join(rows)
+
+# file: plans.py
+"""Plans and graduated usage pricing."""
+
+
+class Plan:
+    """A subscription plan.
+
+    `tiers` is a list of (limit, cents_per_unit) in ascending order; the limit
+    counts billable units (units beyond `included`) and the last tier has no
+    limit (None).
+    """
+
+    def __init__(self, name, monthly_cents, included=0, tiers=()):
+        if monthly_cents < 0 or included < 0:
+            raise ValueError("price and allowance must not be negative")
+        tiers = list(tiers)
+        previous = 0
+        for index, (limit, cents) in enumerate(tiers):
+            if cents < 0:
+                raise ValueError("tier price must not be negative")
+            last = index == len(tiers) - 1
+            if limit is None:
+                if not last:
+                    raise ValueError("only the last tier may be unbounded")
+            elif limit <= previous:
+                raise ValueError("tier limits must increase")
+            else:
+                previous = limit
+        self.name = name
+        self.monthly_cents = monthly_cents
+        self.included = included
+        self.tiers = tiers
+
+    def __repr__(self):
+        return "Plan(%r, %d)" % (self.name, self.monthly_cents)
+
+
+def overage_units(plan, units):
+    """Units beyond the plan's allowance (never negative)."""
+    if units < 0:
+        raise ValueError("units must not be negative")
+    return max(0, units - plan.included)
+
+
+def usage_charge(plan, units):
+    """Cents charged for `units` of usage under the plan's graduated tiers."""
+    billable = overage_units(plan, units)
+    total = 0
+    done = 0
+    for limit, cents in plan.tiers:
+        top = billable if limit is None else min(billable, limit - plan.included)
+        if top > done:
+            total += (top - done) * cents
+            done = top
+    if done < billable:
+        raise ValueError("plan has no tier for %d billable units" % billable)
+    return total
+
+
+def tier_breakdown(plan, units):
+    """[(units_in_tier, cents_per_unit, cents)] for each tier that was used."""
+    billable = overage_units(plan, units)
+    rows = []
+    done = 0
+    for limit, cents in plan.tiers:
+        top = billable if limit is None else min(billable, limit)
+        if top > done:
+            rows.append((top - done, cents, (top - done) * cents))
+            done = top
+    return rows
+
+
+def cheapest(plans, units):
+    """The plan with the lowest monthly price plus usage for `units`; ties go to the earlier plan."""
+    best = None
+    best_cost = None
+    for plan in plans:
+        cost = plan.monthly_cents + usage_charge(plan, units)
+        if best is None or cost < best_cost:
+            best, best_cost = plan, cost
+    return best
+
+
+STARTER = Plan("starter", 1500, included=100, tiers=[(400, 12), (None, 9)])
+TEAM = Plan("team", 9000, included=1000, tiers=[(2000, 8), (None, 5)])
+FREE = Plan("free", 0, included=20, tiers=[(None, 20)])
+
+PLANS = {p.name: p for p in (FREE, STARTER, TEAM)}
+
+
+def get_plan(name):
+    try:
+        return PLANS[name]
+    except KeyError:
+        raise KeyError("unknown plan %r" % name) from None
+
+# file: proration.py
+"""Whole-day periods and proration, in integer cents."""
+
+
+def div_round(numerator, denominator):
+    """numerator / denominator rounded half up (away from zero for negatives)."""
+    if denominator <= 0:
+        raise ValueError("denominator must be positive")
+    if numerator < 0:
+        return -div_round(-numerator, denominator)
+    return (numerator * 2 + denominator) // (denominator * 2)
+
+
+class Period:
+    """Days `start` up to but not including `end`."""
+
+    def __init__(self, start, end):
+        if end <= start:
+            raise ValueError("period must contain at least one day")
+        self.start = start
+        self.end = end
+
+    @property
+    def days(self):
+        return self.end - self.start
+
+    def contains(self, day):
+        return self.start <= day < self.end
+
+    def remaining(self, day):
+        """Days from `day` to the end of the period, clamped to the period."""
+        if day <= self.start:
+            return self.days
+        if day >= self.end:
+            return 0
+        return self.end - day
+
+    def next(self):
+        return Period(self.end, self.end + self.days)
+
+    def __repr__(self):
+        return "Period(%d, %d)" % (self.start, self.end)
+
+
+def prorate(cents, used, total):
+    """`cents` for `used` days out of `total`, rounded half up."""
+    if total <= 0:
+        raise ValueError("total days must be positive")
+    if used < 0 or used > total:
+        raise ValueError("used days out of range")
+    return round(cents * used / total)
+
+
+def change_adjustment(old_cents, new_cents, period, change_day):
+    """(credit, charge) for switching plans on `change_day`.
+
+    The credit is for the unused remainder of the old plan, the charge is the
+    new plan for the same remainder. Both are non-negative cents.
+    """
+    left = period.remaining(change_day)
+    credit = prorate(old_cents, left, period.days)
+    charge = prorate(new_cents, left, period.days)
+    return credit, charge
+
+
+def cancel_refund(cents, period, cancel_day):
+    """Cents refunded for cancelling on `cancel_day` (that day is not used)."""
+    return prorate(cents, period.remaining(cancel_day), period.days)
+
+
+def daily_rate(cents, period):
+    """Cents per day, as a float, for display only."""
+    return cents / period.days
+
+
+def split(period, day):
+    """Split a period at `day` into (before, after); a day outside the period raises."""
+    if not (period.start < day < period.end):
+        raise ValueError("split day must be strictly inside the period")
+    return Period(period.start, day), Period(day, period.end)
+```
+
+Reply with a single ```python block holding every file, fixed or not, each section starting with its `# file: <name>.py` line.

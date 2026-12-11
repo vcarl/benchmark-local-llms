@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"count:word_count_range","kwargs":{"max_words":61,"min_words":57},"name":"ifbench count:word_count_range"}],"type":"constraint"},"rules":3}

@@ -1,0 +1,17 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+Lillian is making chocolate cupcakes to sell at a fundraiser. She only has 3 cups of sugar at home. She goes to the store and buys 2 bags of sugar. Each bag of sugar contains 6 cups. The batter uses 1 cup of sugar per 12 cupcakes. She needs 2 cups of sugar to make enough frosting for a dozen cupcakes. How many dozen cupcakes can she bake and ice with the sugar she has?
+
+Solution:
+Step 0: Lillian has 3 + 2 x 6 = 15 cups of sugar.
+
+Step 1: She can make 15 / 1 = 15 dozens of cupcakes with the sugar she has for the batter.
+
+Step 2: She can make 15 x 2 = 30 cupcakes worth of frosting with the sugar she has.
+
+Step 3: So she can ice 30 / 12 = 2.5 dozen cupcakes.
+
+Step 4: Since she can't make half a dozen cupcakes, the maximum number of dozens she can bake and ice is 15. 
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

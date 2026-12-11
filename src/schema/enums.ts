@@ -50,7 +50,7 @@ export const AgentEventType = Schema.Literal(
 export type AgentEventType = typeof AgentEventType.Type;
 
 /**
- * Discriminator for the 21 constraint check variants defined in `./constraints.ts`.
+ * Discriminator for the 26 constraint check variants defined in `./constraints.ts`.
  * Used to tag `ConstraintDef` union members and (at config load time) to validate
  * unknown check names before any execution.
  */
@@ -77,5 +77,9 @@ export const ConstraintCheck = Schema.Literal(
   "line_count",
   "word_count_exact",
   "all_lines_word_count",
+  "not_regex",
+  "word_count_range",
+  "sentence_count",
+  "ifbench",
 );
 export type ConstraintCheck = typeof ConstraintCheck.Type;

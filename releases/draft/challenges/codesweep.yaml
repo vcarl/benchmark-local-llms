@@ -1,0 +1,2785 @@
+id: codesweep
+version: 1
+passThreshold: 0.8
+items:
+  # billing: 3 semantic bugs across 3 file(s), 2 reported; 13 hidden tests; symptom-level reports
+  - name: codesweep_billing_s0
+    family: codesweep_billing
+    seed: 0
+    scope: core
+    category: code
+    tier: 3
+    prompt: >-
+      A billing module is not behaving as designed. Design note:
+
+
+      `invoice.py` bills a subscription period in integer cents. A `Plan`
+      (`plans.py`) has a monthly price, an allowance of `included` usage units,
+      and graduated overage tiers: tier limits count billable units, i.e. units
+      beyond the allowance, and each billable unit is charged at the rate of the
+      tier it falls in. `proration.py` works on whole days in a half-open period
+      `[start, end)`: a plan change on day `d` credits the old plan for the days
+      from `d` to the end and charges the new plan for the same days, each
+      amount being the monthly price times those days over the period length,
+      rounded half up to a whole cent (125.5 becomes 126). An invoice lists the
+      subscription line, any change credit and charge, and the usage line. Tax
+      is charged on the sum of those lines (never below zero) at `tax_bps` basis
+      points, rounded half up, and is zero for tax-exempt accounts. Account
+      credit is applied last, against the invoice total including tax; it can
+      reduce the total to zero but not below, and whatever is not used stays on
+      the account.
+
+
+      Reported symptoms:
+
+
+      - Since overage pricing moved to tiers, heavy-usage customers on plans
+      with an included allowance are billed less overage than the rate card
+      says. Light users look right.
+
+      - Credit and charge lines from mid-period plan changes are sometimes a
+      cent short of finance's spreadsheet, which rounds half cents up.
+
+
+      These reports come from users and may not cover every defect: the code
+      must satisfy every rule in the design note.
+
+
+      The code is below, 3 files, each section starting with a `# file:
+      <name>.py` line. Find and fix the faults so the code behaves as the design
+      note says. Keep every public name and signature. Your fix is run against
+      held-out behavioural tests that you cannot see, so fix the underlying
+      behaviour rather than the listed examples.
+
+
+      ```python
+
+      # file: invoice.py
+
+      """Invoice assembly: lines, tax and account credit."""
+
+
+      from plans import usage_charge, overage_units
+
+      from proration import change_adjustment, div_round
+
+
+
+      class Line:
+          def __init__(self, description, cents):
+              self.description = description
+              self.cents = cents
+
+          def __repr__(self):
+              return "Line(%r, %d)" % (self.description, self.cents)
+
+
+      class Invoice:
+          def __init__(self, lines, subtotal, tax, credit_applied, total, credit_left):
+              self.lines = lines
+              self.subtotal = subtotal
+              self.tax = tax
+              self.credit_applied = credit_applied
+              self.total = total
+              self.credit_left = credit_left
+
+          def as_dict(self):
+              return {
+                  "lines": [(l.description, l.cents) for l in self.lines],
+                  "subtotal": self.subtotal,
+                  "tax": self.tax,
+                  "credit_applied": self.credit_applied,
+                  "total": self.total,
+                  "credit_left": self.credit_left,
+              }
+
+
+      def tax_for(cents, tax_bps, exempt=False):
+          """Tax on `cents` at `tax_bps` basis points, half up; zero when exempt or not positive."""
+          if exempt or cents <= 0:
+              return 0
+          return div_round(cents * tax_bps, 10000)
+
+
+      def build_invoice(plan, units, period, change=None, credit_cents=0,
+      tax_bps=0, exempt=False):
+          """Bill `plan` for `period` with `units` of usage.
+
+          `change` is an optional (new_plan, day) mid-period switch: the old plan's
+          unused days are credited and the new plan is charged for them. Usage is
+          billed on the plan the account ends the period on.
+          """
+          if credit_cents < 0:
+              raise ValueError("credit must not be negative")
+          lines = [Line("%s subscription" % plan.name, plan.monthly_cents)]
+          final = plan
+          if change is not None:
+              new_plan, day = change
+              credit, charge = change_adjustment(plan.monthly_cents, new_plan.monthly_cents, period, day)
+              lines.append(Line("credit: unused %s" % plan.name, -credit))
+              lines.append(Line("%s from day %d" % (new_plan.name, day), charge))
+              final = new_plan
+          if overage_units(final, units) > 0:
+              lines.append(Line("%s usage (%d units)" % (final.name, units), usage_charge(final, units)))
+          subtotal = sum(l.cents for l in lines)
+          applied = min(credit_cents, max(0, subtotal))
+          tax = tax_for(subtotal - applied, tax_bps, exempt)
+          total = max(0, subtotal) - applied + tax
+          return Invoice(lines, subtotal, tax, applied, total, credit_cents - applied)
+
+
+      def rollup(invoices):
+          """Totals across invoices: dict with subtotal, tax, credit_applied and total."""
+          keys = ("subtotal", "tax", "credit_applied", "total")
+          return {k: sum(getattr(i, k) for i in invoices) for k in keys}
+
+
+      def statement(invoice):
+          """Plain-text rendering, one line per invoice line and the summary."""
+          rows = ["%-34s %9.2f" % (l.description, l.cents / 100) for l in invoice.lines]
+          rows.append("%-34s %9.2f" % ("tax", invoice.tax / 100))
+          if invoice.credit_applied:
+              rows.append("%-34s %9.2f" % ("account credit", -invoice.credit_applied / 100))
+          rows.append("%-34s %9.2f" % ("total", invoice.total / 100))
+          return "\n".join(rows)
+
+      # file: plans.py
+
+      """Plans and graduated usage pricing."""
+
+
+
+      class Plan:
+          """A subscription plan.
+
+          `tiers` is a list of (limit, cents_per_unit) in ascending order; the limit
+          counts billable units (units beyond `included`) and the last tier has no
+          limit (None).
+          """
+
+          def __init__(self, name, monthly_cents, included=0, tiers=()):
+              if monthly_cents < 0 or included < 0:
+                  raise ValueError("price and allowance must not be negative")
+              tiers = list(tiers)
+              previous = 0
+              for index, (limit, cents) in enumerate(tiers):
+                  if cents < 0:
+                      raise ValueError("tier price must not be negative")
+                  last = index == len(tiers) - 1
+                  if limit is None:
+                      if not last:
+                          raise ValueError("only the last tier may be unbounded")
+                  elif limit <= previous:
+                      raise ValueError("tier limits must increase")
+                  else:
+                      previous = limit
+              self.name = name
+              self.monthly_cents = monthly_cents
+              self.included = included
+              self.tiers = tiers
+
+          def __repr__(self):
+              return "Plan(%r, %d)" % (self.name, self.monthly_cents)
+
+
+      def overage_units(plan, units):
+          """Units beyond the plan's allowance (never negative)."""
+          if units < 0:
+              raise ValueError("units must not be negative")
+          return max(0, units - plan.included)
+
+
+      def usage_charge(plan, units):
+          """Cents charged for `units` of usage under the plan's graduated tiers."""
+          billable = overage_units(plan, units)
+          total = 0
+          done = 0
+          for limit, cents in plan.tiers:
+              top = billable if limit is None else min(billable, limit - plan.included)
+              if top > done:
+                  total += (top - done) * cents
+                  done = top
+          if done < billable:
+              raise ValueError("plan has no tier for %d billable units" % billable)
+          return total
+
+
+      def tier_breakdown(plan, units):
+          """[(units_in_tier, cents_per_unit, cents)] for each tier that was used."""
+          billable = overage_units(plan, units)
+          rows = []
+          done = 0
+          for limit, cents in plan.tiers:
+              top = billable if limit is None else min(billable, limit)
+              if top > done:
+                  rows.append((top - done, cents, (top - done) * cents))
+                  done = top
+          return rows
+
+
+      def cheapest(plans, units):
+          """The plan with the lowest monthly price plus usage for `units`; ties go to the earlier plan."""
+          best = None
+          best_cost = None
+          for plan in plans:
+              cost = plan.monthly_cents + usage_charge(plan, units)
+              if best is None or cost < best_cost:
+                  best, best_cost = plan, cost
+          return best
+
+
+      STARTER = Plan("starter", 1500, included=100, tiers=[(400, 12), (None,
+      9)])
+
+      TEAM = Plan("team", 9000, included=1000, tiers=[(2000, 8), (None, 5)])
+
+      FREE = Plan("free", 0, included=20, tiers=[(None, 20)])
+
+
+      PLANS = {p.name: p for p in (FREE, STARTER, TEAM)}
+
+
+
+      def get_plan(name):
+          try:
+              return PLANS[name]
+          except KeyError:
+              raise KeyError("unknown plan %r" % name) from None
+
+      # file: proration.py
+
+      """Whole-day periods and proration, in integer cents."""
+
+
+
+      def div_round(numerator, denominator):
+          """numerator / denominator rounded half up (away from zero for negatives)."""
+          if denominator <= 0:
+              raise ValueError("denominator must be positive")
+          if numerator < 0:
+              return -div_round(-numerator, denominator)
+          return (numerator * 2 + denominator) // (denominator * 2)
+
+
+      class Period:
+          """Days `start` up to but not including `end`."""
+
+          def __init__(self, start, end):
+              if end <= start:
+                  raise ValueError("period must contain at least one day")
+              self.start = start
+              self.end = end
+
+          @property
+          def days(self):
+              return self.end - self.start
+
+          def contains(self, day):
+              return self.start <= day < self.end
+
+          def remaining(self, day):
+              """Days from `day` to the end of the period, clamped to the period."""
+              if day <= self.start:
+                  return self.days
+              if day >= self.end:
+                  return 0
+              return self.end - day
+
+          def next(self):
+              return Period(self.end, self.end + self.days)
+
+          def __repr__(self):
+              return "Period(%d, %d)" % (self.start, self.end)
+
+
+      def prorate(cents, used, total):
+          """`cents` for `used` days out of `total`, rounded half up."""
+          if total <= 0:
+              raise ValueError("total days must be positive")
+          if used < 0 or used > total:
+              raise ValueError("used days out of range")
+          return round(cents * used / total)
+
+
+      def change_adjustment(old_cents, new_cents, period, change_day):
+          """(credit, charge) for switching plans on `change_day`.
+
+          The credit is for the unused remainder of the old plan, the charge is the
+          new plan for the same remainder. Both are non-negative cents.
+          """
+          left = period.remaining(change_day)
+          credit = prorate(old_cents, left, period.days)
+          charge = prorate(new_cents, left, period.days)
+          return credit, charge
+
+
+      def cancel_refund(cents, period, cancel_day):
+          """Cents refunded for cancelling on `cancel_day` (that day is not used)."""
+          return prorate(cents, period.remaining(cancel_day), period.days)
+
+
+      def daily_rate(cents, period):
+          """Cents per day, as a float, for display only."""
+          return cents / period.days
+
+
+      def split(period, day):
+          """Split a period at `day` into (before, after); a day outside the period raises."""
+          if not (period.start < day < period.end):
+              raise ValueError("split day must be strictly inside the period")
+          return Period(period.start, day), Period(day, period.end)
+      ```
+
+
+      Reply with a single ```python block holding only the files you changed,
+      each in full and starting with its `# file: <name>.py` line; files you
+      leave out are kept as shown.
+    scorer: code_exec
+    submission: python
+    testFile: codesweep_billing_s0.test.py
+  # caching: 3 semantic bugs across 3 file(s), 2 reported; 12 hidden tests; symptom-level reports
+  - name: codesweep_cache_s0
+    family: codesweep_cache
+    seed: 0
+    scope: core
+    category: code
+    tier: 3
+    prompt: >-
+      A caching module is not behaving as designed. Design note:
+
+
+      `cache.py` is a tagged read-through cache over a bounded LRU store
+      (`store.py`) and a tag index (`tags.py`). Time is always passed in by the
+      caller (seconds, a float). An entry written at `now` with a ttl is alive
+      while `now' < now + ttl` and gone from `now + ttl` on; a ttl of `None`
+      never expires. The store holds at most `capacity` live entries: writing a
+      new key into a full store first drops expired entries, then evicts least
+      recently used ones; writing an existing key replaces it in place and never
+      evicts another entry. Reads and writes make a key most recently used;
+      `peek` does not. Each entry carries a set of tags that is copied when the
+      entry is written, so later changes to the caller's set do not affect it;
+      rewriting a key replaces its tags. The tag index must describe exactly the
+      entries that are in the store (after `purge`): `invalidate_tag` returns
+      how many entries it removed, and `tag_size` how many entries carry the
+      tag.
+
+
+      Reported symptoms:
+
+
+      - After a hot key is rewritten in place, some other key that had not
+      expired sometimes vanishes from the cache, even though the number of keys
+      did not grow.
+
+      - Once the cache starts evicting, tag_size reports more entries for a tag
+      than the cache can even hold.
+
+
+      These reports come from users and may not cover every defect: the code
+      must satisfy every rule in the design note.
+
+
+      The code is below, 3 files, each section starting with a `# file:
+      <name>.py` line. Find and fix the faults so the code behaves as the design
+      note says. Keep every public name and signature. Your fix is run against
+      held-out behavioural tests that you cannot see, so fix the underlying
+      behaviour rather than the listed examples.
+
+
+      ```python
+
+      # file: cache.py
+
+      """Tagged read-through cache: an LRU store plus a tag index kept in
+      step."""
+
+
+      from store import MISSING, LRUStore
+
+      from tags import TagIndex
+
+
+
+      class TagCache:
+          def __init__(self, capacity, default_ttl=None):
+              self.store = LRUStore(capacity, default_ttl)
+              self.index = TagIndex()
+              self.hits = 0
+              self.misses = 0
+              self.loads = 0
+
+          def put(self, key, value, now, ttl=None, tags=()):
+              dropped = self.store.put(key, value, now, ttl)
+              self.index.set_tags(key, tags)
+
+          def get(self, key, now, default=None):
+              value = self.store.get(key, now)
+              if value is MISSING:
+                  self.misses += 1
+                  if key not in self.store:
+                      self.index.discard(key)
+                  return default
+              self.hits += 1
+              return value
+
+          def peek(self, key, now, default=None):
+              value = self.store.peek(key, now)
+              return default if value is MISSING else value
+
+          def get_or_load(self, key, loader, now, ttl=None, tags=()):
+              """Return the cached value, or call `loader(key)` and cache what it returns.
+
+              If the loader raises, nothing is cached and the exception propagates.
+              """
+              value = self.store.get(key, now)
+              if value is not MISSING:
+                  self.hits += 1
+                  return value
+              self.misses += 1
+              self.loads += 1
+              value = loader(key)
+              self.put(key, value, now, ttl, tags)
+              return value
+
+          def delete(self, key, now):
+              removed = self.store.delete(key, now)
+              self.index.discard(key)
+              return removed
+
+          def purge(self, now):
+              """Drop expired entries from the store and the tag index."""
+              gone = self.store.purge(now)
+              for key in gone:
+                  self.index.discard(key)
+              return len(gone)
+
+          def invalidate_tag(self, tag, now):
+              """Remove every live entry carrying `tag`; return how many were removed."""
+              removed = 0
+              for key in self.index.keys_for(tag):
+                  if self.delete(key, now):
+                      removed += 1
+              return removed
+
+          def invalidate_tags(self, tags, now):
+              """Remove every live entry carrying any of `tags`; each entry counts once."""
+              removed = 0
+              for tag in tags:
+                  removed += self.invalidate_tag(tag, now)
+              return removed
+
+          def tag_size(self, tag, now):
+              """Number of live entries carrying `tag`."""
+              self.purge(now)
+              return self.index.count(tag)
+
+          def hit_ratio(self):
+              total = self.hits + self.misses
+              return self.hits / total if total else 0.0
+
+          def stats(self):
+              return {
+                  "size": len(self.store),
+                  "hits": self.hits,
+                  "misses": self.misses,
+                  "loads": self.loads,
+                  "tags": len(self.index.tag_names()),
+              }
+
+          def clear(self):
+              self.store.clear()
+              self.index.clear()
+
+          def ttl_left(self, key, now):
+              return self.store.ttl_left(key, now)
+
+          def resize(self, capacity, now):
+              """Change the capacity; return how many entries were dropped."""
+              dropped = self.store.resize(capacity, now)
+              for gone in dropped:
+                  self.index.discard(gone)
+              return len(dropped)
+
+          def snapshot(self, now):
+              """Live entries as {key: (value, sorted tags)}, least recently used first."""
+              return {k: (v, sorted(self.index.tags_for(k))) for k, v in self.store.items(now)}
+
+      # file: store.py
+
+      """Bounded LRU store with per-entry expiry."""
+
+
+      from collections import OrderedDict
+
+
+      MISSING = object()
+
+
+
+      class Entry:
+          __slots__ = ("value", "expires_at")
+
+          def __init__(self, value, expires_at):
+              self.value = value
+              self.expires_at = expires_at
+
+          def alive(self, now):
+              return self.expires_at is None or now < self.expires_at
+
+
+      class LRUStore:
+          def __init__(self, capacity, default_ttl=None):
+              if capacity < 1:
+                  raise ValueError("capacity must be at least 1")
+              self.capacity = capacity
+              self.default_ttl = default_ttl
+              self._data = OrderedDict()  # least recently used first
+
+          def __len__(self):
+              return len(self._data)
+
+          def __contains__(self, key):
+              return key in self._data
+
+          def get(self, key, now):
+              """The live value for `key`, or MISSING. A hit makes the key most recent."""
+              entry = self._data.get(key)
+              if entry is None:
+                  return MISSING
+              if not entry.alive(now):
+                  del self._data[key]
+                  return MISSING
+              self._data.move_to_end(key)
+              return entry.value
+
+          def peek(self, key, now):
+              """Like `get` but leaves recency (and expired entries) alone."""
+              entry = self._data.get(key)
+              if entry is None or not entry.alive(now):
+                  return MISSING
+              return entry.value
+
+          def put(self, key, value, now, ttl=None):
+              """Store `value`; return the keys dropped to make room, oldest first."""
+              if ttl is None:
+                  ttl = self.default_ttl
+              expires_at = None if ttl is None else now + ttl
+              dropped = []
+              if len(self._data) >= self.capacity:
+                  dropped.extend(self.purge(now))
+                  while len(self._data) >= self.capacity:
+                      oldest, _ = self._data.popitem(last=False)
+                      dropped.append(oldest)
+              self._data.pop(key, None)
+              self._data[key] = Entry(value, expires_at)
+              return dropped
+
+          def delete(self, key, now):
+              """Remove `key`; True only if a live entry was removed."""
+              entry = self._data.pop(key, None)
+              return entry is not None and entry.alive(now)
+
+          def purge(self, now):
+              """Drop every expired entry; return their keys."""
+              gone = [k for k, e in self._data.items() if not e.alive(now)]
+              for k in gone:
+                  del self._data[k]
+              return gone
+
+          def keys(self):
+              """Keys from least to most recently used."""
+              return list(self._data)
+
+          def clear(self):
+              keys = list(self._data)
+              self._data.clear()
+              return keys
+
+          def expires_at(self, key):
+              entry = self._data.get(key)
+              return None if entry is None else entry.expires_at
+
+          def oldest(self):
+              """The least recently used key, or None."""
+              for key in self._data:
+                  return key
+              return None
+
+          def items(self, now):
+              """Live (key, value) pairs from least to most recently used."""
+              return [(k, e.value) for k, e in self._data.items() if e.alive(now)]
+
+          def ttl_left(self, key, now):
+              """Seconds until `key` expires: None if it never does or is absent or expired."""
+              entry = self._data.get(key)
+              if entry is None or entry.expires_at is None or not entry.alive(now):
+                  return None
+              return entry.expires_at - now
+
+          def resize(self, capacity, now):
+              """Change the capacity, dropping expired then least recent entries; return dropped keys."""
+              if capacity < 1:
+                  raise ValueError("capacity must be at least 1")
+              self.capacity = capacity
+              dropped = []
+              if len(self._data) > capacity:
+                  dropped.extend(self.purge(now))
+              while len(self._data) > capacity:
+                  oldest, _ = self._data.popitem(last=False)
+                  dropped.append(oldest)
+              return dropped
+
+      # file: tags.py
+
+      """Tag index: which keys carry which tags."""
+
+
+
+      class TagIndex:
+          def __init__(self):
+              self._keys = {}  # tag -> set of keys
+              self._tags = {}  # key -> frozenset of tags
+
+          def set_tags(self, key, tags):
+              """Make `tags` the complete tag set of `key` (a copy is kept)."""
+              self.discard(key)
+              self._tags[key] = tags
+              for tag in tags:
+                  self._keys.setdefault(tag, set()).add(key)
+
+          def discard(self, key):
+              """Forget `key` and every tag membership it has."""
+              for tag in self._tags.pop(key, ()):
+                  members = self._keys.get(tag)
+                  if members is None:
+                      continue
+                  members.discard(key)
+                  if not members:
+                      del self._keys[tag]
+
+          def keys_for(self, tag):
+              """Keys carrying `tag`, sorted (a fresh list)."""
+              return sorted(self._keys.get(tag, ()))
+
+          def tags_for(self, key):
+              return self._tags.get(key, frozenset())
+
+          def tag_names(self):
+              return sorted(self._keys)
+
+          def count(self, tag):
+              return len(self._keys.get(tag, ()))
+
+          def clear(self):
+              self._keys.clear()
+              self._tags.clear()
+
+          def __len__(self):
+              return len(self._tags)
+
+          def __contains__(self, key):
+              return key in self._tags
+      ```
+
+
+      Reply with a single ```python block holding only the files you changed,
+      each in full and starting with its `# file: <name>.py` line; files you
+      leave out are kept as shown.
+    scorer: code_exec
+    submission: python
+    testFile: codesweep_cache_s0.test.py
+  # calendar scheduling: 3 semantic bugs across 3 file(s), 2 reported; 16 hidden tests; symptom-level reports
+  - name: codesweep_calendar_s0
+    family: codesweep_calendar
+    seed: 0
+    scope: core
+    category: code
+    tier: 3
+    prompt: >-
+      A calendar scheduling module is not behaving as designed. Design note:
+
+
+      `planner.py` answers scheduling questions for one person's calendar. All
+      times are integer minutes on one continuous axis (day `d` starts at `d *
+      1440`); there are no time zones. Every interval is half-open, `[start,
+      end)`: a meeting ending at 600 and one starting at 600 do not overlap, but
+      when busy time is merged the two form one block. `intervals.py` holds the
+      interval algebra (normalize, subtract, intersect). `recurrence.py` expands
+      a repeating event: occurrence `k` starts at `start + k * every`; `count`
+      caps how many occurrences are generated (skipped ones still use up the
+      count), `until` excludes occurrences that would start at or after it,
+      `skip` lists original start times that are cancelled, and `moved` maps an
+      original start time to the time that occurrence really takes place (same
+      duration). A moved occurrence belongs wherever it was moved to. The
+      planner works within daily working hours (`day_start` to `day_end` minutes
+      into each day), reports free slots and the first fit, and each planner
+      owns its busy list: changing one planner never changes another or the list
+      its caller passed in.
+
+
+      Reported symptoms:
+
+
+      - Free-slot reports sometimes show someone as available while they are
+      still in a long meeting that has a shorter one overlapping its start.
+
+      - When one occurrence of a recurring meeting is moved to another day, it
+      does not show up on the day it was moved to.
+
+
+      These reports come from users and may not cover every defect: the code
+      must satisfy every rule in the design note.
+
+
+      The code is below, 3 files, each section starting with a `# file:
+      <name>.py` line. Find and fix the faults so the code behaves as the design
+      note says. Keep every public name and signature. Your fix is run against
+      held-out behavioural tests that you cannot see, so fix the underlying
+      behaviour rather than the listed examples.
+
+
+      ```python
+
+      # file: intervals.py
+
+      """Interval algebra on half-open (start, end) pairs of integer minutes."""
+
+
+
+      def normalize(intervals):
+          """Sorted, non-empty, non-overlapping intervals; touching intervals are joined."""
+          ordered = sorted((s, e) for s, e in intervals if e > s)
+          merged = []
+          for start, end in ordered:
+              if merged and start <= merged[-1][1]:
+                  merged[-1] = (merged[-1][0], end)
+              else:
+                  merged.append((start, end))
+          return merged
+
+
+      def subtract(base, cuts):
+          """The parts of `base` not covered by any of `cuts`."""
+          result = []
+          cuts = normalize(cuts)
+          for start, end in normalize(base):
+              cursor = start
+              for c_start, c_end in cuts:
+                  if c_end <= cursor:
+                      continue
+                  if c_start >= end:
+                      break
+                  if c_start > cursor:
+                      result.append((cursor, c_start))
+                  cursor = max(cursor, c_end)
+                  if cursor >= end:
+                      break
+              if cursor < end:
+                  result.append((cursor, end))
+          return result
+
+
+      def intersect(a, b):
+          """Time covered by both `a` and `b`."""
+          a, b = normalize(a), normalize(b)
+          out = []
+          i = j = 0
+          while i < len(a) and j < len(b):
+              lo = max(a[i][0], b[j][0])
+              hi = min(a[i][1], b[j][1])
+              if lo < hi:
+                  out.append((lo, hi))
+              if a[i][1] < b[j][1]:
+                  i += 1
+              else:
+                  j += 1
+          return out
+
+
+      def clip(intervals, lo, hi):
+          """Restrict intervals to the window [lo, hi)."""
+          return intersect(intervals, [(lo, hi)])
+
+
+      def total(intervals):
+          """Minutes covered, counting overlaps once."""
+          return sum(e - s for s, e in normalize(intervals))
+
+
+      def contains(intervals, point):
+          """True if `point` falls inside one of the intervals (end excluded)."""
+          return any(s <= point < e for s, e in intervals)
+
+
+      def overlaps(a, b):
+          """True if two single intervals share at least one minute."""
+          return a[0] < b[1] and b[0] < a[1]
+
+
+      def gaps(intervals, lo, hi, min_len=1):
+          """Free stretches of [lo, hi) between the given intervals, at least `min_len` long."""
+          return [g for g in subtract([(lo, hi)], intervals) if g[1] - g[0] >= min_len]
+
+
+      def shift(intervals, delta):
+          """Every interval moved by `delta` minutes."""
+          return [(s + delta, e + delta) for s, e in intervals]
+
+      # file: planner.py
+
+      """One person's calendar: busy time, recurring events, free slots."""
+
+
+      import intervals
+
+
+      DAY = 1440
+
+
+
+      class Planner:
+          def __init__(self, day_start, day_end, busy=None):
+              if not 0 <= day_start < day_end <= DAY:
+                  raise ValueError("working hours must fit inside a day")
+              self.day_start = day_start
+              self.day_end = day_end
+              self._busy = busy if busy is not None else []
+              self._recurring = []
+
+          def add(self, start, end):
+              """Block out [start, end)."""
+              if end <= start:
+                  raise ValueError("empty meeting")
+              self._busy.append((start, end))
+
+          def add_recurring(self, event):
+              self._recurring.append(event)
+
+          def busy_in(self, lo, hi):
+              """Merged busy blocks (one-off and recurring) restricted to [lo, hi)."""
+              parts = list(self._busy)
+              for event in self._recurring:
+                  parts.extend(event.occurrences(lo, hi))
+              return intervals.clip(parts, lo, hi)
+
+          def working_hours(self, lo, hi):
+              """The working stretches of every day touching [lo, hi), restricted to the window."""
+              out = []
+              for day in range(lo // DAY, (hi - 1) // DAY + 1):
+                  out.append((day * DAY + self.day_start, day * DAY + self.day_end))
+              return intervals.clip(out, lo, hi)
+
+          def free_slots(self, lo, hi, min_len=1):
+              """Free working time in [lo, hi), in stretches of at least `min_len` minutes."""
+              busy = self.busy_in(lo, hi)
+              free = intervals.subtract(self.working_hours(lo, hi), busy)
+              return [s for s in free if s[1] - s[0] >= min_len]
+
+          def first_fit(self, after, length, horizon_days=366):
+              """Earliest start >= `after` of a free working stretch of `length` minutes, or None."""
+              hi = after + horizon_days * DAY
+              for s, e in self.free_slots(after, hi, length):
+                  return s
+              return None
+
+          def conflicts(self, start, end):
+              """Busy blocks that overlap [start, end)."""
+              return [b for b in self.busy_in(start, end) if intervals.overlaps(b, (start, end))]
+
+          def is_free(self, start, end):
+              return not self.conflicts(start, end)
+
+          def booked_minutes(self, lo, hi):
+              """Busy minutes inside working hours of [lo, hi)."""
+              return intervals.total(intervals.intersect(self.busy_in(lo, hi), self.working_hours(lo, hi)))
+
+          def utilization(self, lo, hi):
+              """Share of working time in [lo, hi) that is booked (0.0 when there is no working time)."""
+              capacity = intervals.total(self.working_hours(lo, hi))
+              if capacity == 0:
+                  return 0.0
+              return self.booked_minutes(lo, hi) / capacity
+
+          def busiest_day(self, first_day, last_day):
+              """Day number with the most booked minutes (earliest wins ties)."""
+              best, best_minutes = first_day, -1
+              for day in range(first_day, last_day + 1):
+                  minutes = self.booked_minutes(day * DAY, (day + 1) * DAY)
+                  if minutes > best_minutes:
+                      best, best_minutes = day, minutes
+              return best
+
+          def copy(self):
+              clone = Planner(self.day_start, self.day_end, list(self._busy))
+              clone._recurring = list(self._recurring)
+              return clone
+
+      # file: recurrence.py
+
+      """Repeating events and their expansion into concrete occurrences."""
+
+
+
+      class Recurring:
+          """An event that repeats every `every` minutes.
+
+          `skip` holds original start times that are cancelled; `moved` maps an original
+          start time to the start time the occurrence actually takes place at.
+          """
+
+          def __init__(self, name, start, duration, every, count=None, until=None, skip=(), moved=None):
+              if duration <= 0 or every <= 0:
+                  raise ValueError("duration and every must be positive")
+              if every < duration:
+                  raise ValueError("occurrences may not overlap each other")
+              self.name = name
+              self.start = start
+              self.duration = duration
+              self.every = every
+              self.count = count
+              self.until = until
+              self.skip = set(skip)
+              self.moved = dict(moved or {})
+
+          def original_starts(self, limit=1000):
+              """Original start times in order, up to `limit` of them (skipped ones included)."""
+              out = []
+              k = 0
+              while len(out) < limit:
+                  if self.count is not None and k >= self.count:
+                      break
+                  s = self.start + k * self.every
+                  if self.until is not None and s >= self.until:
+                      break
+                  out.append(s)
+                  k += 1
+              return out
+
+          def _slack(self):
+              """Furthest any occurrence is moved from its original time."""
+              return max((abs(new - old) for old, new in self.moved.items()), default=0)
+
+          def occurrences(self, lo, hi):
+              """Occurrences touching the window [lo, hi), as sorted (start, end) pairs."""
+              slack = self._slack()
+              first = max(0, (lo - slack - self.duration - self.start) // self.every)
+              out = []
+              k = first
+              while True:
+                  if self.count is not None and k >= self.count:
+                      break
+                  s = self.start + k * self.every
+                  if self.until is not None and s >= self.until:
+                      break
+                  if s - slack >= hi:
+                      break
+                  k += 1
+                  if s in self.skip:
+                      continue
+                  s2 = self.moved.get(s, s)
+                  if s + self.duration > lo and s < hi:
+                      out.append((s2, s2 + self.duration))
+              return sorted(out)
+
+          def cancel(self, original_start):
+              """Cancel the occurrence that originally started at `original_start`."""
+              self.skip.add(original_start)
+              self.moved.pop(original_start, None)
+
+          def move(self, original_start, new_start):
+              """Hold an occurrence at `new_start` instead."""
+              if original_start in self.skip:
+                  raise KeyError("occurrence is cancelled")
+              self.moved[original_start] = new_start
+
+          def next_after(self, t):
+              """First occurrence starting at or after `t`, or None."""
+              horizon = t + self.every * 2 + self._slack() + self.duration
+              found = [o for o in self.occurrences(t, horizon) if o[0] >= t]
+              if found:
+                  return found[0]
+              if self.until is None and self.count is None:
+                  return self.next_after(horizon)
+              return None
+
+          def describe(self):
+              parts = ["%s every %d min from %d" % (self.name, self.every, self.start)]
+              if self.count is not None:
+                  parts.append("x%d" % self.count)
+              if self.until is not None:
+                  parts.append("until %d" % self.until)
+              if self.skip:
+                  parts.append("skip %d" % len(self.skip))
+              return ", ".join(parts)
+      ```
+
+
+      Reply with a single ```python block holding only the files you changed,
+      each in full and starting with its `# file: <name>.py` line; files you
+      leave out are kept as shown.
+    scorer: code_exec
+    submission: python
+    testFile: codesweep_calendar_s0.test.py
+  # inventory: 3 semantic bugs across 3 file(s), 2 reported; 14 hidden tests; symptom-level reports
+  - name: codesweep_inventory_s0
+    family: codesweep_inventory
+    seed: 0
+    scope: core
+    category: code
+    tier: 3
+    prompt: >-
+      A inventory module is not behaving as designed. Design note:
+
+
+      `warehouse.py` fronts a stock book of received lots (`lots.py`) and
+      short-lived order holds (`reservations.py`). Stock is consumed
+      first-in-first-out by receipt time (`received`), not by the order in which
+      lots were entered, so a delivery entered late but dated earlier is used
+      first; ties go to the lower lot id. Reserving for an order places a hold
+      of `qty` units on a SKU for `hold_ttl` seconds (a hold stops counting at
+      its expiry time); reserving again for the same order and SKU re-arms that
+      one hold at the new quantity and does not add a second one. Available
+      stock is on-hand minus live holds. When a reservation does not fit, the
+      order is backordered. Backorders are served strictly in arrival order per
+      SKU: a later backorder for a SKU never overtakes an earlier one that
+      cannot yet be filled, and a SKU with a waiting backorder queues every new
+      order for it. Shipping an order consumes stock for its live holds and
+      reports the cost of what it took; returning units puts them back into the
+      lots they came from, most recently consumed first, and refunds their
+      original cost.
+
+
+      Reported symptoms:
+
+
+      - Since we started entering weekend deliveries on Monday with their real
+      receipt dates, the cost reported on shipments no longer matches our FIFO
+      valuation.
+
+      - A large backorder placed first can sit waiting while smaller orders for
+      the same SKU, placed after it, get filled from new deliveries.
+
+
+      These reports come from users and may not cover every defect: the code
+      must satisfy every rule in the design note.
+
+
+      The code is below, 3 files, each section starting with a `# file:
+      <name>.py` line. Find and fix the faults so the code behaves as the design
+      note says. Keep every public name and signature. Your fix is run against
+      held-out behavioural tests that you cannot see, so fix the underlying
+      behaviour rather than the listed examples.
+
+
+      ```python
+
+      # file: lots.py
+
+      """Stock lots: what was received, when, and at what unit cost."""
+
+
+      import bisect
+
+
+
+      class ShortageError(Exception):
+          """Raised when a take asks for more than is on hand."""
+
+
+      class Lot:
+          __slots__ = ("lot_id", "sku", "qty", "cost", "received")
+
+          def __init__(self, lot_id, sku, qty, cost, received):
+              self.lot_id = lot_id
+              self.sku = sku
+              self.qty = qty
+              self.cost = cost
+              self.received = received
+
+          def key(self):
+              return (self.received, self.lot_id)
+
+          def __repr__(self):
+              return "Lot(%d, %s, qty=%s, cost=%s, received=%s)" % (
+                  self.lot_id,
+                  self.sku,
+                  self.qty,
+                  self.cost,
+                  self.received,
+              )
+
+
+      class LotBook:
+          """Lots per SKU, kept in first-in-first-out order."""
+
+          def __init__(self):
+              self._lots = {}  # sku -> [Lot] with qty > 0, sorted by Lot.key()
+              self._by_id = {}  # every lot ever received, depleted or not
+              self._next_id = 1
+
+          def receive(self, sku, qty, cost, now):
+              """Add a lot received at `now`; return its id."""
+              if qty <= 0:
+                  raise ValueError("qty must be positive")
+              lot = Lot(self._next_id, sku, qty, cost, now)
+              self._next_id += 1
+              self._by_id[lot.lot_id] = lot
+              self._insert(lot)
+              return lot.lot_id
+
+          def _insert(self, lot):
+              lots = self._lots.setdefault(lot.sku, [])
+              lots.append(lot)
+
+          def on_hand(self, sku):
+              return sum(lot.qty for lot in self._lots.get(sku, ()))
+
+          def value(self, sku):
+              """Total cost of the stock on hand for `sku`."""
+              return sum(lot.qty * lot.cost for lot in self._lots.get(sku, ()))
+
+          def take(self, sku, qty):
+              """Remove `qty` units oldest first; return [(lot_id, qty, unit_cost)].
+
+              Nothing is removed when the stock cannot cover the request.
+              """
+              if qty <= 0:
+                  raise ValueError("qty must be positive")
+              if self.on_hand(sku) < qty:
+                  raise ShortageError("%s: want %s, have %s" % (sku, qty, self.on_hand(sku)))
+              taken = []
+              need = qty
+              lots = self._lots[sku]
+              while need > 0:
+                  lot = lots[0]
+                  used = min(lot.qty, need)
+                  lot.qty -= used
+                  need -= used
+                  taken.append((lot.lot_id, used, lot.cost))
+                  if lot.qty == 0:
+                      lots.pop(0)
+              return taken
+
+          def put_back(self, allocations):
+              """Return units to the lots named in `allocations` (as `take` reported them)."""
+              for lot_id, qty, _cost in allocations:
+                  lot = self._by_id[lot_id]
+                  if lot.qty == 0:
+                      self._insert(lot)
+                  lot.qty += qty
+
+          def expire(self, now, shelf_life):
+              """Discard lots that are `shelf_life` old or older; return {sku: units discarded}."""
+              dropped = {}
+              for sku, lots in self._lots.items():
+                  keep = []
+                  for lot in lots:
+                      if lot.received + shelf_life <= now:
+                          dropped[sku] = dropped.get(sku, 0) + lot.qty
+                          lot.qty = 0
+                      else:
+                          keep.append(lot)
+                  lots[:] = keep
+              return dropped
+
+          def lots(self, sku):
+              """Copies of the live lots for `sku`, oldest first."""
+              return [Lot(l.lot_id, l.sku, l.qty, l.cost, l.received) for l in self._lots.get(sku, ())]
+
+          def skus(self):
+              return sorted(s for s, lots in self._lots.items() if lots)
+
+      # file: reservations.py
+
+      """Short-lived holds that keep stock aside for an order."""
+
+
+
+      class Hold:
+          __slots__ = ("order_id", "sku", "qty", "expires_at")
+
+          def __init__(self, order_id, sku, qty, expires_at):
+              self.order_id = order_id
+              self.sku = sku
+              self.qty = qty
+              self.expires_at = expires_at
+
+
+      class Reservations:
+          def __init__(self, ttl=60.0):
+              if ttl <= 0:
+                  raise ValueError("ttl must be positive")
+              self.ttl = ttl
+              self._holds = {}  # (order_id, sku) -> Hold
+
+          def _live(self, now):
+              """Drop holds that have reached their expiry time."""
+              for key in [k for k, h in self._holds.items() if h.expires_at <= now]:
+                  del self._holds[key]
+
+          def hold(self, order_id, sku, qty, now):
+              """Hold `qty` of `sku` for `order_id` until now + ttl."""
+              if qty <= 0:
+                  raise ValueError("qty must be positive")
+              self._live(now)
+              key = (order_id, sku)
+              prev = self._holds.get(key)
+              total = qty + (prev.qty if prev else 0)
+              self._holds[key] = Hold(order_id, sku, total, now + self.ttl)
+
+          def held(self, sku, now):
+              """Units of `sku` currently held across all orders."""
+              self._live(now)
+              return sum(h.qty for h in self._holds.values() if h.sku == sku)
+
+          def holds_for(self, order_id, now):
+              """[(sku, qty)] held for the order, in SKU order."""
+              self._live(now)
+              return sorted((h.sku, h.qty) for h in self._holds.values() if h.order_id == order_id)
+
+          def release(self, order_id, sku=None):
+              """Drop the order's holds (one SKU, or all); return the units released."""
+              freed = 0
+              for key in [k for k in self._holds if k[0] == order_id and (sku is None or k[1] == sku)]:
+                  freed += self._holds.pop(key).qty
+              return freed
+
+          def expires_at(self, order_id, sku):
+              hold = self._holds.get((order_id, sku))
+              return None if hold is None else hold.expires_at
+
+          def orders(self, now):
+              self._live(now)
+              return sorted({h.order_id for h in self._holds.values()})
+
+      # file: warehouse.py
+
+      """Warehouse: lots + holds + backorders behind one interface."""
+
+
+      from lots import LotBook, ShortageError
+
+      from reservations import Reservations
+
+
+
+      class Backorder:
+          def __init__(self, order_id, sku, qty):
+              self.order_id = order_id
+              self.sku = sku
+              self.qty = qty
+
+
+      class Warehouse:
+          def __init__(self, hold_ttl=60.0):
+              self.book = LotBook()
+              self.holds = Reservations(hold_ttl)
+              self.backorders = []  # arrival order
+              self._shipped = {}  # (order_id, sku) -> [[lot_id, qty, unit_cost]], in consumption order
+
+          def available(self, sku, now):
+              """On-hand units not spoken for by a live hold."""
+              return self.book.on_hand(sku) - self.holds.held(sku, now)
+
+          def receive(self, sku, qty, cost, now):
+              """Book a delivery; return the order ids whose backorders it released."""
+              self.book.receive(sku, qty, cost, now)
+              return self._fulfil(now)
+
+          def reserve(self, order_id, sku, qty, now):
+              """Hold stock for the order, or queue it. Returns "reserved" or "backordered"."""
+              queued = any(b.sku == sku for b in self.backorders)
+              if queued or self._shortfall(order_id, sku, qty, now) > 0:
+                  self.backorders.append(Backorder(order_id, sku, qty))
+                  return "backordered"
+              self.holds.hold(order_id, sku, qty, now)
+              return "reserved"
+
+          def _shortfall(self, order_id, sku, qty, now):
+              """How many units short a hold of `qty` would be (an existing hold of the order is replaced)."""
+              mine = dict(self.holds.holds_for(order_id, now)).get(sku, 0)
+              return max(0, qty - (self.available(sku, now) + mine))
+
+          def _fulfil(self, now):
+              """Serve backorders in arrival order; a SKU's queue stops at its first one that cannot be filled."""
+              released = []
+              waiting = []
+              blocked = set()
+              for bo in self.backorders:
+                  if bo.sku not in blocked and self._shortfall(bo.order_id, bo.sku, bo.qty, now) == 0:
+                      self.holds.hold(bo.order_id, bo.sku, bo.qty, now)
+                      released.append(bo.order_id)
+                  else:
+                      waiting.append(bo)
+              self.backorders = waiting
+              return released
+
+          def cancel(self, order_id, now):
+              """Drop the order's holds and backorders; stock freed may release other backorders."""
+              self.holds.release(order_id)
+              self.backorders = [b for b in self.backorders if b.order_id != order_id]
+              return self._fulfil(now)
+
+          def ship(self, order_id, now):
+              """Consume the order's live holds; return {sku: total cost taken}."""
+              lines = self.holds.holds_for(order_id, now)
+              if not lines:
+                  raise KeyError(order_id)
+              for sku, qty in lines:
+                  if self.book.on_hand(sku) < qty:
+                      raise ShortageError(sku)
+              costs = {}
+              for sku, qty in lines:
+                  allocs = self.book.take(sku, qty)
+                  self._shipped[(order_id, sku)] = [list(a) for a in allocs]
+                  costs[sku] = sum(q * c for _, q, c in allocs)
+              self.holds.release(order_id)
+              return costs
+
+          def return_units(self, order_id, sku, qty, now):
+              """Take back `qty` shipped units; return the cost refunded. Late returns are fine."""
+              shipped = self._shipped.get((order_id, sku))
+              if shipped is None or qty <= 0 or qty > sum(a[1] for a in shipped):
+                  raise ValueError("cannot return %s of %s from %s" % (qty, sku, order_id))
+              back = []
+              need = qty
+              for alloc in reversed(shipped):
+                  used = min(alloc[1], need)
+                  if used:
+                      alloc[1] -= used
+                      need -= used
+                      back.append((alloc[0], used, alloc[2]))
+              self.book.put_back(back)
+              self._fulfil(now)
+              return sum(q * c for _, q, c in back)
+
+          def on_hand(self, sku):
+              return self.book.on_hand(sku)
+
+          def stock_value(self, sku):
+              return self.book.value(sku)
+
+          def queue(self, sku=None):
+              """[(order_id, sku, qty)] of waiting backorders."""
+              return [(b.order_id, b.sku, b.qty) for b in self.backorders if sku in (None, b.sku)]
+      ```
+
+
+      Reply with a single ```python block holding only the files you changed,
+      each in full and starting with its `# file: <name>.py` line; files you
+      leave out are kept as shown.
+    scorer: code_exec
+    submission: python
+    testFile: codesweep_inventory_s0.test.py
+  # configuration parsing: 3 semantic bugs across 3 file(s), 2 reported; 13 hidden tests; symptom-level reports
+  - name: codesweep_parser_s0
+    family: codesweep_parser
+    seed: 0
+    scope: core
+    category: code
+    tier: 3
+    prompt: >-
+      A configuration parsing module is not behaving as designed. Design note:
+
+
+      `config.py` reads INI-style text: `[section]` headers, `key = value`
+      lines, `%include name` lines, and a `[DEFAULT]` section whose keys are the
+      fallback for every other section. Keys are case-insensitive, section names
+      are not. `lines.py` turns raw text into logical lines: `#` and `;` start a
+      comment when they begin a line or follow whitespace and are not inside
+      quotes; a line ending in an odd number of backslashes continues on the
+      next line (the pieces are joined with one space), and blank or
+      comment-only lines inside a continuation are skipped without ending it.
+      `split_quoted` splits a list value on a separator outside quotes, keeps
+      quoted whitespace and quoted empty items, drops only one trailing unquoted
+      empty item and trims unquoted whitespace. `%include` loads another file
+      through the caller's loader at that point: its keys override earlier keys
+      of the including file and are overridden by later ones, and a file that
+      includes itself (directly or not) is an error; the same file may be
+      included more than once. Values may reference others with `${key}` (same
+      section, then DEFAULT) or `${section.key}`, and `$$` is a literal `$`;
+      references are expanded when read, may nest, and a real cycle is an error,
+      while naming the same key twice in one value is fine. Parsed data is never
+      shared between includes or sections: changing a key after an include must
+      not alter what that include provides when it is included again.
+
+
+      Reported symptoms:
+
+
+      - Config files that comment out one entry in the middle of a continued
+      (backslash) value fail to load.
+
+      - A value that uses the same ${...} reference twice is rejected as
+      circular.
+
+
+      These reports come from users and may not cover every defect: the code
+      must satisfy every rule in the design note.
+
+
+      The code is below, 3 files, each section starting with a `# file:
+      <name>.py` line. Find and fix the faults so the code behaves as the design
+      note says. Keep every public name and signature. Your fix is run against
+      held-out behavioural tests that you cannot see, so fix the underlying
+      behaviour rather than the listed examples.
+
+
+      ```python
+
+      # file: config.py
+
+      """INI-style configuration with includes, defaults and interpolation."""
+
+
+      from interp import ConfigError, expand
+
+      from lines import logical_lines, split_quoted, unquote
+
+
+      DEFAULT = "DEFAULT"
+
+      TRUE = {"1", "true", "yes", "on"}
+
+      FALSE = {"0", "false", "no", "off"}
+
+
+
+      class Config:
+          def __init__(self, loader=None):
+              self.loader = loader
+              self.sections = {}
+              self._cache = {}
+
+          # ---- loading -------------------------------------------------------
+          def read_string(self, text, name="<string>"):
+              self._merge(self._parse(text, name, [name]))
+              return self
+
+          def _load(self, name, chain):
+              if name in chain:
+                  raise ConfigError("include cycle: %s" % " -> ".join(chain + [name]))
+              if name not in self._cache:
+                  if self.loader is None:
+                      raise ConfigError("no loader for include %r" % name)
+                  self._cache[name] = self._parse(self.loader(name), name, chain + [name])
+              return self._cache[name]
+
+          def _parse(self, text, name, chain):
+              """Parse one file into {section: {key: raw}}, resolving its includes."""
+              result = {}
+              section = DEFAULT
+              for no, line in logical_lines(text):
+                  if line.startswith("%include"):
+                      target = unquote(line[len("%include"):])
+                      if not target:
+                          raise ConfigError("%include needs a name", no)
+                      self._merge_into(result, self._load(target, chain))
+                  elif line.startswith("[") and line.endswith("]"):
+                      section = line[1:-1].strip()
+                      if not section:
+                          raise ConfigError("empty section name", no)
+                      result.setdefault(section, {})
+                  elif "=" in line:
+                      key, _, value = line.partition("=")
+                      key = key.strip().lower()
+                      if not key:
+                          raise ConfigError("missing key", no)
+                      result.setdefault(section, {})[key] = value.strip()
+                  else:
+                      raise ConfigError("cannot parse %r" % line, no)
+              return result
+
+          @staticmethod
+          def _merge_into(dest, parsed):
+              for sec, kv in parsed.items():
+                  target = dest.setdefault(sec, kv)
+                  target.update(kv)
+
+          def _merge(self, parsed):
+              self._merge_into(self.sections, parsed)
+
+          # ---- reading -------------------------------------------------------
+          def _lookup(self, ref, section):
+              if "." in ref:
+                  sec, _, key = ref.partition(".")
+              else:
+                  sec, key = section, ref
+              key = key.lower()
+              for candidate in (sec, DEFAULT):
+                  kv = self.sections.get(candidate, {})
+                  if key in kv:
+                      return candidate, key, kv[key]
+              raise KeyError(ref)
+
+          def has(self, section, key):
+              try:
+                  self._lookup("%s.%s" % (section, key), section)
+                  return True
+              except KeyError:
+                  return False
+
+          def _raw(self, section, key):
+              sec, k, raw = self._lookup("%s.%s" % (section, key), section)
+              return expand(raw, self._lookup, sec, ["%s.%s" % (sec, k)])
+
+          def get(self, section, key, default=None):
+              if not self.has(section, key):
+                  return default
+              return unquote(self._raw(section, key))
+
+          def getint(self, section, key, default=None):
+              value = self.get(section, key)
+              if value is None:
+                  return default
+              try:
+                  return int(value, 0)
+              except ValueError:
+                  raise ConfigError("%s.%s is not an integer: %r" % (section, key, value))
+
+          def getbool(self, section, key, default=None):
+              value = self.get(section, key)
+              if value is None:
+                  return default
+              low = value.lower()
+              if low in TRUE:
+                  return True
+              if low in FALSE:
+                  return False
+              raise ConfigError("%s.%s is not a boolean: %r" % (section, key, value))
+
+          def getlist(self, section, key, default=None, sep=","):
+              if not self.has(section, key):
+                  return [] if default is None else list(default)
+              return split_quoted(self._raw(section, key), sep)
+
+          def items(self, section):
+              keys = set(self.sections.get(DEFAULT, {})) | set(self.sections.get(section, {}))
+              return {k: self.get(section, k) for k in sorted(keys)}
+
+          def section_names(self):
+              return sorted(s for s in self.sections if s != DEFAULT)
+
+      # file: interp.py
+
+      """`${name}` interpolation with cycle detection."""
+
+
+
+      class ConfigError(Exception):
+          def __init__(self, message, lineno=None):
+              super().__init__(message if lineno is None else "line %d: %s" % (lineno, message))
+              self.lineno = lineno
+
+
+      def expand(value, lookup, section, stack=None):
+          """Expand `${ref}` and `$$` in `value`.
+
+          `lookup(ref, section)` returns `(section, key, raw)` for a reference seen while
+          reading `section`, or raises KeyError. `stack` holds the "section.key" names
+          currently being expanded.
+          """
+          if stack is None:
+              stack = []
+          out = []
+          i = 0
+          while i < len(value):
+              ch = value[i]
+              if ch != "$":
+                  out.append(ch)
+                  i += 1
+              elif value.startswith("$$", i):
+                  out.append("$")
+                  i += 2
+              elif value.startswith("${", i):
+                  end = value.find("}", i)
+                  if end < 0:
+                      raise ConfigError("unterminated ${ in %r" % value)
+                  ref = value[i + 2:end].strip()
+                  try:
+                      sec, key, raw = lookup(ref, section)
+                  except KeyError:
+                      raise ConfigError("unknown reference ${%s}" % ref)
+                  name = "%s.%s" % (sec, key)
+                  if name in stack:
+                      raise ConfigError("circular reference: %s" % " -> ".join(stack + [name]))
+                  stack.append(name)
+                  out.append(expand(raw, lookup, sec, stack))
+                  i = end + 1
+              else:
+                  out.append(ch)
+                  i += 1
+          return "".join(out)
+
+      # file: lines.py
+
+      """Line-level helpers: comments, continuations, quoting."""
+
+
+      COMMENT_CHARS = "#;"
+
+
+
+      def strip_comment(line):
+          """Cut a trailing comment off `line` (see the design note for what starts one)."""
+          quote = None
+          escaped = False
+          for i, ch in enumerate(line):
+              if escaped:
+                  escaped = False
+                  continue
+              if quote:
+                  if ch == "\\" and quote == '"':
+                      escaped = True
+                  elif ch == quote:
+                      quote = None
+                  continue
+              if ch in "\"'":
+                  quote = ch
+              elif ch in COMMENT_CHARS and (i == 0 or line[i - 1].isspace()):
+                  return line[:i].rstrip()
+          return line.rstrip()
+
+
+      def _continues(line):
+          """True when `line` ends in an odd number of backslashes."""
+          n = len(line) - len(line.rstrip("\\"))
+          return n % 2 == 1
+
+
+      def logical_lines(text):
+          """Return [(lineno, text)] with comments removed and continuations joined.
+
+          `lineno` is the 1-based number of the first physical line of the logical line.
+          """
+          out = []
+          buf = None
+          start = 0
+          for no, raw in enumerate(text.splitlines(), 1):
+              line = strip_comment(raw)
+              if buf is None:
+                  if not line.strip():
+                      continue
+                  start = no
+                  buf = ""
+              else:
+                  line = line.lstrip()
+              if _continues(line):
+                  buf += line[:-1].rstrip() + " "
+                  continue
+              out.append((start, (buf + line).strip()))
+              buf = None
+          if buf is not None:
+              out.append((start, buf.strip()))
+          return out
+
+
+      def unquote(value):
+          """Remove one pair of surrounding quotes; double quotes also process \\n, \\t and \\\\ escapes."""
+          value = value.strip()
+          if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+              inner = value[1:-1]
+              if value[0] == "'":
+                  return inner
+              out = []
+              i = 0
+              while i < len(inner):
+                  ch = inner[i]
+                  if ch == "\\" and i + 1 < len(inner):
+                      nxt = inner[i + 1]
+                      out.append({"n": "\n", "t": "\t"}.get(nxt, nxt))
+                      i += 2
+                  else:
+                      out.append(ch)
+                      i += 1
+              return "".join(out)
+          return value
+
+
+      def split_quoted(text, sep=","):
+          """Split `text` on `sep` outside quotes; return the unquoted items."""
+          items = []
+          cur = []  # (char, was_quoted)
+          quote = None
+          escaped = False
+          for ch in text:
+              if escaped:
+                  cur.append((ch, True))
+                  escaped = False
+              elif quote:
+                  if ch == "\\" and quote == '"':
+                      escaped = True
+                  elif ch == quote:
+                      quote = None
+                  else:
+                      cur.append((ch, True))
+              elif ch in "\"'":
+                  quote = ch
+                  cur.append(("", True))  # marks the item as quoted even if empty
+              elif ch == sep:
+                  items.append(cur)
+                  cur = []
+              else:
+                  cur.append((ch, False))
+          items.append(cur)
+          result = []
+          for item in items:
+              lo, hi = 0, len(item)
+              while lo < hi and item[lo][0].isspace() and not item[lo][1]:
+                  lo += 1
+              while hi > lo and item[hi - 1][0].isspace() and not item[hi - 1][1]:
+                  hi -= 1
+              result.append(("".join(c for c, _ in item[lo:hi]), any(q for _, q in item[lo:hi])))
+          if result and result[-1] == ("", False):
+              result.pop()
+          return [s for s, _ in result]
+      ```
+
+
+      Reply with a single ```python block holding only the files you changed,
+      each in full and starting with its `# file: <name>.py` line; files you
+      leave out are kept as shown.
+    scorer: code_exec
+    submission: python
+    testFile: codesweep_parser_s0.test.py
+  # job queue: 3 semantic bugs across 3 file(s), 2 reported; 13 hidden tests; symptom-level reports
+  - name: codesweep_queue_s0
+    family: codesweep_queue
+    seed: 0
+    scope: core
+    category: code
+    tier: 3
+    prompt: >-
+      A job queue module is not behaving as designed. Design note:
+
+
+      `jobq.py` is an in-memory job queue driven by caller-supplied time
+      (seconds, a float). `send(body, now, delay=0, priority=0)` makes a message
+      ready at `now + delay`. `receive(now, max_messages=1)` hands out ready
+      messages, higher `priority` first, then the one that became ready earlier,
+      then the one sent earlier; each delivery counts one attempt, starts a
+      visibility timeout of `visibility_timeout` seconds and issues a new
+      receipt. A receipt is a lease: `ack`, `nack` and `extend` succeed only for
+      the receipt of the latest delivery while its timeout has not run out; a
+      receipt from an earlier delivery, or one whose timeout ran out, is refused
+      (returns False) and changes nothing. `ack` deletes the message. `nack`
+      makes it ready again after `delay` seconds, or after the queue's `backoff`
+      delay for the attempts so far. `backoff.py` gives `Backoff(base, factor,
+      cap)`: the delay after attempt n is `base * factor ** (n - 1)`, never more
+      than `cap`. A message that has used `max_attempts` attempts and is then
+      nacked, or whose last timeout runs out, is moved to the dead-letter list
+      instead of becoming ready again. Messages handed out and the dead-letter
+      list are copies: neither consumers nor producers can change what the queue
+      stores by editing a body they hold.
+
+
+      Reported symptoms:
+
+
+      - A consumer received a job with body {'steps': ['a', 'b']}, appended 'c'
+      to its steps and nacked it. The next delivery of the same job arrives with
+      steps ['a', 'b', 'c'].
+
+      - With Backoff(1, 2, 10), the delay after the 6th failed attempt came back
+      as 32 seconds. Nothing should ever wait longer than 10.
+
+
+      These reports come from users and may not cover every defect: the code
+      must satisfy every rule in the design note.
+
+
+      The code is below, 3 files, each section starting with a `# file:
+      <name>.py` line. Find and fix the faults so the code behaves as the design
+      note says. Keep every public name and signature. Your fix is run against
+      held-out behavioural tests that you cannot see, so fix the underlying
+      behaviour rather than the listed examples.
+
+
+      ```python
+
+      # file: backoff.py
+
+      """Retry delays."""
+
+
+
+      class Backoff:
+          def __init__(self, base=1.0, factor=2.0, cap=60.0):
+              if base < 0 or factor < 1 or cap < base:
+                  raise ValueError("need base >= 0, factor >= 1, cap >= base")
+              self.base = base
+              self.factor = factor
+              self.cap = cap
+
+          def delay(self, attempts):
+              """Seconds to wait after `attempts` failed attempts (attempts >= 1)."""
+              if attempts < 1:
+                  raise ValueError("attempts must be at least 1")
+              return min(self.cap, self.base) * self.factor ** (attempts - 1)
+
+          def schedule(self, n):
+              """The first `n` delays, for display."""
+              return [self.delay(i) for i in range(1, n + 1)]
+
+          def total(self, n):
+              """Total wait over `n` failures."""
+              return sum(self.schedule(n))
+
+          def __call__(self, attempts):
+              return self.delay(attempts)
+
+
+      def constant(seconds):
+          """A backoff that always waits the same time."""
+          return Backoff(seconds, 1.0, seconds)
+
+
+      class Linear:
+          """Delay grows by `step` per attempt: step * attempts, capped."""
+
+          def __init__(self, step=1.0, cap=60.0):
+              if step < 0 or cap < step:
+                  raise ValueError("need step >= 0, cap >= step")
+              self.step = step
+              self.cap = cap
+
+          def delay(self, attempts):
+              if attempts < 1:
+                  raise ValueError("attempts must be at least 1")
+              return min(self.cap, self.step * attempts)
+
+          def schedule(self, n):
+              return [self.delay(i) for i in range(1, n + 1)]
+
+          def __call__(self, attempts):
+              return self.delay(attempts)
+
+
+      def from_name(name, *args):
+          """Build a policy from a short name: 'exponential', 'linear' or 'constant'."""
+          makers = {"exponential": Backoff, "linear": Linear, "constant": constant}
+          if name not in makers:
+              raise ValueError("unknown backoff %r" % name)
+          return makers[name](*args)
+
+      # file: jobq.py
+
+      """In-memory job queue with visibility timeouts, retries and a dead-letter
+      list."""
+
+
+      from backoff import Backoff
+
+      from message import Message
+
+
+
+      class Queue:
+          def __init__(self, visibility_timeout=30.0, max_attempts=3, backoff=None):
+              if visibility_timeout <= 0:
+                  raise ValueError("visibility_timeout must be positive")
+              if max_attempts < 1:
+                  raise ValueError("max_attempts must be at least 1")
+              self.visibility_timeout = visibility_timeout
+              self.max_attempts = max_attempts
+              self.backoff = backoff or Backoff()
+              self._msgs = {}
+              self._dead = []
+              self._seq = 0
+
+          # ---- producing -----------------------------------------------------
+          def send(self, body, now, delay=0.0, priority=0):
+              if delay < 0:
+                  raise ValueError("delay must not be negative")
+              self._seq += 1
+              mid = "m%d" % self._seq
+              self._msgs[mid] = Message(mid, self._seq, body, priority, now, now + delay)
+              return mid
+
+          # ---- consuming -----------------------------------------------------
+          def _reap(self, now):
+              """Handle deliveries whose visibility timeout has run out."""
+              for msg in sorted(self._msgs.values(), key=lambda m: m.seq):
+                  if msg.in_flight and msg.visible_at <= now:
+                      if msg.attempts >= self.max_attempts:
+                          self._bury(msg, "expired")
+                      else:
+                          msg.release(msg.visible_at)
+
+          def _bury(self, msg, reason):
+              del self._msgs[msg.id]
+              msg.in_flight = False
+              self._dead.append((msg, reason))
+
+          def receive(self, now, max_messages=1):
+              self._reap(now)
+              ready = [m for m in self._msgs.values() if not m.in_flight and m.visible_at <= now]
+              ready.sort(key=lambda m: m.order_key())
+              out = []
+              for msg in ready[:max_messages]:
+                  msg.lease(now, self.visibility_timeout)
+                  out.append(msg.snapshot())
+              return out
+
+          def _held(self, receipt, now):
+              """The message currently leased under `receipt`, or None."""
+              self._reap(now)
+              mid = receipt.partition("#")[0]
+              msg = self._msgs.get(mid)
+              if msg is None or not msg.in_flight:
+                  return None
+              return msg
+
+          def ack(self, receipt, now):
+              msg = self._held(receipt, now)
+              if msg is None:
+                  return False
+              del self._msgs[msg.id]
+              return True
+
+          def nack(self, receipt, now, delay=None):
+              msg = self._held(receipt, now)
+              if msg is None:
+                  return False
+              if msg.attempts >= self.max_attempts:
+                  self._bury(msg, "rejected")
+                  return True
+              wait = self.backoff(msg.attempts) if delay is None else delay
+              msg.release(now + wait)
+              return True
+
+          def extend(self, receipt, now, seconds):
+              msg = self._held(receipt, now)
+              if msg is None:
+                  return False
+              msg.visible_at = now + seconds
+              return True
+
+          # ---- inspection ----------------------------------------------------
+          def stats(self, now):
+              self._reap(now)
+              counts = {"ready": 0, "delayed": 0, "in_flight": 0, "dead": len(self._dead)}
+              for msg in self._msgs.values():
+                  if msg.in_flight:
+                      counts["in_flight"] += 1
+                  elif msg.visible_at <= now:
+                      counts["ready"] += 1
+                  else:
+                      counts["delayed"] += 1
+              return counts
+
+          def peek(self, now):
+              """The message `receive(now)` would hand out next, without leasing it."""
+              self._reap(now)
+              ready = [m for m in self._msgs.values() if m.is_ready(now)]
+              if not ready:
+                  return None
+              return min(ready, key=lambda m: m.order_key()).snapshot()
+
+          def set_priority(self, mid, priority):
+              """Change the priority of a message that is not currently leased."""
+              msg = self._msgs.get(mid)
+              if msg is None or msg.in_flight:
+                  return False
+              msg.priority = priority
+              return True
+
+          def oldest_age(self, now):
+              """Age in seconds of the oldest message still in the queue (0.0 when empty)."""
+              ages = [m.age(now) for m in self._msgs.values()]
+              return max(ages) if ages else 0.0
+
+          def ids(self):
+              return sorted(self._msgs, key=lambda i: self._msgs[i].seq)
+
+          def dead_letters(self):
+              return [(m.snapshot(), reason) for m, reason in self._dead]
+
+          def requeue_dead(self, now):
+              """Give every dead letter a fresh start; return how many moved."""
+              moved = len(self._dead)
+              for msg, _ in self._dead:
+                  msg.attempts = 0
+                  msg.receipt = None
+                  msg.release(now)
+                  self._msgs[msg.id] = msg
+              self._dead = []
+              return moved
+
+          def purge(self):
+              n = len(self._msgs)
+              self._msgs.clear()
+              return n
+
+          def __len__(self):
+              return len(self._msgs)
+
+      # file: message.py
+
+      """Message record stored by the queue."""
+
+
+      import copy
+
+
+
+      class Message:
+          def __init__(self, id, seq, body, priority, sent_at, visible_at):
+              self.id = id
+              self.seq = seq
+              self.body = copy.deepcopy(body)
+              self.priority = priority
+              self.sent_at = sent_at
+              self.visible_at = visible_at
+              self.attempts = 0
+              self.receipt = None
+              self.in_flight = False
+
+          def snapshot(self):
+              """A detached copy that is safe to hand to callers."""
+              clone = Message(self.id, self.seq, None, self.priority, self.sent_at, self.visible_at)
+              clone.body = self.body
+              clone.attempts = self.attempts
+              clone.receipt = self.receipt
+              clone.in_flight = self.in_flight
+              return clone
+
+          def order_key(self):
+              """Delivery order: priority first, then readiness time, then send order."""
+              return (-self.priority, self.visible_at, self.seq)
+
+          def lease(self, now, timeout):
+              """Start a new delivery and return its receipt."""
+              self.attempts += 1
+              self.in_flight = True
+              self.visible_at = now + timeout
+              self.receipt = "%s#%d" % (self.id, self.attempts)
+              return self.receipt
+
+          def release(self, visible_at):
+              """End the current delivery; the message is ready again from `visible_at`."""
+              self.in_flight = False
+              self.visible_at = visible_at
+
+          def age(self, now):
+              """Seconds since the message was sent."""
+              return max(0.0, now - self.sent_at)
+
+          def is_ready(self, now):
+              return not self.in_flight and self.visible_at <= now
+
+          def to_dict(self):
+              return {
+                  "id": self.id,
+                  "body": copy.deepcopy(self.body),
+                  "priority": self.priority,
+                  "attempts": self.attempts,
+                  "visible_at": self.visible_at,
+              }
+
+          def __repr__(self):
+              return "Message(%s, attempts=%d, in_flight=%s)" % (self.id, self.attempts, self.in_flight)
+      ```
+
+
+      Reply with a single ```python block holding only the files you changed,
+      each in full and starting with its `# file: <name>.py` line; files you
+      leave out are kept as shown.
+    scorer: code_exec
+    submission: python
+    testFile: codesweep_queue_s0.test.py
+  # rate limiting: 3 semantic bugs across 3 file(s), 2 reported; 12 hidden tests; symptom-level reports
+  - name: codesweep_ratelimit_s0
+    family: codesweep_ratelimit
+    seed: 0
+    scope: core
+    category: code
+    tier: 3
+    prompt: >-
+      A rate limiting module is not behaving as designed. Design note:
+
+
+      `limiter.py` guards each caller key with two independent tiers, both of
+      which must admit a request: a token bucket (`bucket.py`, short bursts,
+      tokens refill continuously at `rate` per second up to `capacity`) and a
+      sliding-window log (`window.py`, at most `limit` units of cost in any
+      window of `window` seconds; an event stops counting once it is `window`
+      seconds old). A request is all-or-nothing: if either tier refuses, neither
+      tier may be charged, and a refused request leaves no trace in either tier.
+      Time is always passed in by the caller (seconds, a float) and may repeat
+      but never goes backwards. A refusal reports `retry_after`, the earliest
+      delay after which the same request would be admitted if nothing else
+      happened. A key that is refused `ban_after` times in a row is banned for
+      `ban_seconds`; a ban refuses everything without touching the tiers, and an
+      admitted request resets the streak.
+
+
+      Reported symptoms:
+
+
+      - Clients returning after a long idle spell get through a burst bigger
+      than the bucket capacity.
+
+      - A client that keeps retrying after hitting the window limit stays locked
+      out long after its old requests should have aged out of the window.
+
+
+      These reports come from users and may not cover every defect: the code
+      must satisfy every rule in the design note.
+
+
+      The code is below, 3 files, each section starting with a `# file:
+      <name>.py` line. Find and fix the faults so the code behaves as the design
+      note says. Keep every public name and signature. Your fix is run against
+      held-out behavioural tests that you cannot see, so fix the underlying
+      behaviour rather than the listed examples.
+
+
+      ```python
+
+      # file: bucket.py
+
+      """Token bucket with continuous (fractional) refill."""
+
+
+      import math
+
+
+
+      class TokenBucket:
+          """Holds up to `capacity` tokens and gains `rate` tokens per second."""
+
+          def __init__(self, capacity, rate, now=0.0, tokens=None):
+              if capacity <= 0:
+                  raise ValueError("capacity must be positive")
+              if rate <= 0:
+                  raise ValueError("rate must be positive")
+              self.capacity = float(capacity)
+              self.rate = float(rate)
+              self.tokens = self.capacity if tokens is None else min(float(tokens), self.capacity)
+              self.updated = float(now)
+
+          def _refill(self, now):
+              """Bring the balance up to `now`. Calls with an older `now` change nothing."""
+              if now < self.updated:
+                  return
+              elapsed = now - self.updated
+              self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)
+              if self.tokens < self.capacity:
+                  self.updated = now
+
+          def available(self, now):
+              """Tokens on hand at `now`."""
+              self._refill(now)
+              return self.tokens
+
+          def can_take(self, now, cost=1):
+              """True if `take(now, cost)` would succeed. Does not spend anything."""
+              self._check_cost(cost)
+              return self.available(now) + 1e-9 >= cost
+
+          def take(self, now, cost=1):
+              """Spend `cost` tokens if they are there; return whether it was spent."""
+              self._check_cost(cost)
+              self._refill(now)
+              if self.tokens + 1e-9 < cost:
+                  return False
+              self.tokens = max(0.0, self.tokens - cost)
+              return True
+
+          def wait_time(self, now, cost=1):
+              """Seconds from `now` until `cost` tokens are on hand (0.0 if they already are)."""
+              self._check_cost(cost)
+              self._refill(now)
+              missing = cost - self.tokens
+              if missing <= 1e-9:
+                  return 0.0
+              return missing / self.rate
+
+          def full_at(self, now):
+              """Seconds from `now` until the bucket is back at capacity."""
+              self._refill(now)
+              return (self.capacity - self.tokens) / self.rate
+
+          def _check_cost(self, cost):
+              if cost <= 0:
+                  raise ValueError("cost must be positive")
+              if cost > self.capacity:
+                  raise ValueError("cost exceeds capacity")
+
+          def snapshot(self):
+              """Plain-dict copy of the state, for logging."""
+              return {
+                  "capacity": self.capacity,
+                  "rate": self.rate,
+                  "tokens": round(self.tokens, 6),
+                  "updated": self.updated,
+              }
+
+          @classmethod
+          def from_snapshot(cls, snap):
+              return cls(snap["capacity"], snap["rate"], now=snap["updated"], tokens=snap["tokens"])
+
+          def idle_since(self, now):
+              """True when the bucket is full, so forgetting it would lose nothing."""
+              return math.isclose(self.available(now), self.capacity) or self.available(now) >= self.capacity
+
+      # file: limiter.py
+
+      """Per-key rate limiter built from a token bucket and a sliding window."""
+
+
+      from bucket import TokenBucket
+
+      from window import SlidingWindow
+
+
+
+      class Policy:
+          """Limits applied to every key that uses the policy."""
+
+          def __init__(self, capacity, rate, limit, window, ban_after=0, ban_seconds=0.0):
+              self.capacity = capacity
+              self.rate = rate
+              self.limit = limit
+              self.window = window
+              self.ban_after = ban_after  # 0 disables bans
+              self.ban_seconds = ban_seconds
+
+
+      class Decision:
+          def __init__(self, allowed, retry_after=0.0, reason="ok", remaining=0.0):
+              self.allowed = allowed
+              self.retry_after = retry_after
+              self.reason = reason
+              self.remaining = remaining
+
+          def __bool__(self):
+              return self.allowed
+
+          def __repr__(self):
+              return "Decision(%s, retry_after=%.3f, reason=%r)" % (self.allowed, self.retry_after, self.reason)
+
+
+      class _Entry:
+          def __init__(self, policy, now):
+              self.bucket = TokenBucket(policy.capacity, policy.rate, now=now)
+              self.window = SlidingWindow(policy.limit, policy.window)
+              self.streak = 0
+              self.banned_until = None
+
+
+      class RateLimiter:
+          def __init__(self, default, overrides=None):
+              self.default = default
+              self.overrides = dict(overrides or {})
+              self._entries = {}
+              self.denied_total = 0
+              self.allowed_total = 0
+
+          def policy_for(self, key):
+              return self.overrides.get(key, self.default)
+
+          def _entry(self, key, now):
+              entry = self._entries.get(key)
+              if entry is None:
+                  entry = _Entry(self.policy_for(key), now)
+                  self._entries[key] = entry
+              return entry
+
+          def check(self, key, now, cost=1):
+              """Try to admit one request of `cost` for `key` at `now`."""
+              policy = self.policy_for(key)
+              entry = self._entry(key, now)
+              if entry.banned_until is not None:
+                  if now < entry.banned_until:
+                      self.denied_total += 1
+                      return Decision(False, entry.banned_until - now, "banned")
+                  entry.banned_until = None
+                  entry.streak = 0
+              wait_bucket = entry.bucket.wait_time(now, cost)
+              if wait_bucket > 0:
+                  return self._refuse(entry, policy, now, wait_bucket, 0.0)
+              entry.bucket.take(now, cost)
+              wait_window = entry.window.retry_after(now, cost)
+              if wait_window > 0:
+                  return self._refuse(entry, policy, now, 0.0, wait_window)
+              entry.window.allow(now, cost)
+              entry.streak = 0
+              self.allowed_total += 1
+              remaining = min(entry.bucket.available(now), entry.window.remaining(now))
+              return Decision(True, 0.0, "ok", remaining)
+
+          def _refuse(self, entry, policy, now, wait_bucket, wait_window):
+              self.denied_total += 1
+              entry.streak += 1
+              if policy.ban_after and entry.streak >= policy.ban_after:
+                  entry.banned_until = now + policy.ban_seconds
+                  return Decision(False, policy.ban_seconds, "banned")
+              if wait_bucket >= wait_window:
+                  return Decision(False, wait_bucket, "burst")
+              return Decision(False, wait_window, "window")
+
+          def remaining(self, key, now):
+              """Cost `key` could still spend right now, without spending it."""
+              entry = self._entries.get(key)
+              if entry is None:
+                  policy = self.policy_for(key)
+                  return min(policy.capacity, policy.limit)
+              return min(entry.bucket.available(now), entry.window.remaining(now))
+
+          def reset(self, key):
+              self._entries.pop(key, None)
+
+          def sweep(self, now):
+              """Drop entries that carry no state; return how many were dropped."""
+              dropped = 0
+              for key in list(self._entries):
+                  entry = self._entries[key]
+                  if entry.banned_until is not None and now < entry.banned_until:
+                      continue
+                  if entry.streak:
+                      continue
+                  if entry.bucket.idle_since(now) and entry.window.used(now) == 0:
+                      del self._entries[key]
+                      dropped += 1
+              return dropped
+
+          def keys(self):
+              return sorted(self._entries)
+
+          def stats(self):
+              return {
+                  "keys": len(self._entries),
+                  "allowed": self.allowed_total,
+                  "denied": self.denied_total,
+              }
+
+      # file: window.py
+
+      """Sliding-window log: at most `limit` units of cost in any `window`
+      seconds."""
+
+
+      from collections import deque
+
+
+
+      class SlidingWindow:
+          def __init__(self, limit, window):
+              if limit <= 0:
+                  raise ValueError("limit must be positive")
+              if window <= 0:
+                  raise ValueError("window must be positive")
+              self.limit = limit
+              self.window = float(window)
+              self._events = deque()  # (timestamp, cost), oldest first
+
+          def _expire(self, now):
+              """Forget events that are `window` seconds old or older."""
+              horizon = now - self.window
+              while self._events and self._events[0][0] <= horizon:
+                  self._events.popleft()
+
+          def used(self, now):
+              """Total cost still counting at `now`."""
+              self._expire(now)
+              return sum(cost for _, cost in self._events)
+
+          def remaining(self, now):
+              return self.limit - self.used(now)
+
+          def would_allow(self, now, cost=1):
+              """True if `allow(now, cost)` would succeed. Records nothing."""
+              self._check_cost(cost)
+              return self.used(now) + cost <= self.limit
+
+          def allow(self, now, cost=1):
+              """Record `cost` at `now` if it fits; return whether it was recorded."""
+              self._check_cost(cost)
+              self._expire(now)
+              total = sum(c for _, c in self._events)
+              self._events.append((now, cost))
+              total += cost
+              if total > self.limit:
+                  return False
+              return True
+
+          def retry_after(self, now, cost=1):
+              """Seconds from `now` until `cost` would fit, assuming no other events (0.0 if it fits)."""
+              self._check_cost(cost)
+              self._expire(now)
+              total = sum(c for _, c in self._events)
+              if total + cost <= self.limit:
+                  return 0.0
+              for ts, c in self._events:
+                  total -= c
+                  if total + cost <= self.limit:
+                      return ts + self.window - now
+              return self.window
+
+          def oldest(self, now):
+              """Timestamp of the oldest event still counting, or None."""
+              self._expire(now)
+              return self._events[0][0] if self._events else None
+
+          def clear(self):
+              self._events.clear()
+
+          def _check_cost(self, cost):
+              if cost <= 0:
+                  raise ValueError("cost must be positive")
+              if cost > self.limit:
+                  raise ValueError("cost exceeds limit")
+
+          def __len__(self):
+              return len(self._events)
+      ```
+
+
+      Reply with a single ```python block holding only the files you changed,
+      each in full and starting with its `# file: <name>.py` line; files you
+      leave out are kept as shown.
+    scorer: code_exec
+    submission: python
+    testFile: codesweep_ratelimit_s0.test.py
+  # task scheduling: 3 semantic bugs across 3 file(s), 2 reported; 12 hidden tests; symptom-level reports
+  - name: codesweep_scheduler_s0
+    family: codesweep_scheduler
+    seed: 0
+    scope: core
+    category: code
+    tier: 3
+    prompt: >-
+      A task scheduling module is not behaving as designed. Design note:
+
+
+      `scheduler.py` runs tasks that may depend on other tasks (`graph.py`) and
+      may be retried (`retry.py`). A task is runnable at time `now` when it is
+      pending, every dependency is done, and its `ready_at` has been reached
+      (`ready_at` starts as the later of its `not_before` and the time it was
+      submitted). `pop(now)` hands out the runnable task with the highest
+      priority; among equal priorities the task that has been eligible longest
+      (earliest `ready_at`) goes first, and remaining ties go to the earlier
+      submission. At most `max_running` tasks run at once. A failed run counts
+      one failure: with attempts left the task goes back to pending with
+      `ready_at = now + delay`, where the delay is `base` after the first
+      failure and grows by `factor` for each further failure but never exceeds
+      `cap`; once `max_attempts` failures are reached the task is failed for
+      good. A task that failed for good or was cancelled makes every task that
+      depends on it, directly or through other tasks, blocked; blocked tasks
+      never run. `finished()` is true when no task is pending or running.
+
+
+      Reported symptoms:
+
+
+      - Tasks fetch, parse (needs fetch) and report (needs parse) were
+      submitted. fetch failed with no attempts left. status('parse') is
+      'blocked', but status('report') still says 'pending' and finished() never
+      becomes true.
+
+      - Task a (priority 0, retry base delay 5) was started at t=0 and failed at
+      t=1. Task b, also priority 0, was submitted at t=2. At t=6 pop() returned
+      a, although b had been waiting to run since t=2.
+
+
+      These reports come from users and may not cover every defect: the code
+      must satisfy every rule in the design note.
+
+
+      The code is below, 3 files, each section starting with a `# file:
+      <name>.py` line. Find and fix the faults so the code behaves as the design
+      note says. Keep every public name and signature. Your fix is run against
+      held-out behavioural tests that you cannot see, so fix the underlying
+      behaviour rather than the listed examples.
+
+
+      ```python
+
+      # file: graph.py
+
+      """Dependency graph between tasks."""
+
+
+
+      class TaskGraph:
+          """Tasks may only depend on tasks added before them, so the graph has no cycles."""
+
+          def __init__(self):
+              self._deps = {}  # task_id -> tuple of dependency ids
+              self._dependents = {}  # task_id -> set of ids that depend on it
+              self._order = []
+
+          def add(self, task_id, deps=()):
+              if task_id in self._deps:
+                  raise ValueError("duplicate task %r" % (task_id,))
+              deps = tuple(dict.fromkeys(deps))
+              for dep in deps:
+                  if dep not in self._deps:
+                      raise KeyError(dep)
+              self._deps[task_id] = deps
+              self._dependents[task_id] = set()
+              self._order.append(task_id)
+              for dep in deps:
+                  self._dependents[dep].add(task_id)
+
+          def __contains__(self, task_id):
+              return task_id in self._deps
+
+          def dependencies(self, task_id):
+              return self._deps[task_id]
+
+          def dependents(self, task_id):
+              """Direct dependents, sorted."""
+              return sorted(self._dependents[task_id], key=self._order.index)
+
+          def descendants(self, task_id):
+              """Every task that depends on `task_id`, directly or through others."""
+              seen = set()
+              stack = list(self._dependents[task_id])
+              while stack:
+                  current = stack.pop()
+                  if current in seen:
+                      continue
+                  seen.add(current)
+              return seen
+
+          def ancestors(self, task_id):
+              """Every task `task_id` needs, directly or through others."""
+              seen = set()
+              stack = list(self._deps[task_id])
+              while stack:
+                  current = stack.pop()
+                  if current not in seen:
+                      seen.add(current)
+                      stack.extend(self._deps[current])
+              return seen
+
+          def depth(self, task_id):
+              """Length of the longest dependency chain below `task_id` (0 for a root)."""
+              deps = self._deps[task_id]
+              return 0 if not deps else 1 + max(self.depth(d) for d in deps)
+
+          def order(self):
+              """Task ids with every task after its dependencies, otherwise in insertion order."""
+              return list(self._order)
+
+          def roots(self):
+              return [t for t in self._order if not self._deps[t]]
+
+          def satisfied(self, task_id, done):
+              """True when every dependency of `task_id` is in `done`."""
+              return all(dep in done for dep in self._deps[task_id])
+
+          def __len__(self):
+              return len(self._order)
+
+      # file: retry.py
+
+      """Retry policy: how many attempts and how long to wait between them."""
+
+
+
+      class RetryPolicy:
+          def __init__(self, max_attempts=3, base=1.0, factor=2.0, cap=60.0):
+              if max_attempts < 1:
+                  raise ValueError("max_attempts must be at least 1")
+              if base < 0 or cap < 0:
+                  raise ValueError("base and cap must not be negative")
+              if factor < 1:
+                  raise ValueError("factor must be at least 1")
+              self.max_attempts = max_attempts
+              self.base = base
+              self.factor = factor
+              self.cap = cap
+
+          def next_delay(self, failures):
+              """Delay before the next attempt after `failures` failures so far.
+
+              None means the attempts are used up.
+              """
+              if failures < 1:
+                  raise ValueError("failures must be at least 1")
+              if failures >= self.max_attempts:
+                  return None
+              return self.base * min(self.cap, self.factor ** (failures - 1))
+
+          def schedule(self):
+              """Every delay this policy can produce, in order."""
+              out = []
+              for failures in range(1, self.max_attempts):
+                  out.append(self.next_delay(failures))
+              return out
+
+          def worst_case_wait(self):
+              """Total time spent waiting if every attempt fails."""
+              return sum(self.schedule())
+
+          def __repr__(self):
+              return "RetryPolicy(max_attempts=%d, base=%s, factor=%s, cap=%s)" % (
+                  self.max_attempts,
+                  self.base,
+                  self.factor,
+                  self.cap,
+              )
+
+
+      NO_RETRY = RetryPolicy(max_attempts=1)
+
+
+      # file: scheduler.py
+
+      """Priority task scheduler with dependencies, retries and a concurrency
+      limit."""
+
+
+      from graph import TaskGraph
+
+      from retry import NO_RETRY
+
+
+      PENDING, RUNNING, DONE, FAILED, BLOCKED, CANCELLED = (
+          "pending",
+          "running",
+          "done",
+          "failed",
+          "blocked",
+          "cancelled",
+      )
+
+      TERMINAL = {DONE, FAILED, BLOCKED, CANCELLED}
+
+
+
+      class Task:
+          def __init__(self, task_id, priority, policy, ready_at, seq):
+              self.task_id = task_id
+              self.priority = priority
+              self.policy = policy
+              self.ready_at = ready_at
+              self.seq = seq
+              self.state = PENDING
+              self.failures = 0
+
+
+      class Scheduler:
+          def __init__(self, max_running=None):
+              self.max_running = max_running
+              self.graph = TaskGraph()
+              self._tasks = {}
+              self._running = set()
+              self.log = []  # (time, task_id, event)
+
+          def submit(self, task_id, now, priority=0, deps=(), policy=None, not_before=0.0):
+              """Register a task at time `now`."""
+              self.graph.add(task_id, deps)
+              task = Task(task_id, priority, policy or NO_RETRY, max(now, not_before), len(self._tasks))
+              self._tasks[task_id] = task
+              if any(self._tasks[d].state in (FAILED, BLOCKED, CANCELLED) for d in self.graph.dependencies(task_id)):
+                  task.state = BLOCKED
+              self._note(now, task_id, task.state)
+
+          def _note(self, now, task_id, event):
+              self.log.append((now, task_id, event))
+
+          def status(self, task_id):
+              return self._tasks[task_id].state
+
+          def failures(self, task_id):
+              return self._tasks[task_id].failures
+
+          def ready_at(self, task_id):
+              return self._tasks[task_id].ready_at
+
+          def _done(self):
+              return {t for t, task in self._tasks.items() if task.state == DONE}
+
+          def _eligible(self, now):
+              done = self._done()
+              return [
+                  task
+                  for task in self._tasks.values()
+                  if task.state == PENDING and task.ready_at <= now and self.graph.satisfied(task.task_id, done)
+              ]
+
+          def pop(self, now):
+              """Start the best runnable task and return its id, or None."""
+              if self.max_running is not None and len(self._running) >= self.max_running:
+                  return None
+              candidates = self._eligible(now)
+              if not candidates:
+                  return None
+              best = min(candidates, key=lambda t: (-t.priority, t.seq))
+              best.state = RUNNING
+              self._running.add(best.task_id)
+              self._note(now, best.task_id, RUNNING)
+              return best.task_id
+
+          def finish(self, task_id, ok, now):
+              """Report the outcome of a running task."""
+              task = self._tasks[task_id]
+              if task.state != RUNNING:
+                  raise ValueError("%r is not running" % (task_id,))
+              self._running.discard(task_id)
+              if ok:
+                  task.state = DONE
+                  self._note(now, task_id, DONE)
+                  return
+              task.failures += 1
+              delay = task.policy.next_delay(task.failures)
+              if delay is None:
+                  task.state = FAILED
+                  self._note(now, task_id, FAILED)
+                  self._block_dependents(task_id, now)
+              else:
+                  task.state = PENDING
+                  task.ready_at = now + delay
+                  self._note(now, task_id, "retry")
+
+          def _block_dependents(self, task_id, now):
+              for other in sorted(self.graph.descendants(task_id), key=lambda t: self._tasks[t].seq):
+                  task = self._tasks[other]
+                  if task.state == PENDING:
+                      task.state = BLOCKED
+                      self._note(now, other, BLOCKED)
+
+          def cancel(self, task_id, now):
+              """Cancel a task that is not running or finished; its dependents are blocked."""
+              task = self._tasks[task_id]
+              if task.state not in (PENDING, BLOCKED):
+                  raise ValueError("cannot cancel %r while %s" % (task_id, task.state))
+              task.state = CANCELLED
+              self._note(now, task_id, CANCELLED)
+              self._block_dependents(task_id, now)
+
+          def next_event(self, now):
+              """Earliest time at or after `now` when pop could hand something out, or None."""
+              done = self._done()
+              times = [
+                  max(task.ready_at, now)
+                  for task in self._tasks.values()
+                  if task.state == PENDING and self.graph.satisfied(task.task_id, done)
+              ]
+              return min(times) if times else None
+
+          def finished(self):
+              return all(task.state in TERMINAL for task in self._tasks.values())
+
+          def counts(self):
+              out = {}
+              for task in self._tasks.values():
+                  out[task.state] = out.get(task.state, 0) + 1
+              return out
+
+          def running(self):
+              return sorted(self._running, key=lambda t: self._tasks[t].seq)
+      ```
+
+
+      Reply with a single ```python block holding only the files you changed,
+      each in full and starting with its `# file: <name>.py` line; files you
+      leave out are kept as shown.
+    scorer: code_exec
+    submission: python
+    testFile: codesweep_scheduler_s0.test.py

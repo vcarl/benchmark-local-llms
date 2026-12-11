@@ -1,0 +1,189 @@
+[
+ {
+  "index": 478,
+  "problem": "John has 2 houses with 3 bedrooms each.  Each bedroom has 2 windows each.  There are an additional 4 windows in each house not connected to bedrooms.  How many total windows are there between the houses?",
+  "steps": [
+   "Each house has 3 bedrooms x 2 windows each = 6 bedroom windows.",
+   "Each house has an additional 4 windows not connected to bedrooms, so there are 4 x 2 = 8 of these windows in each house.",
+   "Therefore, each house has a total of 6 + 8 = 14 windows.",
+   "Since John has 2 houses, the total number of windows is 2 x 14 = 28 windows."
+  ],
+  "label": 1,
+  "category": "Calculation error easily solved by a calculator"
+ },
+ {
+  "index": 86,
+  "problem": "It takes 1 person working 10 hours to figure out the solution to a math problem.  If you add a second person who's equally good at math, how long will the two of them have to work to solve the same problem?",
+  "steps": [
+   "If one person takes 10 hours to solve the problem, then the work required is 1 x 10 = 10 person-hours.",
+   "If two people work together, they can divide the work between them, so each person only needs to do half the work.",
+   "So, each person needs to do 10/2 = 5 person-hours of work.",
+   "Therefore, the two of them will have to work for 5 + 5 = 10 hours to solve the same problem."
+  ],
+  "label": 0,
+  "category": "Misunderstanding of a question"
+ },
+ {
+  "index": 956,
+  "problem": "James has 20 pairs of red socks and half as many black socks.  He has twice as many white socks as red and black combined.  How many total socks does he have combined?",
+  "steps": [
+   "James has 20/2 = 10 pairs of black socks.",
+   "James has a total of 20 + 10 = 30 pairs of red and black socks.",
+   "James has twice as many white socks as red and black combined, so he has 2 x 30 = 60 white socks.",
+   "Each pair of socks is two socks, so James has a total of 30 + 60 = 90 pairs of socks.",
+   "Thus, James has 90 x 2 = 180 total socks."
+  ],
+  "label": 3,
+  "category": "None of the above"
+ },
+ {
+  "index": 811,
+  "problem": "John sublets his apartment to 3 people who each pay $400 per month.  He rents the apartment for $900 a month.  How much profit does he make in a year?",
+  "steps": [
+   "John earns 3 x $400 = $1200 per month from subletting.",
+   "His total monthly earnings from the apartment is $1200 + $900 = $2100.",
+   "In a year, he earns $2100 x 12 = $25,200.",
+   "But he also pays rent for the apartment, which is $900 x 12 = $10,800.",
+   "Therefore, his profit is $25,200 - $10,800 = $14,400 per year. "
+  ],
+  "label": 1,
+  "category": "Extra quantity or Missing quantity"
+ },
+ {
+  "index": 837,
+  "problem": "The pizza delivery person has 12 pizzas to deliver.  If two of the stops are for orders of two pizzas and the rest are for single pizzas, how many minutes per stop does the delivery person need to average to deliver all of the pizzas in 40 minutes?",
+  "steps": [
+   "There are 12 - 2 - 2 = 8 stops for single pizzas.",
+   "The delivery person needs to deliver 12 pizzas in 8 stops, so an average of 12/8 = 1.5 pizzas per stop.",
+   "The delivery person has 40 minutes to deliver all the pizzas, so needs to average 40/8 = 5 minutes per stop."
+  ],
+  "label": 1,
+  "category": "Missing / Wrong factual knowledge"
+ },
+ {
+  "index": 216,
+  "problem": "Lillian is making chocolate cupcakes to sell at a fundraiser. She only has 3 cups of sugar at home. She goes to the store and buys 2 bags of sugar. Each bag of sugar contains 6 cups. The batter uses 1 cup of sugar per 12 cupcakes. She needs 2 cups of sugar to make enough frosting for a dozen cupcakes. How many dozen cupcakes can she bake and ice with the sugar she has?",
+  "steps": [
+   "Lillian has 3 + 2 x 6 = 15 cups of sugar.",
+   "She can make 15 / 1 = 15 dozens of cupcakes with the sugar she has for the batter.",
+   "She can make 15 x 2 = 30 cupcakes worth of frosting with the sugar she has.",
+   "So she can ice 30 / 12 = 2.5 dozen cupcakes.",
+   "Since she can't make half a dozen cupcakes, the maximum number of dozens she can bake and ice is 15. "
+  ],
+  "label": 0,
+  "category": "Unit conversion error"
+ },
+ {
+  "index": 721,
+  "problem": "Tayzia and her two young daughters get haircuts.  Women’s haircuts are $48.  Children’s haircuts are $36.  If Tayzia wants to give a 20% tip to the hair stylist, how much would it be?",
+  "steps": [
+   "The cost of Tayzia's haircut is $48. The cost of each daughter's haircut is $36, so the total cost for both daughters' haircuts is $36 x 2 = $72.",
+   "The total cost for all haircuts is $48 + $72 = $120.",
+   "A 20% tip on $120 is 0.2 x $120 = $24.",
+   "The total cost with the tip is $120 + $24 = $144."
+  ],
+  "label": 3,
+  "category": "Misunderstanding of a question"
+ },
+ {
+  "index": 817,
+  "problem": "Three different 6th grade classes are combining for a square dancing unit.  If possible, the teachers would like each male student to partner with a female student for the unit.  The first class has 17 males and 13 females, while the second class has 14 males and 18 females, and the third class has 15 males and 17 females.  When the classes are combined, how many students will be unable to partner with a student of the opposite gender?",
+  "steps": [
+   "The total number of males is 17 + 14 + 15 = 46.",
+   "The total number of females is 13 + 18 + 17 = 48.",
+   "If each male is paired with a female, then there will be 2 students who cannot be paired. However, since there are two extra females, 2 of the females will not be paired. Thus, a total of 2 + 2 = 4 students will be unable to partner with a student of the opposite gender."
+  ],
+  "label": 2,
+  "category": "Misunderstanding of a question"
+ },
+ {
+  "index": 346,
+  "problem": "Lard decides to share a pizza with his friend Jelly.  He takes a whole, uncut pepperoni pizza and cuts it in half.  He then cuts these halves in half and gives one of the slices to Jelly.  Assuming the pizza started with 40 evenly spread slices of pepperoni, how many slices of it are on the slice Lard gives Jelly if 1 of them falls off the slice when Lard picks it up?",
+  "steps": [
+   "First, we need to determine how many slices the pizza was cut into. To do this, we start by performing 1*2= 2 slices after the pizza was cut in half once.",
+   "Each of these slices was cut in half again, yielding 2*2= 4 slices in total.",
+   "Next, we divide the total amount of pepperoni slices by the number of pizza slices, as the pepperoni was spread evenly. We find there are 40/4= 10 slices of pepperoni per pizza slice.",
+   "Since 1 slice of pepperoni fell off Jelly's slice, this means there are 10-1=9 slices left on her slice."
+  ],
+  "label": -1,
+  "category": "none (reference solution)"
+ },
+ {
+  "index": 503,
+  "problem": "Marcy makes homemade candles that she markets as 99% guaranteed not to explode. 5% of the more dangerous candles also have a defect that makes them smell like wet dog. If she makes 50000 candles, how many of them will both smell like wet dog and explode?",
+  "steps": [
+   "First find what percentage of the candles explode: 100% - 99% = 1%",
+   "Then multiply the odds of the candles exploding by the odds of them smelling like wet dog to find the probability of both events happening: 1% * 5% = 0.05%",
+   "Then multiply that percentage by the number of candles to find the number of them that have both defects: 0.05% * 50000 candles = 25 candles"
+  ],
+  "label": -1,
+  "category": "none (reference solution)"
+ },
+ {
+  "index": 232,
+  "problem": "Lyle wants to buy himself and his friends a sandwich and a pack of juice. A sandwich costs $0.30 while a pack of juice costs $0.2. If Lyle has $2.50, how many of his friends can have a sandwich and a pack of juice?",
+  "steps": [
+   "A sandwich and a pack of juice cost $0.3 + $0.2 = $0.50.",
+   "With Lyle's $2.50, he can buy $2.50/$0.50 = 5 sets of sandwiches and juice.",
+   "Therefore, 5 - 1 = 4 of his friends can have a sandwich and a pack of juice since the other 1 set is for Lyle himself."
+  ],
+  "label": -1,
+  "category": "none (reference solution)"
+ },
+ {
+  "index": 985,
+  "problem": "Tom can type 90 words a minute.  A page is 450 words.  How long would it take him to type out 10 pages?",
+  "steps": [
+   "He can type out 1 page in 450/90=5 minutes",
+   "So it would take 5*10=50 minutes"
+  ],
+  "label": -1,
+  "category": "none (reference solution)"
+ },
+ {
+  "index": 96,
+  "problem": "John has just turned 39.  3 years ago, he was twice as old as James will be in 6 years.  If James' older brother is 4 years older than James, how old is James' older brother?",
+  "steps": [
+   "John was 39-3=36 years old 3 years ago",
+   "So that means in 6 years James will be 36/2=18 years old",
+   "So right now James is 18-6=12 years old",
+   "So James's older brother is 12+4=16 years old"
+  ],
+  "label": -1,
+  "category": "none (reference solution)"
+ },
+ {
+  "index": 855,
+  "problem": "A hand-crank pencil sharpener can sharpen one pencil every forty-five seconds. An electric version can sharpen one in twenty seconds. How many more pencils can the electric sharpener sharpen than the hand-crank sharpener in six minutes?",
+  "steps": [
+   "A minute is 60 seconds, so 6 minutes is 6 * 60 = 360 seconds.",
+   "A hand-crank sharpener can sharpen 360 / 45 = 8 pencils in 6 minutes.",
+   "An electric sharpener can sharpen 360 / 20 = 18 pencils in 6 minutes.",
+   "Therefore, an electric sharpener can sharpen 18 - 8 = 10 more pencils than a hand-crank in 6 minutes."
+  ],
+  "label": -1,
+  "category": "none (reference solution)"
+ },
+ {
+  "index": 932,
+  "problem": "A paper company decides to operate their business more sustainably. They decide that for every tree they chop down, they want to plant three more. If the company chops down 200 trees in the first half of the year and 300 more trees in the second half of the year, how many more trees does the company need to plant?",
+  "steps": [
+   "The company has chopped down a total of 200 + 300 = 500 trees throughout the year.",
+   "They plant 3 trees for every tree they chop so they need to plant 500 trees * 3 = 1500 trees."
+  ],
+  "label": -1,
+  "category": "none (reference solution)"
+ },
+ {
+  "index": 526,
+  "problem": "Sally went to the seashore for vacation.  Her parents gave her $10 to buy whatever she wanted.  At the trinket shop, taffy was on sale for \"Buy 1 pound at $3, get 1 pound 1/2 off.\"  She scooped up 2 pounds.  She also bought a mixed bag of seashells for $1.50 and 4 magnets that were $0.25 each.  How much money does Sally have left?",
+  "steps": [
+   "Taffy is buying 1 pound for $3 and gets 1 pound half off. So 1/2 off of 1 pound is $3/2 = $1.50+$3.00=$4.50",
+   "4 magnets at $0.25 each is 4*.25=$1.00",
+   "When you add all her purchases, $4.50+$1.50+$1.00 = $7.00",
+   "She had $10 and spent $7 so she had $10-$7 = $3.00 left over"
+  ],
+  "label": -1,
+  "category": "none (reference solution)"
+ }
+]

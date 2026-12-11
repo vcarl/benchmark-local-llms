@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["Rio Tennessee","Tennessee river","Cherokee River","The Tennessee","Tennessee-Georgia water dispute","Río Tennessee","tennessee georgia water dispute"],"expected":"TENNESSEE","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

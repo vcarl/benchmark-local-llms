@@ -1,0 +1,48 @@
+Below is a document with its amendments. Answer the questions about the terms in force once every amendment has taken effect, reading tables as their note directs.
+
+---
+EMPLOYEE LEAVE POLICY (as amended)
+
+Issued 2026-12-07 for all employees.
+
+1. Annual vacation. Employees receive 20 paid vacation days per year.*
+2. Carryover. Up to 3 unused vacation days carry into the next year.
+3. Eligibility. Paid leave is available 6 months after the hire date.
+4. Parental leave. Parental leave is 8 weeks, fully paid.
+5. Sabbatical. After five years of service, an employee may take a 8-week paid sabbatical.
+6. Bereavement. Employees receive 2 paid days for the death of an immediate family member.
+
+* Employees assigned to Field Operations accrue vacation at half the rate stated in Section 1.
+
+Schedule A: training days per year
+| Grade 1 | Grade 2 | Grade 3 | Grade 4 |
+| Under 2 years | 2 | 23 | 10 | 26 |
+| 2 to 5 years | 18 | 17 | 5 | 29 |
+| Over 5 years | 14 | 15 | 8 | 13 |
+Note: in this schedule the heading row is shifted one column to the left. The first heading is printed above the row-label column, so each value belongs to the heading printed one column to its left (the heading above the preceding cell), and the last value's heading is the last one printed.
+
+AMENDMENT A, effective 2027-05-07
+- Section 1 (Annual vacation) is deleted and replaced with: "Employees receive 22 paid vacation days per year."
+- Section 4 (Parental leave) is deleted and replaced with: "Parental leave is 18 weeks, fully paid."
+- Section 3 (Eligibility) is deleted and replaced with: "Paid leave is available 2 months after the hire date."
+- In the schedule, the entry for "Over 5 years" under the heading "Grade 4" (read as the note explains) is replaced with 38.
+
+AMENDMENT B, effective 2027-11-07
+- Section 1 (Annual vacation) is deleted and replaced with: "Employees receive 24 paid vacation days per year."
+- Section 5 (Sabbatical) is deleted in its entirety.
+- Section 6 (Bereavement) is deleted and replaced with: "Employees receive 3 paid days for the death of an immediate family member."
+
+Where amendments conflict, the one with the later effective date controls, whatever its position above. A footnote continues to apply to its section after the section is replaced.
+---
+
+Questions:
+q1. How many paid vacation days per year does an ordinary employee receive? (number)
+q2. How many paid vacation days per year does a Field Operations employee receive? (number)
+q3. How many paid bereavement days are given? (number)
+q4. How many weeks of paid parental leave are given? (number)
+q5. How many weeks of paid sabbatical are given? (number)
+q6. On what date does an employee hired on 2026-10-10 become eligible for paid leave? (YYYY-MM-DD)
+q7. What is the figure (number only) for "Over 5 years" under the heading "Grade 2", in training days? (number)
+q8. What is the total of the figure for "Over 5 years" under the heading "Grade 4" and the figure for "Under 2 years" under the heading "Grade 3", in training days? (number)
+
+Reply with only a JSON object with the keys "q1" to "q8". Numbers are plain JSON numbers (no currency symbol, units or commas). Give the string "unlimited" only where a clause in force says a liability is unlimited. Give the string "none" only where the section a question asks about has been deleted and nothing in force replaces it. A figure that an exclusion reduces to nothing is the number 0, not "none".

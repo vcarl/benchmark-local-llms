@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["I'm Alright Jack","I’m All Right Jack","i m alright jack","i m all right jack"],"expected":"I'M ALL RIGHT JACK","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

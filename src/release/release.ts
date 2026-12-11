@@ -130,6 +130,7 @@ export const resolveItems = (
         scorer: sha256Hex(scorer),
         scope: i.scope,
         family: i.family,
+        ...(i.aggregate === undefined ? {} : { aggregate: i.aggregate }),
       };
     }
   }

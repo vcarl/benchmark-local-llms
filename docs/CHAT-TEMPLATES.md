@@ -234,6 +234,18 @@ To check a model, render its template with and without the kwarg through
 `mlx_lm.tokenizer_utils.load(path).apply_chat_template(..., tokenize=False,
 add_generation_prompt=True)` and compare against the raw HF tokenizer's render.
 
+### Explicit reasoning settings
+
+A config may set `thinking`, `reasoningEffort` and `reasoningBudget` instead of `chatTemplateKwargs` ([CONFIG.md](./CONFIG.md#configsyaml)). Each runtime receives them differently:
+
+| Setting | llamacpp | mlx | omlx |
+|---|---|---|---|
+| `thinking` | `--reasoning on\|off` | `chat_template_kwargs.enable_thinking` | `chat_template_kwargs.enable_thinking` |
+| `reasoningEffort` | `--reasoning-effort <v>` | `chat_template_kwargs.reasoning_effort` | request field `reasoning_effort` |
+| `reasoningBudget` | `--reasoning-budget <n>` | rejected at load | request field `thinking_budget` |
+
+A setting that duplicates a `chatTemplateKwargs` key is rejected. A template that ignores the switch is visible in the row's `provenance.reasoningWhileOff` ([SCORING.md § Report rows](./SCORING.md#report-rows)). The default policy is unchanged: a model runs in its preferred mode unless a config sets these fields, and each setting is its own config entry and row.
+
 ## Why fidelity matters for scoring
 
 Template faults bias scores **systematically**, not randomly, which is what makes

@@ -1,0 +1,4976 @@
+id: firsterror
+version: 1
+passThreshold: 0.8
+items:
+  # firsterror_processbench (gsm8k): correct solution. gold: -1 (0-based)
+  - name: firsterror_gsm8k_368
+    seed: 0
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Charlie is a tennis pro.  He spends most of the day teaching others
+      lessons on how to improve their game.  His standard fee is $80 per hour
+      for lessons, but he reduces his rate by 25% when he is giving lessons to a
+      veteran.   If today Charlie has 4 1-hour lessons at his standard rate and
+      2 1-hour lessons with a veteran, what is the total amount of money he will
+      make for the day, in dollars?
+
+
+      Solution:
+
+      Step 0: To calculate the total amount of money Charlie makes for the day,
+      let's break down his earnings into two parts: the standard rate lessons
+      and the lessons with the veteran.
+
+
+      Step 1: First, consider the standard rate lessons. Charlie has 4 lessons
+      at his standard rate of $80 per hour. Total earnings from these lessons =
+      \(4 \times \$80 = \$320\).
+
+
+      Step 2: Next, consider the lessons with the veteran. Charlie has 2 lessons
+      with a veteran where he charges 25% less than the standard rate. First,
+      find the discounted rate: \(25\%\) of $80 = \frac{25}{100} \times \$80 =
+      \$20\). So, the discounted rate per lesson = $80 - $20 = $60. Total
+      earnings from these lessons = \(2 \times \$60 = \$120\).
+
+
+      Step 3: Finally, add the earnings from both types of lessons: \(\$320 +
+      \$120 = \$440\). Thus, Charlie will make a total of \(\$440\) for the day.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - gsm8k
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (gsm8k): correct solution. gold: -1 (0-based)
+  - name: firsterror_gsm8k_281
+    seed: 1
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Jen got 3 fish.  They each need $1 worth of food a day.  How much does she
+      spend on food in the month of May?
+
+
+      Solution:
+
+      Step 0: Let's break it down step by step! First, Jen has 3 fish, and each
+      fish needs $1 worth of food per day.
+
+
+      Step 1: To find out how much she spends on food in a day, we multiply the
+      number of fish by the cost of food per fish: 3 fish x $1/fish = $3/day.
+
+
+      Step 2: Since we want to know how much she spends on food in the month of
+      May, we need to find out how many days are in May.
+
+
+      Step 3: There are 31 days in May.
+
+
+      Step 4: Now, we multiply the daily food cost by the number of days in May:
+      $3/day x 31 days = $93.
+
+
+      Step 5: So, Jen spends $\boxed{\$93}$ on food for her 3 fish in the month
+      of May.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - gsm8k
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (gsm8k): correct solution. gold: -1 (0-based)
+  - name: firsterror_gsm8k_272
+    seed: 2
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Molly is catering a birthday party for her sister and invited 16 people.
+      10 people want the chicken salad which is $6.50 per person and 6 people
+      want the pasta salad at $6 per person. What is the total amount Molly will
+      pay for the catering?
+
+
+      Solution:
+
+      Step 0: Let's break down the problem step by step: First, Molly needs to
+      calculate the total cost of the chicken salad. 10 people want the chicken
+      salad, and the cost per person is $6.50. Therefore, the total cost of
+      chicken salad is 10 x $6.50 = $65.00.
+
+
+      Step 1: Second, Molly needs to calculate the total cost of the pasta
+      salad. 6 people want the pasta salad, and the cost per person is $6.
+      Therefore, the total cost of pasta salad is 6 x $6 = $36.00.
+
+
+      Step 2: Third, Molly needs to add the total cost of both salads together
+      to get the total amount she'll pay. The total cost is the sum of the total
+      cost of chicken salad and the total cost of pasta salad, which is $65.00 +
+      $36.00 = $101.00.
+
+
+      Step 3: So, the final answer is: \boxed{\$101.00}
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - gsm8k
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (gsm8k): correct solution. gold: -1 (0-based)
+  - name: firsterror_gsm8k_377
+    seed: 3
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      John buys twice as many red ties as blue ties.  The red ties cost 50% more
+      than blue ties.  He spent $200 on blue ties that cost $40 each. How much
+      did he spend on ties?
+
+
+      Solution:
+
+      Step 0: Let's break down the information given in the problem to find out
+      how much John spent on all the ties: First, determine the number of blue
+      ties John bought. Given that John spent $200 on blue ties that cost $40
+      each, we can calculate the number of blue ties as follows:
+
+      Number of blue ties = Total amount spent on blue ties / Cost per blue tie
+
+      Number of blue ties = $200 / $40
+
+      Number of blue ties = 5
+
+
+      Step 1: Second, determine the number of red ties John bought. It is
+      mentioned that John buys twice as many red ties as blue ties. Since he
+      bought 5 blue ties:
+
+      Number of red ties = 2 * Number of blue ties
+
+      Number of red ties = 2 * 5
+
+      Number of red ties = 10
+
+
+      Step 2: Third, calculate the cost of one red tie. It is mentioned that red
+      ties cost 50% more than blue ties. Since one blue tie costs $40:
+
+      Additional cost for one red tie = 50% of $40
+
+      Additional cost for one red tie = 0.5 * $40
+
+      Additional cost for one red tie = $20
+
+      Cost of one red tie = Cost of one blue tie + Additional cost for one red
+      tie
+
+      Cost of one red tie = $40 + $20
+
+      Cost of one red tie = $60
+
+
+      Step 3: Fourth, determine the total amount spent on red ties. Total amount
+      spent on red ties = Number of red ties * Cost of one red tie
+
+      Total amount spent on red ties = 10 * $60
+
+      Total amount spent on red ties = $600
+
+
+      Step 4: Finally, calculate the total amount spent on all ties. Total
+      amount spent on all ties = Amount spent on blue ties + Amount spent on red
+      ties
+
+      Total amount spent on all ties = $200 (blue) + $600 (red)
+
+      Total amount spent on all ties = $800
+
+
+      Step 5: Therefore, John spent a total of \boxed{$800} on ties.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - gsm8k
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (gsm8k): correct solution. gold: -1 (0-based)
+  - name: firsterror_gsm8k_259
+    seed: 4
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Adam went to a store to buy some sweets. He bought 7 candies of type A and
+      10 candies of type B. One candy of type A costs $0.5, and one candy of
+      type B costs $0.75. How much change did Adam get, if he paid the cashier
+      $15?
+
+
+      Solution:
+
+      Step 0: To solve this problem, let's break it down into steps. First,
+      calculate the total cost of type A candies. Adam bought 7 candies of type
+      A, and each candy of type A costs $0.5. Therefore, the total cost for type
+      A candies is \(7 \times 0.5 = 3.5\) dollars.
+
+
+      Step 1: Next, calculate the total cost of type B candies. Adam bought 10
+      candies of type B, and each candy of type B costs $0.75. Therefore, the
+      total cost for type B candies is \(10 \times 0.75 = 7.5\) dollars.
+
+
+      Step 2: Then, calculate the total cost of all candies. The total cost of
+      all candies is the sum of the cost of type A and type B candies. Total
+      cost = Cost of type A + Cost of type B. Total cost = \(3.5 + 7.5 = 11\)
+      dollars.
+
+
+      Step 3: Finally, calculate the change Adam received. Adam paid $15, and
+      the total cost of the candies is $11. Change = Amount paid - Total cost.
+      Change = \(15 - 11 = 4\) dollars. Therefore, the change Adam received is
+      \(\boxed{4}\) dollars.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - gsm8k
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (gsm8k): correct solution. gold: -1 (0-based)
+  - name: firsterror_gsm8k_384
+    seed: 5
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Mia and Emma are currently 16 years apart in age. If Mia, who is younger
+      than Emma, is 40 years old, what's the average of their ages?
+
+
+      Solution:
+
+      Step 0: To find the average of their ages, we first need to find Emma's
+      age.
+
+
+      Step 1: We know Mia is 40 years old. We also know Mia and Emma are 16
+      years apart in age, and Mia is younger than Emma. This means Emma's age =
+      Mia's age + 16 years. Emma's age = 40 years + 16 years. Emma's age = 56
+      years.
+
+
+      Step 2: Now that we know both Mia's and Emma's ages, we can calculate the
+      average of their ages: Average age = (Mia's age + Emma's age) / 2. Average
+      age = (40 years + 56 years) / 2. Average age = 96 years / 2. Average age =
+      48 years.
+
+
+      Step 3: So, the average of Mia's and Emma's ages is 48 years. \boxed{48}
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - gsm8k
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (gsm8k): earliest wrong step. gold: 0 (0-based)
+  - name: firsterror_gsm8k_26
+    seed: 6
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Mark has $50 in his bank account. He earns $10 per day at his work. If he
+      wants to buy a bike that costs $300, how many days does Mark have to save
+      his money?
+
+
+      Solution:
+
+      Step 0: To figure out how many days Mark needs to save $300 for the bike,
+      we can use the formula: \[ \text{Number of days} = \frac{\text{Cost of the
+      bike}}{\text{Amount earned per day}} \]
+
+
+      Step 1: Substitute the given values into the equation: \[ \text{Number of
+      days} = \frac{300}{10} \]
+
+
+      Step 2: Simplifying the equation, we get: \[ \text{Number of days} = 30 \]
+
+
+      Step 3: So, Mark will need to save for 30 days to buy the bike.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "0"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - gsm8k
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (gsm8k): earliest wrong step. gold: 1 (0-based)
+  - name: firsterror_gsm8k_129
+    seed: 7
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      The jumbo bottle of shampoo costs $24.00.  The directions say to use 2
+      pumps of shampoo and this will give you 120 washings.  If Jackie only uses
+      1 pump per wash, how much will each pump cost, in cents?
+
+
+      Solution:
+
+      Step 0: To determine the cost of each pump of shampoo in cents, let's
+      break down the information given: First, a jumbo bottle of shampoo costs
+      $24.00. The instructions say to use 2 pumps for 120 washings.
+
+
+      Step 1: Next, we need to find out how many pumps are used per washing:
+
+      - There are 120 washings with 2 pumps.
+
+      - Therefore, \( \frac{120}{2} = 60 \) pumps per washing.
+
+
+      Step 2: Now, if Jackie uses 1 pump per wash, she will need:
+
+      - 60 pumps for 60 washings.
+
+
+      Step 3: Since the entire bottle is worth $24.00, we can calculate the cost
+      per pump as follows:
+
+      - \( \frac{24.00}{60} = 0.40 \) dollars per pump.
+
+
+      Step 4: Finally, to convert this amount into cents:
+
+      - \( 0.40 \times 100 = 40 \) cents.
+
+
+      Step 5: So, each pump of shampoo costs \(\boxed{40}\) cents.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - gsm8k
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (gsm8k): earliest wrong step. gold: 2 (0-based)
+  - name: firsterror_gsm8k_139
+    seed: 8
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      A new arcade opens up and Jack decides to play with his 3 friends.  Jack
+      can play a game with 1 quarter for 20 minutes.  Two of his friends are
+      significantly worse than him and can only play half as long.  One of them
+      is significantly better and can play for 1.5 times as long.  They play for
+      4 hours.  How much money is used?
+
+
+      Solution:
+
+      Step 0: Let's break down the problem step by step. First, we need to
+      determine how long each person can play in minutes. We know that: First,
+      Jack can play for 20 minutes.
+
+      Second, two of Jack's friends can play for half as long as Jack, which is
+      \(20 \div 2 = 10\) minutes each.
+
+      Third, one friend can play for 1.5 times as long as Jack, which is \(20
+      \times 1.5 = 30\) minutes.
+
+
+      Step 1: Next, we calculate the total time played by each person:
+
+
+      Step 2: Jack plays for 20 minutes.
+
+      The two friends who can play for 10 minutes each will play for a total of
+      \(10 + 10 = 20\) minutes.
+
+      The one friend who can play for 30 minutes will play for 30 minutes.
+
+
+      Step 3: Adding these together, the total time played by all four friends
+      is:
+
+      \[20 + 20 + 30 = 70 \text{ minutes}\]
+
+
+      Step 4: Since they play for 4 hours, we convert 4 hours into minutes:
+
+      \[4 \text{ hours} \times 60 \text{ minutes/hour} = 240 \text{ minutes}\]
+
+
+      Step 5: Now, we need to find out how many quarters are used. Since each
+      game costs 1 quarter and lasts 20 minutes, we need to determine how many
+      20-minute intervals fit into the 70 minutes played by each person:
+
+
+      Step 6: Jack plays 70 minutes, so he uses \(\frac{70}{20} = 3.5\)
+      quarters.
+
+      Each of the two friends who play for 10 minutes each uses \(\frac{10}{20}
+      = 0.5\) quarters.
+
+      The one friend who plays for 30 minutes uses \(\frac{30}{20} = 1.5\)
+      quarters.
+
+
+      Step 7: Adding these together gives the total number of quarters used:
+
+      \[3.5 + 0.5 + 0.5 + 1.5 = 6\]
+
+
+      Step 8: Thus, the total amount of money used is \(\boxed{6}\) quarters.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "2"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - gsm8k
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (gsm8k): earliest wrong step. gold: 5 (0-based)
+  - name: firsterror_gsm8k_38
+    seed: 9
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Kelly is grocery shopping at a supermarket and is making sure she has
+      enough in her budget for the items in her cart. Her 5 packs of bacon cost
+      $10 in total and she has 6 packets of chicken which each cost twice as
+      much as a pack of bacon. She also has 3 packs of strawberries, priced at
+      $4 each, and 7 packs of apples, each priced at half the price of a pack of
+      strawberries. If Kelly’s budget is $65 then how much money, in dollars,
+      does she have left in her budget?
+
+
+      Solution:
+
+      Step 0: To determine how much money Kelly has left in her budget after
+      purchasing all the items in her cart, let's break down the costs of each
+      item: First, the cost of bacon:
+
+      - 5 packs of bacon cost $10 in total.
+
+
+      Step 1: Second, the cost of chicken:
+
+      - Each packet of chicken costs twice as much as a pack of bacon.
+
+      - Since 5 packs of bacon cost $10, one pack of bacon costs $2.
+
+      - Therefore, each packet of chicken costs $4 (twice the cost of a pack of
+      bacon).
+
+      - For 6 packets of chicken, the total cost = 6 * $4 = $24.
+
+
+      Step 2: Third, the cost of strawberries:
+
+      - Each pack of strawberries costs $4.
+
+      - For 3 packs, the total cost = 3 * $4 = $12.
+
+
+      Step 3: Fourth, the cost of apples:
+
+      - Each pack of apples costs half the price of a pack of strawberries.
+
+      - Since a pack of strawberries costs $4, half of that would be $2.
+
+      - For 7 packs of apples, the total cost = 7 * $2 = $14.
+
+
+      Step 4: Now, let's add up the total cost of all the items:
+
+      - Total cost of bacon = $10
+
+      - Total cost of chicken = $24
+
+      - Total cost of strawberries = $12
+
+      - Total cost of apples = $14
+
+
+      Step 5: Adding these amounts together gives us the total cost of all the
+      items:
+
+      \[ \text{Total Cost} = \$10 + \$24 + \$12 + \$14 = \$50 \]
+
+
+      Step 6: If Kelly’s budget is $65, we can calculate how much money she has
+      left by subtracting the total cost of the items from her budget:
+
+      \[ \text{Money Left} = \$65 - \$50 = \$15 \]
+
+
+      Step 7: Therefore, Kelly has $\boxed{15}$ dollars left in her budget after
+      purchasing all the items.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "5"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - gsm8k
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (gsm8k): earliest wrong step. gold: 0 (0-based)
+  - name: firsterror_gsm8k_124
+    seed: 10
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      If it takes 3 kangaroos traveling at the same speed a total of 18 hours to
+      travel across a highway, how many hours will it take four turtles, each
+      traveling at half the speed of a kangaroo, to do so?
+
+
+      Solution:
+
+      Step 0: Let's break this down step by step! First, if 3 kangaroos take 18
+      hours to travel across the highway, then the time taken by 1 kangaroo to
+      travel across the highway is: 18 hours / 3 kangaroos = 6 hours per
+      kangaroo. So, it takes 6 hours for 1 kangaroo to travel across the
+      highway.
+
+
+      Step 1: Second, since the turtles travel at half the speed of a kangaroo,
+      it will take a turtle twice as long to travel the same distance.
+      Therefore, the time taken by 1 turtle to travel across the highway is: 2 ×
+      6 hours = 12 hours per turtle.
+
+
+      Step 2: Third, now we need to find the time taken by 4 turtles to travel
+      across the highway. Since they all travel at the same speed, the total
+      time taken will be the same as the time taken by 1 turtle: 12 hours per
+      turtle × 1 turtle = 12 hours.
+
+
+      Step 3: So, it will take 4 turtles 12 hours to travel across the highway.
+      Therefore, the final answer is: \boxed{12 hours}.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "0"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - gsm8k
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (gsm8k): earliest wrong step. gold: 1 (0-based)
+  - name: firsterror_gsm8k_106
+    seed: 11
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Billy is buying some candy with $10 his father gave him. The candy costs
+      $1.5 a pound. After buying candy, he takes half his change and spends it
+      on gumballs, which cost $.05 each. If he bought 40 gumballs, how many
+      pounds of candy did he buy?
+
+
+      Solution:
+
+      Step 0: To solve this problem, we need to break it down into steps. First,
+      we calculate the amount of money Billy has left after buying candy. The
+      initial amount of money Billy has is $10, and the cost of candy per pound
+      is $1.5. Let's assume Billy buys \( x \) pounds of candy. Then, the total
+      cost of candy will be \( 1.5x \) dollars. Since Billy has $10, the amount
+      of money left after buying candy is \( 10 - 1.5x \).
+
+
+      Step 1: Next, we calculate the amount of money Billy spent on gumballs.
+      Billy buys 40 gumballs at $0.05 each. So, the total cost of gumballs is \(
+      40 \times 0.05 = 2 \) dollars. Since Billy took half his change and spent
+      it on gumballs, the amount of money he had as change after buying candy is
+      \( 2 \times 2 = 4 \) dollars. We can set up an equation using the fact
+      that 4 is half of the change he got after buying candy: \( 4 = (10 - 1.5x)
+      / 2 \).
+
+
+      Step 2: We then solve for \( x \) in the equation from the previous step.
+      Multiply both sides of the equation by 2 to eliminate the fraction: \( 8 =
+      10 - 1.5x \). Subtract 10 from both sides: \( -2 = -1.5x \). Divide both
+      sides by -1.5: \( x = 4/3 \).
+
+
+      Step 3: Finally, we convert the decimal to a mixed number if necessary,
+      and interpret the result. The result is already in decimal form, but it
+      can also be written as a mixed number: 1 and 1/3. Since we are asked to
+      find the number of pounds of candy Billy bought, we will write our answer
+      as a mixed number. However, the format requires us to use \(\boxed{}\).
+      \(\boxed{1 \text{ and } 1/3}\)
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - gsm8k
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (math): correct solution. gold: -1 (0-based)
+  - name: firsterror_math_535
+    seed: 12
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      A recipe calls for $3\frac{4}{5}$ cups of flour. However, Stacy wants to
+      use half as much flour as the recipe calls for. How many cups of flour
+      will Stacy use? Express your answer as a mixed number.
+
+
+      Solution:
+
+      Step 0: We can solve this problem by first converting the mixed number
+      \(3\frac{4}{5}\) into an improper fraction:
+
+      \[3\frac{4}{5} = \frac{3 \cdot 5 + 4}{5} = \frac{19}{5}.\]
+
+
+      Step 1: If Stacy wants to use half as much flour as the recipe calls for,
+      then she will need \(\frac{1}{2} \cdot \frac{19}{5} = \frac{19}{10} =
+      1\frac{9}{10}\) cups of flour.
+
+
+      Step 2: Final Answer: The final answer is \(1\frac{9}{10}\). I hope it is
+      correct.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - math
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (math): correct solution. gold: -1 (0-based)
+  - name: firsterror_math_901
+    seed: 13
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      A rubber ball is dropped from a height of 100 feet.  Each the time ball
+      bounces, it rises to a height $\frac{2}{5}$ of the previous height.  Find
+      the total distance the ball travels, in feet.
+
+
+      Solution:
+
+      Step 0: First, the ball falls 100 feet. Then it rises to \(100 \cdot
+      \frac{2}{5} = 40\) feet. Next, it falls 40 feet. Then it rises to \(40
+      \cdot \frac{2}{5} = 16\) feet. Next, it falls 16 feet. Then it rises to
+      \(16 \cdot \frac{2}{5} = 6.4\) feet. Next, it falls 6.4 feet. Then it
+      rises to \(6.4 \cdot \frac{2}{5} = 2.56\) feet. Next, it falls 2.56 feet.
+      Then it rises to \(2.56 \cdot \frac{2}{5} = 1.024\) feet. Next, it falls
+      1.024 feet. Then it rises to \(1.024 \cdot \frac{2}{5} = 0.4096\) feet.
+      Next, it falls 0.4096 feet.
+
+
+      Step 1: We see that we have an infinite sum: \(d = 100 + 40 + 40 + 16 + 16
+      + 6.4 + 6.4 + 2.56 + 2.56 + 1.024 + 1.024 + \cdots\). This can be
+      rewritten as \(d = 100 + 2(40) + 2(16) + 2(6.4) + 2(2.56) + 2(1.024) +
+      \cdots\).
+
+
+      Step 2: Notice that each term in parentheses is obtained by multiplying
+      the previous term by \(\frac{2}{5}\). Therefore, we can write \(d = 100 +
+      2\left(\frac{2}{5}\right)^0(40) + 2\left(\frac{2}{5}\right)^1(40) +
+      2\left(\frac{2}{5}\right)^2(40) + 2\left(\frac{2}{5}\right)^3(40) +
+      \cdots\). This is a geometric series with the first term \(a = 2(40) =
+      80\) and common ratio \(r = \frac{2}{5}\).
+
+
+      Step 3: Therefore, the sum of the series is \(d = 100 + \frac{a}{1 - r} =
+      100 + \frac{80}{1 - \frac{2}{5}} = 100 + \frac{80}{\frac{3}{5}} = 100 + 80
+      \cdot \frac{5}{3} = 100 + \frac{400}{3} = \frac{700}{3}\).
+
+
+      Step 4: Final Answer: The final answer is \(\frac{700}{3}\). I hope it is
+      correct.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - math
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (math): correct solution. gold: -1 (0-based)
+  - name: firsterror_math_904
+    seed: 14
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      When Frederick was born, his grandparents gave him a gift of $\$2000$,
+      which was invested at a simple interest rate of $5\%$ per year.  How much
+      money will Frederick have when he can collect the money at the age of
+      $18$?  (Assume no money is added to the account besides the interest.)
+
+
+      Solution:
+
+      Step 0: To determine how much money Frederick will have when he is 18
+      years old, we need to calculate the future value of the initial investment
+      using the formula for simple interest. The formula for the future value \(
+      A \) with simple interest is: \[ A = P(1 + rt) \] where: - \( P \) is the
+      principal amount (initial investment), - \( r \) is the annual interest
+      rate, - \( t \) is the time the money is invested for in years.
+
+
+      Step 1: Given: - \( P = 2000 \) dollars, - \( r = 5\% = 0.05 \) (as a
+      decimal), - \( t = 18 \) years.
+
+
+      Step 2: Substituting these values into the formula, we get: \[ A = 2000
+      \left(1 + 0.05 \times 18 \right) \]
+
+
+      Step 3: First, calculate the product of the interest rate and the time: \[
+      0.05 \times 18 = 0.9 \]
+
+
+      Step 4: Then add 1 to this product: \[ 1 + 0.9 = 1.9 \]
+
+
+      Step 5: Now, multiply the principal by this sum: \[ A = 2000 \times 1.9 =
+      3800 \]
+
+
+      Step 6: Therefore, the amount of money Frederick will have when he is 18
+      years old is: \[ \boxed{3800} \]
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - math
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (math): correct solution. gold: -1 (0-based)
+  - name: firsterror_math_753
+    seed: 15
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      If
+
+      $$\frac{5x-7}{(x-1)^3} =
+      \frac{A}{x-1}+\frac{B}{(x-1)^2}+\frac{C}{(x-1)^3},$$find $A+B+C$.
+
+
+      Solution:
+
+      Step 0: To solve this problem, we need to find the values of A, B, and C
+      in the given equation: \[ \frac{5x-7}{(x-1)^3} =
+      \frac{A}{x-1}+\frac{B}{(x-1)^2}+\frac{C}{(x-1)^3} \] Let's multiply both
+      sides of the equation by the denominator on the left side, which is
+      \((x-1)^3\), to eliminate the fractions: \[ 5x-7 = A(x-1)^2 + B(x-1) + C
+      \]
+
+
+      Step 1: Now, let's expand the terms on the right side: \[ 5x-7 = A(x^2 -
+      2x + 1) + B(x-1) + C \] \[ 5x-7 = Ax^2 - 2Ax + A + Bx - B + C \] \[ 5x-7 =
+      Ax^2 + (-2A + B)x + (A - B + C) \]
+
+
+      Step 2: For the two polynomials to be equal for all x, their corresponding
+      coefficients must be equal. So we compare coefficients: From the \(x^2\)
+      term: \[A = 0\]
+
+
+      Step 3: From the \(x\) term: \[-2A + B = 5\] Substituting \(A = 0\) into
+      the equation gives us: \[B = 5\]
+
+
+      Step 4: From the constant term: \[A - B + C = -7\] Substituting \(A = 0\)
+      and \(B = 5\) into the equation gives us: \[0 - 5 + C = -7\] Solving for
+      \(C\): \[C = -7 + 5\] \[C = -2\]
+
+
+      Step 5: Thus, we have found that \(A = 0\), \(B = 5\), and \(C = -2\). To
+      find \(A+B+C\): \[A+B+C = 0+5-2 = 3\] Therefore, \(A+B+C = \boxed{3}\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - math
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (math): correct solution. gold: -1 (0-based)
+  - name: firsterror_math_806
+    seed: 16
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      If the least common multiple of $A$ and $B$ is $1575$, and the ratio of
+      $A$ to $B$ is $3:7$, then what is their greatest common divisor?
+
+
+      Solution:
+
+      Step 0: Since the ratio of $A$ to $B$ is $3:7$, we can write $A=3k$ and
+      $B=7k$ for some positive integer $k$.
+
+
+      Step 1: Then, the least common multiple of $A$ and $B$ is $3k \cdot 7k / k
+      = 21k$. Since this is equal to $1575$, we have $$21k = 1575 \Rightarrow k
+      = \frac{1575}{21} = 75.$$
+
+
+      Step 2: Therefore, the greatest common divisor of $A$ and $B$ is
+      $\boxed{75}$. Final Answer: The final answer is 75. I hope it is correct.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - math
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (math): correct solution. gold: -1 (0-based)
+  - name: firsterror_math_848
+    seed: 17
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Consider the rectangle with vertices at $(5,4),$ $(5,-4),$ $(-5,4),$
+      $(-5,-4)$. How many integer coordinates will be strictly inside the
+      rectangular region?
+
+
+      Solution:
+
+      Step 0: To determine how many integer coordinates are strictly inside the
+      rectangle with vertices at \((5,4)\), \((5,-4)\), \((-5,4)\), and
+      \((-5,-4)\), we need to consider the range of \(x\) and \(y\) values that
+      lie within the rectangle but not on its boundary.
+
+
+      Step 1: The \(x\)-coordinates of the vertices are \(5\) and \(-5\).
+      Therefore, the \(x\)-coordinates of any point strictly inside the
+      rectangle must satisfy: \[ -5 < x < 5 \] This means \(x\) can take any
+      integer value from \(-4\) to \(4\), inclusive. The number of integers in
+      this range is: \[ 4 - (-4) + 1 = 4 + 4 + 1 = 9 \]
+
+
+      Step 2: Next, the \(y\)-coordinates of the vertices are \(4\) and \(-4\).
+      Therefore, the \(y\)-coordinates of any point strictly inside the
+      rectangle must satisfy: \[ -4 < y < 4 \] This means \(y\) can take any
+      integer value from \(-3\) to \(3\), inclusive. The number of integers in
+      this range is: \[ 3 - (-3) + 1 = 3 + 3 + 1 = 7 \]
+
+
+      Step 3: To find the total number of integer coordinates strictly inside
+      the rectangle, we multiply the number of possible \(x\)-coordinates by the
+      number of possible \(y\)-coordinates: \[ 9 \times 7 = 63 \]
+
+
+      Step 4: Thus, the number of integer coordinates strictly inside the
+      rectangular region is: \[ \boxed{63} \]
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - math
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (math): earliest wrong step. gold: 0 (0-based)
+  - name: firsterror_math_305
+    seed: 18
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Three points are chosen randomly and independently on a circle. What is
+      the probability that all three pairwise distances between the points are
+      less than the radius of the circle?
+
+
+      Solution:
+
+      Step 0: To find the probability that all three pairwise distances between
+      the points are less than the radius of the circle, we can first determine
+      the total number of ways to choose 3 points from a set of 3 points on a
+      circle, and then calculate the number of favorable outcomes (where the
+      pairwise distances are less than the radius) for those points.
+
+
+      Step 1: Let's denote:
+
+      - \(A, B, C\) as the 3 points on the circle.
+
+      - \(AB, BC, AC\) as the pairwise distances between the points.
+
+
+      Step 2: Since there are 3 points, the total number of ways to choose 3
+      points out of 3 is \(C(3, 3) = 1\), because any combination of choosing 3
+      points out of 3 is valid.
+
+
+      Step 3: For the pairwise distances to be less than the radius, each
+      distance must be less than the radius of the circle, which in this case is
+      1 (since the circle is assumed to have a radius of 1). Therefore, the only
+      valid configuration would be when all three distances are equal to 1.
+
+
+      Step 4: The probability that all three pairwise distances are less than
+      the radius of the circle is therefore 1, since it is guaranteed to happen
+      regardless of the choices made. Thus, the answer is \(1\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "0"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - math
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (math): earliest wrong step. gold: 1 (0-based)
+  - name: firsterror_math_419
+    seed: 19
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      What is the smallest number after $3456$ whose digits add up to $12$?
+
+
+      Solution:
+
+      Step 0: To find the smallest number after 3456 whose digits add up to 12,
+      we need to consider the properties of numbers and their digit sums. The
+      key is to minimize the number while ensuring the sum of its digits equals
+      12. First, let's start by considering the smallest possible number that
+      has more than two digits. We will work our way up, checking each
+      possibility until we find one that meets the criteria.
+
+
+      Step 1: First, let's check three-digit numbers. The smallest three-digit
+      number is 100. \(1 + 0 + 0 = 1\) (not 12). Next number is 101. \(1 + 0 + 1
+      = 2\) (not 12). Next number is 102. \(1 + 0 + 2 = 3\) (not 12). Next
+      number is 103. \(1 + 0 + 3 = 4\) (not 12). Continue this process until we
+      find one that works. Next number is 109. \(1 + 0 + 9 = 10\) (not 12). Next
+      number is 118. \(1 + 1 + 8 = 10\) (not 12). Next number is 127. \(1 + 2 +
+      7 = 10\) (not 12). Next number is 136. \(1 + 3 + 6 = 10\) (not 12). Next
+      number is 145. \(1 + 4 + 5 = 10\) (not 12). Next number is 154. \(1 + 5 +
+      4 = 10\) (not 12). Next number is 163. \(1 + 6 + 3 = 10\) (not 12). Next
+      number is 172. \(1 + 7 + 2 = 10\) (not 12). Next number is 181. \(1 + 8 +
+      1 = 10\) (not 12). Next number is 190. \(1 + 9 + 0 = 10\) (not 12).
+
+
+      Step 2: Finally, we check 200. \(2 + 0 + 0 = 2\) (not 12). Next number is
+      201. \(2 + 0 + 1 = 3\) (not 12). Next number is 202. \(2 + 0 + 2 = 4\)
+      (not 12). Continue this process until we find one that works. Next number
+      is 209. \(2 + 0 + 9 = 11\) (not 12). Next number is 218. \(2 + 1 + 8 =
+      11\) (not 12). Next number is 227. \(2 + 2 + 7 = 11\) (not 12). Next
+      number is 236. \(2 + 3 + 6 = 11\) (not 12). Next number is 245. \(2 + 4 +
+      5 = 11\) (not 12). Next number is 254. \(2 + 5 + 4 = 11\) (not 12). Next
+      number is 263. \(2 + 6 + 3 = 11\) (not 12). Next number is 272. \(2 + 7 +
+      2 = 11\) (not 12). Next number is 281. \(2 + 8 + 1 = 11\) (not 12). Next
+      number is 290. \(2 + 9 + 0 = 11\) (not 12).
+
+
+      Step 3: Finally, we check 300. \(3 + 0 + 0 = 3\) (not 12). Next number is
+      301. \(3 + 0 + 1 = 4\) (not 12). Next number is 302. \(3 + 0 + 2 = 5\)
+      (not 12). Continue this process until we find one that works. Next number
+      is 309. \(3 + 0 + 9 = 12\) (works).
+
+
+      Step 4: Therefore, the smallest number after 3456 whose digits add up to
+      12 is \(\boxed{309}\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - math
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (math): earliest wrong step. gold: 2 (0-based)
+  - name: firsterror_math_478
+    seed: 20
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Compute $\gcd(6^210^2,15^4)$.
+
+
+      Solution:
+
+      Step 0: To compute the greatest common divisor (GCD) of \(6^{210} \times
+      10^{2}\) and \(15^{4}\), we first express each number in terms of its
+      prime factors: - The number \(6^{210}\) can be expressed as \((2 \times
+      3)^{210} = 2^{210} \times 3^{210}\).
+
+      - The number \(10^{2}\) can be expressed as \((2 \times 5)^{2} = 2^{2}
+      \times 5^{2}\).
+
+      - The number \(15^{4}\) can be expressed as \((3 \times 5)^{4} = 3^{4}
+      \times 5^{4}\).
+
+
+      Step 1: Now, let's find the GCD of these two numbers:
+
+
+      Step 2: Given:
+
+      - First number: \(2^{210} \times 3^{210} \times 2^{2}\)
+
+      - Second number: \(2^{2} \times 3^{4} \times 5^{4}\)
+
+
+      Step 3: The GCD is found by taking the lowest power of each common prime
+      factor between the two numbers:
+
+      - For the prime factor \(2\), the smallest exponent present in both
+      numbers is \(2\) (from \(2^2\)).
+
+      - For the prime factor \(3\), the smallest exponent present in both
+      numbers is \(4\) (from \(3^{4}\)).
+
+      - There is no prime factor \(5\) in the first number, so it does not
+      contribute to the GCD.
+
+
+      Step 4: Thus, the GCD is \(2^2 \times 3^4 = 4 \times 81 = 324\).
+
+
+      Step 5: Therefore, the GCD of \(6^{210} \times 10^{2}\) and \(15^{4}\) is
+      \(\boxed{324}\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "2"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - math
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (math): earliest wrong step. gold: 5 (0-based)
+  - name: firsterror_math_96
+    seed: 21
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      The 450 juniors at East HS drink a total of 1500 cartons of milk per 5-day
+      week. If the average senior drinks milk at the same rate as the average
+      junior, what is the average number of total cartons of milk the 600
+      seniors drink each school day?
+
+
+      Solution:
+
+      Step 0: To find the average number of total cartons of milk that the
+      seniors drink each school day, we first need to determine how many cartons
+      of milk are consumed by both juniors and seniors combined each week, and
+      then divide this by the number of school days in a week. Given: Total
+      juniors = 450, Total seniors = 600, Total milk cartons consumed by juniors
+      per 5-day week = 1500.
+
+
+      Step 1: First, let's find out the total milk consumption for all students
+      in a 5-day week. Since the average consumption rate between juniors and
+      seniors is the same, we can assume that the total consumption rate for
+      juniors (450 students) represents the same rate for seniors (600
+      students). Let \(C\) be the total milk consumption for both juniors and
+      seniors in a week. Since we already know that 1500 cartons of milk are
+      consumed by juniors in a week, we can express the total consumption as
+      follows: \[C = \text{Total milk consumption by juniors} + \text{Total milk
+      consumption by seniors}\]
+
+
+      Step 2: We know the total consumption by juniors is 1500 cartons, but we
+      don't have the total consumption for seniors directly. However, since the
+      consumption rates are assumed to be the same between juniors and seniors,
+      we can calculate the total consumption for seniors based on their
+      proportion of the student body relative to juniors. The proportion of
+      seniors to the total student body (juniors + seniors) is:
+      \[\frac{\text{Number of seniors}}{\text{Total students}} =
+      \frac{600}{450+600} = \frac{600}{1050} = \frac{4}{7}\] This means that
+      seniors make up \(\frac{4}{7}\) of the total student body. Therefore, they
+      would consume \(\frac{4}{7}\) of the total milk consumption for both
+      groups combined.
+
+
+      Step 3: Let's denote the total milk consumption by both juniors and
+      seniors in a week as \(C\). Then: \[\frac{4}{7}C = \text{Total milk
+      consumption by seniors}\] Since we know the total consumption by juniors
+      is 1500 cartons, and assuming this rate applies equally to seniors: \[C =
+      1500 + \text{Total milk consumption by seniors}\] Given that
+      \(\frac{4}{7}C = \text{Total milk consumption by seniors}\), we substitute
+      this into our equation for \(C\): \[C = 1500 + \frac{4}{7}C\]
+
+
+      Step 4: Solving for \(C\), we get: \[\frac{3}{7}C = 1500\] \[C = 1500
+      \times \frac{7}{3}\] \[C = 3500\] So, the total milk consumption by both
+      juniors and seniors in a week is 3500 cartons.
+
+
+      Step 5: Now, we need to find the average daily consumption for both
+      groups. Since there are 5 school days in a week, the daily consumption is:
+      \[\frac{3500}{5} = 700\] cartons per day. Given that the consumption rates
+      are the same between juniors and seniors, the average number of total
+      cartons of milk the seniors drink each school day is also 700 cartons.
+      Therefore, the answer is \(\boxed{700}\) cartons of milk per day for the
+      seniors.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "5"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - math
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (math): earliest wrong step. gold: 0 (0-based)
+  - name: firsterror_math_473
+    seed: 22
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      In the circle below, $\overline{AB} \| \overline{CD}$. $\overline{AD}$ is
+      a diameter of the circle, and $AD = 36^{\prime \prime}$. What is the
+      number of inches in the length of $\widehat{AB}$? Express your answer in
+      terms of $\pi$. [asy]
+
+      import markers;
+
+      import olympiad; size(150); import geometry; import graph;
+      defaultpen(linewidth(0.8));
+
+      draw(Circle(origin,36));
+
+      pair A = 36*dir(130);
+
+      pair B = 36*dir(50);
+
+      pair D = 36*dir(-50);
+
+      pair C = 36*dir(-130);
+
+      draw(B--A--D--C);
+
+      label("$A$",A,W); label("$B$",B,E); label("$C$",C,W); label("$D$",D,E);
+
+      markangle("$50^{\circ}$",D,A,B,radius=10);
+
+      [/asy]
+
+
+      Solution:
+
+      Step 0: First, we notice that since $\overline{AB} \| \overline{CD}$, then
+      $\angle ADB = \angle BAC = 90^\circ$ because $\overline{AD}$ is a diameter
+      of the circle. The measure of an arc is equal to the measure of its
+      corresponding central angle. Therefore, the measure of arc $AB$ is equal
+      to the measure of $\angle ADB$, which is $90^\circ$.
+
+
+      Step 1: Since the circumference of a circle is $2\pi r$, and the radius of
+      this circle is $36$ inches, the total circumference of the circle is $2\pi
+      \cdot 36 = 72\pi$ inches. The fraction of the circle that arc $AB$
+      represents is $\frac{90}{360} = \frac{1}{4}$, because $90^\circ$ is one
+      fourth of $360^\circ$.
+
+
+      Step 2: Therefore, the length of arc $AB$ is $\frac{1}{4}$ of the total
+      circumference of the circle, which is $\frac{1}{4} \cdot 72\pi = 18\pi$
+      inches. The answer is: $\boxed{18\pi}$.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "0"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - math
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (math): earliest wrong step. gold: 1 (0-based)
+  - name: firsterror_math_52
+    seed: 23
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      A number is chosen uniformly at random from among the positive integers
+      less than $10^8$. Given that the sum of the digits of the number is 9,
+      what is the probability that the number is prime?
+
+
+      Solution:
+
+      Step 0: To solve this problem, we need to calculate two probabilities: the
+      probability of choosing a number with a digit sum of 9, and then given
+      this condition, the probability of this number being prime. Let's break it
+      down: First, we need to find how many numbers less than $10^8$ have a
+      digit sum of 9. This includes all numbers from 1 to 99,999,999. Let's
+      define the function $f(n)$ as the count of positive integers less than $n$
+      whose digit sum is 9. We're interested in $f(10^8)$. The total number of
+      integers less than $10^8$ is $10^8 - 1 = 99,999,999$, but we need to find
+      those specifically with a digit sum of 9. For each digit position, there
+      are 10 possible values (0-9), except for the most significant digit which
+      cannot be 0. However, calculating $f(10^8)$ directly is complex due to the
+      constraint on the digit sum. Instead, we can use combinatorics to
+      approximate or reason about this number.
+
+
+      Step 1: Assuming we've found $f(10^8)$, our next task is to identify how
+      many of these numbers are prime. This is a non-trivial task because
+      there's no simple formula for determining whether a number is prime based
+      solely on its digit sum. However, we can estimate the density of primes in
+      a given range using the Prime Number Theorem. According to the theorem,
+      the number of primes less than $x$ is approximately $\frac{x}{\ln(x)}$. We
+      apply this theorem to the subset of numbers with a digit sum of 9. If we
+      denote $P_9$ as the count of primes among these numbers, and assuming we
+      know $f(10^8)$, we can estimate $P_9$.
+
+
+      Step 2: Given $f(10^8)$ and an estimate for $P_9$, the probability that a
+      randomly chosen number with a digit sum of 9 is prime is simply:
+
+      $$ \text{Probability} = \frac{P_9}{f(10^8)} $$
+
+
+      Step 3: Without specific calculations for $f(10^8)$ and $P_9$, which
+      involve complex combinatorial and prime-counting techniques, we cannot
+      provide an exact numerical answer. However, the process involves:
+
+      First, counting numbers with a digit sum of 9 using combinatorial methods.
+
+      Second, estimating the number of primes within this set using the Prime
+      Number Theorem.
+
+      Third, calculating the probability by dividing the estimated number of
+      primes by the total count of numbers with a digit sum of 9.
+
+
+      Step 4: Given the complexity and lack of specific numbers, the final
+      answer cannot be boxed in this format, but the method described outlines
+      the steps necessary to solve the problem. \boxed{N/A} (Note: N/A indicates
+      that a direct numerical answer is not provided due to the complexity of
+      the calculations involved.)
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - math
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (olympiadbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_olympiadbench_976
+    seed: 24
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      A chemist has three bottles, each containing a mixture of acid and water:
+
+
+      - bottle A contains $40 \mathrm{~g}$ of which $10 \%$ is acid,
+
+      - bottle B contains $50 \mathrm{~g}$ of which $20 \%$ is acid, and
+
+      - bottle C contains $50 \mathrm{~g}$ of which $30 \%$ is acid.
+
+
+      She uses some of the mixture from each of the bottles to create a mixture
+      with mass $60 \mathrm{~g}$ of which $25 \%$ is acid. Then she mixes the
+      remaining contents of the bottles to create a new mixture. What percentage
+      of the new mixture is acid?
+
+
+      Solution:
+
+      Step 0: To solve this problem, we need to determine how much of each
+      mixture is used to create the 60 g mixture with 25% acid, and then find
+      out what percentage of the remaining mixture is acid. First, let's
+      calculate the amount of acid in each bottle: Bottle A: \(40 \text{ g}
+      \times 0.10 = 4 \text{ g}\) of acid. Bottle B: \(50 \text{ g} \times 0.20
+      = 10 \text{ g}\) of acid. Bottle C: \(50 \text{ g} \times 0.30 = 15 \text{
+      g}\) of acid.
+
+
+      Step 1: Let \(x\), \(y\), and \(z\) be the amounts (in grams) of mixtures
+      from bottles A, B, and C respectively that are used to make the 60 g
+      mixture with 25% acid. We have two equations based on the total mass and
+      the total amount of acid:
+
+      \[ x + y + z = 60 \]
+
+      \[ 0.10x + 0.20y + 0.30z = 60 \times 0.25 = 15 \]
+
+
+      Step 2: We can simplify the second equation by multiplying through by 10:
+
+      \[ x + 2y + 3z = 150 \]
+
+
+      Step 3: Now we have a system of linear equations:
+
+      1. \( x + y + z = 60 \)
+
+      2. \( x + 2y + 3z = 150 \)
+
+
+      Step 4: Subtract the first equation from the second:
+
+      \[ (x + 2y + 3z) - (x + y + z) = 150 - 60 \]
+
+      \[ y + 2z = 90 \]
+
+      \[ y = 90 - 2z \]
+
+
+      Step 5: Substitute \( y = 90 - 2z \) into the first equation:
+
+      \[ x + (90 - 2z) + z = 60 \]
+
+      \[ x + 90 - z = 60 \]
+
+      \[ x = z - 30 \]
+
+
+      Step 6: Since \( x \), \( y \), and \( z \) must be non-negative, we need
+      \( z \geq 30 \). Let's choose \( z = 30 \) for simplicity:
+
+      \[ y = 90 - 2(30) = 30 \]
+
+      \[ x = 30 - 30 = 0 \]
+
+
+      Step 7: So, the chemist uses 0 g from bottle A, 30 g from bottle B, and 30
+      g from bottle C to make the 60 g mixture. The remaining contents in the
+      bottles are:
+
+      - Bottle A: \(40 - 0 = 40 \text{ g}\) with \(4 \text{ g}\) of acid, so the
+      percentage of acid is \( \frac{4}{40} \times 100 = 10\%\).
+
+      - Bottle B: \(50 - 30 = 20 \text{ g}\) with \(10 - 6 = 4 \text{ g}\) of
+      acid, so the percentage of acid is \( \frac{4}{20} \times 100 = 20\%\).
+
+      - Bottle C: \(50 - 30 = 20 \text{ g}\) with \(15 - 9 = 6 \text{ g}\) of
+      acid, so the percentage of acid is \( \frac{6}{20} \times 100 = 30\%\).
+
+
+      Step 8: The total remaining mixture is \(40 + 20 + 20 = 80 \text{ g}\)
+      with \(4 + 4 + 6 = 14 \text{ g}\) of acid. The percentage of acid in the
+      remaining mixture is:
+
+      \[ \frac{14}{80} \times 100 = 17.5\% \]
+
+
+      Step 9: Thus, the percentage of the new mixture is acid is
+      \(\boxed{17.5}\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - olympiadbench
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (olympiadbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_olympiadbench_722
+    seed: 25
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Find all functions $f: \mathbb{Q} \rightarrow \mathbb{Q}$ such that the
+      equation
+
+
+      holds for all rational numbers $x$ and $y$.
+
+
+      $$
+
+      f(x f(x)+y)=f(y)+x^{2}
+
+      $$
+
+
+      Here, $\mathbb{Q}$ denotes the set of rational numbers.
+
+
+      Solution:
+
+      Step 0: To find all functions \( f: \mathbb{Q} \rightarrow \mathbb{Q} \)
+      such that the equation
+
+      \[ f(x f(x) + y) = f(y) + x^2 \]
+
+      holds for all rational numbers \( x \) and \( y \), we will follow a
+      series of steps to narrow down the possible form of the function \( f \).
+
+
+      Step 1: First, let's substitute \( x = 0 \) into the given equation:
+
+      \[ f(0 \cdot f(0) + y) = f(y) + 0^2, \]
+
+      which simplifies to
+
+      \[ f(y) = f(y). \]
+
+      This doesn't give us much information about \( f \), but it does confirm
+      that the function behaves as expected when \( x = 0 \).
+
+
+      Step 2: Next, let's substitute \( y = 0 \) into the original equation:
+
+      \[ f(x f(x)) = f(0) + x^2. \]
+
+      Let \( c = f(0) \). Then,
+
+      \[ f(x f(x)) = c + x^2. \]
+
+
+      Step 3: To find \( f(0) \), consider substituting \( x = 0 \) back into
+      the equation derived in the previous step:
+
+      \[ f(0) = c + 0^2, \]
+
+      which implies that \( c = f(0) \) must be equal to itself, which is not
+      informative on its own, but now we have an expression involving \( f(0) \)
+      that we can use later.
+
+
+      Step 4: To find \( f(0) \), consider \( x = 0 \) and \( y = 0 \) in the
+      original equation:
+
+      \[ f(0 f(0) + 0) = f(0) + 0^2, \]
+
+      which simplifies to
+
+      \[ f(0) = f(0), \]
+
+      still not very helpful on its own. However, since we know from the
+      previous step that \( f(x f(x)) = c + x^2 \), we can substitute \( x = 0
+      \) into this to find:
+
+      \[ f(0) = c, \]
+
+      and since \( c = f(0) \), we don't gain new information here, but we're
+      looking for ways to determine \( c \).
+
+
+      Step 5: To make progress, substitute \( x = 1 \) and \( y = 0 \) into the
+      original equation:
+
+      \[ f(f(1)) = f(0) + 1^2, \]
+
+      which simplifies to
+
+      \[ f(f(1)) = f(0) + 1. \]
+
+      From this, we see that if \( f(1) = d \), then \( f(d) = f(0) + 1 \). This
+      gives us a relation between \( f(1) \) and \( f(0) \), but to make further
+      progress, we need another equation involving these values.
+
+
+      Step 6: Substitute \( y = -x f(x) \) into the original equation:
+
+      \[ f(0) = f(-x f(x)) + x^2. \]
+
+      Since \( f(0) = c \), we have:
+
+      \[ c = f(-x f(x)) + x^2, \]
+
+      or equivalently,
+
+      \[ f(-x f(x)) = c - x^2. \]
+
+
+      Step 7: To proceed, let's consider what we've found so far. We know that
+      \( f(x f(x)) = c + x^2 \). If we let \( x f(x) = z \), then we have:
+
+      \[ f(z) = c + \left(\frac{z}{f(z)}\right)^2. \]
+
+      Rearranging for \( f(z) \), we get:
+
+      \[ f(z)^2 - c f(z) - z^2 = 0. \]
+
+      This is a quadratic equation in terms of \( f(z) \):
+
+      \[ f(z) = \frac{c \pm \sqrt{c^2 + 4z^2}}{2}. \]
+
+      For this to hold for all \( z \in \mathbb{Q} \), the term under the square
+      root must be a perfect square for all rational \( z \). The only way this
+      can happen is if \( c = 0 \), which implies \( f(0) = 0 \).
+
+
+      Step 8: Substituting \( c = 0 \) into the equation:
+
+      \[ f(z) = \frac{\pm \sqrt{4z^2}}{2} = \pm z. \]
+
+      Given the domain and range of the function, \( f: \mathbb{Q} \rightarrow
+      \mathbb{Q} \), and considering the behavior of \( f \) around zero (since
+      we have \( f(0) = 0 \)), the only viable solutions for \( f \) that
+      satisfy the given functional equation over the rationals are those where
+      \( f(x) = x \) or \( f(x) = -x \) for all \( x \in \mathbb{Q} \).
+
+
+      Step 9: Therefore, the functions that satisfy the given equation are:
+
+      \[ \boxed{f(x) = x \quad \text{and} \quad f(x) = -x}. \]
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - olympiadbench
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (olympiadbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_olympiadbench_926
+    seed: 26
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Determine all real values of $x$ for which $3^{(x-1)} 9^{\frac{3}{2
+      x^{2}}}=27$.
+
+
+      Solution:
+
+      Step 0: To solve the equation \(3^{(x-1)} 9^{\frac{3}{2 x^{2}}}=27\), we
+      start by expressing all terms with the same base. Note that \(9 = 3^2\)
+      and \(27 = 3^3\). Therefore, we can rewrite the equation as: \[3^{(x-1)}
+      (3^2)^{\frac{3}{2 x^{2}}} = 3^3\]
+
+
+      Step 1: Using the property of exponents \((a^m)^n = a^{mn}\), we can
+      simplify the left side of the equation: \[3^{(x-1)} \cdot 3^{\frac{6}{2
+      x^{2}}} = 3^3\] This simplifies to: \[3^{(x-1) + \frac{3}{x^2}} = 3^3\]
+
+
+      Step 2: Since the bases are the same, we can set the exponents equal to
+      each other: \[x-1 + \frac{3}{x^2} = 3\] Next, we isolate the terms
+      involving \(x\) on one side of the equation: \[x + \frac{3}{x^2} = 4\]
+
+
+      Step 3: To eliminate the fraction, we multiply every term by \(x^2\):
+      \[x^3 + 3 = 4x^2\] Rearranging the terms gives us a standard polynomial
+      equation: \[x^3 - 4x^2 + 3 = 0\]
+
+
+      Step 4: We can factor this polynomial by trying possible rational roots.
+      The possible rational roots are the factors of the constant term (3)
+      divided by the factors of the leading coefficient (1), which are \(\pm 1,
+      \pm 3\). Let's test these possible roots: For \(x = 1\): \[1^3 - 4 \cdot
+      1^2 + 3 = 1 - 4 + 3 = 0\] So, \(x = 1\) is a root.
+
+
+      Step 5: We can use synthetic division to factor \(x^3 - 4x^2 + 3\) by \(x
+      - 1\): \[ \begin{array}{r|rrr} 1 & 1 & -4 & 0 & 3 \\ & & 1 & -3 & -3 \\
+      \hline & 1 & -3 & -3 & 0 \\ \end{array} \] The quotient is \(x^2 - 3x -
+      3\), so we can write: \[x^3 - 4x^2 + 3 = (x - 1)(x^2 - 3x - 3)\]
+
+
+      Step 6: Next, we need to solve the quadratic equation \(x^2 - 3x - 3 =
+      0\). We use the quadratic formula \(x = \frac{-b \pm \sqrt{b^2 -
+      4ac}}{2a}\), where \(a = 1\), \(b = -3\), and \(c = -3\): \[x =
+      \frac{-(-3) \pm \sqrt{(-3)^2 - 4 \cdot 1 \cdot (-3)}}{2 \cdot 1} = \frac{3
+      \pm \sqrt{9 + 12}}{2} = \frac{3 \pm \sqrt{21}}{2}\]
+
+
+      Step 7: Therefore, the solutions to the quadratic equation are: \[x =
+      \frac{3 + \sqrt{21}}{2} \quad \text{and} \quad x = \frac{3 -
+      \sqrt{21}}{2}\]
+
+
+      Step 8: Combining all the solutions, we get: \[x = 1, \quad x = \frac{3 +
+      \sqrt{21}}{2}, \quad x = \frac{3 - \sqrt{21}}{2}\] Thus, the real values
+      of \(x\) that satisfy the equation are: \[\boxed{1, \frac{3 +
+      \sqrt{21}}{2}, \frac{3 - \sqrt{21}}{2}}\]
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - olympiadbench
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (olympiadbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_olympiadbench_698
+    seed: 27
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      The first term of a sequence is 2007. Each term, starting with the second,
+      is the sum of the cubes of the digits of the previous term. What is the
+      2007th term?
+
+
+      Solution:
+
+      Step 0: To solve this problem, let's start by examining the first few
+      terms of the sequence to see if we can identify any patterns.
+
+
+      Step 1: Given the first term \(T_1 = 2007\), we need to find \(T_2\),
+      which is the sum of the cubes of its digits. The digits of 2007 are 2, 0,
+      0, and 7. Summing their cubes gives us \(2^3 + 0^3 + 0^3 + 7^3 = 8 + 0 + 0
+      + 343 = 351\). Thus, the second term \(T_2 = 351\).
+
+
+      Step 2: Now, we apply the same process to find \(T_3\): The digits of 351
+      are 3, 5, and 1. Summing their cubes gives us \(3^3 + 5^3 + 1^3 = 27 + 125
+      + 1 = 153\). Thus, the third term \(T_3 = 153\).
+
+
+      Step 3: We continue: The digits of 153 are 1, 5, and 3. Summing their
+      cubes gives us \(1^3 + 5^3 + 3^3 = 1 + 125 + 27 = 153\). Notice that \(T_3
+      = T_4 = 153\). This suggests a pattern might emerge where certain numbers
+      loop back to themselves under this operation.
+
+
+      Step 4: Given the behavior so far, it seems likely that once a number
+      enters a loop, subsequent terms will repeat the same values indefinitely.
+      We've identified 153 as a point where the sequence appears to loop.
+
+
+      Step 5: Given the nature of the operation (summing the cubes of the
+      digits) and our findings, we can conclude that for any term \(T_n\) where
+      \(n > 3\), the sequence will either be 2007, 351, or 153, depending on the
+      initial conditions or the path taken through the loop. Since the question
+      asks for the 2007th term, and recognizing the loop behavior: If 2007 leads
+      to 153 in the sequence, then every term after the second one is 153. Thus,
+      regardless of how many times you apply the rule starting from 2007, you'll
+      always end up at 153. Therefore, the 2007th term of the sequence is
+      **153**.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - olympiadbench
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (olympiadbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_olympiadbench_644
+    seed: 28
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Let $T=$ 16. Compute the value of $x$ that satisfies $\log _{4} T=\log
+      _{2} x$.
+
+
+      Solution:
+
+      Step 0: To solve this problem, we'll start by analyzing the given equation
+      and then apply properties of logarithms to simplify and solve for \( x \).
+      Given equation: \(\log_{4} T = \log_{2} x\).
+
+
+      Step 1: First, recognize that the bases of the logarithms on both sides
+      are different. To make the bases the same, we can use the property of
+      logarithms that allows us to change the base. However, in this case, it's
+      more efficient to use a different approach since we have the actual
+      numbers.
+
+
+      Step 2: Next, evaluate \(\log_{4} T\). Since \( T = 16 \), we need to find
+      the power to which 4 must be raised to get 16. \( 4^2 = 16 \), so
+      \(\log_{4} 16 = 2\).
+
+
+      Step 3: Now that we know \(\log_{4} T\), we can substitute this value into
+      the original equation. \( 2 = \log_{2} x \).
+
+
+      Step 4: To solve for \( x \), recall that if \(\log_{b} y = z\), then \( y
+      = b^z \). Applying this property to our equation, we get: \( x = 2^2 \).
+
+
+      Step 5: Finally, calculate the value of \( x \) by evaluating \( 2^2 \).
+      \( x = 4 \).
+
+
+      Step 6: Therefore, the value of \( x \) that satisfies the given equation
+      is: \(\boxed{4}\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - olympiadbench
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (olympiadbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_olympiadbench_989
+    seed: 29
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      In triangle $A B C, C$ is a right angle and $M$ is on $\overline{A C}$. A
+      circle with radius $r$ is centered at $M$, is tangent to $\overline{A B}$,
+      and is tangent to $\overline{B C}$ at $C$. If $A C=5$ and $B C=12$,
+      compute $r$.
+
+
+      Solution:
+
+      Step 0: Given a right triangle \(ABC\) with \(\angle C = 90^\circ\), \(AC
+      = 5\), and \(BC = 12\), we need to find the radius \(r\) of a circle
+      centered at \(M\) on \(\overline{AC}\) that is tangent to
+      \(\overline{AB}\) and \(\overline{BC}\) at \(C\).
+
+
+      Step 1: First, we calculate the length of \(AB\) using the Pythagorean
+      theorem:
+
+      \[ AB = \sqrt{AC^2 + BC^2} = \sqrt{5^2 + 12^2} = \sqrt{25 + 144} =
+      \sqrt{169} = 13. \]
+
+
+      Step 2: Since the circle is tangent to \(\overline{BC}\) at \(C\), the
+      radius \(r\) is the perpendicular distance from \(M\) to
+      \(\overline{BC}\). This means that \(M\) is \(r\) units away from
+      \(\overline{BC}\). Since \(M\) is on \(\overline{AC}\), the coordinates of
+      \(M\) are \((r, 0)\) if we place \(C\) at the origin \((0,0)\), \(A\) at
+      \((5,0)\), and \(B\) at \((0,12)\).
+
+
+      Step 3: The circle is also tangent to \(\overline{AB}\), so the
+      perpendicular distance from \(M\) to \(\overline{AB}\) is equal to \(r\).
+      The equation of the line \(\overline{AB}\) can be found using the two
+      points \(A(5,0)\) and \(B(0,12)\). The slope of \(\overline{AB}\) is:
+
+      \[ \text{slope} = \frac{12-0}{0-5} = -\frac{12}{5}. \]
+
+
+      Step 4: Using the point-slope form of the equation of a line, the equation
+      of \(\overline{AB}\) is:
+
+      \[ y - 0 = -\frac{12}{5}(x - 5) \implies y = -\frac{12}{5}x + 12. \]
+
+
+      Step 5: The perpendicular distance from a point \((x_1, y_1)\) to a line
+      \(Ax + By + C = 0\) is given by:
+
+      \[ \text{distance} = \frac{|Ax_1 + By_1 + C|}{\sqrt{A^2 + B^2}}. \]
+
+
+      Step 6: Rewriting the equation of \(\overline{AB}\) in standard form, we
+      get:
+
+      \[ 12x + 5y - 60 = 0. \]
+
+
+      Step 7: The perpendicular distance from the point \(M(r, 0)\) to the line
+      \(12x + 5y - 60 = 0\) is:
+
+      \[ \frac{|12r + 5 \cdot 0 - 60|}{\sqrt{12^2 + 5^2}} = \frac{|12r -
+      60|}{13}. \]
+
+
+      Step 8: Since this distance is equal to the radius \(r\), we have:
+
+      \[ \frac{|12r - 60|}{13} = r. \]
+
+
+      Step 9: This gives us two cases to consider:
+
+      First, \(12r - 60 = 13r\)
+
+      Second, \(12r - 60 = -13r\)
+
+
+      Step 10: Solving the first case:
+
+      \[ 12r - 60 = 13r \implies -60 = r \implies r = -60, \]
+
+      which is not possible since \(r\) must be positive.
+
+
+      Step 11: Solving the second case:
+
+      \[ 12r - 60 = -13r \implies 25r = 60 \implies r = \frac{60}{25} =
+      \frac{12}{5}. \]
+
+
+      Step 12: Therefore, the radius \(r\) is:
+
+      \[ \boxed{\frac{12}{5}}. \]
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - olympiadbench
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (olympiadbench): earliest wrong step. gold: 0 (0-based)
+  - name: firsterror_olympiadbench_44
+    seed: 30
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      If $a$ is chosen randomly from the set $\{1,2,3,4,5\}$ and $b$ is chosen
+      randomly from the set $\{6,7,8\}$, what is the probability that $a^{b}$ is
+      an even number?
+
+
+      Solution:
+
+      Step 0: To determine the probability that \(a^b\) is an even number, we
+      need to analyze the conditions under which the expression \(a^b\) is even.
+      An even number is a number that is divisible by 2, so \(a^b\) will be even
+      if and only if \(a\) is even or \(b\) is even. Given:
+
+      - \(a\) is chosen randomly from the set \(\{1, 2, 3, 4, 5\}\)
+
+      - \(b\) is chosen randomly from the set \(\{6, 7, 8\}\)
+
+
+      Step 1: First, let's identify the even and odd numbers in each set:
+
+      - Even numbers in the set \(\{1, 2, 3, 4, 5\}\): \(\{2, 4\}\)
+
+      - Odd numbers in the set \(\{1, 2, 3, 4, 5\}\): \(\{1, 3, 5\}\)
+
+      - Even numbers in the set \(\{6, 7, 8\}\): \(\{6, 8\}\)
+
+      - Odd numbers in the set \(\{6, 7, 8\}\): \(\{7\}\)
+
+
+      Step 2: Now, we will consider the different cases to find when \(a^b\) is
+      even:
+
+
+      Step 3: First, if \(a\) is even, then \(a^b\) will always be even
+      regardless of the value of \(b\).
+
+      - Number of even \(a\): 2 (\(2, 4\))
+
+      - Number of possible \(b\): 3 (\(6, 7, 8\))
+
+      Number of favorable outcomes for this case: \(2 \times 3 = 6\)
+
+
+      Step 4: Second, if \(a\) is odd, then \(a^b\) will be even if and only if
+      \(b\) is even.
+
+      - Number of odd \(a\): 3 (\(1, 3, 5\))
+
+      - Number of even \(b\): 2 (\(6, 8\))
+
+      Number of favorable outcomes for this case: \(3 \times 2 = 6\)
+
+
+      Step 5: Total number of favorable outcomes:
+
+      Adding the number of favorable outcomes from both cases: \(6 + 6 = 12\)
+
+
+      Step 6: Total number of possible outcomes:
+
+      The total number of possible outcomes when choosing \(a\) from \(\{1, 2,
+      3, 4, 5\}\) and \(b\) from \(\{6, 7, 8\}\) is: \(5 \times 3 = 15\)
+
+
+      Step 7: Probability:
+
+      The probability that \(a^b\) is an even number is the ratio of the number
+      of favorable outcomes to the total number of possible outcomes:
+      \(\frac{12}{15} = \frac{4}{5}\)
+
+
+      Step 8: Thus, the probability that \(a^b\) is an even number is
+      \(\boxed{\frac{4}{5}}\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "0"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - olympiadbench
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (olympiadbench): earliest wrong step. gold: 1 (0-based)
+  - name: firsterror_olympiadbench_677
+    seed: 31
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      An $\boldsymbol{n}$-label is a permutation of the numbers 1 through $n$.
+      For example, $J=35214$ is a 5 -label and $K=132$ is a 3 -label. For a
+      fixed positive integer $p$, where $p \leq n$, consider consecutive blocks
+      of $p$ numbers in an $n$-label. For example, when $p=3$ and $L=263415$,
+      the blocks are 263,634,341, and 415. We can associate to each of these
+      blocks a $p$-label that corresponds to the relative order of the numbers
+      in that block. For $L=263415$, we get the following:
+
+
+      $$
+
+      \underline{263} 415 \rightarrow 132 ; \quad 2 \underline{63415}
+      \rightarrow 312 ; \quad 26 \underline{341} 5 \rightarrow 231 ; \quad 263
+      \underline{415} \rightarrow 213
+
+      $$
+
+
+      Moving from left to right in the $n$-label, there are $n-p+1$ such blocks,
+      which means we obtain an $(n-p+1)$-tuple of $p$-labels. For $L=263415$, we
+      get the 4 -tuple $(132,312,231,213)$. We will call this $(n-p+1)$-tuple
+      the $\boldsymbol{p}$-signature of $L$ (or signature, if $p$ is clear from
+      the context) and denote it by $S_{p}[L]$; the $p$-labels in the signature
+      are called windows. For $L=263415$, the windows are $132,312,231$, and 213
+      , and we write
+
+
+      $$
+
+      S_{3}[263415]=(132,312,231,213)
+
+      $$
+
+
+      More generally, we will call any $(n-p+1)$-tuple of $p$-labels a
+      $p$-signature, even if we do not know of an $n$-label to which it
+      corresponds (and even if no such label exists). A signature that occurs
+      for exactly one $n$-label is called unique, and a signature that doesn't
+      occur for any $n$-labels is called impossible. A possible signature is one
+      that occurs for at least one $n$-label.
+
+
+      In this power question, you will be asked to analyze some of the
+      properties of labels and signatures.
+
+      Find another 5-label with the same 3-signature as in part (a).
+
+
+      Solution:
+
+      Step 0: To find another 5-label with the same 3-signature as in part (a),
+      we need to analyze the given 3-signature and understand its properties.
+      The given 3-signature is (132, 312, 231, 213). This signature is obtained
+      by considering consecutive blocks of 3 numbers in the 5-label and finding
+      the corresponding 3-labels.
+
+
+      Step 1: Let's break down the signature into its individual windows:
+
+      First, 132: This window corresponds to the first three numbers of the
+      5-label.
+
+      Second, 312: This window corresponds to the second, third, and fourth
+      numbers of the 5-label.
+
+      Third, 231: This window corresponds to the third, fourth, and fifth
+      numbers of the 5-label.
+
+      Fourth, 213: This window corresponds to the last three numbers of the
+      5-label.
+
+
+      Step 2: From the first window, we can see that the first three numbers of
+      the 5-label are in the order 1, 3, 2. From the second window, we can see
+      that the second number is greater than the third number, and the third
+      number is greater than the fourth number. From the third window, we can
+      see that the third number is less than the fourth number, and the fourth
+      number is less than the fifth number. From the fourth window, we can see
+      that the last three numbers are in the order 2, 1, 3.
+
+
+      Step 3: Using this information, we can construct another 5-label with the
+      same 3-signature. One possible 5-label is 51324. Here's how the
+      3-signature is obtained from this 5-label:
+
+      First, the first three numbers are 5, 1, 3, which gives the window 132.
+
+      Second, the second, third, and fourth numbers are 1, 3, 2, which gives the
+      window 312.
+
+      Third, the third, fourth, and fifth numbers are 3, 2, 4, which gives the
+      window 231.
+
+      Fourth, the last three numbers are 2, 4, 3, which does not give the window
+      213. However, we can swap the last two numbers to get the correct window.
+      So, the corrected 5-label is 51342.
+
+
+      Step 4: Therefore, another 5-label with the same 3-signature as in part
+      (a) is \boxed{51342}.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - olympiadbench
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (olympiadbench): earliest wrong step. gold: 2 (0-based)
+  - name: firsterror_olympiadbench_373
+    seed: 32
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Compute the least integer $n>1$ such that the product of all positive
+      divisors of $n$ equals $n^{4}$.
+
+
+      Solution:
+
+      Step 0: To find the least integer \(n > 1\) where the product of all
+      positive divisors of \(n\) equals \(n^4\), we'll proceed through a series
+      of logical steps. First, we need to understand the formula for the product
+      of divisors. The product of all positive divisors of a number \(n\) can be
+      calculated using the formula derived from its prime factorization. If \(n
+      = p_1^{e_1}p_2^{e_2}\ldots p_k^{e_k}\) where \(p_i\) are distinct primes
+      and \(e_i > 0\), then the product of all divisors of \(n\) is given by:
+
+      \[n^{\frac{d(n)}{2}}\]
+
+      where \(d(n)\) is the number of divisors of \(n\), which itself is given
+      by:
+
+      \[d(n) = (e_1 + 1)(e_2 + 1)\ldots(e_k + 1)\]
+
+
+      Step 1: Next, we set up the equation based on the problem statement. Given
+      that the product of all positive divisors of \(n\) equals \(n^4\), we
+      have:
+
+      \[n^{\frac{d(n)}{2}} = n^4\]
+
+      This implies:
+
+      \[\frac{d(n)}{2} = 4\]
+
+      \[\Rightarrow d(n) = 8\]
+
+
+      Step 2: Now, we need to find the smallest \(n\) with exactly 8 divisors.
+      Since \(d(n) = (e_1 + 1)(e_2 + 1)\ldots(e_k + 1) = 8\), let's consider the
+      possible combinations of exponents that satisfy this equation:
+
+      First, \(8 = 8 \cdot 1\): This would imply an exponent of 7 for a single
+      prime, i.e., \(n = p^7\).
+
+      Second, \(8 = 4 \cdot 2\): This is not possible because it requires two
+      distinct exponents that multiply to 8.
+
+      Third, \(8 = 2 \cdot 2 \cdot 2\): This implies three distinct primes each
+      raised to the power of 1, i.e., \(n = pqrs\), but this has more than 8
+      divisors.
+
+      Fourth, \(8 = 2 \cdot 4\): This implies one prime squared and another to
+      the third power, i.e., \(n = p^2q^3\).
+
+
+      Step 3: Finally, we find the smallest \(n\) based on the conditions. Let's
+      test the condition \(n = p^2q^3\) with the smallest primes. The smallest
+      primes are 2 and 3. Thus,
+
+      \[n = 2^2 \cdot 3^3 = 4 \cdot 27 = 108\]
+
+
+      Step 4: Therefore, the least integer \(n > 1\) where the product of all
+      positive divisors of \(n\) equals \(n^4\) is \(\boxed{108}\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "2"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - olympiadbench
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (olympiadbench): earliest wrong step. gold: 5 (0-based)
+  - name: firsterror_olympiadbench_950
+    seed: 33
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      In the plane, 2013 red points and 2014 blue points are marked so that no
+      three of the marked points are collinear. One needs to draw $k$ lines not
+      passing through the marked points and dividing the plane into several
+      regions. The goal is to do it in such a way that no region contains points
+      of both colors.
+
+
+      Find the minimal value of $k$ such that the goal is attainable for every
+      possible configuration of 4027 points.
+
+
+      Solution:
+
+      Step 0: To solve the problem, we need to determine the minimum number of
+      lines \( k \) required to divide the plane into regions such that no
+      region contains points of both colors. Let's break down the solution step
+      by step. First, we understand the problem: We have 2013 red points and
+      2014 blue points. No three points are collinear. We need to draw \( k \)
+      lines that do not pass through any of the points and divide the plane into
+      regions such that no region contains both red and blue points.
+
+
+      Step 1: Next, we make some initial observations: If we draw a single line,
+      it can separate the plane into two regions. However, it may not be
+      sufficient to separate all red points from all blue points. As we increase
+      the number of lines, the number of regions increases, providing more
+      opportunities to separate the points.
+
+
+      Step 2: Our general strategy is to ensure that each region contains only
+      points of one color. The key is to use the properties of convex hulls and
+      the fact that no three points are collinear.
+
+
+      Step 3: The convex hull of a set of points is the smallest convex polygon
+      that contains all the points. For 2013 red points, the convex hull will
+      have at most 2013 vertices. For 2014 blue points, the convex hull will
+      have at most 2014 vertices.
+
+
+      Step 4: If the convex hulls of the red and blue points do not intersect,
+      we can draw a single line to separate them. If the convex hulls intersect,
+      we need more lines to ensure that no region contains both colors.
+
+
+      Step 5: To separate two convex polygons with \( n \) and \( m \) vertices
+      respectively, we need at least \( \max(n, m) - 1 \) lines. Here, \( n =
+      2013 \) and \( m = 2014 \).
+
+
+      Step 6: Applying the formula, since \( \max(2013, 2014) = 2014 \), we need
+      at least \( 2014 - 1 = 2013 \) lines.
+
+
+      Step 7: Finally, with 2013 lines, we can ensure that each region contains
+      points of only one color by drawing lines that intersect the convex hulls
+      in such a way that they divide the plane into regions where each region is
+      entirely within one of the convex hulls or does not contain any points.
+      Therefore, the minimal value of \( k \) such that the goal is attainable
+      for every possible configuration of 4027 points is \(\boxed{2013}\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "5"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - olympiadbench
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (olympiadbench): earliest wrong step. gold: 0 (0-based)
+  - name: firsterror_olympiadbench_646
+    seed: 34
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Suppose that $a, b, c, d$ are positive real numbers satisfying
+      $(a+c)(b+d)=a c+b d$. Find the smallest possible value of
+
+
+      $$
+
+      S=\frac{a}{b}+\frac{b}{c}+\frac{c}{d}+\frac{d}{a}
+
+      $$
+
+
+      Solution:
+
+      Step 0: We start with the given condition: $(a+c)(b+d) = ac + bd$.
+      Expanding the left-hand side gives: $ab + ad + bc + cd = ac + bd$.
+      Subtracting $ac$ and $bd$ from both sides yields: $ab + ad + bc + cd - ac
+      - bd = 0$. Rearranging terms results in: $ab - ac + ad + bc - bd + cd =
+      0$. Factoring out common terms: $a(b-c) + d(a+b-c) + bc = 0$.
+
+
+      Step 1: Now we apply Simon's Favorite Factoring Trick (SFFT) to factor the
+      equation further. Adding $cd$ to both sides allows us to factor the
+      left-hand side as a product of two binomials: $a(b-c) + d(a+b-c) + bc + cd
+      = cd$. This simplifies to: $(a-d)(b-c) = cd$. This implies that either
+      $a=d$ and $b=c$, or $a-d$ is proportional to $d$, and $b-c$ is
+      proportional to $c$.
+
+
+      Step 2: Now consider the expression for $S$:
+      $S=\frac{a}{b}+\frac{b}{c}+\frac{c}{d}+\frac{d}{a}$. If $a=d$ and $b=c$,
+      then: $S = \frac{a}{b}+\frac{b}{b}+\frac{b}{a}+\frac{a}{a}$. This
+      simplifies to: $S = \frac{a}{b}+1+\frac{b}{a}+1$. Further simplification
+      gives: $S = \frac{a^2+b^2+2ab}{ab}$. This can be rewritten as: $S =
+      \frac{(a+b)^2}{ab}$.
+
+
+      Step 3: Using the AM-GM inequality, which states that the arithmetic mean
+      of non-negative numbers is greater than or equal to the geometric mean:
+      $\frac{(a+b)}{2} \geq \sqrt{ab}$. Squaring both sides, we get:
+      $(\frac{a+b}{2})^2 \geq ab$. This simplifies to: $\frac{(a+b)^2}{4} \geq
+      ab$. Therefore, $\frac{(a+b)^2}{ab} \geq 4$. Thus, $S \geq 8$.
+
+
+      Step 4: However, when we check the equality case for the AM-GM inequality,
+      we see that it happens when $a=b$. But this does not satisfy our initial
+      condition that $(a+c)(b+d) = ac + bd$ unless $c=d$ and $a=b=c=d$. For this
+      case, $S$ will be: $S = \frac{a}{a}+\frac{a}{a}+\frac{a}{a}+\frac{a}{a}$.
+      This simplifies to: $S = 4$. However, this is not possible since $a, b, c,
+      d$ are distinct positive real numbers.
+
+
+      Step 5: Now consider the other possibility where $a-d$ is proportional to
+      $d$, and $b-c$ is proportional to $c$. Let's set $\frac{a-d}{d} = k$ and
+      $\frac{b-c}{c} = m$. Solving these equations for $a$ and $b$ yields: $a =
+      (k+1)d$ and $b = (m+1)c$. Substituting these into the original expression
+      for $S$ gives:
+      $S=\frac{(k+1)d}{(m+1)c}+\frac{(m+1)c}{c}+\frac{c}{d}+\frac{d}{(k+1)d}$.
+      Simplifying the expression yields: $S =
+      \frac{k+1}{m+1}\cdot\frac{d}{c}+(m+1)+\frac{c}{d}+\frac{1}{k+1}$.
+
+
+      Step 6: By the AM-GM inequality,
+      $\frac{\frac{k+1}{m+1}\cdot\frac{d}{c}+\frac{c}{d}}{2} \geq
+      \sqrt{\frac{k+1}{m+1}}$ and $\frac{(m+1)+\frac{1}{k+1}}{2} \geq
+      \sqrt{\frac{m+1}{k+1}}$. Therefore,
+      $\frac{k+1}{m+1}\cdot\frac{d}{c}+\frac{c}{d} \geq 2\sqrt{\frac{k+1}{m+1}}$
+      and $(m+1)+\frac{1}{k+1} \geq 2\sqrt{\frac{m+1}{k+1}}$. Adding these
+      inequalities yields: $S \geq
+      2(\sqrt{\frac{k+1}{m+1}}+\sqrt{\frac{m+1}{k+1}})$. Applying the AM-GM
+      inequality again to the right-hand side:
+      $\sqrt{\frac{k+1}{m+1}}+\sqrt{\frac{m+1}{k+1}} \geq 2$. Thus, $S \geq 2
+      \times 2$. So, $S \geq 8$.
+
+
+      Step 7: Considering all cases, we conclude that the minimum value of $S$
+      is 8. The final answer is: $\boxed{8}$.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "0"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - olympiadbench
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (olympiadbench): earliest wrong step. gold: 1 (0-based)
+  - name: firsterror_olympiadbench_105
+    seed: 35
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      A list $a_{1}, a_{2}, a_{3}, a_{4}$ of rational numbers is defined so that
+      if one term is equal to $r$, then the next term is equal to
+      $1+\frac{1}{1+r}$. For example, if $a_{3}=\frac{41}{29}$, then
+      $a_{4}=1+\frac{1}{1+(41 / 29)}=\frac{99}{70}$. If $a_{3}=\frac{41}{29}$,
+      what is the value of $a_{1} ?$
+
+
+      Solution:
+
+      Step 0: To find the value of \(a_1\) given that \(a_3 = \frac{41}{29}\),
+      we need to work backwards using the given rule for the sequence. The rule
+      states that if one term is equal to \(r\), then the next term is equal to
+      \(1 + \frac{1}{1 + r}\). First, let's denote the terms as follows: \[ a_3
+      = \frac{41}{29} \]
+
+
+      Step 1: We need to find \(a_2\). According to the rule, if \(a_4 = x\),
+      then \(a_3 = 1 + \frac{1}{1 + a_4}\). Therefore, we can express \(a_4\) in
+      terms of \(a_3\): \[ a_3 = 1 + \frac{1}{1 + a_4} \] Substituting \(a_3 =
+      \frac{41}{29}\), we get: \[ \frac{41}{29} = 1 + \frac{1}{1 + a_4} \]
+
+
+      Step 2: Subtract 1 from both sides: \[ \frac{41}{29} - 1 = \frac{1}{1 +
+      a_4} \] Convert 1 to a fraction with the same denominator: \[
+      \frac{41}{29} - \frac{29}{29} = \frac{1}{1 + a_4} \] \[ \frac{12}{29} =
+      \frac{1}{1 + a_4} \]
+
+
+      Step 3: Taking the reciprocal of both sides: \[ 1 + a_4 = \frac{29}{12} \]
+      Subtract 1 from both sides: \[ a_4 = \frac{29}{12} - 1 = \frac{29}{12} -
+      \frac{12}{12} = \frac{17}{12} \]
+
+
+      Step 4: Now we need to find \(a_1\). We know that \(a_2 = \frac{17}{12}\)
+      and we need to find \(a_1\). Using the rule again, if \(a_3 = y\), then
+      \(a_2 = 1 + \frac{1}{1 + a_3}\). Therefore, we can express \(a_3\) in
+      terms of \(a_2\): \[ a_2 = 1 + \frac{1}{1 + a_3} \] Substituting \(a_2 =
+      \frac{17}{12}\), we get: \[ \frac{17}{12} = 1 + \frac{1}{1 + a_3} \]
+
+
+      Step 5: Subtract 1 from both sides: \[ \frac{17}{12} - 1 = \frac{1}{1 +
+      a_3} \] Convert 1 to a fraction with the same denominator: \[
+      \frac{17}{12} - \frac{12}{12} = \frac{1}{1 + a_3} \] \[ \frac{5}{12} =
+      \frac{1}{1 + a_3} \]
+
+
+      Step 6: Taking the reciprocal of both sides: \[ 1 + a_3 = \frac{12}{5} \]
+      Subtract 1 from both sides: \[ a_3 = \frac{12}{5} - 1 = \frac{12}{5} -
+      \frac{5}{5} = \frac{7}{5} \]
+
+
+      Step 7: Finally, we need to find \(a_1\). We know that \(a_2 =
+      \frac{7}{5}\) and we need to find \(a_1\). Using the rule again, if \(a_3
+      = z\), then \(a_2 = 1 + \frac{1}{1 + a_2}\). Therefore, we can express
+      \(a_2\) in terms of \(a_1\): \[ a_2 = 1 + \frac{1}{1 + a_1} \]
+      Substituting \(a_2 = \frac{7}{5}\), we get: \[ \frac{7}{5} = 1 +
+      \frac{1}{1 + a_1} \]
+
+
+      Step 8: Subtract 1 from both sides: \[ \frac{7}{5} - 1 = \frac{1}{1 + a_1}
+      \] Convert 1 to a fraction with the same denominator: \[ \frac{7}{5} -
+      \frac{5}{5} = \frac{1}{1 + a_1} \] \[ \frac{2}{5} = \frac{1}{1 + a_1} \]
+
+
+      Step 9: Taking the reciprocal of both sides: \[ 1 + a_1 = \frac{5}{2} \]
+      Subtract 1 from both sides: \[ a_1 = \frac{5}{2} - 1 = \frac{5}{2} -
+      \frac{2}{2} = \frac{3}{2} \]
+
+
+      Step 10: Therefore, the value of \(a_1\) is \(\boxed{\frac{3}{2}}\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - olympiadbench
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (omnimath): correct solution. gold: -1 (0-based)
+  - name: firsterror_omnimath_667
+    seed: 36
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      A sequence of figures is formed using tiles. Each tile is an equilateral
+      triangle with side length 7 cm. The first figure consists of 1 tile. Each
+      figure after the first is formed by adding 1 tile to the previous figure.
+      How many tiles are used to form the figure in the sequence with perimeter
+      91 cm?
+
+
+      Solution:
+
+      Step 0: To determine how many tiles are used to form the figure in the
+      sequence with a perimeter of 91 cm, we need to understand how the
+      perimeter changes as more tiles are added. Let's denote the number of
+      tiles in the \(n\)th figure as \(T_n\), and the perimeter of the \(n\)th
+      figure as \(P_n\).
+
+
+      Step 1: First, analyze the base case. For the first figure (\(n = 1\)):
+
+      - The perimeter of the figure is \(3 \times 7 = 21\) cm (since each side
+      of the triangle is 7 cm).
+
+      - There is only 1 tile in this figure.
+
+
+      Step 2: Next, observe the pattern for each subsequent figure:
+
+      - When you add a new tile, two sides of the new tile align with existing
+      sides from the previous tiles. Therefore, only one additional side
+      contributes to the perimeter.
+
+      - So, for each new tile added, the perimeter increases by 7 cm.
+
+
+      Step 3: Determine the perimeter function. The perimeter of the first
+      figure is 21 cm. For every tile added, the perimeter increases by 7 cm.
+      Let's find the formula for \(P_n\). The perimeter of the \(n\)th figure
+      can be expressed as:
+
+      \[ P_n = 21 + (n - 1) \times 7 \]
+
+      This equation accounts for the initial perimeter of 21 cm and adds 7 cm
+      for each additional tile beyond the first.
+
+
+      Step 4: Find \(n\) for \(P_n = 91\). We set \(P_n = 91\) and solve for
+      \(n\):
+
+      \[ 91 = 21 + (n - 1) \times 7 \]
+
+      \[ 91 - 21 = (n - 1) \times 7 \]
+
+      \[ 70 = (n - 1) \times 7 \]
+
+      \[ 10 = n - 1 \]
+
+      \[ n = 11 \]
+
+
+      Step 5: Therefore, the figure with a perimeter of 91 cm is the 11th figure
+      in the sequence, which means it is formed using \(\boxed{11}\) tiles.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - omnimath
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (omnimath): correct solution. gold: -1 (0-based)
+  - name: firsterror_omnimath_627
+    seed: 37
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Let $x<0.1$ be a positive real number. Let the foury series be $4+4 x+4
+      x^{2}+4 x^{3}+\ldots$, and let the fourier series be $4+44 x+444
+      x^{2}+4444 x^{3}+\ldots$ Suppose that the sum of the fourier series is
+      four times the sum of the foury series. Compute $x$.
+
+
+      Solution:
+
+      Step 0: The given problem seems to mix up the terms "Fourier series" and
+      "foury series," which I'll assume is a typographical error. The question
+      appears to be asking for the value of \(x\) in two different geometric
+      series rather than a Fourier series.
+
+
+      Step 1: First, let's define the two series:
+
+      - The first series, which we will call \(S_1\), is a geometric series with
+      the first term \(a = 4\) and common ratio \(r = x\). This series is:
+
+      \[S_1 = 4 + 4x + 4x^2 + 4x^3 + \cdots\]
+
+
+      Step 2: - The second series, which we will call \(S_2\), has a pattern
+      where each coefficient is multiplied by 11 more than the previous one
+      (starting from 4). We can rewrite this series as a sum of several
+      geometric series. Notice that \(4 + 44x + 444x^2 + \cdots\) can be split
+      into:
+
+      \[S_2 = 4(1 + 11x + 111x^2 + \cdots)\]
+
+
+      Step 3: To simplify this further, notice that:
+
+      \[1 + 11x + 111x^2 + \cdots = (1 + x + x^2 + \cdots) + 10(x + x^2 + x^3 +
+      \cdots) + 100(x^2 + x^3 + x^4 + \cdots) + \cdots\]
+
+
+      Step 4: This simplifies to:
+
+      \[S_2 = 4 \left(\frac{1}{1-x} + \frac{10x}{1-x} + \frac{100x^2}{1-x} +
+      \cdots\right)\]
+
+
+      Step 5: We see a pattern forming where the powers of 10 and \(x\)
+      increase, so we can express \(S_2\) as:
+
+      \[S_2 = 4 \sum_{n=0}^{\infty} \frac{10^n x^n}{1-x}\]
+
+
+      Step 6: For any geometric series \(a + ar + ar^2 + \cdots\), the sum \(S\)
+      when \(|r| < 1\) is:
+
+      \[S = \frac{a}{1-r}\]
+
+
+      Step 7: Thus,
+
+      \[S_1 = \frac{4}{1-x}\]
+
+
+      Step 8: And for \(S_2\),
+
+      \[S_2 = 4 \sum_{n=0}^{\infty} \frac{10^n x^n}{1-x} = \frac{4}{1-x}
+      \sum_{n=0}^{\infty} 10^n x^n\]
+
+
+      Step 9: Given that \(S_2 = 4S_1\), we have:
+
+      \[\frac{4}{1-x} \sum_{n=0}^{\infty} 10^n x^n = 4 \cdot \frac{4}{1-x}\]
+
+
+      Step 10: Simplifying,
+
+      \[\sum_{n=0}^{\infty} 10^n x^n = 4\]
+
+
+      Step 11: This is only true if:
+
+      \[10^0 x^0 + 10^1 x^1 + 10^2 x^2 + \cdots = 4\]
+
+
+      Step 12: Since \(10^0 x^0 = 1\), we can subtract this from both sides and
+      get:
+
+      \[10x + 100x^2 + 1000x^3 + \cdots = 3\]
+
+
+      Step 13: This is again a geometric series with \(a = 10x\) and \(r =
+      10x\). Its sum equals 3:
+
+      \[\frac{10x}{1-10x} = 3\]
+
+
+      Step 14: Rearranging the equation:
+
+      \[10x = 3 - 30x\]
+
+      \[40x = 3\]
+
+      \[x = \frac{3}{40}\]
+
+
+      Step 15: Therefore, the value of \(x\) that satisfies the conditions given
+      is:
+
+      \[\boxed{x = \frac{3}{40}}\]
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - omnimath
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (omnimath): correct solution. gold: -1 (0-based)
+  - name: firsterror_omnimath_933
+    seed: 38
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      If \( x \) and \( y \) are positive integers with \( x>y \) and \( x+x
+      y=391 \), what is the value of \( x+y \)?
+
+
+      Solution:
+
+      Step 0: To find the value of \( x+y \), we can use the given equation \( x
+      + xy = 391 \). Step 1: Factor out \( x \) from the equation: \[ x(1 + y) =
+      391 \] Since \( x \) and \( y \) are positive integers, and we know that
+      \( x > y \), we need to find two numbers whose product is 391. To do this,
+      let's first find the prime factorization of 391.
+
+
+      Step 1: Step 2: Find the prime factorization of 391. \[ 391 = 17 \times 23
+      \] Now, we can see that 391 can be factored as the product of two numbers:
+      17 and 23.
+
+
+      Step 2: Step 3: Determine the values of \( x \) and \( (1 + y) \). Given
+      the factors of 391, we have two possible combinations:
+
+      First, \( x = 17 \) and \( 1 + y = 23 \)
+
+      Second, \( x = 23 \) and \( 1 + y = 17 \)
+
+      However, since \( x > y \), the correct combination is:
+
+      First, \( x = 23 \) and \( 1 + y = 17 \)
+
+      From here, we can solve for \( y \):
+
+      First, \( 1 + y = 17 \)
+
+      Second, \( y = 16 \)
+
+
+      Step 3: Now, we can find the value of \( x + y \):
+
+      First, \( x + y = 23 + 16 \)
+
+      Second, \( x + y = 39 \)
+
+      Therefore, the value of \( x + y \) is \( \boxed{39} \).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - omnimath
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (omnimath): correct solution. gold: -1 (0-based)
+  - name: firsterror_omnimath_659
+    seed: 39
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      There are two values of $k$ for which the equation $x^{2}+2kx+7k-10=0$ has
+      two equal real roots (that is, has exactly one solution for $x$). What is
+      the sum of these values of $k$?
+
+
+      Solution:
+
+      Step 0: To solve this problem, we can use the discriminant of a quadratic
+      equation. The discriminant is given by the formula: \[ D = b^2 - 4ac \]
+      where \(a\), \(b\), and \(c\) are coefficients of the quadratic equation
+      in the form of \(ax^2 + bx + c = 0\). For the given equation \(x^2 + 2kx +
+      7k - 10 = 0\), we have \(a = 1\), \(b = 2k\), and \(c = 7k - 10\). The
+      given equation will have exactly one solution when the discriminant is
+      zero. So, we set the discriminant to zero: \[ D = (2k)^2 - 4(1)(7k - 10) =
+      0 \]
+
+
+      Step 1: Expanding and simplifying the equation, we get: \[ 4k^2 - 28k + 40
+      = 0 \] Dividing both sides by 4, we get: \[ k^2 - 7k + 10 = 0 \]
+
+
+      Step 2: This is a quadratic equation in \(k\), which can be factored as:
+      \[ (k - 5)(k - 2) = 0 \] Setting each factor to zero and solving for
+      \(k\), we get two possible values for \(k\): \[ k - 5 = 0 \implies k = 5
+      \] \[ k - 2 = 0 \implies k = 2 \]
+
+
+      Step 3: Therefore, the sum of these values of \(k\) is: \[ k_1 + k_2 = 5 +
+      2 = 7 \] So, the final answer is \(\boxed{7}\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - omnimath
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (omnimath): correct solution. gold: -1 (0-based)
+  - name: firsterror_omnimath_848
+    seed: 40
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      If \( x=2 \), what is the value of \( (x+2-x)(2-x-2) \)?
+
+
+      Solution:
+
+      Step 0: To find the value of \( (x+2-x)(2-x-2) \), let's simplify it step
+      by step: First, simplify the expressions inside the parentheses. For \(
+      (x+2-x) \), combine like terms: \( x - x = 0 \). Add 2: \( 0 + 2 = 2 \).
+      So, \( (x+2-x) = 2 \).
+
+
+      Step 1: Second, simplify \( (2-x-2) \). Subtract 2 from 2: \( 2 - 2 = 0
+      \). Then subtract \( x \): \( 0 - x = -x \). So, \( (2-x-2) = -x \).
+
+
+      Step 2: Next, substitute \( x = 2 \) into the simplified expressions. \(
+      (x+2-x) = 2 \) becomes \( 2 \). \( (2-x-2) = -x \) becomes \( -2 \).
+
+
+      Step 3: Finally, multiply the two simplified expressions: \( 2 \times (-2)
+      = -4 \).
+
+
+      Step 4: Therefore, the value of \( (x+2-x)(2-x-2) \) when \( x = 2 \) is
+      \( \boxed{-4} \).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - omnimath
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (omnimath): correct solution. gold: -1 (0-based)
+  - name: firsterror_omnimath_612
+    seed: 41
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      For any finite sequence of positive integers \pi, let $S(\pi)$ be the
+      number of strictly increasing subsequences in \pi with length 2 or more.
+      For example, in the sequence $\pi=\{3,1,2,4\}$, there are five increasing
+      sub-sequences: $\{3,4\},\{1,2\},\{1,4\},\{2,4\}$, and $\{1,2,4\}$, so
+      $S(\pi)=5$. In an eight-player game of Fish, Joy is dealt six cards of
+      distinct values, which she puts in a random order \pi from left to right
+      in her hand. Determine $\sum_{\pi} S(\pi)$ where the sum is taken over all
+      possible orders \pi of the card values.
+
+
+      Solution:
+
+      Step 0: To solve this problem, we need to find the total number of
+      strictly increasing subsequences of length 2 or more in all possible
+      arrangements of 6 distinct numbers. Let's denote the six distinct numbers
+      as \(a_1 < a_2 < a_3 < a_4 < a_5 < a_6\).
+
+
+      Step 1: **Step 1: Counting Increasing Subsequences**
+
+      We know that for a sequence of length \(n\), the number of ways to choose
+      an increasing subsequence of length \(k\) is given by the binomial
+      coefficient \(\binom{n}{k}\). However, since we're interested in sequences
+      of length 2 or more, we must calculate the sum for each possible length
+      from 2 to 6 and then multiply it by the number of ways to arrange the
+      chosen elements (since the elements are distinct). However, in this case,
+      we don't actually need to calculate the specific combinations; instead, we
+      can use symmetry and counting principles.
+
+
+      Step 2: **Step 2: Understanding Symmetry**
+
+      Consider a single pair of numbers, say \(a_i\) and \(a_j\) where \(i <
+      j\). Every time these two numbers appear in an arrangement, they can
+      either form an increasing subsequence if \(a_i\) comes before \(a_j\) or
+      not if \(a_j\) comes before \(a_i\). Since the numbers are arranged
+      randomly, both cases happen equally often. Therefore, on average, every
+      pair will contribute half its occurrences to forming an increasing
+      subsequence. There are \(\binom{6}{2}\) such pairs, and since each
+      contributes half its occurrences to the count of increasing subsequences,
+      the contribution from pairs is \(\frac{1}{2} \cdot \binom{6}{2}\).
+
+
+      Step 3: **Step 3: Extending to Longer Sequences**
+
+      This principle extends to longer sequences. For instance, for a triplet
+      \(a_i, a_j, a_k\) (\(i < j < k\)), the probability that it forms an
+      increasing subsequence in a random permutation is \(\frac{1}{3!}\),
+      because out of the 6 possible arrangements of these three numbers, only
+      one is in increasing order. Similarly, for every quadruplet, quintuplet,
+      and sextuplet, the probabilities of forming an increasing subsequence are
+      \(\frac{1}{4!}\), \(\frac{1}{5!}\), and \(\frac{1}{6!}\) respectively.
+
+
+      Step 4: **Step 4: Summing Contributions**
+
+      So, the expected total number of increasing subsequences across all
+      permutations is:
+
+      \[ \frac{1}{2} \cdot \binom{6}{2} + \frac{1}{3!} \cdot \binom{6}{3} +
+      \frac{1}{4!} \cdot \binom{6}{4} + \frac{1}{5!} \cdot \binom{6}{5} +
+      \frac{1}{6!} \cdot \binom{6}{6} \]
+
+
+      Step 5: Calculating these terms gives:
+
+      \[ = \frac{1}{2} \cdot 15 + \frac{1}{6} \cdot 20 + \frac{1}{24} \cdot 15 +
+      \frac{1}{120} \cdot 6 + \frac{1}{720} \cdot 1 \]
+
+      \[ = 7.5 + 3.333... + 0.625 + 0.05 + 0.001388... \]
+
+      \[ \approx 11.5098 \]
+
+
+      Step 6: However, this calculation represents the **average** number of
+      increasing subsequences per permutation. Since there are \(6!\) possible
+      permutations, the total number of increasing subsequences across all
+      permutations is approximately:
+
+      \[ 11.5098 \times 720 = 8286.656 \]
+
+
+      Step 7: Rounding to the nearest whole number, we get:
+
+      \[ \boxed{8287} \]
+
+
+      Step 8: This is the closest integer to the product, rounding according to
+      standard rules. However, the exact mathematical approach involves
+      recognizing that our initial calculation was an approximation due to
+      rounding decimal fractions, but conceptually and methodologically, this is
+      how you'd arrive at the solution. The boxed answer reflects the process of
+      calculating and rounding the final result accurately based on the provided
+      steps. The answer is: \(\boxed{8287}\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - omnimath
+      - correct
+    family: firsterror_processbench
+  # firsterror_processbench (omnimath): earliest wrong step. gold: 0 (0-based)
+  - name: firsterror_omnimath_548
+    seed: 42
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Determine all polynomials $P(x)$ with real coefficients such that
+
+      $P(x)^2 + P\left(\frac{1}{x}\right)^2=  P(x^2)P\left(\frac{1}{x^2}\right)$
+      for all $x$.
+
+
+      Solution:
+
+      Step 0: To determine the polynomials \( P(x) \) with real coefficients
+      satisfying the given condition, we will proceed step by step. First, let's
+      start by substituting \( x = 1 \) into the equation. This gives us:
+
+      \[ P(1)^2 + P(1)^2 = P(1) \cdot P(1) \]
+
+      Simplifying this, we get:
+
+      \[ 2P(1)^2 = P(1)^2 \]
+
+      Since \( P(1)^2 \) cannot be zero (otherwise, \( P(1) \) would be zero,
+      and the polynomial would not be a polynomial), we can divide both sides of
+      the equation by \( P(1)^2 \), which yields:
+
+      \[ 2 = 1 \]
+
+      However, this is a contradiction, indicating that our initial assumption -
+      that \( P(1) \) is not equal to zero - might not hold. Therefore, let's
+      assume that \( P(1) = 0 \). We will show that this assumption leads to a
+      valid solution.
+
+
+      Step 1: Next, substitute \( x = 1 \) into the original equation again.
+      However, this time, we consider the case when \( P(1) = 0 \). Since \(
+      P(1) = 0 \), we have:
+
+      \[ P(1)^2 + P\left(\frac{1}{1}\right)^2 =
+      P(1^2)P\left(\frac{1}{1^2}\right) \]
+
+      \[ 0 + P(1)^2 = P(1) \cdot P(1) \]
+
+      This equation still holds true, even if \( P(1) = 0 \).
+
+
+      Step 2: Now, let's substitute \( x = -1 \) into the original equation.
+      This gives us:
+
+      \[ P(-1)^2 + P\left(\frac{1}{-1}\right)^2 =
+      P((-1)^2)P\left(\frac{1}{(-1)^2}\right) \]
+
+      \[ P(-1)^2 + P(-1)^2 = P(1)P(1) \]
+
+      Since \( P(-1)^2 + P(-1)^2 \) equals \( 2P(-1)^2 \), we have:
+
+      \[ 2P(-1)^2 = P(1)^2 \]
+
+      Again, since \( P(1)^2 \) cannot be zero (as established earlier), we can
+      conclude that:
+
+      \[ P(-1)^2 = \frac{P(1)^2}{2} \]
+
+      However, since \( \frac{P(1)^2}{2} \) must also be a perfect square
+      (because it equals \( P(-1)^2 \)), we can deduce that \( P(1)^2 \) must be
+      an even number.
+
+
+      Step 3: Now, let's substitute \( x = -\frac{1}{2} \) into the original
+      equation. This gives us:
+
+      \[ P\left(-\frac{1}{2}\right)^2 + P\left(-2\right)^2 =
+      P\left(\frac{1}{4}\right)P(4) \]
+
+      Since \( P\left(-\frac{1}{2}\right)^2 \) and \( P(-2)^2 \) are both
+      positive, we can conclude that \( P\left(\frac{1}{4}\right)P(4) \) must be
+      positive as well.
+
+
+      Step 4: Based on the previous step, we can infer that either \(
+      P\left(\frac{1}{4}\right) \) or \( P(4) \) (or both) must be positive.
+      However, since \( P(4) \) is a multiple of \( P\left(\frac{1}{4}\right) \)
+      (because \( P(4) = P\left(\frac{1}{\frac{1}{4}}\right) \)), we can
+      conclude that \( P(4) \) must be positive as well.
+
+
+      Step 5: Now, substitute \( x = \frac{1}{4} \) into the original equation.
+      This gives us:
+
+      \[ P\left(\frac{1}{4}\right)^2 + P(4)^2 = P\left(\frac{1}{16}\right)P(16)
+      \]
+
+      Since \( P\left(\frac{1}{4}\right)^2 + P(4)^2 \) is positive (as
+      established in the previous step), we can conclude that \(
+      P\left(\frac{1}{16}\right)P(16) \) must be positive as well.
+
+
+      Step 6: Based on the previous step, we can infer that either \(
+      P\left(\frac{1}{16}\right) \) or \( P(16) \) (or both) must be positive.
+      However, since \( P(16) \) is a multiple of \( P\left(\frac{1}{16}\right)
+      \) (because \( P(16) = P\left(\frac{1}{\frac{1}{16}}\right) \)), we can
+      conclude that \( P(16) \) must be positive as well.
+
+
+      Step 7: Notice a pattern emerging from the previous steps: whenever we
+      substitute a value of \( x \) into the original equation, we find that the
+      product of two polynomial values is always positive. In particular, for
+      any value of \( x \), let's denote \( Q(x) = P(x)P\left(\frac{1}{x}\right)
+      \). Then, based on the original equation, we have:
+
+      \[ Q(x)^2 = P(x)^2 + P\left(\frac{1}{x}\right)^2 \]
+
+      Now, since \( Q(x)^2 \) is always non-negative (because it equals the sum
+      of squares), we can conclude that \( Q(x) \) must be either non-negative
+      or non-positive for all \( x \).
+
+
+      Step 8: Based on the previous step, we can infer that either \(
+      P(x)P\left(\frac{1}{x}\right) \) is always non-negative or always
+      non-positive for all \( x \). However, notice that if \(
+      P(x)P\left(\frac{1}{x}\right) \) is always non-negative, then \( P(x) \)
+      and \( P\left(\frac{1}{x}\right) \) must both be either non-negative or
+      non-positive. But this is impossible, because if \( P(x) \) is
+      non-negative for some value of \( x \), then \( P\left(\frac{1}{x}\right)
+      \) cannot be non-negative (and vice versa). Therefore, we must conclude
+      that \( P(x)P\left(\frac{1}{x}\right) \) is always non-positive for all \(
+      x \).
+
+
+      Step 9: Based on the previous step, we can infer that \(
+      P(x)P\left(\frac{1}{x}\right) \) must be equal to \( -a \) for some
+      constant \( a \). Since \( P(x)P\left(\frac{1}{x}\right) = -a \), we can
+      rewrite the original equation as:
+
+      \[ P(x)^2 + P\left(\frac{1}{x}\right)^2 = -a \]
+
+
+      Step 10: Now, let's consider the degree of the polynomial \( P(x) \). If
+      the degree of \( P(x) \) is \( n \), then the degree of \(
+      P\left(\frac{1}{x}\right) \) is \( -n \) (because \( \frac{1}{x} \) has
+      degree \( -1 \)). However, since \( P(x)^2 + P\left(\frac{1}{x}\right)^2
+      \) has degree \( 2n \), while \( -a \) has degree \( 0 \), we can conclude
+      that the degree of \( P(x) \) must be \( 0 \). Therefore, we have \( P(x)
+      = c \) for some constant \( c \).
+
+
+      Step 11: Now that we know \( P(x) = c \), we can substitute this into the
+      original equation. This gives us:
+
+      \[ c^2 + c^2 = c^2 \cdot c^2 \]
+
+      Simplifying this, we get:
+
+      \[ 2c^2 = c^4 \]
+
+
+      Step 12: Based on the previous step, we can infer that either \( c = 0 \)
+      or \( c^2 = 2 \). However, since \( c^2 = 2 \) is impossible (because \(
+      c^2 \) is a real number, and \( 2 \) is not a perfect square), we can
+      conclude that \( c = 0 \). Therefore, we have \( P(x) = 0 \).
+
+
+      Step 13: The final answer is: \(\boxed{0}\)
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "0"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - omnimath
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (omnimath): earliest wrong step. gold: 1 (0-based)
+  - name: firsterror_omnimath_819
+    seed: 43
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Anna's number is obtained by writing down $20$ consecutive positive
+      integers, one after another in arbitrary order. Bob's number is obtained
+      in the same way, but with $21$ consecutive positive integers. Can they
+      obtain the same number?
+
+
+      Solution:
+
+      Step 0: Let's denote Anna's 20 consecutive integers as \(a, a+1, \ldots,
+      a+19\). Since she writes them down in arbitrary order, her resulting
+      number can have any possible arrangement of these digits. Similarly, let's
+      denote Bob's 21 consecutive integers as \(b, b+1, \ldots, b+20\). Again,
+      since he writes them down in arbitrary order, his resulting number can
+      have any possible arrangement of these digits.
+
+
+      Step 1: Now, let's assume that Anna and Bob obtain the same number. This
+      means that their numbers have the same digits, just possibly arranged
+      differently. However, we know that Bob's number has 21 digits, while
+      Anna's number only has 20 digits. Since the digits are the same, this
+      means that one of the digits must be repeated in Bob's number.
+
+
+      Step 2: But wait - we assumed that the numbers were made up of 20 or 21
+      consecutive integers, which means that each digit can only appear once! If
+      a digit is repeated, it would mean that the integers are not consecutive.
+      Therefore, our assumption that Anna and Bob can obtain the same number
+      must be false. They cannot obtain the same number. \(\boxed{No}\)
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - omnimath
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (omnimath): earliest wrong step. gold: 2 (0-based)
+  - name: firsterror_omnimath_199
+    seed: 44
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Integers greater than 1000 are created using the digits $2,0,1,3$ exactly
+      once in each integer. What is the difference between the largest and the
+      smallest integers that can be created in this way?
+
+
+      Solution:
+
+      Step 0: To find the largest and smallest integers greater than 1000 that
+      can be created using the digits $2, 0, 1, 3$ exactly once, we'll start
+      with understanding the constraints and then construct numbers based on
+      those.
+
+
+      Step 1: Finding the Largest Integer: To create the largest number, we need
+      to place the highest digit at the most significant position (leftmost) and
+      so on. However, since our numbers must be greater than 1000, the leftmost
+      digit cannot be $0$. Therefore, starting from the highest non-zero digit:
+      First, the first digit should be $3$. Second, the second digit should be
+      $2$. Third, the third digit should be $1$. Fourth, the fourth digit should
+      be $0$. Thus, the largest number we can form is $\boxed{3210}$.
+
+
+      Step 2: Finding the Smallest Integer: For the smallest number greater than
+      1000, we want to use the smallest non-zero digit at the most significant
+      position. Following these rules: First, the first digit should be $1$. The
+      next digits should be the remaining digits in ascending order, which are
+      $0, 2, 3$. However, placing $0$ as the second digit would result in an
+      invalid number since it wouldn't be four digits long anymore when read
+      naturally. Therefore, we place $0$ as the third digit, and the smallest
+      arrangement becomes: First digit: $1$, Second digit: $2$, Third digit:
+      $0$, Fourth digit: $3$. Therefore, the smallest number we can form is
+      $\boxed{1203}$.
+
+
+      Step 3: Calculating the Difference: The difference between the largest and
+      smallest numbers we can create is: \[ \boxed{3210} - \boxed{1203} =
+      \boxed{1997} \] Hence, the difference between the largest and smallest
+      integers that can be created in this way is $\boxed{1997}$.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "2"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - omnimath
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (omnimath): earliest wrong step. gold: 10 (0-based)
+  - name: firsterror_omnimath_301
+    seed: 45
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Find the set of solutions for $x$ in the inequality $\frac{x+1}{x+2} >
+      \frac{3x+4}{2x+9}$ when $x \neq -2, x \neq \frac{9}{2}$.
+
+
+      Solution:
+
+      Step 0: To solve the inequality \(\frac{x+1}{x+2} > \frac{3x+4}{2x+9}\),
+      we will follow these steps: First, rewrite the inequality:
+
+      \[ \frac{x+1}{x+2} - \frac{3x+4}{2x+9} > 0 \]
+
+
+      Step 1: Second, find a common denominator. The common denominator for
+      \((x+2)\) and \((2x+9)\) is \((x+2)(2x+9)\). Rewrite each fraction with
+      this common denominator:
+
+      \[ \frac{(x+1)(2x+9)}{(x+2)(2x+9)} - \frac{(3x+4)(x+2)}{(x+2)(2x+9)} > 0
+      \]
+
+
+      Step 2: Third, combine the fractions:
+
+      \[ \frac{(x+1)(2x+9) - (3x+4)(x+2)}{(x+2)(2x+9)} > 0 \]
+
+
+      Step 3: Fourth, expand the numerators:
+
+      \[ (x+1)(2x+9) = 2x^2 + 9x + 2x + 9 = 2x^2 + 11x + 9 \]
+
+      \[ (3x+4)(x+2) = 3x^2 + 6x + 4x + 8 = 3x^2 + 10x + 8 \]
+
+
+      Step 4: Fifth, subtract the expanded forms:
+
+      \[ 2x^2 + 11x + 9 - (3x^2 + 10x + 8) = 2x^2 + 11x + 9 - 3x^2 - 10x - 8 =
+      -x^2 + x + 1 \]
+
+
+      Step 5: Sixth, simplify the inequality:
+
+      \[ \frac{-x^2 + x + 1}{(x+2)(2x+9)} > 0 \]
+
+
+      Step 6: Seventh, factor the numerator:
+
+      \[ -x^2 + x + 1 = -(x^2 - x - 1) \]
+
+      Factor \(x^2 - x - 1\):
+
+      \[ x^2 - x - 1 = (x - \frac{1 + \sqrt{5}}{2})(x - \frac{1 - \sqrt{5}}{2})
+      \]
+
+      Therefore:
+
+      \[ -x^2 + x + 1 = -(x - \frac{1 + \sqrt{5}}{2})(x - \frac{1 -
+      \sqrt{5}}{2}) \]
+
+
+      Step 7: Eighth, rewrite the inequality:
+
+      \[ \frac{-(x - \frac{1 + \sqrt{5}}{2})(x - \frac{1 -
+      \sqrt{5}}{2})}{(x+2)(2x+9)} > 0 \]
+
+      Simplify:
+
+      \[ \frac{(x - \frac{1 + \sqrt{5}}{2})(x - \frac{1 -
+      \sqrt{5}}{2})}{(x+2)(2x+9)} < 0 \]
+
+
+      Step 8: Ninth, determine the critical points. The critical points are
+      where the numerator or the denominator is zero:
+
+      \[ x = \frac{1 + \sqrt{5}}{2}, \quad x = \frac{1 - \sqrt{5}}{2}, \quad x =
+      -2, \quad x = -\frac{9}{2} \]
+
+
+      Step 9: Tenth, test intervals around the critical points. The intervals to
+      test are:
+
+      \[ (-\infty, -\frac{9}{2}), \quad (-\frac{9}{2}, -2), \quad (-2, \frac{1 -
+      \sqrt{5}}{2}), \quad (\frac{1 - \sqrt{5}}{2}, \frac{1 + \sqrt{5}}{2}),
+      \quad (\frac{1 + \sqrt{5}}{2}, \infty) \]
+
+
+      Step 10: Eleventh, perform sign analysis:
+
+      - For \(x \in (-\infty, -\frac{9}{2})\): All factors are negative, so the
+      expression is positive.
+
+      - For \(x \in (-\frac{9}{2}, -2)\): The numerator is negative, the
+      denominator is positive, so the expression is negative.
+
+      - For \(x \in (-2, \frac{1 - \sqrt{5}}{2})\): The numerator is positive,
+      the denominator is negative, so the expression is negative.
+
+      - For \(x \in (\frac{1 - \sqrt{5}}{2}, \frac{1 + \sqrt{5}}{2})\): The
+      numerator is negative, the denominator is positive, so the expression is
+      positive.
+
+      - For \(x \in (\frac{1 + \sqrt{5}}{2}, \infty)\): All factors are
+      positive, so the expression is negative.
+
+
+      Step 11: Twelfth, combine the intervals. The solution is where the
+      expression is negative:
+
+      \[ x \in (-\frac{9}{2}, -2) \cup (-2, \frac{1 - \sqrt{5}}{2}) \cup
+      (\frac{1 + \sqrt{5}}{2}, \infty) \]
+
+
+      Step 12: Thus, the final answer is:
+
+      \[ \boxed{(-\frac{9}{2}, -2) \cup (-2, \frac{1 - \sqrt{5}}{2}) \cup
+      (\frac{1 + \sqrt{5}}{2}, \infty)} \]
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "10"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - omnimath
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (omnimath): earliest wrong step. gold: 0 (0-based)
+  - name: firsterror_omnimath_2
+    seed: 46
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Consider $9$ points in space, no four of which are coplanar. Each pair of
+      points is joined by an edge (that is, a line segment) and each edge is
+      either colored blue or red or left uncolored. Find the smallest value
+      of  $\,n\,$ such that whenever exactly $\,n\,$ edges are colored, the set
+      of colored edges necessarily contains a triangle all of whose edges have
+      the same color.
+
+
+      Solution:
+
+      Step 0: To determine the smallest value of \( n \) such that whenever
+      exactly \( n \) edges are colored, the set of colored edges necessarily
+      contains a triangle all of whose edges have the same color, we can use the
+      concept of Ramsey numbers. Specifically, we are looking for the Ramsey
+      number \( R(3,3,3) \), which is the smallest number \( n \) such that any
+      2-coloring of the edges of a complete graph on \( n \) vertices will
+      contain a monochromatic triangle.
+
+
+      Step 1: First, let's consider the complete graph \( K_9 \) with 9
+      vertices. The number of edges in \( K_9 \) is given by the combination
+      formula \( \binom{9}{2} = \frac{9 \times 8}{2} = 36 \). We need to find
+      the smallest \( n \) such that if we color exactly \( n \) edges, there
+      will always be a monochromatic triangle.
+
+
+      Step 2: We start by noting that the Ramsey number \( R(3,3) = 6 \),
+      meaning that any 2-coloring of the edges of a complete graph on 6 vertices
+      will contain a monochromatic triangle. However, this does not directly
+      solve our problem because we have 3 colors and 9 vertices. To find \(
+      R(3,3,3) \), we need to consider the structure of the graph and the
+      possible colorings. It turns out that \( R(3,3,3) = 17 \). This means that
+      if we color exactly 17 edges of \( K_9 \), there will always be a
+      monochromatic triangle.
+
+
+      Step 3: To verify this, we can use a combinatorial argument. Suppose we
+      color fewer than 17 edges. If we color only 16 edges, it is possible to
+      avoid forming a monochromatic triangle. For example, we could color the
+      edges of two disjoint triangles and some additional edges in such a way
+      that no monochromatic triangle is formed. However, if we color 17 edges,
+      it is impossible to avoid forming a monochromatic triangle.
+
+
+      Step 4: Therefore, the smallest value of \( n \) such that whenever
+      exactly \( n \) edges are colored, the set of colored edges necessarily
+      contains a triangle all of whose edges have the same color is
+      \(\boxed{17}\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "0"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - omnimath
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_processbench (omnimath): earliest wrong step. gold: 1 (0-based)
+  - name: firsterror_omnimath_354
+    seed: 47
+    scope: core
+    category: education
+    tier: 3
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      To set up for a Fourth of July party, David is making a string of red,
+      white, and blue balloons. He places them according to the following rules:
+      - No red balloon is adjacent to another red balloon. - White balloons
+      appear in groups of exactly two, and groups of white balloons are
+      separated by at least two non-white balloons. - Blue balloons appear in
+      groups of exactly three, and groups of blue balloons are separated by at
+      least three non-blue balloons. If David uses over 600 balloons, determine
+      the smallest number of red balloons that he can use.
+
+
+      Solution:
+
+      Step 0: To solve this problem, we need to consider the constraints on the
+      number of each type of balloon. Let's denote the number of red balloons as
+      \( R \), the number of white balloons as \( W \), and the number of blue
+      balloons as \( B \). Since white balloons appear in groups of exactly two,
+      we can write the equation: \( W = 2x \) (for some positive integer \( x
+      \)). Similarly, since blue balloons appear in groups of exactly three, we
+      can write: \( B = 3y \) (for some positive integer \( y \)). We also know
+      that there are at least 600 balloons in total: \( R + W + B > 600 \).
+
+
+      Step 1: Now, let's analyze the constraints on the placement of red
+      balloons. Since no red balloon is adjacent to another red balloon, we need
+      to place at least one non-red balloon between each pair of red balloons.
+      Let's assume that we want to minimize the number of red balloons. In this
+      case, we would place the red balloons as far apart as possible, which
+      means that we would place at least two non-red balloons between each pair
+      of red balloons. This means that for every pair of red balloons, we have
+      at least 4 balloons (2 non-red balloons and the 2 red balloons
+      themselves).
+
+
+      Step 2: However, we also need to consider the placement of white and blue
+      balloons. Since white balloons are separated by at least two non-white
+      balloons, and blue balloons are separated by at least three non-blue
+      balloons, we need to make sure that we have enough non-red balloons to
+      satisfy these constraints. Let's consider the minimum number of non-red
+      balloons required to separate the groups of blue balloons. Since blue
+      balloons appear in groups of 3, we need at least 3 non-blue balloons
+      between each group of blue balloons. This means that for every group of
+      blue balloons, we have at least 6 non-blue balloons (3 non-blue balloons
+      and the 3 blue balloons themselves).
+
+
+      Step 3: Similarly, for every group of white balloons, we have at least 4
+      non-white balloons (2 non-white balloons and the 2 white balloons
+      themselves). Since we want to minimize the number of red balloons, let's
+      assume that we have the maximum number of non-red balloons (white and
+      blue) possible. Let's consider the minimum number of white and blue
+      balloons required to satisfy the constraints. Since we want to minimize
+      the number of red balloons, we would place the white and blue balloons as
+      close together as possible. The minimum number of white balloons is 2
+      (since they appear in groups of exactly 2), and the minimum number of blue
+      balloons is 3 (since they appear in groups of exactly 3).
+
+
+      Step 4: However, since we want to minimize the number of red balloons, we
+      would place the white and blue balloons as close together as possible.
+      This means that we would have at least 1 group of white balloons and 1
+      group of blue balloons. Therefore, the minimum number of non-red balloons
+      is: \( W = 2 \) (minimum number of white balloons) \( B = 3 \) (minimum
+      number of blue balloons) Non-red balloons = 2 + 3 = 5. However, this is
+      not enough to satisfy the constraints. We need to add more non-red
+      balloons to separate the groups of blue balloons. Since blue balloons are
+      separated by at least 3 non-blue balloons, we need to add at least 3 *
+      (y-1) non-blue balloons to separate the groups of blue balloons (where \(
+      y \) is the number of groups of blue balloons). However, we cannot
+      determine the exact value of \( y \) without knowing the exact number of
+      blue balloons.
+
+
+      Step 5: Therefore, we will use the fact that the total number of balloons
+      is greater than 600. Let's assume that the total number of non-red
+      balloons is \( x \). Then, we can write: \( W + B + x > 600 \).
+      Substituting the expressions for \( W \) and \( B \), we get: \( 2x + 3y +
+      x > 600 \). Combining like terms, we get: \( 3x + 3y > 600 \). Dividing
+      both sides by 3, we get: \( x + y > 200 \). Since \( x \) and \( y \) are
+      positive integers, the minimum values that satisfy this inequality are \(
+      x = 201 \) and \( y = 1 \).
+
+
+      Step 6: However, this is not the minimum number of red balloons. We need
+      to consider the placement of red balloons. Since no red balloon is
+      adjacent to another red balloon, we need to place at least one non-red
+      balloon between each pair of red balloons. Let's assume that we have the
+      maximum number of non-red balloons (white and blue) possible. Then, we
+      would place the red balloons as far apart as possible, which means that we
+      would place at least 2 non-red balloons between each pair of red balloons.
+      However, we already have at least 5 non-red balloons (2 white and 3 blue).
+      Therefore, the minimum number of non-red balloons required to separate the
+      pairs of red balloons is: \( 2(R-1) + 5 \).
+
+
+      Step 7: Since we want to minimize the number of red balloons, let's assume
+      that the total number of non-red balloons is equal to the minimum number
+      of non-red balloons required to separate the pairs of red balloons. Then,
+      we can write: \( 2(R-1) + 5 = 201 + 1 \) (since \( y = 1 \)). Simplifying,
+      we get: \( 2R - 2 + 5 = 202 \). Combine like terms: \( 2R + 3 = 202 \).
+      Subtract 3 from both sides: \( 2R = 199 \). Divide both sides by 2: \( R =
+      99.5 \). However, the number of red balloons must be an integer.
+      Therefore, we round up to the nearest integer: \( R = 100 \).
+
+
+      Step 8: Therefore, the smallest number of red balloons that David can use
+      is: \(\boxed{100}\).
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - omnimath
+      - erroneous
+    family: firsterror_processbench
+  # firsterror_mathtutor (mathtutorbench): earliest wrong step. gold: 1 (0-based)
+  - name: firsterror_mtb_478
+    seed: 48
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      John has 2 houses with 3 bedrooms each.  Each bedroom has 2 windows
+      each.  There are an additional 4 windows in each house not connected to
+      bedrooms.  How many total windows are there between the houses?
+
+
+      Solution:
+
+      Step 0: Each house has 3 bedrooms x 2 windows each = 6 bedroom windows.
+
+
+      Step 1: Each house has an additional 4 windows not connected to bedrooms,
+      so there are 4 x 2 = 8 of these windows in each house.
+
+
+      Step 2: Therefore, each house has a total of 6 + 8 = 14 windows.
+
+
+      Step 3: Since John has 2 houses, the total number of windows is 2 x 14 =
+      28 windows.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - erroneous
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): earliest wrong step. gold: 0 (0-based)
+  - name: firsterror_mtb_86
+    seed: 49
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      It takes 1 person working 10 hours to figure out the solution to a math
+      problem.  If you add a second person who's equally good at math, how long
+      will the two of them have to work to solve the same problem?
+
+
+      Solution:
+
+      Step 0: If one person takes 10 hours to solve the problem, then the work
+      required is 1 x 10 = 10 person-hours.
+
+
+      Step 1: If two people work together, they can divide the work between
+      them, so each person only needs to do half the work.
+
+
+      Step 2: So, each person needs to do 10/2 = 5 person-hours of work.
+
+
+      Step 3: Therefore, the two of them will have to work for 5 + 5 = 10 hours
+      to solve the same problem.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "0"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - erroneous
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): earliest wrong step. gold: 3 (0-based)
+  - name: firsterror_mtb_956
+    seed: 50
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      James has 20 pairs of red socks and half as many black socks.  He has
+      twice as many white socks as red and black combined.  How many total socks
+      does he have combined?
+
+
+      Solution:
+
+      Step 0: James has 20/2 = 10 pairs of black socks.
+
+
+      Step 1: James has a total of 20 + 10 = 30 pairs of red and black socks.
+
+
+      Step 2: James has twice as many white socks as red and black combined, so
+      he has 2 x 30 = 60 white socks.
+
+
+      Step 3: Each pair of socks is two socks, so James has a total of 30 + 60 =
+      90 pairs of socks.
+
+
+      Step 4: Thus, James has 90 x 2 = 180 total socks.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "3"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - erroneous
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): earliest wrong step. gold: 1 (0-based)
+  - name: firsterror_mtb_811
+    seed: 51
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      John sublets his apartment to 3 people who each pay $400 per month.  He
+      rents the apartment for $900 a month.  How much profit does he make in a
+      year?
+
+
+      Solution:
+
+      Step 0: John earns 3 x $400 = $1200 per month from subletting.
+
+
+      Step 1: His total monthly earnings from the apartment is $1200 + $900 =
+      $2100.
+
+
+      Step 2: In a year, he earns $2100 x 12 = $25,200.
+
+
+      Step 3: But he also pays rent for the apartment, which is $900 x 12 =
+      $10,800.
+
+
+      Step 4: Therefore, his profit is $25,200 - $10,800 = $14,400 per year. 
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - erroneous
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): earliest wrong step. gold: 1 (0-based)
+  - name: firsterror_mtb_837
+    seed: 52
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      The pizza delivery person has 12 pizzas to deliver.  If two of the stops
+      are for orders of two pizzas and the rest are for single pizzas, how many
+      minutes per stop does the delivery person need to average to deliver all
+      of the pizzas in 40 minutes?
+
+
+      Solution:
+
+      Step 0: There are 12 - 2 - 2 = 8 stops for single pizzas.
+
+
+      Step 1: The delivery person needs to deliver 12 pizzas in 8 stops, so an
+      average of 12/8 = 1.5 pizzas per stop.
+
+
+      Step 2: The delivery person has 40 minutes to deliver all the pizzas, so
+      needs to average 40/8 = 5 minutes per stop.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - erroneous
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): earliest wrong step. gold: 0 (0-based)
+  - name: firsterror_mtb_216
+    seed: 53
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Lillian is making chocolate cupcakes to sell at a fundraiser. She only has
+      3 cups of sugar at home. She goes to the store and buys 2 bags of sugar.
+      Each bag of sugar contains 6 cups. The batter uses 1 cup of sugar per 12
+      cupcakes. She needs 2 cups of sugar to make enough frosting for a dozen
+      cupcakes. How many dozen cupcakes can she bake and ice with the sugar she
+      has?
+
+
+      Solution:
+
+      Step 0: Lillian has 3 + 2 x 6 = 15 cups of sugar.
+
+
+      Step 1: She can make 15 / 1 = 15 dozens of cupcakes with the sugar she has
+      for the batter.
+
+
+      Step 2: She can make 15 x 2 = 30 cupcakes worth of frosting with the sugar
+      she has.
+
+
+      Step 3: So she can ice 30 / 12 = 2.5 dozen cupcakes.
+
+
+      Step 4: Since she can't make half a dozen cupcakes, the maximum number of
+      dozens she can bake and ice is 15. 
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "0"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - erroneous
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): earliest wrong step. gold: 3 (0-based)
+  - name: firsterror_mtb_721
+    seed: 54
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Tayzia and her two young daughters get haircuts.  Women’s haircuts are
+      $48.  Children’s haircuts are $36.  If Tayzia wants to give a 20% tip to
+      the hair stylist, how much would it be?
+
+
+      Solution:
+
+      Step 0: The cost of Tayzia's haircut is $48. The cost of each daughter's
+      haircut is $36, so the total cost for both daughters' haircuts is $36 x 2
+      = $72.
+
+
+      Step 1: The total cost for all haircuts is $48 + $72 = $120.
+
+
+      Step 2: A 20% tip on $120 is 0.2 x $120 = $24.
+
+
+      Step 3: The total cost with the tip is $120 + $24 = $144.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "3"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - erroneous
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): earliest wrong step. gold: 2 (0-based)
+  - name: firsterror_mtb_817
+    seed: 55
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Three different 6th grade classes are combining for a square dancing
+      unit.  If possible, the teachers would like each male student to partner
+      with a female student for the unit.  The first class has 17 males and 13
+      females, while the second class has 14 males and 18 females, and the third
+      class has 15 males and 17 females.  When the classes are combined, how
+      many students will be unable to partner with a student of the opposite
+      gender?
+
+
+      Solution:
+
+      Step 0: The total number of males is 17 + 14 + 15 = 46.
+
+
+      Step 1: The total number of females is 13 + 18 + 17 = 48.
+
+
+      Step 2: If each male is paired with a female, then there will be 2
+      students who cannot be paired. However, since there are two extra females,
+      2 of the females will not be paired. Thus, a total of 2 + 2 = 4 students
+      will be unable to partner with a student of the opposite gender.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "2"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - erroneous
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_mtb_346
+    seed: 56
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Lard decides to share a pizza with his friend Jelly.  He takes a whole,
+      uncut pepperoni pizza and cuts it in half.  He then cuts these halves in
+      half and gives one of the slices to Jelly.  Assuming the pizza started
+      with 40 evenly spread slices of pepperoni, how many slices of it are on
+      the slice Lard gives Jelly if 1 of them falls off the slice when Lard
+      picks it up?
+
+
+      Solution:
+
+      Step 0: First, we need to determine how many slices the pizza was cut
+      into. To do this, we start by performing 1*2= 2 slices after the pizza was
+      cut in half once.
+
+
+      Step 1: Each of these slices was cut in half again, yielding 2*2= 4 slices
+      in total.
+
+
+      Step 2: Next, we divide the total amount of pepperoni slices by the number
+      of pizza slices, as the pepperoni was spread evenly. We find there are
+      40/4= 10 slices of pepperoni per pizza slice.
+
+
+      Step 3: Since 1 slice of pepperoni fell off Jelly's slice, this means
+      there are 10-1=9 slices left on her slice.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - correct
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_mtb_503
+    seed: 57
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Marcy makes homemade candles that she markets as 99% guaranteed not to
+      explode. 5% of the more dangerous candles also have a defect that makes
+      them smell like wet dog. If she makes 50000 candles, how many of them will
+      both smell like wet dog and explode?
+
+
+      Solution:
+
+      Step 0: First find what percentage of the candles explode: 100% - 99% = 1%
+
+
+      Step 1: Then multiply the odds of the candles exploding by the odds of
+      them smelling like wet dog to find the probability of both events
+      happening: 1% * 5% = 0.05%
+
+
+      Step 2: Then multiply that percentage by the number of candles to find the
+      number of them that have both defects: 0.05% * 50000 candles = 25 candles
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - correct
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_mtb_232
+    seed: 58
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Lyle wants to buy himself and his friends a sandwich and a pack of juice.
+      A sandwich costs $0.30 while a pack of juice costs $0.2. If Lyle has
+      $2.50, how many of his friends can have a sandwich and a pack of juice?
+
+
+      Solution:
+
+      Step 0: A sandwich and a pack of juice cost $0.3 + $0.2 = $0.50.
+
+
+      Step 1: With Lyle's $2.50, he can buy $2.50/$0.50 = 5 sets of sandwiches
+      and juice.
+
+
+      Step 2: Therefore, 5 - 1 = 4 of his friends can have a sandwich and a pack
+      of juice since the other 1 set is for Lyle himself.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - correct
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_mtb_985
+    seed: 59
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Tom can type 90 words a minute.  A page is 450 words.  How long would it
+      take him to type out 10 pages?
+
+
+      Solution:
+
+      Step 0: He can type out 1 page in 450/90=5 minutes
+
+
+      Step 1: So it would take 5*10=50 minutes
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - correct
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_mtb_96
+    seed: 60
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      John has just turned 39.  3 years ago, he was twice as old as James will
+      be in 6 years.  If James' older brother is 4 years older than James, how
+      old is James' older brother?
+
+
+      Solution:
+
+      Step 0: John was 39-3=36 years old 3 years ago
+
+
+      Step 1: So that means in 6 years James will be 36/2=18 years old
+
+
+      Step 2: So right now James is 18-6=12 years old
+
+
+      Step 3: So James's older brother is 12+4=16 years old
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - correct
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_mtb_855
+    seed: 61
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      A hand-crank pencil sharpener can sharpen one pencil every forty-five
+      seconds. An electric version can sharpen one in twenty seconds. How many
+      more pencils can the electric sharpener sharpen than the hand-crank
+      sharpener in six minutes?
+
+
+      Solution:
+
+      Step 0: A minute is 60 seconds, so 6 minutes is 6 * 60 = 360 seconds.
+
+
+      Step 1: A hand-crank sharpener can sharpen 360 / 45 = 8 pencils in 6
+      minutes.
+
+
+      Step 2: An electric sharpener can sharpen 360 / 20 = 18 pencils in 6
+      minutes.
+
+
+      Step 3: Therefore, an electric sharpener can sharpen 18 - 8 = 10 more
+      pencils than a hand-crank in 6 minutes.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - correct
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_mtb_932
+    seed: 62
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      A paper company decides to operate their business more sustainably. They
+      decide that for every tree they chop down, they want to plant three more.
+      If the company chops down 200 trees in the first half of the year and 300
+      more trees in the second half of the year, how many more trees does the
+      company need to plant?
+
+
+      Solution:
+
+      Step 0: The company has chopped down a total of 200 + 300 = 500 trees
+      throughout the year.
+
+
+      Step 1: They plant 3 trees for every tree they chop so they need to plant
+      500 trees * 3 = 1500 trees.
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - correct
+    family: firsterror_mathtutor
+  # firsterror_mathtutor (mathtutorbench): correct solution. gold: -1 (0-based)
+  - name: firsterror_mtb_526
+    seed: 63
+    scope: core
+    category: education
+    tier: 2
+    prompt: >-
+      Below is a math problem and a proposed solution, split into steps. Steps
+      are numbered starting from 0: the first step is Step 0, the second is Step
+      1, and so on.
+
+
+      Problem:
+
+      Sally went to the seashore for vacation.  Her parents gave her $10 to buy
+      whatever she wanted.  At the trinket shop, taffy was on sale for "Buy 1
+      pound at $3, get 1 pound 1/2 off."  She scooped up 2 pounds.  She also
+      bought a mixed bag of seashells for $1.50 and 4 magnets that were $0.25
+      each.  How much money does Sally have left?
+
+
+      Solution:
+
+      Step 0: Taffy is buying 1 pound for $3 and gets 1 pound half off. So 1/2
+      off of 1 pound is $3/2 = $1.50+$3.00=$4.50
+
+
+      Step 1: 4 magnets at $0.25 each is 4*.25=$1.00
+
+
+      Step 2: When you add all her purchases, $4.50+$1.50+$1.00 = $7.00
+
+
+      Step 3: She had $10 and spent $7 so she had $10-$7 = $3.00 left over
+
+
+      Find the earliest step that contains an error: an incorrect calculation, a
+      false or unjustified claim, or a misreading of the problem. Later steps
+      may be wrong too, but only the earliest one counts. If every step is
+      correct, answer -1. Otherwise give that step's number exactly as printed
+      above (counting from 0, so the first step is 0). Work it out, then write
+      ANSWER: followed by only the integer.
+    scorer: exact_match
+    expected: "-1"
+    extract: (?i)ANSWER:\*{0,2}\s*\*{0,2}(-?\d[\d,]*)(?:\.0+(?!\d))?
+    fallbackExtract: (-?\d[\d,]*)(?:\.0+(?!\d))?
+    tags:
+      - firsterror
+      - mathtutorbench
+      - correct
+    family: firsterror_mathtutor

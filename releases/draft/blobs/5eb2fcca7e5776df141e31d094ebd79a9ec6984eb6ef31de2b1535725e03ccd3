@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"format:newline","kwargs":{},"name":"ifbench format:newline"}],"type":"constraint"},"rules":3}

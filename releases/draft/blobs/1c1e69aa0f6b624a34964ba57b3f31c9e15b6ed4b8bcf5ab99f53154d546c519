@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"custom:multiples","kwargs":{},"name":"ifbench custom:multiples"}],"type":"constraint"},"rules":3}

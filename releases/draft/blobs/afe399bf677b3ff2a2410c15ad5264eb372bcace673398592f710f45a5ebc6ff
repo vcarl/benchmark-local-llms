@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["20percent","20","20%"],"expected":"20 percent","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

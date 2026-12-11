@@ -347,6 +347,54 @@ describe("resolveChallenge hashing", () => {
   });
 });
 
+describe("resolveChallenge revision metadata", () => {
+  const run = (c: object) =>
+    Effect.runPromise(provide(resolveChallenge(c as unknown as Challenge, challengesDir)));
+  const mk = (id: string, items: object[]) => ({ id, version: 1, passThreshold: 0.8, items });
+
+  it("smoke and refusal default to harness and observed", async () => {
+    expect(defaultScope("smoke")).toBe("harness");
+    expect(defaultScope("refusal")).toBe("observed");
+    const r = await run(mk("smoke", [exactItem("a", "q-a")]));
+    expect(r.items[0]?.scope).toBe("harness");
+  });
+
+  it("a challenge mixing observed and core fails to load", async () => {
+    const exit = await Effect.runPromiseExit(
+      provide(
+        resolveChallenge(
+          mk("refusal", [
+            exactItem("a", "q-a"),
+            { ...exactItem("b", "q-b"), scope: "core" },
+          ]) as unknown as Challenge,
+          challengesDir,
+        ),
+      ),
+    );
+    expect(Exit.isFailure(exit)).toBe(true);
+  });
+
+  it("aggregate lands on turn units; absent fields add nothing to the scorer", async () => {
+    const turn = {
+      prompt: "p",
+      answer: "1",
+      scorer: "exact_match",
+      expected: "1",
+      extract: "(\\d)",
+    };
+    const r = await run(
+      mk("g", [
+        { name: "c", category: "x", tier: 1, turns: [turn, turn], aggregate: "all" },
+        exactItem("a", "q-a"),
+      ]),
+    );
+    expect(r.items.map((i) => i.aggregate)).toEqual(["all", "all", undefined]);
+    expect("abstain" in (r.items[2]?.scorer ?? {})).toBe(false);
+    const ab = await run(mk("g", [{ ...exactItem("a", "q-a"), abstain: "UNKNOWN" }]));
+    expect(ab.items[0]?.scorer).toMatchObject({ abstain: "UNKNOWN" });
+  });
+});
+
 describe("resolveChallenge multi-turn items", () => {
   const turn = (prompt: string, answer: string) => ({
     prompt,

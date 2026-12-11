@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["Gatting Michael William","Michael William Gatting","Michael William Gatting OBE","michael 22mike 22 william gatting obe","michael 22mike 22 william gatting"],"expected":"Mike Gatting","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

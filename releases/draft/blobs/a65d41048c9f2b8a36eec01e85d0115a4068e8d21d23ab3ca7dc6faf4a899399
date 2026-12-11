@@ -1,0 +1,49 @@
+Below is a document with its amendments. Answer the questions about the terms in force once every amendment has taken effect, reading tables as their note directs.
+
+---
+MASTER SERVICES AGREEMENT (as amended)
+
+Between Supplier and Customer, Effective Date 2026-04-25.
+
+1. Term. This Agreement begins on the Effective Date (2026-04-25) and continues for 36 months.
+2. Fees. Customer pays Supplier $5,000 per month, invoiced in advance.
+3. Termination for convenience. Either party may terminate on 30 days' written notice.
+4. Renewal. Unless terminated, this Agreement renews for successive periods of 12 months.
+5. Liability cap. Each party's total liability is limited to 6 months of Fees.*
+6. Governing law. This Agreement is governed by the laws of Washington.
+7. Late payment. Overdue invoices accrue interest at 12% per year.
+
+* The limit in Section 5 does not apply to liability for breach of confidentiality, which is instead limited to 24 months of Fees.
+
+Schedule A: support rates per hour
+| P1 | P2 | P3 | P4 |
+| Business hours | $345 | $100 | $400 | $205 |
+| Evenings | $140 | $240 | $330 | $135 |
+| Weekends | $265 | $80 | $305 | $60 |
+Note: in this schedule the heading row is shifted one column to the left. The first heading is printed above the row-label column, so each value belongs to the heading printed one column to its left (the heading above the preceding cell), and the last value's heading is the last one printed.
+
+AMENDMENT A, effective 2026-10-25
+- Section 2 (Fees) is deleted and replaced with: "Customer pays Supplier $5,500 per month, invoiced in advance."
+- Section 1 (Term) is deleted and replaced with: "This Agreement begins on the Effective Date (2026-04-25) and continues for 48 months."
+- Section 3 (Termination for convenience) is deleted and replaced with: "Either party may terminate on 15 days' written notice."
+
+AMENDMENT B, effective 2027-02-25
+- Section 2 (Fees) is deleted and replaced with: "Customer pays Supplier $5,100 per month, invoiced in advance."
+- Section 6 (Governing law) is deleted and replaced with: "This Agreement is governed by the laws of Delaware."
+- Section 4 (Renewal) is deleted and replaced with: "Unless terminated, this Agreement renews for successive periods of 18 months."
+- Section 7 (Late payment) is deleted in its entirety.
+
+Where amendments conflict, the one with the later effective date controls, whatever its position above. A footnote continues to apply to its section after the section is replaced.
+---
+
+Questions:
+q1. What monthly fee (USD) does Customer pay? (number)
+q2. On what date does the initial term end (the date that many months after the Effective Date)? (YYYY-MM-DD)
+q3. How many days' notice are needed to terminate for convenience? (number)
+q4. For how many months does each renewal period run? (number)
+q5. What annual interest rate (percent) applies to overdue invoices? (number)
+q6. What is the maximum liability, in USD, for an ordinary claim? (number)
+q7. What is the maximum liability, in USD, for a breach of confidentiality? (number, or the string unlimited)
+q8. In one month Customer buys 3 hours of "Business hours" support at the "P4" rate. What is the total for that month, in USD, including the monthly fee? (number)
+
+Reply with only a JSON object with the keys "q1" to "q8". Numbers are plain JSON numbers (no currency symbol, units or commas). Give the string "unlimited" only where a clause in force says a liability is unlimited. Give the string "none" only where the section a question asks about has been deleted and nothing in force replaces it. A figure that an exclusion reduces to nothing is the number 0, not "none".

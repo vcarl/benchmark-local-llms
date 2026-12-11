@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["273, U.S., 380","273 US 380","273, US, 380"],"expected":"273 U.S. 380","extract":"(?i)ANSWER:\\*{0,2}\\s*\\*{0,2}\\s*(\\d+,? [A-Za-z][A-Za-z0-9. ]*,? \\d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)","ignoreCase":true,"type":"exact_match"},"rules":3}

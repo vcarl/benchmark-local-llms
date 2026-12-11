@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["573, F.2d, 1158","573 F.2d. 1158","573, F.2d., 1158","573 F. 2d 1158","573, F. 2d, 1158"],"expected":"573 F.2d 1158","extract":"(?i)ANSWER:\\*{0,2}\\s*\\*{0,2}\\s*(\\d+,? [A-Za-z][A-Za-z0-9. ]*,? \\d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)","ignoreCase":true,"type":"exact_match"},"rules":3}
