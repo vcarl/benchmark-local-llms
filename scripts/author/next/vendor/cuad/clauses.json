@@ -1,0 +1,265 @@
+{
+ "source": "https://github.com/TheAtticusProject/cuad (data.zip, CUADv1.json); project page https://www.atticusprojectai.org/cuad",
+ "revision": "67faa0e6023b04fcaae6cc09497ab00e5d63a2a2 (repo HEAD fetched 2026-12-04); data.zip sha256 f8161d18bea4e9c05e78fa6dda61c19c846fb8087ea969c172753bc2f45b999a",
+ "license": "CC-BY-4.0 (SPDX: CC-BY-4.0); stated in the dataset's own README (_LICENSE: 'CUAD is licensed under the Creative Commons Attribution 4.0 (CC BY 4.0) license.') and the Hugging Face card theatticusproject/cuad-qa",
+ "attribution": "Hendrycks, Burns, Chen, Ball. CUAD: An Expert-Annotated NLP Dataset for Legal Contract Review. NeurIPS 2021 Datasets and Benchmarks. Contract text from SEC EDGAR filings, annotated by The Atticus Project. Clauses are verbatim except liability-cap entries, whose party names are replaced by Supplier/Customer (see adapted_text); whitespace is collapsed.",
+ "seed": 20261204,
+ "sampling": "per clause type: all clauses passing the party-neutral/one-span filter in extract.py, shuffled with the seed, first 10 kept",
+ "clauses": [
+  {
+   "type": "anti-assignment",
+   "source": "ELFBEAUTY,INC_07_02_2020-EX-10.1-COOPERATION AGREEMENT",
+   "text": "This Agreement may not be assigned without the prior written consent of the other Party hereto.",
+   "span": "prior written consent"
+  },
+  {
+   "type": "anti-assignment",
+   "source": "HC2HOLDINGS,INC_05_14_2020-EX-10.1-COOPERATION AGREEMENT",
+   "text": "No Party may assign its rights or delegate its obligations under this Agreement, whether by operation of law or otherwise, without the prior written consent of the other Party, and any assignment in contravention hereof will be null and void.",
+   "span": "prior written consent"
+  },
+  {
+   "type": "anti-assignment",
+   "source": "NATIONALPROCESSINGINC_07_18_1996-EX-10.4-SPONSORSHIP AGREEMENT",
+   "text": "Neither party shall assign this Agreement or any rights under it except with the prior written consent of the other.",
+   "span": "prior written consent"
+  },
+  {
+   "type": "anti-assignment",
+   "source": "CANOPETROLEUM,INC_12_13_2007-EX-10.1-Sponsorship Agreement",
+   "text": "This Agreement may not be assigned by either party without the prior written consent of the other party.",
+   "span": "prior written consent"
+  },
+  {
+   "type": "anti-assignment",
+   "source": "CHIPMOSTECHNOLOGIESBERMUDALTD_04_18_2016-EX-4.72-Strategic Alliance Agreement",
+   "text": "Neither Party shall assign any rights or obligations provided herein without the prior written consent of the other Party.",
+   "span": "prior written consent"
+  },
+  {
+   "type": "anti-assignment",
+   "source": "EcoScienceSolutionsInc_20180406_8-K_EX-10.1_11135398_EX-10.1_Sponsorship Agreement",
+   "text": "This Agreement, or the rights granted under it, may not be assigned transferred or sublicense by either party without the express prior written consent of the other party.",
+   "span": "prior written consent"
+  },
+  {
+   "type": "anti-assignment",
+   "source": "SEASPINEHOLDINGSCORP_10_10_2018-EX-10.1-SUPPLY AGREEMENT",
+   "text": "Neither party shall assign their respective rights under this Agreement without the prior written consent of the other party.",
+   "span": "prior written consent"
+  },
+  {
+   "type": "anti-assignment",
+   "source": "MANUFACTURERSSERVICESLTD_06_05_2000-EX-10.14-OUTSOURCING AGREEMENT",
+   "text": "Neither party may assign, or otherwise transfer, its rights or delegate its duties or obligations under this Agreement without prior written consent.",
+   "span": "prior written consent"
+  },
+  {
+   "type": "anti-assignment",
+   "source": "SYKESHEALTHPLANSERVICESINC_04_24_1998-EX-10.14-OUTSOURCING AGREEMENT",
+   "text": "This Agreement shall be binding on the parties and their respective successors and assigns, but neither party may, or shall have the power to, assign this Agreement without the prior written consent of the other, which consent shall not be unreasonably withheld.",
+   "span": "prior written consent"
+  },
+  {
+   "type": "anti-assignment",
+   "source": "PelicanDeliversInc_20200211_S-1_EX-10.3_11975895_EX-10.3_Development Agreement2",
+   "text": "Unless as provided herein, neither Party may assign, delegate, assign, nor subcontract their obligations and duties hereunder without the prior written consent of the non-assigning Party.",
+   "span": "prior written consent"
+  },
+  {
+   "type": "governing-law",
+   "source": "WEBHELPCOMINC_03_22_2000-EX-10.8-HOSTING AGREEMENT",
+   "text": "This Agreement shall be governed by and construed in accordance with the laws of the State of California exclusive of its conflict of laws principles.",
+   "span": "California"
+  },
+  {
+   "type": "governing-law",
+   "source": "VertexEnergyInc_20200113_8-K_EX-10.1_11943624_EX-10.1_Marketing Agreement",
+   "text": "This Agreement shall be governed, interpreted and construed in accordance with the laws of the State of Alabama, without giving effect to its conflict of laws provisions.",
+   "span": "Alabama"
+  },
+  {
+   "type": "governing-law",
+   "source": "ARMSTRONGFLOORING,INC_01_07_2019-EX-10.2-INTELLECTUAL PROPERTY AGREEMENT",
+   "text": "This Agreement shall be governed by the laws of the State of Delaware, its rules of conflict of laws notwithstanding.",
+   "span": "Delaware"
+  },
+  {
+   "type": "governing-law",
+   "source": "KIROMICBIOPHARMA,INC_05_11_2020-EX-10.23-CONSULTING AGREEMENT",
+   "text": "This Agreement shall be governed by the laws of the State of Texas, without reference to its conflicts of law principles.",
+   "span": "Texas"
+  },
+  {
+   "type": "governing-law",
+   "source": "PcquoteComInc_19990721_S-1A_EX-10.11_6377149_EX-10.11_Co-Branding Agreement1",
+   "text": "This Agreement shall be interpreted, construed and enforced in all respects in accordance with the laws of the State of Illinois, except with regards to its rules regarding choice of law.",
+   "span": "Illinois"
+  },
+  {
+   "type": "governing-law",
+   "source": "EmbarkComInc_19991008_S-1A_EX-10.10_6487661_EX-10.10_Co-Branding Agreement",
+   "text": "This Agreement shall be governed by, and construed in accordance with, the laws of the State of California without reference to its choice of law rules.",
+   "span": "California"
+  },
+  {
+   "type": "governing-law",
+   "source": "PAXMEDICA,INC_07_02_2020-EX-10.12-Master Service Agreement",
+   "text": "This Agreement shall be governed by the laws of the State of Connecticut, U.S.A. without regard to conflict of law principles.",
+   "span": "Connecticut"
+  },
+  {
+   "type": "governing-law",
+   "source": "GRIDIRONBIONUTRIENTS,INC_02_05_2020-EX-10.3-SUPPLY AGREEMENT",
+   "text": "This Agreement and any amendments thereto shall be construed according to the laws of the State of Colorado without regard to conflicts of law principles and any disputes hereunder shall be litigated in a state court in Colorado.",
+   "span": "Colorado"
+  },
+  {
+   "type": "governing-law",
+   "source": "MTITECHNOLOGYCORP_11_16_2004-EX-10.102-Reseller Agreement Premier Addendum",
+   "text": "This Agreement shall be governed by and construed in accordance with the laws of the State of Colorado excluding its choice of law provisions.",
+   "span": "Colorado"
+  },
+  {
+   "type": "governing-law",
+   "source": "CYBERIANOUTPOSTINC_07_09_1998-EX-10.13-PROMOTION AGREEMENT",
+   "text": "This Agreement will be construed in accordance with and governed by the laws of the State of California, without regard to principles of conflicts of law.",
+   "span": "California"
+  },
+  {
+   "type": "liability-cap",
+   "source": "AIRSPANNETWORKSINC_04_11_2000-EX-10.5-Distributor Agreement",
+   "text": "Airspan Parties, taken as a whole, shall be liable for physical damage to Distributor's property resulting from Airspan's negligence under or in connection with this Agreement up to a maximum aggregate amount of one million US Dollars (US$1,000,000).",
+   "adapted_text": "Supplier shall be liable for physical damage to Customer's property resulting from Supplier's negligence under or in connection with this Agreement up to a maximum aggregate amount of one million US Dollars (US$1,000,000).",
+   "span": "one million US Dollars (US$1,000,000)"
+  },
+  {
+   "type": "liability-cap",
+   "source": "MANUFACTURERSSERVICESLTD_06_05_2000-EX-10.14-OUTSOURCING AGREEMENT",
+   "text": "IBM's entire liability and MSL's exclusive remedy for actual damages from cause whatsoever relating to the subject matter of this Agreement will be limited to the amount of $25,000.",
+   "adapted_text": "Supplier's entire liability and Customer's exclusive remedy for actual damages from cause whatsoever relating to the subject matter of this Agreement will be limited to the amount of $25,000.",
+   "span": "$25,000"
+  },
+  {
+   "type": "liability-cap",
+   "source": "ENTRUSTINC_07_24_1998-EX-10.5-STRATEGIC ALLIANCE AGREEMENT",
+   "text": "For any cause of action arising under this --------------- Agreement, Nortel's liability to Entrust, and Entrust's liability to Nortel shall not exceed U.S.$5,000,000.",
+   "adapted_text": "For any cause of action arising under this Agreement, Supplier's liability to Customer, and Customer's liability to Supplier, shall not exceed U.S.$5,000,000.",
+   "span": "U.S.$5,000,000"
+  },
+  {
+   "type": "renewal-notice",
+   "source": "ENERGYXXILTD_05_08_2015-EX-10.13-Transportation AGREEMENT",
+   "text": "Subject to the other provisions of this Agreement, the term of this Agreement shall commence on the Effective Date and shall remain in effect until terminated by either Party upon thirty (30) days' prior written notice.",
+   "span": "thirty (30)"
+  },
+  {
+   "type": "renewal-notice",
+   "source": "Zounds Hearing, Inc. - MANUFACTURING DESIGN MARKETING AGREEMENT",
+   "text": "This Agreement will renew automatically thereafter for successive one-year terms unless and until one Party gives notification of termination with at least sixty (60) days written notice.",
+   "span": "sixty (60)"
+  },
+  {
+   "type": "renewal-notice",
+   "source": "CybergyHoldingsInc_20140520_10-Q_EX-10.27_8605784_EX-10.27_Affiliate Agreement",
+   "text": "This Agreement may be terminated by either party at the expiration of its term or any renewal term upon thirty (30) days written notice to the other party.",
+   "span": "thirty (30)"
+  },
+  {
+   "type": "renewal-notice",
+   "source": "AMERICASSHOPPINGMALLINC_12_10_1999-EX-10.2-SITE DEVELOPMENT AND HOSTING AGREEMENT",
+   "text": "This Agreement shall be automatically renewed for an additional one year period on each anniversary of the Effective Date, unless terminated by either Party hereto upon ninety (90) days written notice to the other.",
+   "span": "ninety (90)"
+  },
+  {
+   "type": "renewal-notice",
+   "source": "FTENETWORKS,INC_02_18_2016-EX-99.4-STRATEGIC ALLIANCE AGREEMENT",
+   "text": "After the Initial Term, this Agreement shall continue on a month to month basis until terminated by either party upon thirty (30) days prior written notice to the other setting forth the effective date of such termination.",
+   "span": "thirty (30)"
+  },
+  {
+   "type": "renewal-notice",
+   "source": "UAGHINC_04_14_2004-EX-10.18-MAINTENANCE AGREEMENT",
+   "text": "This Agreement will extend automatically for monthly periods unless either party to this Agreement notifies the other party in writing at least thirty (30) days before the expiration of the then current term.",
+   "span": "thirty (30)"
+  },
+  {
+   "type": "renewal-notice",
+   "source": "AMERICANPHYSICIANSCAPITALINC_03_31_2003-EX-10.26-AGENCY AGREEMENT",
+   "text": "This Agreement shall terminate, subject to any automatic renewal or extension for one year as required by law, upon either party giving at least one hundred twenty (120) days advance written notice to the other, if not otherwise contrary to applicable law or this Agreement.",
+   "span": "one hundred twenty (120)"
+  },
+  {
+   "type": "renewal-notice",
+   "source": "ENTERPRISEPRODUCTSPARTNERSLP_07_08_1998-EX-10.3-TRANSPORTATION CONTRACT",
+   "text": "This contract shall be for a term of one year commencing on the date first above written; thereafter, it shall automatically continue until terminated by either party upon not less than thirty (30) days prior written notice to the other party.",
+   "span": "thirty (30)"
+  },
+  {
+   "type": "renewal-notice",
+   "source": "COOLTECHNOLOGIES,INC_10_25_2017-EX-10.71-Strategic Alliance Agreement",
+   "text": "This Agreement shall be automatically renewed for successive one year periods unless either party gives written notice of termination to the other party at least thirty (30) days prior to the date of expiration.",
+   "span": "thirty (30)"
+  },
+  {
+   "type": "termination-convenience",
+   "source": "KUBIENT,INC_07_02_2020-EX-10.14-MASTER SERVICES AGREEMENT_Part1",
+   "text": "Either Party may terminate this Agreement for any reason following the Initial Term upon ninety (90) days written notice to the other Party.",
+   "span": "ninety (90)"
+  },
+  {
+   "type": "termination-convenience",
+   "source": "MTITECHNOLOGYCORP_11_16_2004-EX-10.102-Reseller Agreement Premier Addendum",
+   "text": "Either party may terminate this Agreement without cause upon sixty (60) days prior written notice to the other party.",
+   "span": "sixty (60)"
+  },
+  {
+   "type": "termination-convenience",
+   "source": "HertzGroupRealtyTrustInc_20190920_S-11A_EX-10.8_11816941_EX-10.8_Trademark License Agreement",
+   "text": "Either Party may terminate this Agreement by giving the other Party thirty (30) days' prior written notice.",
+   "span": "thirty (30)"
+  },
+  {
+   "type": "termination-convenience",
+   "source": "ImineCorp_20180725_S-1_EX-10.5_11275970_EX-10.5_Distributor Agreement",
+   "text": "This Agreement may be terminated by either party for any reason or no reason, whether or not extended beyond the initial term, by giving the other party written notice ninety (90) days in advance.",
+   "span": "ninety (90)"
+  },
+  {
+   "type": "termination-convenience",
+   "source": "MphaseTechnologiesInc_20030911_10-K_EX-10.15_1560667_EX-10.15_Co-Branding Agreement",
+   "text": "Either party wishing to terminate the Agreement must give written notice to the other party at least thirty (30) days prior to the desired date of termination.",
+   "span": "thirty (30)"
+  },
+  {
+   "type": "termination-convenience",
+   "source": "BIOCEPTINC_08_19_2013-EX-10-COLLABORATION AGREEMENT",
+   "text": "Both parties shall have the right to terminate this Agreement at any time, for any or for no reason, upon one hundred twenty (120) days written notice to the other party.",
+   "span": "one hundred twenty (120)"
+  },
+  {
+   "type": "termination-convenience",
+   "source": "Sonos, Inc. - Manufacturing Agreement ",
+   "text": "Either Party may terminate this Agreement hereunder for any reason at its convenience upon one hundred eighty (180) days prior written notice.",
+   "span": "one hundred eighty (180)"
+  },
+  {
+   "type": "termination-convenience",
+   "source": "NETGEAR,INC_04_21_2003-EX-10.16-DISTRIBUTOR AGREEMENT",
+   "text": "This Agreement may be terminated at any time without cause by either party upon ninety (90) days written notice to the other party.",
+   "span": "ninety (90)"
+  },
+  {
+   "type": "termination-convenience",
+   "source": "NETGEAR,INC_04_21_2003-EX-10.16-DISTRIBUTOR AGREEMENT",
+   "text": "This Agreement may be canceled at any time without cause, by either party upon ninety (90) days written notice to the other party.",
+   "span": "ninety (90)"
+  },
+  {
+   "type": "termination-convenience",
+   "source": "PFSFUNDS_06_26_2020-EX-99.H OTH MAT CONT-SERVICES AGREEMENT",
+   "text": "This Agreement may be terminated without the payment of any penalty by either party upon sixty (60) days' written notice to the other party.",
+   "span": "sixty (60)"
+  }
+ ]
+}
