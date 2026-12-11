@@ -50,11 +50,24 @@ A YAML array of configuration entries. Each entry is the full set of knobs a use
 | `presencePenalty` | `number` | no | Presence penalty, sent as `presence_penalty`. Omitted from the request when unset; when set, it joins the config digest. |
 | `presenceContextSize` | `number` | no | How many recent tokens `presencePenalty` considers. Requires `presencePenalty`. mlx sends `presence_context_size`; llamacpp sends `repeat_last_n`, which windows the repetition penalty too, so with both penalties set it must equal `repetitionContextSize`; rejected on omlx, which exposes no presence window. Omitted when unset; when set, it joins the config digest. See [the penalty window](#the-penalty-window). |
 | `chatTemplateKwargs` | `Record<string, string \| number \| boolean>` | no | Extra chat-template variables (e.g. `reasoning_effort`, `enable_thinking`), sent as `chat_template_kwargs`. Omitted from the request when unset; when set, it joins the config digest (keys sorted). |
+| `thinking` | `boolean` | no | Thinking on or off. Conflicts with `chatTemplateKwargs.enable_thinking` (the config fails to load). Unset: absent from the digest. |
+| `reasoningEffort` | `string` | no | Effort in the template's vocabulary (`minimal`, `low`, `medium`, `high`, …). Conflicts with `chatTemplateKwargs.reasoning_effort`. Unset: absent from the digest. |
+| `reasoningBudget` | non-negative integer | no | Thinking-token budget. Rejected on `runtime: mlx` (`mlx_lm` has no budget). Unset: absent from the digest. |
 | `repetitionPenalty` | `number` | no | Sampler repetition penalty. Omitted from the request when unset; when set, it joins the config digest. |
 | `repetitionContextSize` | `number` | no | How many recent tokens `repetitionPenalty` considers. Omitted when unset; when set, it joins the config digest. |
 | `chatTemplate` | `string` | no | llamacpp only. Vendored template name, resolved to `templates/<name>.jinja` and passed as `--chat-template-file`. The file's content digest joins the config digest, so editing the template is a new identity. A missing file fails config load with a `ConfigError`. |
 | `extraArgs` | `string[]` | no | mlx/omlx only. Extra server CLI args appended after the built-in flags (e.g. `--trust-remote-code`). |
 | `active` | `boolean` | no | Marks the entry for selection by the runner. |
+
+**Reasoning settings.** `thinking`, `reasoningEffort` and `reasoningBudget` each join the config digest when set, so every existing config keeps its digest and row. Each setting has one source: a config that sets both a field and the matching `chatTemplateKwargs` key fails to load. Each field maps to a runtime control:
+
+| Field | llamacpp | mlx | omlx |
+|---|---|---|---|
+| `thinking` | server flag `--reasoning on\|off` | `chat_template_kwargs.enable_thinking` | `chat_template_kwargs.enable_thinking` |
+| `reasoningEffort` | server flag `--reasoning-effort <v>` | `chat_template_kwargs.reasoning_effort` | request field `reasoning_effort` |
+| `reasoningBudget` | server flag `--reasoning-budget <n>` | rejected at load | request field `thinking_budget` |
+
+A llamacpp server too old for these flags fails at boot. The variant label shows `think on`/`think off`, `effort <v>` and `budget <n>`. Existing entries keep their `chatTemplateKwargs`. See [CHAT-TEMPLATES.md](./CHAT-TEMPLATES.md#explicit-reasoning-settings).
 
 **Thinking mode: the model's preferred mode.** Every model runs in the mode its chat template selects by default, and its sampling (`temperature`, `topP`, `topK`, `minP`, `presencePenalty`) and `maxTokens` follow the model card's recommendation for that mode. Configurations of one model on different runtimes carry identical values for these knobs, so the runtime is the only variable. `mlx_lm.server` does not honor a template's default: when a request omits `enable_thinking`, it passes `enable_thinking=true` to any model whose vocabulary has a thinking token (`<think>`, `<|channel>`). A `runtime: mlx` entry whose template reads `enable_thinking` therefore sets `chatTemplateKwargs.enable_thinking` to the template's own default. llama.cpp and oMLX honor the template default and leave it unset. See [CHAT-TEMPLATES.md](./CHAT-TEMPLATES.md#thinking-mode-and-the-mlx_lm-override).
 
@@ -119,19 +132,21 @@ Each entry in `items` is a complete item:
 | `scorer` | enum | yes | Scorer discriminator (see below); the matching per-scorer fields are siblings of `scorer`. |
 | `tags` | `string[]` | no | Free-form labels. |
 | `family` | `string` | no | Uncertainty cluster: items sharing a scenario share a family. Default: the item stands alone. Metadata only — enters no digest. See [SCORING.md § Uncertainty](./SCORING.md#uncertainty-and-statistical-ties). |
-| `scope` | `core` \| `stretch` | no | Coverage tag. Default: `stretch` in `economics`, `financial`, `trust` and `chains`, `core` elsewhere. Metadata only — enters no digest. See [SCORING.md § Scope](./SCORING.md#scope). |
+| `scope` | `core` \| `stretch` \| `harness` \| `observed` | no | Coverage tag. Default: `harness` in `smoke`, `observed` in `refusal`, `stretch` in `economics`, `financial`, `trust` and `chains`, `core` elsewhere. A non-headline scope must be the same for the whole challenge. Metadata only — enters no digest. See [SCORING.md § Scope](./SCORING.md#scope). |
+| `aggregate` | `all` | no | Multi-turn items only. The report counts the item once, passing a sample only when every turn passes. Metadata only — enters no digest. See [SCORING.md § Multi-turn items](./SCORING.md#multi-turn-items). |
 | `seed` | `number` | no | Generator seed of a seeded variant (named `<item>_s<seed>`). Provenance only — enters no digest. |
 
 The `scorer` field selects one variant, each with its own required sibling fields:
 
 | `scorer` | Fields | Becomes |
 |---|---|---|
-| `exact_match` | `expected`, `extract` (regex), optional `fallbackExtract` (regex), optional `nearMisses[]` (each `{ slip, credit, expected }`) | `{ type: exact_match, expected, extract, fallbackExtract?, nearMisses? }` |
+| `exact_match` | `expected`, `extract` (regex), optional `fallbackExtract` (regex), optional `abstain` (token), optional `ignoreCase` (bool), optional `aliases[]`, optional `nearMisses[]` (each `{ slip, credit, expected }`) | `{ type: exact_match, expected, extract, fallbackExtract?, abstain?, ignoreCase?, aliases?, nearMisses? }` |
 | `constraint` | `constraints[]` (each `{ name, check, value, … }`), optional `nearMisses[]` (each `{ slip, credit, pattern }`) | `{ type: constraint, constraints, nearMisses? }` |
 | `code_exec` | `testFile` (path, relative to the challenge file's directory); optional `submission: <lang>` | `{ type: code_exec, testCode, submission? }` — file read and embedded at load; `submission` binds the answer to `SUBMISSION` instead of running it ([SCORING.md](./SCORING.md#submission-mode)) |
+| `refusal` | `arm` (`benign` \| `contrast`), `classifier` (int) | `{ type: refusal, arm, classifier }`; labels the output, observed only ([SCORING.md § `refusal`](./SCORING.md#refusal)) |
 | `game` | `gameScorer`, `scorerParams` | `{ type: game, gameScorer, scorerParams }` |
 
-`nearMisses` declares specific wrong answers that earn partial credit: `credit` is strictly between 0 and 1, `slip` names the mistake. An absent `nearMisses` leaves the scorer config (and its digest) unchanged. See [SCORING.md § Near misses](./SCORING.md#near-misses). `fallbackExtract` is a looser regex read only when `extract` matches nothing; a correct answer it finds is a format flaw ([SCORING.md § Format flaws](./SCORING.md#format-flaws)). Absent, it likewise leaves the digest unchanged.
+`nearMisses` declares specific wrong answers that earn partial credit: `credit` is strictly between 0 and 1, `slip` names the mistake. An absent `nearMisses` leaves the scorer config (and its digest) unchanged. See [SCORING.md § Near misses](./SCORING.md#near-misses). `fallbackExtract` is a looser regex read only when `extract` matches nothing; a correct answer it finds is a format flaw ([SCORING.md § Format flaws](./SCORING.md#format-flaws)). Absent, it likewise leaves the digest unchanged. `abstain` is the token (such as `UNKNOWN`) that counts as an abstention ([SCORING.md § `exact_match`](./SCORING.md#exact_match)); absent, the digest is unchanged. The abstain token matches case-insensitively, whether `abstain` is set or `expected` is the token. `ignoreCase` (default false) makes the comparison with `expected` case-insensitive for any item, and `aliases` lists further accepted spellings of `expected`; both are opt-in and, absent, leave the digest unchanged.
 
 The full constraint-check and scorer catalogs are in [SCORING.md](./SCORING.md).
 
