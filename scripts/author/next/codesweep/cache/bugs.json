@@ -1,0 +1,38 @@
+{
+  "domain": "caching",
+  "bugs": [
+    {
+      "file": "store.py",
+      "good": "        if key in self._data:\n            del self._data[key]\n        elif len(self._data) >= self.capacity:\n            dropped.extend(self.purge(now))\n            while len(self._data) >= self.capacity:\n                oldest, _ = self._data.popitem(last=False)\n                dropped.append(oldest)\n        self._data[key] = Entry(value, expires_at)\n",
+      "bad": "        if len(self._data) >= self.capacity:\n            dropped.extend(self.purge(now))\n            while len(self._data) >= self.capacity:\n                oldest, _ = self._data.popitem(last=False)\n                dropped.append(oldest)\n        self._data.pop(key, None)\n        self._data[key] = Entry(value, expires_at)\n",
+      "report": "After a hot key is rewritten in place, some other key that had not expired sometimes vanishes from the cache, even though the number of keys did not grow.",
+      "probe": {
+        "code": "c = cache.TagCache(2)\nc.put('a', 1, 0)\nc.put('b', 2, 0)\nc.get('a', 1)\nc.put('a', 3, 2)\nresult = (c.get('b', 3), c.get('a', 3))",
+        "got": "(None, 3)",
+        "want": "(2, 3)"
+      }
+    },
+    {
+      "file": "tags.py",
+      "good": "        tags = frozenset(tags)\n        self._tags[key] = tags\n",
+      "bad": "        self._tags[key] = tags\n",
+      "invariant": "Each entry carries a set of tags that is copied when the entry is written, so later changes to the caller's set do not affect it",
+      "probe": {
+        "code": "c = cache.TagCache(5)\ns = {'red'}\nc.put('k1', 1, 0, tags=s)\ns.clear()\ns.add('blue')\nc.put('k2', 2, 0, tags=s)\nc.put('k1', 3, 0, tags={'green'})\nn = c.invalidate_tag('red', 0)\nresult = (n, c.get('k1', 0))",
+        "got": "(1, None)",
+        "want": "(0, 3)"
+      }
+    },
+    {
+      "file": "cache.py",
+      "good": "        for gone in dropped:\n            self.index.discard(gone)\n        self.index.set_tags(key, tags)\n",
+      "bad": "        self.index.set_tags(key, tags)\n",
+      "report": "Once the cache starts evicting, tag_size reports more entries for a tag than the cache can even hold.",
+      "probe": {
+        "code": "c = cache.TagCache(2)\nfor k in 'abc':\n    c.put(k, 1, 0, tags={'hot'})\nresult = c.tag_size('hot', 0)",
+        "got": "3",
+        "want": "2"
+      }
+    }
+  ]
+}

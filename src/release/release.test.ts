@@ -43,6 +43,18 @@ describe("commitment", () => {
   });
 });
 
+describe("release.json aggregate", () => {
+  it("round-trips through the schema and stays absent when unset", async () => {
+    const { Schema } = await import("effect");
+    const { ReleaseItem } = await import("../config/errata.js");
+    const withAgg = { ...item("p", "s"), aggregate: "all" as const };
+    expect(Schema.decodeUnknownSync(ReleaseItem)(JSON.parse(JSON.stringify(withAgg)))).toEqual(
+      withAgg,
+    );
+    expect("aggregate" in Schema.decodeUnknownSync(ReleaseItem)(item("p", "s"))).toBe(false);
+  });
+});
+
 describe("scorerDigestAt", () => {
   const erratum = (id: string, scorers: Record<string, string>): Erratum => ({
     id,

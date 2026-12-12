@@ -107,6 +107,14 @@ export const modelFromConfig = (c: ResolvedConfiguration): ModelConfig => ({
   ...(c.ctxSize !== undefined ? { ctxSize: c.ctxSize } : {}),
   ...(c.chatTemplate !== undefined ? { chatTemplate: c.chatTemplate } : {}),
   ...(c.extraArgs !== undefined ? { extraArgs: c.extraArgs } : {}),
+  ...reasoning(c),
+});
+
+/** The reasoning fields the configuration set (each present only when set). */
+const reasoning = (c: ResolvedConfiguration) => ({
+  ...(c.thinking === undefined ? {} : { thinking: c.thinking }),
+  ...(c.reasoningEffort === undefined ? {} : { reasoningEffort: c.reasoningEffort }),
+  ...(c.reasoningBudget === undefined ? {} : { reasoningBudget: c.reasoningBudget }),
 });
 
 const SAMPLING_KEYS = [
@@ -135,6 +143,7 @@ export const bundleConfig = (
   maxTokens: c.maxTokens,
   sampling: sampling(c),
   ...(c.chatTemplateKwargs === undefined ? {} : { chatTemplateKwargs: c.chatTemplateKwargs }),
+  ...reasoning(c),
   chatTemplateDigest: c.chatTemplateDigest ?? null,
   systemPrompt: c.systemPromptText,
 });
@@ -196,6 +205,7 @@ const executeSample = (
       seed,
       ...sampling(c),
       ...(c.chatTemplateKwargs === undefined ? {} : { chatTemplateKwargs: c.chatTemplateKwargs }),
+      ...reasoning(c),
       peakRssKb,
     });
     return {

@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["133, U.S., 333","133 US 333","133, US, 333"],"expected":"133 U.S. 333","extract":"(?i)ANSWER:\\*{0,2}\\s*\\*{0,2}\\s*(\\d+,? [A-Za-z][A-Za-z0-9. ]*,? \\d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)","ignoreCase":true,"type":"exact_match"},"rules":3}

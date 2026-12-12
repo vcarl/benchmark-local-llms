@@ -1,0 +1,51 @@
+A trial recorded LDL cholesterol in mmol/L for patients on a statin and on placebo. Estimate the treatment effect in mmol/L: mean(statin) minus mean(placebo).
+
+Here is the complete log (header line first):
+
+```
+id,arm,ldl
+S001,placebo,5.08
+S002,statin,3.15
+S003,statin,2.39
+S004,placebo,3.57
+S005,placebo,3.49
+S006,statin,1.85
+S007,statin,2.30
+S008,statin,1.70
+S009,statin,3.18
+S010,placebo,2.44
+S011,statin,3.14
+S012,statin,1.76
+S013,placebo,121
+S014,placebo,80
+S015,placebo,156
+S016,placebo,113
+S017,placebo,163
+S018,statin,54
+S019,statin,118
+S020,placebo,111
+S021,placebo,138
+S022,statin,77
+S023,placebo,130
+S024,placebo,186
+S025,placebo,3.28
+S026,statin,1.47
+S027,placebo,3.96
+S028,statin,1.37
+S029,statin,3.23
+S030,statin,2.02
+S031,statin,2.31
+S032,placebo,3.08
+S033,placebo,2.84
+S034,statin,1.73
+S035,statin,2.14
+S036,placebo,3.61
+S037,placebo,5.16
+S038,statin,2.18
+S039,placebo,4.61
+S040,statin,2.27
+```
+
+Answer for this log only. The only kinds of fault that can occur in it are unit_switch (part of the data recorded in a different unit), outliers (isolated implausible values). Each may or may not be present in this log.
+
+Show your working if you like, then end your reply with one JSON object with exactly these keys: "diff" (a number) and, for each of "unit_switch", "outliers", true if that fault is present in this log and false if it is not. Grading: the difference is accepted within 0.07 of the true difference, and every true/false must be right.

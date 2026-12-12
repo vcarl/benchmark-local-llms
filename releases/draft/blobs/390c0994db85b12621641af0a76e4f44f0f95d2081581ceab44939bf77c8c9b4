@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","expected":"April 1992","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

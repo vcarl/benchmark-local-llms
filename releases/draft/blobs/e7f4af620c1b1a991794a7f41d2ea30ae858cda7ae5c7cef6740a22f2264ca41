@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["6"],"expected":"6.0","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

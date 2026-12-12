@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"json_matches","name":"matches tuple","tolerance":{"diverted_p1":{"abs":1},"equity_total":{"abs":1},"junior_p2":{"abs":1},"junior_total":{"abs":1}},"value":{"diverted_p1":6340000,"equity_total":516800,"junior_p2":368000,"junior_total":506000}}],"type":"constraint"},"rules":3}

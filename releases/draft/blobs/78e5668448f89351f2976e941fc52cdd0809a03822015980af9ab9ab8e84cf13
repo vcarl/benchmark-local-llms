@@ -1,0 +1,56 @@
+A study recorded the change in body weight in kg over twelve weeks for a diet group and a control group. Estimate the effect of the diet: mean(diet) minus mean(control).
+
+Here is a log from the instrument (header line first):
+
+```
+id,arm,dkg
+S001,control,-0.7
+S002,control,0.1
+S003,control,1.0
+S004,control,2.0
+S005,control,0.6
+S006,control,-1.7
+S007,diet,-2.0
+S008,control,-0.2
+S009,control,-3.5
+S010,control,1.0
+S011,control,-1.4
+S012,control,1.5
+S013,control,1.0
+S014,diet,-2.3
+S015,control,-2.3
+S016,diet,-5.7
+S017,diet,0.6
+S018,diet,-0.9
+S019,control,-3.6
+S020,diet,-1.9
+S021,control,-0.2
+S022,diet,-1.9
+S023,control,-0.2
+S024,diet,-5.3
+S025,diet,-5.1
+S026,diet,-2.6
+S027,diet,-3.7
+S028,diet,-4.3
+S029,control,0.7
+S030,diet,-6.0
+S031,diet,-3.3
+S032,diet,-5.6
+S033,diet,-1.4
+S034,diet,-0.0
+S035,diet,-4.5
+S036,control,-0.7
+S037,control,3.0
+S038,diet,-6.6
+S039,control,-3.3
+S040,diet,-1.8
+S017,diet,0.6
+S034,diet,-0.0
+S018,diet,-0.9
+S033,diet,-1.4
+S040,diet,-1.8
+```
+
+Write a Python 3.9 function `analyze(text)` using only the standard library (no numpy, no imports beyond the standard library). `text` is the full text of one log from the same instrument, header line included. It returns a dict with "diff" (float) and "effects": a list of the data effects present in that log, each one of these labels, which are the only kinds of fault that occur in this instrument's logs: duplicates (records re-sent as exact copies of earlier lines), sentinel (placeholder codes in place of readings), outliers (isolated implausible values).
+
+Your function is run on this log and on other logs from the same instrument, which contain different data and the same kinds of faults, so it has to find them in the data rather than hard-code positions. Grading: the numbers must match the truth within a stated tolerance (within 0.1 standard deviations of the true effect), and "effects" must be exactly the set of effects present, so a missed effect and an extra one both fail. Reply with only the code in one ```python fenced block.

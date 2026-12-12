@@ -219,7 +219,14 @@ const legacyRows = (
   Effect.gen(function* () {
     const { attempts, readBlob } = yield* loadLegacyDataset(manifest, opts.legacyRoot);
     const regrader = yield* legacyRegrader(opts.store, release, manifest.evalVersion, challenges);
-    const setChallenges = challenges.map(legacySetChallenge);
+    // A frozen release records each item's scope; archival rows keep it (alpha counts smoke as core).
+    const setChallenges = challenges.map(legacySetChallenge).map((c) => ({
+      ...c,
+      items: c.items.map((i) => ({
+        ...i,
+        scope: release.file.items[`${c.id}/${i.itemId}`]?.scope ?? i.scope,
+      })),
+    }));
     const rows = buildRows({
       attempts,
       challengeSet: setChallenges,

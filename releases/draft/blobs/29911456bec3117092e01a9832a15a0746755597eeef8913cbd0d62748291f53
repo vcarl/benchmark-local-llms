@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"repeat:repeat_change","kwargs":{"prompt_to_repeat":"Use Python code: construct a 3-layers feedforward network with 8 input neurons, 20 hidden neurons, and 2 output neurons."},"name":"ifbench repeat:repeat_change"}],"type":"constraint"},"rules":3}

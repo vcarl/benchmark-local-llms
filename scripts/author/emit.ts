@@ -39,7 +39,7 @@ export const INT_EXTRACT = "(-?\\d[\\d,]*)(?:\\.0+(?!\\d))?";
 
 /** An exact_match item — best for numeric answers. */
 export function exactItem(
-  f: BaseFields & { expected: string; extract: string; fallbackExtract?: string },
+  f: BaseFields & { expected: string; extract: string; fallbackExtract?: string; ignoreCase?: boolean; aliases?: string[] },
 ): AuthoredItem {
   return {
     why: f.why,
@@ -52,6 +52,8 @@ export function exactItem(
       expected: f.expected,
       extract: f.extract,
       ...(f.fallbackExtract === undefined ? {} : { fallbackExtract: f.fallbackExtract }),
+      ...(f.ignoreCase === undefined ? {} : { ignoreCase: f.ignoreCase }),
+      ...(f.aliases === undefined ? {} : { aliases: f.aliases }),
       tags: f.tags ?? ["TODO"],
     },
   };
@@ -281,9 +283,6 @@ export const SUITE_WEIGHTS: Readonly<Record<string, number>> = {
   financial: 2,
   extraction: 0.5,
   ifeval: 0.5,
-  classify: 0.5,
-  codefix: 0.5,
-  sql: 0.5,
 };
 
 /** Build the suite YAML with a `# why` comment above each item. */

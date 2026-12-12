@@ -1,0 +1,51 @@
+A kiln controller logs the chamber temperature every 2 minutes during a slow firing ramp. Estimate the heating rate in degrees Celsius per hour.
+
+Here is a log from the instrument (header line first):
+
+```
+t_min,temp
+2,204.97
+4,-999
+6,209.54
+8,212.07
+10,213.68
+12,217.13
+14,218.41
+16,220.68
+18,-999
+20,225.87
+22,227.75
+24,230.35
+26,232.44
+28,234.88
+30,237.57
+32,239.61
+34,242.67
+36,243.55
+38,246.05
+40,248.63
+42,251.75
+44,253.54
+46,256.73
+48,257.61
+50,261.36
+52,262.56
+54,264.69
+56,267.08
+58,270.01
+60,271.62
+62,274.83
+64,277.09
+66,279.63
+68,282.10
+70,284.44
+72,285.70
+74,288.24
+76,290.96
+78,292.99
+80,295.07
+```
+
+Write a Python 3.9 function `analyze(text)` using only the standard library (no numpy, no imports beyond the standard library). `text` is the full text of one log from the same instrument, header line included. It returns a dict with "rate" (float) (in degC per hour) and "effects": a list of the data effects present in that log, each one of these labels, which are the only kinds of fault that occur in this instrument's logs: sentinel (placeholder codes in place of readings), duplicates (records re-sent as exact copies of earlier lines).
+
+Your function is run on this log and on other logs from the same instrument, which contain different data and the same kinds of faults, so it has to find them in the data rather than hard-code positions. Grading: the numbers must match the truth within a stated tolerance (relative 3% of the true rate), and "effects" must be exactly the set of effects present, so a missed effect and an extra one both fail. Reply with only the code in one ```python fenced block.

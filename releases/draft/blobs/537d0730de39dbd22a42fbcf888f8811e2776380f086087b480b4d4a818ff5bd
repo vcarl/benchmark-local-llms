@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["Lossless JPEG","JPEG-LS","JPEG Lossless Compression",".jls","JPEG LS","JPEG Lossless"],"expected":"JLS","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

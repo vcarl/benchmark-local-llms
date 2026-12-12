@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["Tywi","Afon Tywi","River Tywi","Towy"],"expected":"RIVER TOWY","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

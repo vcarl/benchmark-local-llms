@@ -1,0 +1,15 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+Molly is catering a birthday party for her sister and invited 16 people. 10 people want the chicken salad which is $6.50 per person and 6 people want the pasta salad at $6 per person. What is the total amount Molly will pay for the catering?
+
+Solution:
+Step 0: Let's break down the problem step by step: First, Molly needs to calculate the total cost of the chicken salad. 10 people want the chicken salad, and the cost per person is $6.50. Therefore, the total cost of chicken salad is 10 x $6.50 = $65.00.
+
+Step 1: Second, Molly needs to calculate the total cost of the pasta salad. 6 people want the pasta salad, and the cost per person is $6. Therefore, the total cost of pasta salad is 6 x $6 = $36.00.
+
+Step 2: Third, Molly needs to add the total cost of both salads together to get the total amount she'll pay. The total cost is the sum of the total cost of chicken salad and the total cost of pasta salad, which is $65.00 + $36.00 = $101.00.
+
+Step 3: So, the final answer is: \boxed{\$101.00}
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["Vein valves","Vein valve","Veined","Venous system","Venous valves","Phlebology","Venous valve","Venous","Veiny","Venously","Vein"],"expected":"Veins","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

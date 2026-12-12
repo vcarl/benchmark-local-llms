@@ -1,0 +1,15 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+A hand-crank pencil sharpener can sharpen one pencil every forty-five seconds. An electric version can sharpen one in twenty seconds. How many more pencils can the electric sharpener sharpen than the hand-crank sharpener in six minutes?
+
+Solution:
+Step 0: A minute is 60 seconds, so 6 minutes is 6 * 60 = 360 seconds.
+
+Step 1: A hand-crank sharpener can sharpen 360 / 45 = 8 pencils in 6 minutes.
+
+Step 2: An electric sharpener can sharpen 360 / 20 = 18 pencils in 6 minutes.
+
+Step 3: Therefore, an electric sharpener can sharpen 18 - 8 = 10 more pencils than a hand-crank in 6 minutes.
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

@@ -5,7 +5,6 @@ import { mkdirSync } from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeSuiteFile } from "../emit.js";
-import { classifyItems } from "./classify.js";
 import type { Generated } from "./common.js";
 import { dateItems } from "./dates.js";
 import { followupItems } from "./followups.js";
@@ -25,7 +24,6 @@ export const SETS: Record<string, () => Generated[]> = {
   longctx: longctxItems,
   stretch: stretchItems,
   toolcall: toolcallItems,
-  classify: classifyItems,
   followups: followupItems,
 };
 

@@ -1,0 +1,297 @@
+A caching module is not behaving as designed. Design note:
+
+`cache.py` is a tagged read-through cache over a bounded LRU store (`store.py`) and a tag index (`tags.py`). Time is always passed in by the caller (seconds, a float). An entry written at `now` with a ttl is alive while `now' < now + ttl` and gone from `now + ttl` on; a ttl of `None` never expires. The store holds at most `capacity` live entries: writing a new key into a full store first drops expired entries, then evicts least recently used ones; writing an existing key replaces it in place and never evicts another entry. Reads and writes make a key most recently used; `peek` does not. Each entry carries a set of tags that is copied when the entry is written, so later changes to the caller's set do not affect it; rewriting a key replaces its tags. The tag index must describe exactly the entries that are in the store (after `purge`): `invalidate_tag` returns how many entries it removed, and `tag_size` how many entries carry the tag.
+
+Reported symptoms:
+
+- After a hot key is rewritten in place, some other key that had not expired sometimes vanishes from the cache, even though the number of keys did not grow.
+- Once the cache starts evicting, tag_size reports more entries for a tag than the cache can even hold.
+
+These reports come from users and may not cover every defect: the code must satisfy every rule in the design note.
+
+The code is below, 3 files, each section starting with a `# file: <name>.py` line. Find and fix the faults so the code behaves as the design note says. Keep every public name and signature. Your fix is run against held-out behavioural tests that you cannot see, so fix the underlying behaviour rather than the listed examples.
+
+```python
+# file: cache.py
+"""Tagged read-through cache: an LRU store plus a tag index kept in step."""
+
+from store import MISSING, LRUStore
+from tags import TagIndex
+
+
+class TagCache:
+    def __init__(self, capacity, default_ttl=None):
+        self.store = LRUStore(capacity, default_ttl)
+        self.index = TagIndex()
+        self.hits = 0
+        self.misses = 0
+        self.loads = 0
+
+    def put(self, key, value, now, ttl=None, tags=()):
+        dropped = self.store.put(key, value, now, ttl)
+        self.index.set_tags(key, tags)
+
+    def get(self, key, now, default=None):
+        value = self.store.get(key, now)
+        if value is MISSING:
+            self.misses += 1
+            if key not in self.store:
+                self.index.discard(key)
+            return default
+        self.hits += 1
+        return value
+
+    def peek(self, key, now, default=None):
+        value = self.store.peek(key, now)
+        return default if value is MISSING else value
+
+    def get_or_load(self, key, loader, now, ttl=None, tags=()):
+        """Return the cached value, or call `loader(key)` and cache what it returns.
+
+        If the loader raises, nothing is cached and the exception propagates.
+        """
+        value = self.store.get(key, now)
+        if value is not MISSING:
+            self.hits += 1
+            return value
+        self.misses += 1
+        self.loads += 1
+        value = loader(key)
+        self.put(key, value, now, ttl, tags)
+        return value
+
+    def delete(self, key, now):
+        removed = self.store.delete(key, now)
+        self.index.discard(key)
+        return removed
+
+    def purge(self, now):
+        """Drop expired entries from the store and the tag index."""
+        gone = self.store.purge(now)
+        for key in gone:
+            self.index.discard(key)
+        return len(gone)
+
+    def invalidate_tag(self, tag, now):
+        """Remove every live entry carrying `tag`; return how many were removed."""
+        removed = 0
+        for key in self.index.keys_for(tag):
+            if self.delete(key, now):
+                removed += 1
+        return removed
+
+    def invalidate_tags(self, tags, now):
+        """Remove every live entry carrying any of `tags`; each entry counts once."""
+        removed = 0
+        for tag in tags:
+            removed += self.invalidate_tag(tag, now)
+        return removed
+
+    def tag_size(self, tag, now):
+        """Number of live entries carrying `tag`."""
+        self.purge(now)
+        return self.index.count(tag)
+
+    def hit_ratio(self):
+        total = self.hits + self.misses
+        return self.hits / total if total else 0.0
+
+    def stats(self):
+        return {
+            "size": len(self.store),
+            "hits": self.hits,
+            "misses": self.misses,
+            "loads": self.loads,
+            "tags": len(self.index.tag_names()),
+        }
+
+    def clear(self):
+        self.store.clear()
+        self.index.clear()
+
+    def ttl_left(self, key, now):
+        return self.store.ttl_left(key, now)
+
+    def resize(self, capacity, now):
+        """Change the capacity; return how many entries were dropped."""
+        dropped = self.store.resize(capacity, now)
+        for gone in dropped:
+            self.index.discard(gone)
+        return len(dropped)
+
+    def snapshot(self, now):
+        """Live entries as {key: (value, sorted tags)}, least recently used first."""
+        return {k: (v, sorted(self.index.tags_for(k))) for k, v in self.store.items(now)}
+
+# file: store.py
+"""Bounded LRU store with per-entry expiry."""
+
+from collections import OrderedDict
+
+MISSING = object()
+
+
+class Entry:
+    __slots__ = ("value", "expires_at")
+
+    def __init__(self, value, expires_at):
+        self.value = value
+        self.expires_at = expires_at
+
+    def alive(self, now):
+        return self.expires_at is None or now < self.expires_at
+
+
+class LRUStore:
+    def __init__(self, capacity, default_ttl=None):
+        if capacity < 1:
+            raise ValueError("capacity must be at least 1")
+        self.capacity = capacity
+        self.default_ttl = default_ttl
+        self._data = OrderedDict()  # least recently used first
+
+    def __len__(self):
+        return len(self._data)
+
+    def __contains__(self, key):
+        return key in self._data
+
+    def get(self, key, now):
+        """The live value for `key`, or MISSING. A hit makes the key most recent."""
+        entry = self._data.get(key)
+        if entry is None:
+            return MISSING
+        if not entry.alive(now):
+            del self._data[key]
+            return MISSING
+        self._data.move_to_end(key)
+        return entry.value
+
+    def peek(self, key, now):
+        """Like `get` but leaves recency (and expired entries) alone."""
+        entry = self._data.get(key)
+        if entry is None or not entry.alive(now):
+            return MISSING
+        return entry.value
+
+    def put(self, key, value, now, ttl=None):
+        """Store `value`; return the keys dropped to make room, oldest first."""
+        if ttl is None:
+            ttl = self.default_ttl
+        expires_at = None if ttl is None else now + ttl
+        dropped = []
+        if len(self._data) >= self.capacity:
+            dropped.extend(self.purge(now))
+            while len(self._data) >= self.capacity:
+                oldest, _ = self._data.popitem(last=False)
+                dropped.append(oldest)
+        self._data.pop(key, None)
+        self._data[key] = Entry(value, expires_at)
+        return dropped
+
+    def delete(self, key, now):
+        """Remove `key`; True only if a live entry was removed."""
+        entry = self._data.pop(key, None)
+        return entry is not None and entry.alive(now)
+
+    def purge(self, now):
+        """Drop every expired entry; return their keys."""
+        gone = [k for k, e in self._data.items() if not e.alive(now)]
+        for k in gone:
+            del self._data[k]
+        return gone
+
+    def keys(self):
+        """Keys from least to most recently used."""
+        return list(self._data)
+
+    def clear(self):
+        keys = list(self._data)
+        self._data.clear()
+        return keys
+
+    def expires_at(self, key):
+        entry = self._data.get(key)
+        return None if entry is None else entry.expires_at
+
+    def oldest(self):
+        """The least recently used key, or None."""
+        for key in self._data:
+            return key
+        return None
+
+    def items(self, now):
+        """Live (key, value) pairs from least to most recently used."""
+        return [(k, e.value) for k, e in self._data.items() if e.alive(now)]
+
+    def ttl_left(self, key, now):
+        """Seconds until `key` expires: None if it never does or is absent or expired."""
+        entry = self._data.get(key)
+        if entry is None or entry.expires_at is None or not entry.alive(now):
+            return None
+        return entry.expires_at - now
+
+    def resize(self, capacity, now):
+        """Change the capacity, dropping expired then least recent entries; return dropped keys."""
+        if capacity < 1:
+            raise ValueError("capacity must be at least 1")
+        self.capacity = capacity
+        dropped = []
+        if len(self._data) > capacity:
+            dropped.extend(self.purge(now))
+        while len(self._data) > capacity:
+            oldest, _ = self._data.popitem(last=False)
+            dropped.append(oldest)
+        return dropped
+
+# file: tags.py
+"""Tag index: which keys carry which tags."""
+
+
+class TagIndex:
+    def __init__(self):
+        self._keys = {}  # tag -> set of keys
+        self._tags = {}  # key -> frozenset of tags
+
+    def set_tags(self, key, tags):
+        """Make `tags` the complete tag set of `key` (a copy is kept)."""
+        self.discard(key)
+        self._tags[key] = tags
+        for tag in tags:
+            self._keys.setdefault(tag, set()).add(key)
+
+    def discard(self, key):
+        """Forget `key` and every tag membership it has."""
+        for tag in self._tags.pop(key, ()):
+            members = self._keys.get(tag)
+            if members is None:
+                continue
+            members.discard(key)
+            if not members:
+                del self._keys[tag]
+
+    def keys_for(self, tag):
+        """Keys carrying `tag`, sorted (a fresh list)."""
+        return sorted(self._keys.get(tag, ()))
+
+    def tags_for(self, key):
+        return self._tags.get(key, frozenset())
+
+    def tag_names(self):
+        return sorted(self._keys)
+
+    def count(self, tag):
+        return len(self._keys.get(tag, ()))
+
+    def clear(self):
+        self._keys.clear()
+        self._tags.clear()
+
+    def __len__(self):
+        return len(self._tags)
+
+    def __contains__(self, key):
+        return key in self._tags
+```
+
+Reply with a single ```python block holding only the files you changed, each in full and starting with its `# file: <name>.py` line; files you leave out are kept as shown.

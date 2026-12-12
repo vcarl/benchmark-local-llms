@@ -20,15 +20,13 @@ describe("data-work pilot sets (releases/draft/challenges/)", () => {
     for (const [name, content] of renderAll()) {
       expect(readFileSync(path.join(NEXT_DIR, name), "utf8"), name).toBe(content);
     }
-  }, 60_000); // codefix screens its mutants in the sandbox
+  }, 60_000); 
 
-  it("has the pilot sizes: 12 extraction, 12 transform, 9 sql, 9 regex, 12 codefix", () => {
+  it("has the pilot sizes: 12 extraction, 12 transform, 9 regex", () => {
     expect(DATA_SETS.map((s) => [s.id, buildSet(s).length])).toEqual([
       ["extraction", 12],
       ["transform", 12],
-      ["sql", 9],
       ["regex", 9],
-      ["codefix", 12],
     ]);
   });
 

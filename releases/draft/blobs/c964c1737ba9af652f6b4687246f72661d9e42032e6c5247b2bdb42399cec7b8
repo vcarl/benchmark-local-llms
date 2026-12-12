@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"words:paragraph_last_first","kwargs":{},"name":"ifbench words:paragraph_last_first"}],"type":"constraint"},"rules":3}

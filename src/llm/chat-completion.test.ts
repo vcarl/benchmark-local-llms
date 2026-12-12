@@ -682,6 +682,27 @@ describe("ChatCompletion", () => {
     expect(captured).toMatchObject({ chat_template_kwargs: { reasoning_effort: "high" } });
   });
 
+  it("routes reasoning settings per runtime", async () => {
+    const r = { thinking: false, reasoningEffort: "low", reasoningBudget: 64 };
+    const body = async (runtime: "llamacpp" | "mlx" | "omlx") =>
+      (await Effect.runPromise(captureBody(baseParams({ runtime, ...r })))).captured;
+    const llama = await body("llamacpp");
+    for (const k of ["chat_template_kwargs", "reasoning_effort", "thinking_budget"])
+      expect(llama).not.toHaveProperty(k);
+    const mlx = await body("mlx");
+    expect(mlx).toMatchObject({
+      chat_template_kwargs: { enable_thinking: false, reasoning_effort: "low" },
+    });
+    expect(mlx).not.toHaveProperty("thinking_budget");
+    const omlx = await body("omlx");
+    expect(omlx).toMatchObject({
+      chat_template_kwargs: { enable_thinking: false },
+      reasoning_effort: "low",
+      thinking_budget: 64,
+    });
+    expect(omlx["chat_template_kwargs"] as object).not.toHaveProperty("reasoning_effort");
+  });
+
   it("sends prior conversation turns between the system and the user message", async () => {
     const history = [
       { role: "user" as const, content: "t1?" },

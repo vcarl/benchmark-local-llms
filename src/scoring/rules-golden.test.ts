@@ -76,6 +76,7 @@ it("the golden corpus covers every failure kind", () => {
     "execution_error",
     "context_exceeded",
     "near_miss",
+    "abstained",
   ]) {
     expect(kinds).toContain(k);
   }

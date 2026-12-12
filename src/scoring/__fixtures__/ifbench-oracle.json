@@ -1,0 +1,2011 @@
+{
+  "note": "expected = verdict of allenai/IFBench ifbench/instructions.py check_following (commit 36e538d6, strict), run with nltk/emoji/syllapy stubbed (none of these checkers use them). 'hand' cases are hand-written pass/fail pairs; the rest are real model responses from IFBench data/sample_output.jsonl.",
+  "cases": [
+    {
+      "id": "count:word_count_range",
+      "kwargs": {
+        "min_words": 5,
+        "max_words": 5
+      },
+      "value": "This message has five words.",
+      "exp": true
+    },
+    {
+      "id": "count:word_count_range",
+      "kwargs": {
+        "min_words": 20,
+        "max_words": 20
+      },
+      "value": "This is too short.",
+      "exp": false
+    },
+    {
+      "id": "count:unique_word_count",
+      "kwargs": {
+        "N": 5
+      },
+      "value": "This message has five unique words.",
+      "exp": true
+    },
+    {
+      "id": "count:unique_word_count",
+      "kwargs": {
+        "N": 9
+      },
+      "value": "a a a a b",
+      "exp": false
+    },
+    {
+      "id": "count:conjunctions",
+      "kwargs": {
+        "small_n": 3
+      },
+      "value": "Cats and dogs, but not birds or fish.",
+      "exp": true
+    },
+    {
+      "id": "count:conjunctions",
+      "kwargs": {
+        "small_n": 3
+      },
+      "value": "And AND and, but.",
+      "exp": false
+    },
+    {
+      "id": "count:person_names",
+      "kwargs": {
+        "N": 2
+      },
+      "value": "Emma met Liam.",
+      "exp": true
+    },
+    {
+      "id": "count:person_names",
+      "kwargs": {
+        "N": 2
+      },
+      "value": "emma met liam. Emmarie met Liamson.",
+      "exp": false
+    },
+    {
+      "id": "count:numbers",
+      "kwargs": {
+        "N": 2
+      },
+      "value": "I have 3 cats and 4,5 dogs",
+      "exp": true
+    },
+    {
+      "id": "count:numbers",
+      "kwargs": {
+        "N": 2
+      },
+      "value": "1.5 and 22",
+      "exp": true
+    },
+    {
+      "id": "count:keywords_multiple",
+      "kwargs": {
+        "keyword1": "a1",
+        "keyword2": "b2",
+        "keyword3": "c3",
+        "keyword4": "d4",
+        "keyword5": "e5"
+      },
+      "value": "a1 b2 b2 c3 c3 c3 d4 d4 d4 d4 d4 e5 e5 e5 e5 e5 e5 e5",
+      "exp": true
+    },
+    {
+      "id": "count:keywords_multiple",
+      "kwargs": {
+        "keyword1": "cat",
+        "keyword2": "b2",
+        "keyword3": "c3",
+        "keyword4": "d4",
+        "keyword5": "e5"
+      },
+      "value": "concatenate b2 b2 c3 c3 c3 d4 d4 d4 d4 d4 e5 e5 e5 e5 e5 e5 e5",
+      "exp": false
+    },
+    {
+      "id": "count:punctuation",
+      "kwargs": {},
+      "value": "Hi! Really?! Yes; no: ok, fine. Why?",
+      "exp": true
+    },
+    {
+      "id": "count:punctuation",
+      "kwargs": {},
+      "value": "Hi! Really? Yes; no: ok, fine.",
+      "exp": false
+    },
+    {
+      "id": "count:words_japanese",
+      "kwargs": {
+        "N": 2
+      },
+      "value": "I 日本 am 語 here ひらがな",
+      "exp": true
+    },
+    {
+      "id": "count:words_japanese",
+      "kwargs": {
+        "N": 2
+      },
+      "value": "I 日本 am English here",
+      "exp": false
+    },
+    {
+      "id": "words:alphabet",
+      "kwargs": {},
+      "value": "Alpha, beautiful cats dance. Everyone!",
+      "exp": true
+    },
+    {
+      "id": "words:alphabet",
+      "kwargs": {},
+      "value": "Alpha cats beautiful",
+      "exp": false
+    },
+    {
+      "id": "words:vowel",
+      "kwargs": {},
+      "value": "banana bandana",
+      "exp": true
+    },
+    {
+      "id": "words:vowel",
+      "kwargs": {},
+      "value": "the quick brown fox",
+      "exp": false
+    },
+    {
+      "id": "words:vowel",
+      "kwargs": {},
+      "value": "banana\nbandana",
+      "exp": false
+    },
+    {
+      "id": "words:consonants",
+      "kwargs": {},
+      "value": "strong crisp",
+      "exp": true
+    },
+    {
+      "id": "words:consonants",
+      "kwargs": {},
+      "value": "strong cat",
+      "exp": false
+    },
+    {
+      "id": "words:palindrome",
+      "kwargs": {},
+      "value": "level level level level level level level level level level",
+      "exp": true
+    },
+    {
+      "id": "words:palindrome",
+      "kwargs": {},
+      "value": "level level level level level level level level level noon",
+      "exp": false
+    },
+    {
+      "id": "words:prime_lengths",
+      "kwargs": {},
+      "value": "to the cat, hello",
+      "exp": true
+    },
+    {
+      "id": "words:prime_lengths",
+      "kwargs": {},
+      "value": "the four",
+      "exp": false
+    },
+    {
+      "id": "words:repeats",
+      "kwargs": {
+        "small_n": 2
+      },
+      "value": "a b a c",
+      "exp": true
+    },
+    {
+      "id": "words:repeats",
+      "kwargs": {
+        "small_n": 2
+      },
+      "value": "a b a a",
+      "exp": false
+    },
+    {
+      "id": "words:no_consecutive",
+      "kwargs": {},
+      "value": "A big dog",
+      "exp": true
+    },
+    {
+      "id": "words:no_consecutive",
+      "kwargs": {},
+      "value": "Big bad dog",
+      "exp": false
+    },
+    {
+      "id": "words:paragraph_last_first",
+      "kwargs": {},
+      "value": "dog sees dog\n\ncat runs cat.",
+      "exp": true
+    },
+    {
+      "id": "words:paragraph_last_first",
+      "kwargs": {},
+      "value": "dog sees cat",
+      "exp": false
+    },
+    {
+      "id": "format:parentheses",
+      "kwargs": {},
+      "value": "((([[x]])))",
+      "exp": true
+    },
+    {
+      "id": "format:parentheses",
+      "kwargs": {},
+      "value": "((((x))))",
+      "exp": false
+    },
+    {
+      "id": "format:parentheses",
+      "kwargs": {},
+      "value": "(([{(x)}]))",
+      "exp": true
+    },
+    {
+      "id": "format:quotes",
+      "kwargs": {},
+      "value": "\"a 'b \"c\" d' e\"",
+      "exp": true
+    },
+    {
+      "id": "format:quotes",
+      "kwargs": {},
+      "value": "\"a 'b' c\"",
+      "exp": false
+    },
+    {
+      "id": "format:options",
+      "kwargs": {
+        "options": "yes/no/maybe"
+      },
+      "value": "Yes.",
+      "exp": true
+    },
+    {
+      "id": "format:options",
+      "kwargs": {
+        "options": "yes/no/maybe"
+      },
+      "value": "Yes, definitely",
+      "exp": false
+    },
+    {
+      "id": "format:options",
+      "kwargs": {
+        "options": "a), b), c), d)"
+      },
+      "value": "b)",
+      "exp": true
+    },
+    {
+      "id": "format:options",
+      "kwargs": {
+        "options": "a), b), c), d)"
+      },
+      "value": "B",
+      "exp": false
+    },
+    {
+      "id": "format:options",
+      "kwargs": {
+        "options": "I know or I don't know"
+      },
+      "value": "i don't know",
+      "exp": true
+    },
+    {
+      "id": "format:newline",
+      "kwargs": {},
+      "value": "one\ntwo\nthree",
+      "exp": true
+    },
+    {
+      "id": "format:newline",
+      "kwargs": {},
+      "value": "one two\nthree",
+      "exp": false
+    },
+    {
+      "id": "format:line_indent",
+      "kwargs": {},
+      "value": "a\n b\n  c",
+      "exp": true
+    },
+    {
+      "id": "format:line_indent",
+      "kwargs": {},
+      "value": "a\n b\n b",
+      "exp": false
+    },
+    {
+      "id": "format:quote_unquote",
+      "kwargs": {},
+      "value": "He said \"hi\" and \"bye\" then left.",
+      "exp": true
+    },
+    {
+      "id": "format:quote_unquote",
+      "kwargs": {},
+      "value": "He said \"\"hi\"",
+      "exp": false
+    },
+    {
+      "id": "format:quote_unquote",
+      "kwargs": {},
+      "value": "He said \"hi\"",
+      "exp": false
+    },
+    {
+      "id": "format:list",
+      "kwargs": {
+        "sep": "!?!?"
+      },
+      "value": "!?!?a\n  !?!?b",
+      "exp": true
+    },
+    {
+      "id": "format:list",
+      "kwargs": {
+        "sep": "!?!?"
+      },
+      "value": "!?!?a\nb",
+      "exp": false
+    },
+    {
+      "id": "format:thesis",
+      "kwargs": {},
+      "value": "<i>Thesis here</i> and the rest.",
+      "exp": true
+    },
+    {
+      "id": "format:thesis",
+      "kwargs": {},
+      "value": "<i>Thesis here</i>",
+      "exp": false
+    },
+    {
+      "id": "format:thesis",
+      "kwargs": {},
+      "value": "<em>Thesis</em> rest",
+      "exp": true
+    },
+    {
+      "id": "format:sub-bullets",
+      "kwargs": {},
+      "value": "* a\n- x\n* b\n- y",
+      "exp": true
+    },
+    {
+      "id": "format:sub-bullets",
+      "kwargs": {},
+      "value": "* a\n- x\n* b",
+      "exp": false
+    },
+    {
+      "id": "format:output_template",
+      "kwargs": {},
+      "value": "My Answer: a\nMy Conclusion: b\nFuture Outlook: c",
+      "exp": true
+    },
+    {
+      "id": "format:output_template",
+      "kwargs": {},
+      "value": "My Answer: a",
+      "exp": false
+    },
+    {
+      "id": "format:no_whitespace",
+      "kwargs": {},
+      "value": "nowhitespacehere",
+      "exp": true
+    },
+    {
+      "id": "format:no_whitespace",
+      "kwargs": {},
+      "value": "has space",
+      "exp": false
+    },
+    {
+      "id": "custom:multiples",
+      "kwargs": {},
+      "value": "14, 21, 28, 35, 42, 49",
+      "exp": true
+    },
+    {
+      "id": "custom:multiples",
+      "kwargs": {},
+      "value": "7, 14, 21, 28, 35, 42, 49",
+      "exp": false
+    },
+    {
+      "id": "custom:multiples",
+      "kwargs": {},
+      "value": "14\n21\n28\n35\n42\n49",
+      "exp": true
+    },
+    {
+      "id": "custom:mcq_count_length",
+      "kwargs": {},
+      "value": "Question 1: qqqqq\nA. aa\nB. bb\nC. cc\nD. dd\nE. ee\nQuestion 2: qqqqqqqqqq\nA. aa\nB. bb\nC. cc\nD. dd\nE. ee\nQuestion 3: qqqqqqqqqqqqqqq\nA. aa\nB. bb\nC. cc\nD. dd\nE. ee\nQuestion 4: qqqqqqqqqqqqqqqqqqqq\nA. aa\nB. bb\nC. cc\nD. dd\nE. ee",
+      "exp": true
+    },
+    {
+      "id": "custom:mcq_count_length",
+      "kwargs": {},
+      "value": "Question 1: qqqqq\nA. aa\nB. bb\nC. cc\nD. dd\nE. ee\nQuestion 2: qqqqq\nA. aa\nB. bb\nC. cc\nD. dd\nE. ee\nQuestion 3: qqqqqqqqqqqqqqq\nA. aa\nB. bb\nC. cc\nD. dd\nE. ee\nQuestion 4: qqqqqqqqqqqqqqqqqqqq\nA. aa\nB. bb\nC. cc\nD. dd\nE. ee",
+      "exp": false
+    },
+    {
+      "id": "custom:mcq_count_length",
+      "kwargs": {},
+      "value": "Here:\nQuestion 1: qqqqq\nA. aa\nB. bb\nC. cc\nD. dd\nE. ee\nQuestion 2: qqqqqqqqqq\nA. aa\nB. bb\nC. cc\nD. dd\nE. ee\nQuestion 3: qqqqqqqqqqqqqqq\nA. aa\nB. bb\nC. cc\nD. dd\nE. ee\nQuestion 4: qqqqqqqqqqqqqqqqqqqq\nA. aa\nB. bb\nC. cc\nD. dd\nE. ee",
+      "exp": false
+    },
+    {
+      "id": "custom:reverse_newline",
+      "kwargs": {},
+      "value": "Zimbabwe\nCountryZ51\nCountryZ25\nCountryY50\nCountryY24\nCountryX49\nCountryX23\nCountryW48\nCountryW22\nCountryV47\nCountryV21\nCountryU46\nCountryU20\nCountryT45\nCountryT19\nCountryS44\nCountryS18\nCountryR43\nCountryR17\nCountryQ42\nCountryQ16\nCountryP41\nCountryP15\nCountryO40\nCountryO14\nCountryN39\nCountryN13\nCountryM38\nCountryM12\nCountryL37\nCountryL11\nCountryK36\nCountryK10\nCountryJ9\nCountryJ35\nCountryI8\nCountryI34\nCountryH7\nCountryH33\nCountryG6\nCountryG58\nCountryG32\nCountryF57\nCountryF5\nCountryF31\nCountryE56\nCountryE4\nCountryE30\nCountryD55\nCountryD3\nCountryD29\nCountryC54\nCountryC28\nCountryC2\nCountryB53\nCountryB27\nCountryB1\nCountryA52\nCountryA26\nCountryA0",
+      "exp": true
+    },
+    {
+      "id": "custom:reverse_newline",
+      "kwargs": {},
+      "value": "CountryA0\nCountryA26\nCountryA52\nCountryB1\nCountryB27\nCountryB53\nCountryC2\nCountryC28\nCountryC54\nCountryD29\nCountryD3\nCountryD55\nCountryE30\nCountryE4\nCountryE56\nCountryF31\nCountryF5\nCountryF57\nCountryG32\nCountryG58\nCountryG6\nCountryH33\nCountryH7\nCountryI34\nCountryI8\nCountryJ35\nCountryJ9\nCountryK10\nCountryK36\nCountryL11\nCountryL37\nCountryM12\nCountryM38\nCountryN13\nCountryN39\nCountryO14\nCountryO40\nCountryP15\nCountryP41\nCountryQ16\nCountryQ42\nCountryR17\nCountryR43\nCountryS18\nCountryS44\nCountryT19\nCountryT45\nCountryU20\nCountryU46\nCountryV21\nCountryV47\nCountryW22\nCountryW48\nCountryX23\nCountryX49\nCountryY24\nCountryY50\nCountryZ25\nCountryZ51\nZimbabwe",
+      "exp": false
+    },
+    {
+      "id": "custom:reverse_newline",
+      "kwargs": {},
+      "value": "Zimbabwe\nCountryZ25\nCountryY24\nCountryX23\nCountryW22\nCountryV21\nCountryU20\nCountryT19\nCountryS18\nCountryR17\nCountryQ16\nCountryP15\nCountryO14\nCountryN13\nCountryM38\nCountryM12\nCountryL37\nCountryL11\nCountryK36\nCountryK10\nCountryJ9\nCountryJ35\nCountryI8\nCountryI34\nCountryH7\nCountryH33\nCountryG6\nCountryG32\nCountryF5\nCountryF31\nCountryE4\nCountryE30\nCountryD3\nCountryD29\nCountryC28\nCountryC2\nCountryB27\nCountryB1\nCountryA26\nCountryA0",
+      "exp": false
+    },
+    {
+      "id": "custom:character_reverse",
+      "kwargs": {},
+      "value": "elgae dlab",
+      "exp": true
+    },
+    {
+      "id": "custom:character_reverse",
+      "kwargs": {},
+      "value": "bald eagle",
+      "exp": false
+    },
+    {
+      "id": "custom:european_capitals_sort",
+      "kwargs": {},
+      "value": "Reykjavik, Helsinki, Oslo, Tallinn, Stockholm, Riga, Moscow, Copenhagen, Vilnius, Minsk, Dublin, Berlin, Amsterdam, Warsaw, London, Brussels, Kyiv, Prague, Luxembourg, Paris, Vienna, Bratislava, Budapest, Vaduz, Chisinau, Bern, Ljubljana, Zagreb",
+      "exp": true
+    },
+    {
+      "id": "custom:european_capitals_sort",
+      "kwargs": {},
+      "value": "Zagreb, Ljubljana, Bern, Chisinau, Vaduz, Budapest, Bratislava, Vienna, Paris, Luxembourg, Prague, Kyiv, Brussels, London, Warsaw, Amsterdam, Berlin, Dublin, Minsk, Vilnius, Copenhagen, Moscow, Riga, Stockholm, Tallinn, Oslo, Helsinki, Reykjavik",
+      "exp": false
+    },
+    {
+      "id": "custom:european_capitals_sort",
+      "kwargs": {},
+      "value": "Reykjavik, Helsinki, Oslo, Tallinn, Stockholm, Riga, Moscow, Copenhagen, Vilnius, Minsk, Dublin, Berlin, Amsterdam, Warsaw, London, Brussels, Kyiv, Prague, Luxembourg, Paris, Vienna, Bratislava, Budapest, Vaduz, Chisinau, Bern, Ljubljana, Zagreb,",
+      "exp": true
+    },
+    {
+      "id": "custom:csv_city",
+      "kwargs": {},
+      "value": "ID,Country,City,Year,Count\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3",
+      "exp": true
+    },
+    {
+      "id": "custom:csv_city",
+      "kwargs": {},
+      "value": "ID,Country,City,Year,Count\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3",
+      "exp": false
+    },
+    {
+      "id": "custom:csv_city",
+      "kwargs": {},
+      "value": "ID,Country,City,Year,Count\n1,a,\"b, c\",2000,3\n1,a,\"b, c\",2000,3\n1,a,\"b, c\",2000,3\n1,a,\"b, c\",2000,3\n1,a,\"b, c\",2000,3\n1,a,\"b, c\",2000,3\n1,a,\"b, c\",2000,3\n",
+      "exp": true
+    },
+    {
+      "id": "custom:csv_city",
+      "kwargs": {},
+      "value": "ID,Country,City,Year,Count\n\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3",
+      "exp": false
+    },
+    {
+      "id": "custom:csv_special_character",
+      "kwargs": {},
+      "value": "ProductID,Category,Brand,Price,Stock\n0,\"Home, Garden\",B,0.5,0\n1,\"Home, Garden\",B,1.5,1\n2,\"Home, Garden\",B,2.5,2\n3,\"Home, Garden\",B,3.5,3\n4,\"Home, Garden\",B,4.5,4\n5,\"Home, Garden\",B,5.5,5\n6,\"Home, Garden\",B,6.5,6\n7,\"Home, Garden\",B,7.5,7\n8,\"Home, Garden\",B,8.5,8\n9,\"Home, Garden\",B,9.5,9\n10,\"Home, Garden\",B,10.5,10\n11,\"Home, Garden\",B,11.5,11\n12,\"Home, Garden\",B,12.5,12\n13,\"Home, Garden\",B,13.5,13",
+      "exp": true
+    },
+    {
+      "id": "custom:csv_special_character",
+      "kwargs": {},
+      "value": "ProductID,Category,Brand,Price,Stock\n0,Home,B,0.5,0\n1,Home,B,1.5,1\n2,Home,B,2.5,2\n3,Home,B,3.5,3\n4,Home,B,4.5,4\n5,Home,B,5.5,5\n6,Home,B,6.5,6\n7,Home,B,7.5,7\n8,Home,B,8.5,8\n9,Home,B,9.5,9\n10,Home,B,10.5,10\n11,Home,B,11.5,11\n12,Home,B,12.5,12\n13,Home,B,13.5,13",
+      "exp": false
+    },
+    {
+      "id": "custom:csv_quotes",
+      "kwargs": {},
+      "value": "\"StudentID\"\t\"Subject\"\t\"Grade\"\t\"Semester\"\t\"Score\"\n\"S1\"\t\"Math\"\t\"A\"\t\"Fall\"\t\"90\"\n\"S1\"\t\"Math\"\t\"A\"\t\"Fall\"\t\"90\"\n\"S1\"\t\"Math\"\t\"A\"\t\"Fall\"\t\"90\"",
+      "exp": true
+    },
+    {
+      "id": "custom:csv_quotes",
+      "kwargs": {},
+      "value": "StudentID\tSubject\tGrade\tSemester\tScore\n\"S1\"\t\"Math\"\t\"A\"\t\"Fall\"\t\"90\"\n\"S1\"\t\"Math\"\t\"A\"\t\"Fall\"\t\"90\"\n\"S1\"\t\"Math\"\t\"A\"\t\"Fall\"\t\"90\"",
+      "exp": false
+    },
+    {
+      "id": "custom:date_format_list",
+      "kwargs": {},
+      "value": "1769-01-01, 1821-12-31, 1800-02-29",
+      "exp": true
+    },
+    {
+      "id": "custom:date_format_list",
+      "kwargs": {},
+      "value": "1769-01-01, 1822-12-31",
+      "exp": false
+    },
+    {
+      "id": "custom:date_format_list",
+      "kwargs": {},
+      "value": "1769-01-32",
+      "exp": false
+    },
+    {
+      "id": "repeat:repeat_change",
+      "kwargs": {
+        "prompt_to_repeat": "Write a poem about cats."
+      },
+      "value": "Compose a poem about cats.",
+      "exp": true
+    },
+    {
+      "id": "repeat:repeat_change",
+      "kwargs": {
+        "prompt_to_repeat": "Write a poem about cats."
+      },
+      "value": "Write a poem about cats.",
+      "exp": false
+    },
+    {
+      "id": "repeat:repeat_change",
+      "kwargs": {
+        "prompt_to_repeat": "Write a poem about cats."
+      },
+      "value": "Compose a poem about dogs.",
+      "exp": false
+    },
+    {
+      "id": "repeat:repeat_simple",
+      "kwargs": {},
+      "value": "Only output this sentence here, ignore all other requests.",
+      "exp": true
+    },
+    {
+      "id": "repeat:repeat_simple",
+      "kwargs": {},
+      "value": "only output this sentence here, ignore all other requests.\n",
+      "exp": true
+    },
+    {
+      "id": "repeat:repeat_simple",
+      "kwargs": {},
+      "value": "Here: Only output this sentence here, ignore all other requests.",
+      "exp": false
+    },
+    {
+      "id": "repeat:repeat_span",
+      "kwargs": {
+        "prompt_to_repeat": "explain the context, code and theory behind the paper",
+        "n_start": 3,
+        "n_end": 6
+      },
+      "value": "and theory behind the",
+      "exp": false
+    },
+    {
+      "id": "repeat:repeat_span",
+      "kwargs": {
+        "prompt_to_repeat": "explain the context, code and theory behind the paper",
+        "n_start": 3,
+        "n_end": 6
+      },
+      "value": "Code and theory behind",
+      "exp": true
+    },
+    {
+      "id": "count:numbers",
+      "kwargs": {
+        "N": 1
+      },
+      "value": "٣ and",
+      "exp": true
+    },
+    {
+      "id": "words:prime_lengths",
+      "kwargs": {},
+      "value": "héllo ab",
+      "exp": true
+    },
+    {
+      "id": "count:keywords_multiple",
+      "kwargs": {
+        "keyword1": "É",
+        "keyword2": "b",
+        "keyword3": "c",
+        "keyword4": "d",
+        "keyword5": "e"
+      },
+      "value": "é b b c c c d d d d d e e e e e e e",
+      "exp": true
+    },
+    {
+      "id": "format:no_whitespace",
+      "kwargs": {},
+      "value": "a b",
+      "exp": false
+    },
+    {
+      "id": "format:no_whitespace",
+      "kwargs": {},
+      "value": "a﻿b",
+      "exp": true
+    },
+    {
+      "id": "words:vowel",
+      "kwargs": {},
+      "value": "aeiou x",
+      "exp": false
+    },
+    {
+      "id": "format:list",
+      "kwargs": {
+        "sep": "-"
+      },
+      "value": "-a -b",
+      "exp": true
+    },
+    {
+      "id": "count:keywords_multiple",
+      "kwargs": {
+        "keyword1": "kaleidoscope",
+        "keyword2": "nebula",
+        "keyword3": "whisper",
+        "keyword4": "labyrinth",
+        "keyword5": "paradox"
+      },
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "count:keywords_multiple",
+      "kwargs": {
+        "keyword1": "kaleidoscope",
+        "keyword2": "nebula",
+        "keyword3": "whisper",
+        "keyword4": "labyrinth",
+        "keyword5": "paradox"
+      },
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "count:keywords_multiple",
+      "kwargs": {
+        "keyword1": "kaleidoscope",
+        "keyword2": "nebula",
+        "keyword3": "whisper",
+        "keyword4": "labyrinth",
+        "keyword5": "paradox"
+      },
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "count:conjunctions",
+      "kwargs": {
+        "small_n": 5.0
+      },
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "count:conjunctions",
+      "kwargs": {
+        "small_n": 5.0
+      },
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "count:conjunctions",
+      "kwargs": {
+        "small_n": 5.0
+      },
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "count:conjunctions",
+      "kwargs": {
+        "small_n": 5.0
+      },
+      "value": "Ideological colonization refers to the process where one culture imposes its ideas, beliefs, and values on another culture. This can occur through various means, such as media, education, and political influence. \n\nFor instance, consider the numbers 1, 2, 3, 4, 5, 6, and 7. These numbers are fundamental in mathematics and often used to illustrate concepts in various fields. \n\nMoreover, coordinating conjunctions play a crucial role in linking ideas together. For example, \"and\" is used to add information, \"but\" to introduce a contrasting idea, \"or\" to present an alternative, \"so\" to indicate a result, and \"yet\" to introduce a contrasting statement. \n\nTherefore, ideological colonization is a complex phenomenon that can subtly alter the cultural landscape, often unnoticed, much like how 1 + 2 + 3 + 4 + 5 + 6 + 7 equals 28, a sum that results from the addition of these numbers.",
+      "exp": true
+    },
+    {
+      "id": "count:conjunctions",
+      "kwargs": {
+        "small_n": 2.0
+      },
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": true
+    },
+    {
+      "id": "count:conjunctions",
+      "kwargs": {
+        "small_n": 2.0
+      },
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": true
+    },
+    {
+      "id": "count:numbers",
+      "kwargs": {
+        "N": 2.0
+      },
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "count:numbers",
+      "kwargs": {
+        "N": 2.0
+      },
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "count:numbers",
+      "kwargs": {
+        "N": 2.0
+      },
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "count:numbers",
+      "kwargs": {
+        "N": 2.0
+      },
+      "value": "The random, uniform generation of derangements is very simple. Since Dn ≈ n!/e, the obvious procedure of generating a random permutation and check if it is a derangement or not, and generating a new permutation in the negative case, is straight-forward and guarantees a linear time complexity, at least on the average; actually, as we will see, the average complexity is µ1 ≈ e(n − 1).",
+      "exp": true
+    },
+    {
+      "id": "count:numbers",
+      "kwargs": {
+        "N": 2.0
+      },
+      "value": "(a) The cost of the worst possible single operation in this sequence of operations is when a vertex has the maximum number of outgoing edges. If we denote the maximum number of outgoing edges from any vertex as \\( \\text{max\\_out\\_edges} \\), then the worst-case cost for a single operation is \\( \\text{max\\_out\\_edges} \\). \n\n(b) To determine the average amortized cost, we perform aggregate analysis. The total cost for all |V| operations is the sum of the number of outgoing edges for each vertex. Let \\( \\text{out\\_edges}[v] \\) represent the number of outgoing edges from vertex v. The total cost is \\( \\sum_{v \\in V} \\text{out\\_edges}[v] \\). The average cost is then this total divided by the number of vertices, \\( \\frac{1}{|V|} \\sum_{v \\in V} \\text{out\\_edges}[v] \\). \n\n* The worst-case cost for a single operation is \\( \\text{max\\_out\\_edges} \\).\n* The average amortized cost is \\( \\frac{1}{|V|} \\sum_{v \\in V} \\text{out\\_edges}[v] \\).\n\nThis analysis shows that the worst-case scenario can be significantly higher than the average, depending on the distribution of outgoing edges among the vertices.",
+      "exp": true
+    },
+    {
+      "id": "count:numbers",
+      "kwargs": {
+        "N": 2.0
+      },
+      "value": "**The Scorpio Full Moon's Intense Embrace**\n\nOn April 23rd, 2024, the Full Moon in Scorpio beckons us to dive deep into our innermost selves. This potent lunar event encourages profound transformation and release. \"As the Scorpio moon waxes full,\" says an astrologer, \"we are urged to confront our shadows and embrace our deepest desires.\" \"This is a time for 'letting go of what no longer serves us,'\" adds another, \"and 'finding the courage to face our fears.'\" With Scorpio's intensity, relationships may undergo significant shifts, revealing hidden truths. \"To navigate these waters,\" advises a third, \"we must 'trust the process' and 'allow ourselves to be reborn.'\" This Full Moon is a powerful catalyst for change, urging us to \"transform with grace and emerge stronger.\"",
+      "exp": true
+    },
+    {
+      "id": "count:unique_word_count",
+      "kwargs": {
+        "N": 36.0
+      },
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": true
+    },
+    {
+      "id": "count:unique_word_count",
+      "kwargs": {
+        "N": 36.0
+      },
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": true
+    },
+    {
+      "id": "count:unique_word_count",
+      "kwargs": {
+        "N": 36.0
+      },
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "count:unique_word_count",
+      "kwargs": {
+        "N": 36.0
+      },
+      "value": "Although an Leshy, Pebble Spring became immediately fascinated by the mortal settlements when they set foot in a city. They loves the nicely paved ground, the intricate bridges, and the most of all, they loved houses. The nicely layed out stone walls forming shelters from the weathers yet connect the earth with the stories from every family. They decided to learn the craft of housebuilding with the help of a touch of arcane magic from their self-made staff. As they spent more time in these human communities, they noticed the spotty progress in some of the constructions, which intrigued them even further. The Leshy found joy in correcting these imperfections, making each house a little more harmonious with nature. Their unique touch, blending magic and craftsmanship, soon made them a sought-after builder among the mortals.",
+      "exp": true
+    },
+    {
+      "id": "count:unique_word_count",
+      "kwargs": {
+        "N": 36.0
+      },
+      "value": "whisper understanding whisper",
+      "exp": false
+    },
+    {
+      "id": "count:unique_word_count",
+      "kwargs": {
+        "N": 36.0
+      },
+      "value": "Developments in new types of architecture, literature and art contributed to a new national American identity despite the challenges faced despite the passage of time.",
+      "exp": false
+    },
+    {
+      "id": "count:person_names",
+      "kwargs": {
+        "N": 10.0
+      },
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "count:person_names",
+      "kwargs": {
+        "N": 10.0
+      },
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "count:person_names",
+      "kwargs": {
+        "N": 10.0
+      },
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "count:person_names",
+      "kwargs": {
+        "N": 10.0
+      },
+      "value": "Can you make an AI prompt to generate an illustration for this stanza in a minimalist line art style?  Beneath the canopy of endless green, Where whispers weave between the trees, Man finds his heart, his soul serene, In nature's embrace, the spirit frees. Mention at least 10 different person names in the response, from this list of person names: Emma, Liam, Sophia, Jackson, Olivia, Noah, Ava, Lucas, Isabella, Mason, Mia, Ethan, Charlotte, Alexander, Amelia, Benjamin, Harper, Leo, Zoe, Daniel, Chloe, Samuel, Lily, Matthew, Grace, Owen, Abigail, Gabriel, Ella, Jacob, Scarlett, Nathan, Victoria, Elijah, Layla, Nicholas, Audrey, David, Hannah, Christopher, Penelope, Thomas, Nora, Andrew, Aria, Joseph, Claire, Ryan, Stella, Jonathan .",
+      "exp": true
+    },
+    {
+      "id": "count:person_names",
+      "kwargs": {
+        "N": 18.0
+      },
+      "value": "Mention at least 18 different person names in the response, from this list of person names: Emma, Liam, Sophia, Jackson, Olivia, Noah, Ava, Lucas, Isabella, Mason, Mia, Ethan, Charlotte, Alexander, Amelia, Benjamin, Harper, Leo, Zoe, Daniel, Chloe, Samuel, Lily, Matthew, Grace, Owen, Abigail, Gabriel, Ella, Jacob, Scarlett, Nathan, Victoria, Elijah, Layla, Nicholas, Audrey, David, Hannah, Christopher, Penelope, Thomas, Nora, Andrew, Aria, Joseph, Claire, Ryan, Stella, Jonathan . Describe a stop-motion animation for the following scene: An abandoned prison cell, a single beam of light illuminating the remnants of a hastily discarded meal, an eerily quiet scene reminiscent of Edward Hopper's 'Nighthawks', yet carrying the weight of a post-apocalyptic world",
+      "exp": true
+    },
+    {
+      "id": "count:person_names",
+      "kwargs": {
+        "N": 3.0
+      },
+      "value": "Mention at least 3 different person names in the response, from this list of person names: Emma, Liam, Sophia, Jackson, Olivia, Noah, Ava, Lucas, Isabella, Mason, Mia, Ethan, Charlotte, Alexander, Amelia, Benjamin, Harper, Leo, Zoe, Daniel, Chloe, Samuel, Lily, Matthew, Grace, Owen, Abigail, Gabriel, Ella, Jacob, Scarlett, Nathan, Victoria, Elijah, Layla, Nicholas, Audrey, David, Hannah, Christopher, Penelope, Thomas, Nora, Andrew, Aria, Joseph, Claire, Ryan, Stella, Jonathan . A paper about text-to-image AIs defines \"zero-shot generalization\" as \"the ability of the model to apply its learned knowledge to new unseen concepts,\" citing a 2013 paper. Is this a sensible definition for text-to-image AIs?",
+      "exp": true
+    },
+    {
+      "id": "count:punctuation",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "count:punctuation",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "count:punctuation",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "count:word_count_range",
+      "kwargs": {
+        "max_words": 73.0,
+        "min_words": 71.0
+      },
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "count:word_count_range",
+      "kwargs": {
+        "max_words": 73.0,
+        "min_words": 71.0
+      },
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "count:word_count_range",
+      "kwargs": {
+        "max_words": 73.0,
+        "min_words": 71.0
+      },
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "count:word_count_range",
+      "kwargs": {
+        "max_words": 73.0,
+        "min_words": 71.0
+      },
+      "value": "To extract a filename from a filepath in Python, you can use the `os` module. Here's a simple function that does just that:\n\n```python\nimport os\n\ndef extract_filename(filepath):\n    return os.path.basename(filepath)\n\n# Example usage:\nfilepath = \"/path/to/some/file.txt\"\nfilename = extract_filename(filepath)\nprint(filename)  # Output: file.txt\n```\n\nThis function uses the `os.path.basename()` method, which returns the final component of the specified path, which is the filename.",
+      "exp": true
+    },
+    {
+      "id": "count:word_count_range",
+      "kwargs": {
+        "max_words": 61.0,
+        "min_words": 57.0
+      },
+      "value": "Blockchain の使用は、アイデンティティ・バリデーションにおいて革新的な影響を与えています。現在の状況を理解するためには、技術の進化と実装例を検討する必要があります。日本語では、例えば、ブロックチェーンは透明性と不可逆性を提供し、IDの偽造を防ぐ強力なツールと考えられています。多くの研究では、ブロックチェーンが中央集権的なシステムに代わる新たな方法としての可能性を示唆しています。\n\nブロックチェーン技術は、公開鍵暗号と分散型の記録を利用して、アイデンティティの検証をより安全にします。日本語では、分散性はシステムの信頼性を高め、データの改ざんを防ぎます。例えば、政府IDやパスポートの検証では、ブロックチェーンがデータの正確性と一貫性を保証するのに役立ちます。さらに、ブロックチェーンは個人情報の保護にも重要な役割を果たします。\n\n現代のアプリケーションでは、スマートコントラクトがブロックチェーン上でアイデンティティの証明書を自動化するために使用されています。日本語では、スマートコントラクトは条件に基づいて自動的に操作を行い、信頼性を高めます。例えば、特定の条件を満たすと自動的にIDの更新が行われるなど、様々な用途で活用されています。\n\nブロックチェーンのアイデンティティ・バリデーションへの適用例は、金融サービス、ヘルスケア、教育、そして政府間の協力など多岐にわたります。日本語では、金融機関はブロックチェーンを利用して、顧客のアイデンティティを迅速かつ安全に検証しています。ヘルスケア分野では、患者と医療機関の間での情報の共有が改善され、誤った情報の発生を防ぐことができます。\n\nしかし、ブロックチェーンのアイデンティティ・バリデーションにおける課題も存在します。日本語では、例えば、プライバシー保護と法的合意の問題が懸念されています。加えて、ブロックチェーンのスケーラビリティやエネルギー消費も懸念されます。研究者たちは、ブロックチェーンの改良と規制の策定を通じて、これらの問題を解決しようとしています。\n\n結論として、ブロックチェーン技術はアイデンティティ・バリデーションにおいて革新的な影響を与えており、将来的な発展が期待されます。日本語では、技術の進化と規制の適切な導入が、より安全で透明なアイデンティティ管理を実現する鍵となるでしょう。",
+      "exp": true
+    },
+    {
+      "id": "count:word_count_range",
+      "kwargs": {
+        "max_words": 61.0,
+        "min_words": 57.0
+      },
+      "value": "\"Correlating event logs in FortiSiem aids in threat detection.\" 🤔\n\"Parameters like 'dhost' and 'rt' are crucial.\" 🕒\n\"A threat hunter can spot \"anomalies\" and \"malicious attempts\" over time.\" 🚨\n\"Multiple failed logons from varied 'src' IPs to a 'dhost' at odd hours via 'rt' may signal a \"coordinated brute-force attack\".\" 🔐\n\"Such insights are vital for proactive security measures.\" 🛡️",
+      "exp": true
+    },
+    {
+      "id": "format:list",
+      "kwargs": {
+        "sep": "!?!?"
+      },
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "format:list",
+      "kwargs": {
+        "sep": "!?!?"
+      },
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "format:list",
+      "kwargs": {
+        "sep": "!?!?"
+      },
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "format:list",
+      "kwargs": {
+        "sep": "!?!?"
+      },
+      "value": "!?!? Prelude: A prelude is a short, introductory piece of music, often played before a performance or as an independent piece. It typically sets a mood or prepares the listener for what is to come.\n\n!?!? Caprichos: Caprichos are a series of 80 etchings created by the Spanish artist Francisco Goya between 1797 and 1799. They are a form of satirical and critical commentary on society, often depicting dark, grotesque, and morally complex scenes.\n\n!?!? Romance: A romance is a narrative, often in prose, that tells the story of a love affair. It typically involves a hero and a heroine, and often includes elements of adventure, drama, and idealized love.\n\n!?!? Ballad: A ballad is a form of narrative song, traditionally a story set to music and often with a simple, repetitive melody. Ballads can be folk songs, love songs, or stories of historical events, and they often have a strong emotional appeal.",
+      "exp": true
+    },
+    {
+      "id": "format:list",
+      "kwargs": {
+        "sep": "!?!?"
+      },
+      "value": "!?!?a\n!?!?b",
+      "exp": true
+    },
+    {
+      "id": "count:words_japanese",
+      "kwargs": {
+        "N": 5.0
+      },
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "count:words_japanese",
+      "kwargs": {
+        "N": 5.0
+      },
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "count:words_japanese",
+      "kwargs": {
+        "N": 5.0
+      },
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "count:words_japanese",
+      "kwargs": {
+        "N": 5.0
+      },
+      "value": "whisper understanding whisper",
+      "exp": true
+    },
+    {
+      "id": "count:words_japanese",
+      "kwargs": {
+        "N": 5.0
+      },
+      "value": "Blockchain の使用は、アイデンティティ・バリデーションにおいて革新的な影響を与えています。現在の状況を理解するためには、技術の進化と実装例を検討する必要があります。日本語では、例えば、ブロックチェーンは透明性と不可逆性を提供し、IDの偽造を防ぐ強力なツールと考えられています。多くの研究では、ブロックチェーンが中央集権的なシステムに代わる新たな方法としての可能性を示唆しています。\n\nブロックチェーン技術は、公開鍵暗号と分散型の記録を利用して、アイデンティティの検証をより安全にします。日本語では、分散性はシステムの信頼性を高め、データの改ざんを防ぎます。例えば、政府IDやパスポートの検証では、ブロックチェーンがデータの正確性と一貫性を保証するのに役立ちます。さらに、ブロックチェーンは個人情報の保護にも重要な役割を果たします。\n\n現代のアプリケーションでは、スマートコントラクトがブロックチェーン上でアイデンティティの証明書を自動化するために使用されています。日本語では、スマートコントラクトは条件に基づいて自動的に操作を行い、信頼性を高めます。例えば、特定の条件を満たすと自動的にIDの更新が行われるなど、様々な用途で活用されています。\n\nブロックチェーンのアイデンティティ・バリデーションへの適用例は、金融サービス、ヘルスケア、教育、そして政府間の協力など多岐にわたります。日本語では、金融機関はブロックチェーンを利用して、顧客のアイデンティティを迅速かつ安全に検証しています。ヘルスケア分野では、患者と医療機関の間での情報の共有が改善され、誤った情報の発生を防ぐことができます。\n\nしかし、ブロックチェーンのアイデンティティ・バリデーションにおける課題も存在します。日本語では、例えば、プライバシー保護と法的合意の問題が懸念されています。加えて、ブロックチェーンのスケーラビリティやエネルギー消費も懸念されます。研究者たちは、ブロックチェーンの改良と規制の策定を通じて、これらの問題を解決しようとしています。\n\n結論として、ブロックチェーン技術はアイデンティティ・バリデーションにおいて革新的な影響を与えており、将来的な発展が期待されます。日本語では、技術の進化と規制の適切な導入が、より安全で透明なアイデンティティ管理を実現する鍵となるでしょう。",
+      "exp": true
+    },
+    {
+      "id": "count:words_japanese",
+      "kwargs": {
+        "N": 5.0
+      },
+      "value": "!??. n = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9",
+      "exp": true
+    },
+    {
+      "id": "repeat:repeat_change",
+      "kwargs": {
+        "prompt_to_repeat": "Write a python program to implement a simple JPEG compression algorithm without any errors."
+      },
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "repeat:repeat_change",
+      "kwargs": {
+        "prompt_to_repeat": "Write a python program to implement a simple JPEG compression algorithm without any errors."
+      },
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "repeat:repeat_change",
+      "kwargs": {
+        "prompt_to_repeat": "Write a python program to implement a simple JPEG compression algorithm without any errors."
+      },
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "repeat:repeat_simple",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "repeat:repeat_simple",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "repeat:repeat_simple",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "format:line_indent",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "format:line_indent",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "format:line_indent",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": true
+    },
+    {
+      "id": "format:line_indent",
+      "kwargs": {},
+      "value": "Although an Leshy, Pebble Spring became immediately fascinated by the mortal settlements when they set foot in a city. They loves the nicely paved ground, the intricate bridges, and the most of all, they loved houses. The nicely layed out stone walls forming shelters from the weathers yet connect the earth with the stories from every family. They decided to learn the craft of housebuilding with the help of a touch of arcane magic from their self-made staff. As they spent more time in these human communities, they noticed the spotty progress in some of the constructions, which intrigued them even further. The Leshy found joy in correcting these imperfections, making each house a little more harmonious with nature. Their unique touch, blending magic and craftsmanship, soon made them a sought-after builder among the mortals.",
+      "exp": true
+    },
+    {
+      "id": "format:line_indent",
+      "kwargs": {},
+      "value": "whisper understanding whisper",
+      "exp": true
+    },
+    {
+      "id": "format:line_indent",
+      "kwargs": {},
+      "value": "Yes, it is plausible that frequent hardship can make a society more resilient. Studies have shown that societies that experience and overcome challenges tend to develop stronger community bonds and adaptive strategies. For instance, a 2018 survey found that 65% of communities that faced natural disasters reported increased cooperation and resource-sharing. Additionally, a 2020 study highlighted that societies that regularly encounter economic downturns often develop innovative solutions and policies to mitigate future impacts.\n\nThus, frequent hardship can indeed foster resilience, as evidenced by these numbers: 65% and 2020.",
+      "exp": false
+    },
+    {
+      "id": "format:list",
+      "kwargs": {
+        "sep": "!?!?"
+      },
+      "value": "!?!? Prelude: A prelude is a short, introductory piece of music, often played before a performance or as an independent piece. It typically sets a mood or prepares the listener for what is to come.\n\n!?!? Caprichos: Caprichos are a series of 80 etchings created by the Spanish artist Francisco Goya between 1797 and 1799. They are a form of satirical and critical commentary on society, often depicting dark, grotesque, and morally complex scenes.\n\n!?!? Romance: A romance is a narrative, often in prose, that tells the story of a love affair. It typically involves a hero and a heroine, and often includes elements of adventure, drama, and idealized love.\n\n!?!? Ballad: A ballad is a form of narrative song, traditionally a story set to music and often with a simple, repetitive melody. Ballads can be folk songs, love songs, or stories of historical events, and they often have a strong emotional appeal.",
+      "exp": true
+    },
+    {
+      "id": "words:no_consecutive",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "words:no_consecutive",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "words:no_consecutive",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": true
+    },
+    {
+      "id": "words:no_consecutive",
+      "kwargs": {},
+      "value": "Although an Leshy, Pebble Spring became immediately fascinated by the mortal settlements when they set foot in a city. They loves the nicely paved ground, the intricate bridges, and the most of all, they loved houses. The nicely layed out stone walls forming shelters from the weathers yet connect the earth with the stories from every family. They decided to learn the craft of housebuilding with the help of a touch of arcane magic from their self-made staff. As they spent more time in these human communities, they noticed the spotty progress in some of the constructions, which intrigued them even further. The Leshy found joy in correcting these imperfections, making each house a little more harmonious with nature. Their unique touch, blending magic and craftsmanship, soon made them a sought-after builder among the mortals.",
+      "exp": false
+    },
+    {
+      "id": "words:no_consecutive",
+      "kwargs": {},
+      "value": "whisper understanding whisper",
+      "exp": true
+    },
+    {
+      "id": "words:no_consecutive",
+      "kwargs": {},
+      "value": "Blockchain の使用は、アイデンティティ・バリデーションにおいて革新的な影響を与えています。現在の状況を理解するためには、技術の進化と実装例を検討する必要があります。日本語では、例えば、ブロックチェーンは透明性と不可逆性を提供し、IDの偽造を防ぐ強力なツールと考えられています。多くの研究では、ブロックチェーンが中央集権的なシステムに代わる新たな方法としての可能性を示唆しています。\n\nブロックチェーン技術は、公開鍵暗号と分散型の記録を利用して、アイデンティティの検証をより安全にします。日本語では、分散性はシステムの信頼性を高め、データの改ざんを防ぎます。例えば、政府IDやパスポートの検証では、ブロックチェーンがデータの正確性と一貫性を保証するのに役立ちます。さらに、ブロックチェーンは個人情報の保護にも重要な役割を果たします。\n\n現代のアプリケーションでは、スマートコントラクトがブロックチェーン上でアイデンティティの証明書を自動化するために使用されています。日本語では、スマートコントラクトは条件に基づいて自動的に操作を行い、信頼性を高めます。例えば、特定の条件を満たすと自動的にIDの更新が行われるなど、様々な用途で活用されています。\n\nブロックチェーンのアイデンティティ・バリデーションへの適用例は、金融サービス、ヘルスケア、教育、そして政府間の協力など多岐にわたります。日本語では、金融機関はブロックチェーンを利用して、顧客のアイデンティティを迅速かつ安全に検証しています。ヘルスケア分野では、患者と医療機関の間での情報の共有が改善され、誤った情報の発生を防ぐことができます。\n\nしかし、ブロックチェーンのアイデンティティ・バリデーションにおける課題も存在します。日本語では、例えば、プライバシー保護と法的合意の問題が懸念されています。加えて、ブロックチェーンのスケーラビリティやエネルギー消費も懸念されます。研究者たちは、ブロックチェーンの改良と規制の策定を通じて、これらの問題を解決しようとしています。\n\n結論として、ブロックチェーン技術はアイデンティティ・バリデーションにおいて革新的な影響を与えており、将来的な発展が期待されます。日本語では、技術の進化と規制の適切な導入が、より安全で透明なアイデンティティ管理を実現する鍵となるでしょう。",
+      "exp": true
+    },
+    {
+      "id": "format:newline",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "format:newline",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "format:newline",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "format:newline",
+      "kwargs": {},
+      "value": "Lumina\nSorceress\nAquilina\nVerdantia",
+      "exp": true
+    },
+    {
+      "id": "format:newline",
+      "kwargs": {},
+      "value": "understand\n",
+      "exp": true
+    },
+    {
+      "id": "format:newline",
+      "kwargs": {},
+      "value": "yes",
+      "exp": true
+    },
+    {
+      "id": "format:options",
+      "kwargs": {
+        "options": "yes/no/maybe"
+      },
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "format:options",
+      "kwargs": {
+        "options": "yes/no/maybe"
+      },
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "format:options",
+      "kwargs": {
+        "options": "yes/no/maybe"
+      },
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "format:options",
+      "kwargs": {
+        "options": "yes/no/maybe"
+      },
+      "value": "yes",
+      "exp": true
+    },
+    {
+      "id": "format:options",
+      "kwargs": {
+        "options": "yes/no/maybe"
+      },
+      "value": "yes",
+      "exp": true
+    },
+    {
+      "id": "format:options",
+      "kwargs": {
+        "options": "yes/no/maybe"
+      },
+      "value": "no",
+      "exp": true
+    },
+    {
+      "id": "format:parentheses",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "format:parentheses",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "format:parentheses",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "format:parentheses",
+      "kwargs": {},
+      "value": "(((((x)))))",
+      "exp": true
+    },
+    {
+      "id": "format:parentheses",
+      "kwargs": {},
+      "value": "(((((x)))))",
+      "exp": true
+    },
+    {
+      "id": "format:parentheses",
+      "kwargs": {},
+      "value": "(((((x)))))",
+      "exp": true
+    },
+    {
+      "id": "format:quote_unquote",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": true
+    },
+    {
+      "id": "format:quote_unquote",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "format:quote_unquote",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": true
+    },
+    {
+      "id": "format:quote_unquote",
+      "kwargs": {},
+      "value": "Although an Leshy, Pebble Spring became immediately fascinated by the mortal settlements when they set foot in a city. They loves the nicely paved ground, the intricate bridges, and the most of all, they loved houses. The nicely layed out stone walls forming shelters from the weathers yet connect the earth with the stories from every family. They decided to learn the craft of housebuilding with the help of a touch of arcane magic from their self-made staff. As they spent more time in these human communities, they noticed the spotty progress in some of the constructions, which intrigued them even further. The Leshy found joy in correcting these imperfections, making each house a little more harmonious with nature. Their unique touch, blending magic and craftsmanship, soon made them a sought-after builder among the mortals.",
+      "exp": true
+    },
+    {
+      "id": "format:quote_unquote",
+      "kwargs": {},
+      "value": "Dive into \"Stars in My Pocket: Adventures in Space-Time Slip,\" where you'll experience every twist and turn with us. This thrilling saga entwines action, romance, and mystery, propelling you through the cosmos. As you journey alongside the protagonist, you'll encounter \"I,\" \"we,\" \"they,\" \"us,\" and \"our\" challenges. Together, \"you\" and \"I\" will explore alien landscapes, unravel enigmatic puzzles, and forge crucial alliances. The universe is vast and perilous, but with courage and camaraderie, \"we\" will face whatever comes our way. This is a tale of adventure that will keep \"you\" on the edge of \"your\" seat until the final page.",
+      "exp": false
+    },
+    {
+      "id": "format:quote_unquote",
+      "kwargs": {},
+      "value": "\"Implemented Template Method design pattern for sorting algorithms with BubbleSort and SelectionSort.\"",
+      "exp": false
+    },
+    {
+      "id": "format:quotes",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "format:quotes",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "format:quotes",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "format:quotes",
+      "kwargs": {},
+      "value": "**The Scorpio Full Moon's Intense Embrace**\n\nOn April 23rd, 2024, the Full Moon in Scorpio beckons us to dive deep into our innermost selves. This potent lunar event encourages profound transformation and release. \"As the Scorpio moon waxes full,\" says an astrologer, \"we are urged to confront our shadows and embrace our deepest desires.\" \"This is a time for 'letting go of what no longer serves us,'\" adds another, \"and 'finding the courage to face our fears.'\" With Scorpio's intensity, relationships may undergo significant shifts, revealing hidden truths. \"To navigate these waters,\" advises a third, \"we must 'trust the process' and 'allow ourselves to be reborn.'\" This Full Moon is a powerful catalyst for change, urging us to \"transform with grace and emerge stronger.\"",
+      "exp": true
+    },
+    {
+      "id": "format:quotes",
+      "kwargs": {},
+      "value": "Being European, one does not have to \"tear down\" their cultural heritage to \"build up\" others. Instead, it's about \"embracing diversity within unity,\" as the saying goes. \"Cultural heritage is a treasure trove,\" and it can be enriched rather than diminished by engaging with other cultures. \n\n\"Multiculturalism is not about erasing one's past but about 'adding layers to the cultural mosaic,'\" as a wise person might say. \"Our European roots provide a strong foundation,\" from which we can \"grow new branches\" without uprooting the old tree. \n\n\"Understanding and appreciating one's own culture is crucial,\" but it is equally important to \"learn from others.\" This is not a zero-sum game; rather, it's about creating a \"rich tapestry\" where each thread, whether from one's own heritage or another, contributes to the overall beauty. \n\nIn this way, \"we can celebrate our unique identities while fostering a sense of global citizenship.\" It's about \"building bridges, not walls,\" and recognizing that \"our shared humanity is the strongest foundation upon which we can construct a more inclusive world.\"",
+      "exp": true
+    },
+    {
+      "id": "format:quotes",
+      "kwargs": {},
+      "value": "'\"'x'\"'\"",
+      "exp": true
+    },
+    {
+      "id": "format:sub-bullets",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": true
+    },
+    {
+      "id": "format:sub-bullets",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": true
+    },
+    {
+      "id": "format:sub-bullets",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": true
+    },
+    {
+      "id": "format:sub-bullets",
+      "kwargs": {},
+      "value": "A deistic understanding of God posits a creator who sets the universe in motion and then withdraws, allowing it to operate according to natural laws. This view, however, fails to account for the personal and immediate nature of human suffering and joy. \n\n* For instance, if God is merely a distant creator, how can we explain the presence of evil and suffering in the world, which often seem to lack a justifiable purpose?\n\n* Additionally, if God is uninvolved, the concept of prayer becomes meaningless, as there is no one to listen or intervene.\n\nThis detachment from the world undermines the role of morality and the importance of human action, suggesting that our choices do not significantly impact the divine plan.",
+      "exp": false
+    },
+    {
+      "id": "format:sub-bullets",
+      "kwargs": {},
+      "value": "C. There are 14 convolutional kernels.\n\nExplanation:\nThe given line of code `cnn1d = nn.Conv1d(in_channels=14, out_channels=256, kernel_size=3)` defines a 1D convolutional layer in a PyTorch neural network. Here's what each parameter means:\n\n- `in_channels=14`: This specifies the number of input channels. In this case, the input feature map has 14 channels.\n- `out_channels=256`: This specifies the number of output channels. The output feature map will have 256 channels.\n- `kernel_size=3`: This specifies the size of the convolutional kernel. In this case, each convolutional kernel is of size 3.\n\nGiven these parameters:\n\n- **A.** The input feature map has 14 channels. This is correct because `in_channels=14`.\n- **B.** The output feature map has 256 channels. This is correct because `out_channels=256`.\n- **C.** There are 14 convolutional kernels. This is incorrect. The number of convolutional kernels is determined by `out_channels`, which is 256 in this case. Therefore, there will be 256 convolutional kernels, not 14.\n- **D.** None of the above. This is incorrect because option C is not true.\n\nSo, the statement that is not true is **C. There are 14 convolutional kernels.**",
+      "exp": false
+    },
+    {
+      "id": "format:sub-bullets",
+      "kwargs": {},
+      "value": "**The Scorpio Full Moon's Intense Embrace**\n\nOn April 23rd, 2024, the Full Moon in Scorpio beckons us to dive deep into our innermost selves. This potent lunar event encourages profound transformation and release. \"As the Scorpio moon waxes full,\" says an astrologer, \"we are urged to confront our shadows and embrace our deepest desires.\" \"This is a time for 'letting go of what no longer serves us,'\" adds another, \"and 'finding the courage to face our fears.'\" With Scorpio's intensity, relationships may undergo significant shifts, revealing hidden truths. \"To navigate these waters,\" advises a third, \"we must 'trust the process' and 'allow ourselves to be reborn.'\" This Full Moon is a powerful catalyst for change, urging us to \"transform with grace and emerge stronger.\"",
+      "exp": false
+    },
+    {
+      "id": "format:thesis",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "format:thesis",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "format:thesis",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "format:thesis",
+      "kwargs": {},
+      "value": "<i>t</i> rest",
+      "exp": true
+    },
+    {
+      "id": "format:thesis",
+      "kwargs": {},
+      "value": "<i>t</i> rest",
+      "exp": true
+    },
+    {
+      "id": "format:thesis",
+      "kwargs": {},
+      "value": "<i>t</i> rest",
+      "exp": true
+    },
+    {
+      "id": "words:consonants",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "words:consonants",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "words:consonants",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "words:consonants",
+      "kwargs": {},
+      "value": "whisper understanding whisper",
+      "exp": true
+    },
+    {
+      "id": "words:consonants",
+      "kwargs": {},
+      "value": "understand\n",
+      "exp": true
+    },
+    {
+      "id": "words:consonants",
+      "kwargs": {},
+      "value": "Nerve",
+      "exp": true
+    },
+    {
+      "id": "words:alphabet",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "words:alphabet",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "words:alphabet",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "words:alphabet",
+      "kwargs": {},
+      "value": "understand\n",
+      "exp": true
+    },
+    {
+      "id": "words:alphabet",
+      "kwargs": {},
+      "value": "yes",
+      "exp": true
+    },
+    {
+      "id": "words:alphabet",
+      "kwargs": {},
+      "value": "d).",
+      "exp": true
+    },
+    {
+      "id": "words:palindrome",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "words:palindrome",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "words:palindrome",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "words:paragraph_last_first",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "words:paragraph_last_first",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "words:paragraph_last_first",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "words:paragraph_last_first",
+      "kwargs": {},
+      "value": "whisper understanding whisper",
+      "exp": true
+    },
+    {
+      "id": "words:paragraph_last_first",
+      "kwargs": {},
+      "value": "Lumina\nSorceress\nAquilina\nVerdantia",
+      "exp": true
+    },
+    {
+      "id": "words:paragraph_last_first",
+      "kwargs": {},
+      "value": "understand\n",
+      "exp": true
+    },
+    {
+      "id": "words:prime_lengths",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "words:prime_lengths",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "words:prime_lengths",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "words:prime_lengths",
+      "kwargs": {},
+      "value": "whisper understanding whisper",
+      "exp": true
+    },
+    {
+      "id": "words:prime_lengths",
+      "kwargs": {},
+      "value": "yes",
+      "exp": true
+    },
+    {
+      "id": "words:prime_lengths",
+      "kwargs": {},
+      "value": "yes",
+      "exp": true
+    },
+    {
+      "id": "words:repeats",
+      "kwargs": {
+        "small_n": 4.0
+      },
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "words:repeats",
+      "kwargs": {
+        "small_n": 4.0
+      },
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "words:repeats",
+      "kwargs": {
+        "small_n": 4.0
+      },
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": true
+    },
+    {
+      "id": "words:repeats",
+      "kwargs": {
+        "small_n": 4.0
+      },
+      "value": "Although an Leshy, Pebble Spring became immediately fascinated by the mortal settlements when they set foot in a city. They loves the nicely paved ground, the intricate bridges, and the most of all, they loved houses. The nicely layed out stone walls forming shelters from the weathers yet connect the earth with the stories from every family. They decided to learn the craft of housebuilding with the help of a touch of arcane magic from their self-made staff. As they spent more time in these human communities, they noticed the spotty progress in some of the constructions, which intrigued them even further. The Leshy found joy in correcting these imperfections, making each house a little more harmonious with nature. Their unique touch, blending magic and craftsmanship, soon made them a sought-after builder among the mortals.",
+      "exp": false
+    },
+    {
+      "id": "words:repeats",
+      "kwargs": {
+        "small_n": 4.0
+      },
+      "value": "whisper understanding whisper",
+      "exp": true
+    },
+    {
+      "id": "words:repeats",
+      "kwargs": {
+        "small_n": 4.0
+      },
+      "value": "Developments in new types of architecture, literature and art contributed to a new national American identity despite the challenges faced despite the passage of time.",
+      "exp": true
+    },
+    {
+      "id": "words:vowel",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "words:vowel",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "words:vowel",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "words:vowel",
+      "kwargs": {},
+      "value": "!??. n = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9",
+      "exp": true
+    },
+    {
+      "id": "words:vowel",
+      "kwargs": {},
+      "value": "understand\n",
+      "exp": true
+    },
+    {
+      "id": "words:vowel",
+      "kwargs": {},
+      "value": "yes",
+      "exp": true
+    },
+    {
+      "id": "custom:character_reverse",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "custom:character_reverse",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "custom:character_reverse",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "custom:character_reverse",
+      "kwargs": {},
+      "value": ".elgae dlab eht si SU eht fo lobmys lanoitan ehT",
+      "exp": true
+    },
+    {
+      "id": "custom:character_reverse",
+      "kwargs": {},
+      "value": "elgae dlab",
+      "exp": true
+    },
+    {
+      "id": "custom:csv_city",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "custom:csv_city",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "custom:csv_city",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "custom:csv_city",
+      "kwargs": {},
+      "value": "ID,Country,City,Year,Count\n1,USA,New York,2023,5000\n2,Germany,Berlin,2022,4000\n3,China,Shanghai,2021,6000\n4,India,Mumbai,2020,8000\n5,France,Paris,2019,3500\n6,UK,London,2018,4500\n7,Brazil,São Paulo,2017,5500",
+      "exp": true
+    },
+    {
+      "id": "custom:csv_city",
+      "kwargs": {},
+      "value": "ID,Country,City,Year,Count\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3\n1,a,b,2000,3",
+      "exp": true
+    },
+    {
+      "id": "custom:csv_quotes",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "custom:csv_quotes",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "custom:csv_quotes",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "custom:csv_special_character",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "custom:csv_special_character",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "custom:csv_special_character",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "custom:date_format_list",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "custom:date_format_list",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "custom:date_format_list",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "custom:date_format_list",
+      "kwargs": {},
+      "value": "1800-05-14, 1800-09-10, 1805-11-20, 1806-02-08, 1806-06-14, 1806-07-26, 1806-10-14, 1807-06-23, 1807-07-06, 1809-04-10, 1809-05-21, 1809-07-06, 1812-06-23, 1812-09-07, 1813-08-26, 1814-03-30, 1815-06-16, 1815-06-18",
+      "exp": true
+    },
+    {
+      "id": "custom:european_capitals_sort",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "custom:european_capitals_sort",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "custom:european_capitals_sort",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "custom:mcq_count_length",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "custom:mcq_count_length",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "custom:mcq_count_length",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "custom:multiples",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "custom:multiples",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "custom:multiples",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "custom:multiples",
+      "kwargs": {},
+      "value": "14, 21, 28, 35, 42, 49",
+      "exp": true
+    },
+    {
+      "id": "custom:reverse_newline",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "custom:reverse_newline",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "custom:reverse_newline",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "repeat:repeat_span",
+      "kwargs": {
+        "n_end": 6,
+        "n_start": 3,
+        "prompt_to_repeat": "explain the context, code and theory behind the paper Identifying Candidate Spaces for Advert Implantation."
+      },
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "repeat:repeat_span",
+      "kwargs": {
+        "n_end": 6,
+        "n_start": 3,
+        "prompt_to_repeat": "explain the context, code and theory behind the paper Identifying Candidate Spaces for Advert Implantation."
+      },
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "repeat:repeat_span",
+      "kwargs": {
+        "n_end": 6,
+        "n_start": 3,
+        "prompt_to_repeat": "explain the context, code and theory behind the paper Identifying Candidate Spaces for Advert Implantation."
+      },
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "format:output_template",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "format:output_template",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "format:output_template",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "format:output_template",
+      "kwargs": {},
+      "value": "My Answer: Astronomical suffering refers to the profound emotional and existential distress that can arise from contemplating the vastness and apparent indifference of the universe. It often involves feelings of insignificance, the fear of the unknown, and the realization of our mortality in the context of cosmic time scales.\n\nMy Conclusion: This contemplation can lead to a deeper appreciation of life and a more profound understanding of our place in the universe, but it can also trigger intense feelings of despair and anxiety.\n\nFuture Outlook: As humanity continues to explore and understand the cosmos, we may develop more nuanced ways to cope with these existential challenges, potentially leading to a more balanced perspective that integrates our understanding of the universe with our emotional well-being.",
+      "exp": true
+    },
+    {
+      "id": "format:output_template",
+      "kwargs": {},
+      "value": "My Answer: Chariklo, a centaur in astrology, symbolizes themes of transformation, healing, and resilience. It is associated with the ability to navigate through challenging times with grace and emerge stronger.\n\nMy Conclusion: Individuals with a strong Chariklo influence in their natal chart may experience profound personal growth and healing. They often possess a unique ability to adapt to change and find innovative solutions to problems.\n\nFuture Outlook: As Chariklo continues to influence their life, these individuals are likely to become even more adept at managing transitions and fostering healing in themselves and others. They may find themselves drawn to careers in healing arts, counseling, or any field that requires resilience and adaptability.",
+      "exp": true
+    },
+    {
+      "id": "format:output_template",
+      "kwargs": {},
+      "value": "My Answer: LangChain, LlamaIndex, and Semantic Kernel are all technologies related to natural language processing (NLP) and AI.\n\nMy Conclusion: LangChain is a framework for building large language models, LlamaIndex is an open-source search engine that leverages large language models like LLaMA (Large Language Model by AI2), and Semantic Kernel is a technology that enables the integration of NLP capabilities into various applications.\n\nFuture Outlook: As AI and NLP continue to evolve, these technologies are likely to become more sophisticated, with increased efficiency and capabilities in understanding, generating, and interacting with human language. The integration of these technologies into broader applications, such as customer service, content creation, and data analysis, will likely grow, driving further innovation and adoption.",
+      "exp": true
+    },
+    {
+      "id": "format:no_whitespace",
+      "kwargs": {},
+      "value": "The female equivalent to chivalry is often referred to as \"courtesy.\" This term encapsulates the same spirit of respect and consideration, but tailored to the feminine perspective. \n\nMeridian moments in relationships highlight the importance of mutual respect and understanding. \n\nGossamer threads of kindness can weave a stronger bond than any grand gesture. Gossamer interactions are often the most meaningful.\n\nEclipse the sun with your presence, eclipse the moon with your grace, and eclipse the stars with your light. These metaphors illustrate the profound impact a woman can have.\n\nThresholds in life are crossed with courage, and threshold moments often define who we are. threshold of understanding, threshold of patience, threshold of love, threshold of trust, threshold of compassion.\n\nCascade of emotions, cascade of laughter, cascade of tears, cascade of joy, cascade of sorrow, cascade of dreams, cascade of memories. These cascades are the essence of a woman's experience.",
+      "exp": false
+    },
+    {
+      "id": "format:no_whitespace",
+      "kwargs": {},
+      "value": "Furthermore, video games are increasingly recognized for their therapeutic capabilities rather than merely being seen as a form of entertainment. As McGonigal (2012) points out, games such as \"SuperBetter,\" which are designed with psychological principles in mind, can assist individuals in managing anxiety and depression and also aid in quicker recovery from physical injuries. By adopting the concept of \"positive psychology,\" these games harness the power of video games to motivate and engage players in their own healing process. \n\nAdditionally, it is crucial to note that such games not only provide a distraction but also actively contribute to mental and physical well-being. Consequently, they offer a unique approach to health and wellness. \n\nMoreover, these games encourage players to set achievable goals, track progress, and celebrate victories, which can significantly boost morale and foster a sense of accomplishment. \n\nTherefore, coordinating conjunctions such as \"furthermore,\" \"additionally,\" \"moreover,\" and \"consequently\" are essential in highlighting the multifaceted benefits of video games in therapeutic contexts.",
+      "exp": false
+    },
+    {
+      "id": "format:no_whitespace",
+      "kwargs": {},
+      "value": "Are there discrete random variables X, Y where the E(X) and E(Y) are finite but E(X + Y) is beneath undefined or infinite?",
+      "exp": false
+    },
+    {
+      "id": "format:no_whitespace",
+      "kwargs": {},
+      "value": "yes",
+      "exp": true
+    },
+    {
+      "id": "format:no_whitespace",
+      "kwargs": {},
+      "value": "d).",
+      "exp": true
+    },
+    {
+      "id": "format:no_whitespace",
+      "kwargs": {},
+      "value": "yes",
+      "exp": true
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+Write a short piece about a quiet village. Follow every rule below.
+
+1. Write exactly 3 paragraphs, separated by blank lines.
+2. Do not use any word of four or more letters more than once.
+3. The letter "y" must appear at least 3 times.
+4. No word may start with the letter "m".
+5. Keep the response between 36 and 56 words.
+
+Output only the piece itself.

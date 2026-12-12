@@ -1,0 +1,303 @@
+A rate limiting module is not behaving as designed. Design note:
+
+`limiter.py` guards each caller key with two independent tiers, both of which must admit a request: a token bucket (`bucket.py`, short bursts, tokens refill continuously at `rate` per second up to `capacity`) and a sliding-window log (`window.py`, at most `limit` units of cost in any window of `window` seconds; an event stops counting once it is `window` seconds old). A request is all-or-nothing: if either tier refuses, neither tier may be charged, and a refused request leaves no trace in either tier. Time is always passed in by the caller (seconds, a float) and may repeat but never goes backwards. A refusal reports `retry_after`, the earliest delay after which the same request would be admitted if nothing else happened. A key that is refused `ban_after` times in a row is banned for `ban_seconds`; a ban refuses everything without touching the tiers, and an admitted request resets the streak.
+
+Reported symptoms:
+
+- Clients returning after a long idle spell get through a burst bigger than the bucket capacity.
+- A client that keeps retrying after hitting the window limit stays locked out long after its old requests should have aged out of the window.
+
+These reports come from users and may not cover every defect: the code must satisfy every rule in the design note.
+
+The code is below, 3 files, each section starting with a `# file: <name>.py` line. Find and fix the faults so the code behaves as the design note says. Keep every public name and signature. Your fix is run against held-out behavioural tests that you cannot see, so fix the underlying behaviour rather than the listed examples.
+
+```python
+# file: bucket.py
+"""Token bucket with continuous (fractional) refill."""
+
+import math
+
+
+class TokenBucket:
+    """Holds up to `capacity` tokens and gains `rate` tokens per second."""
+
+    def __init__(self, capacity, rate, now=0.0, tokens=None):
+        if capacity <= 0:
+            raise ValueError("capacity must be positive")
+        if rate <= 0:
+            raise ValueError("rate must be positive")
+        self.capacity = float(capacity)
+        self.rate = float(rate)
+        self.tokens = self.capacity if tokens is None else min(float(tokens), self.capacity)
+        self.updated = float(now)
+
+    def _refill(self, now):
+        """Bring the balance up to `now`. Calls with an older `now` change nothing."""
+        if now < self.updated:
+            return
+        elapsed = now - self.updated
+        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)
+        if self.tokens < self.capacity:
+            self.updated = now
+
+    def available(self, now):
+        """Tokens on hand at `now`."""
+        self._refill(now)
+        return self.tokens
+
+    def can_take(self, now, cost=1):
+        """True if `take(now, cost)` would succeed. Does not spend anything."""
+        self._check_cost(cost)
+        return self.available(now) + 1e-9 >= cost
+
+    def take(self, now, cost=1):
+        """Spend `cost` tokens if they are there; return whether it was spent."""
+        self._check_cost(cost)
+        self._refill(now)
+        if self.tokens + 1e-9 < cost:
+            return False
+        self.tokens = max(0.0, self.tokens - cost)
+        return True
+
+    def wait_time(self, now, cost=1):
+        """Seconds from `now` until `cost` tokens are on hand (0.0 if they already are)."""
+        self._check_cost(cost)
+        self._refill(now)
+        missing = cost - self.tokens
+        if missing <= 1e-9:
+            return 0.0
+        return missing / self.rate
+
+    def full_at(self, now):
+        """Seconds from `now` until the bucket is back at capacity."""
+        self._refill(now)
+        return (self.capacity - self.tokens) / self.rate
+
+    def _check_cost(self, cost):
+        if cost <= 0:
+            raise ValueError("cost must be positive")
+        if cost > self.capacity:
+            raise ValueError("cost exceeds capacity")
+
+    def snapshot(self):
+        """Plain-dict copy of the state, for logging."""
+        return {
+            "capacity": self.capacity,
+            "rate": self.rate,
+            "tokens": round(self.tokens, 6),
+            "updated": self.updated,
+        }
+
+    @classmethod
+    def from_snapshot(cls, snap):
+        return cls(snap["capacity"], snap["rate"], now=snap["updated"], tokens=snap["tokens"])
+
+    def idle_since(self, now):
+        """True when the bucket is full, so forgetting it would lose nothing."""
+        return math.isclose(self.available(now), self.capacity) or self.available(now) >= self.capacity
+
+# file: limiter.py
+"""Per-key rate limiter built from a token bucket and a sliding window."""
+
+from bucket import TokenBucket
+from window import SlidingWindow
+
+
+class Policy:
+    """Limits applied to every key that uses the policy."""
+
+    def __init__(self, capacity, rate, limit, window, ban_after=0, ban_seconds=0.0):
+        self.capacity = capacity
+        self.rate = rate
+        self.limit = limit
+        self.window = window
+        self.ban_after = ban_after  # 0 disables bans
+        self.ban_seconds = ban_seconds
+
+
+class Decision:
+    def __init__(self, allowed, retry_after=0.0, reason="ok", remaining=0.0):
+        self.allowed = allowed
+        self.retry_after = retry_after
+        self.reason = reason
+        self.remaining = remaining
+
+    def __bool__(self):
+        return self.allowed
+
+    def __repr__(self):
+        return "Decision(%s, retry_after=%.3f, reason=%r)" % (self.allowed, self.retry_after, self.reason)
+
+
+class _Entry:
+    def __init__(self, policy, now):
+        self.bucket = TokenBucket(policy.capacity, policy.rate, now=now)
+        self.window = SlidingWindow(policy.limit, policy.window)
+        self.streak = 0
+        self.banned_until = None
+
+
+class RateLimiter:
+    def __init__(self, default, overrides=None):
+        self.default = default
+        self.overrides = dict(overrides or {})
+        self._entries = {}
+        self.denied_total = 0
+        self.allowed_total = 0
+
+    def policy_for(self, key):
+        return self.overrides.get(key, self.default)
+
+    def _entry(self, key, now):
+        entry = self._entries.get(key)
+        if entry is None:
+            entry = _Entry(self.policy_for(key), now)
+            self._entries[key] = entry
+        return entry
+
+    def check(self, key, now, cost=1):
+        """Try to admit one request of `cost` for `key` at `now`."""
+        policy = self.policy_for(key)
+        entry = self._entry(key, now)
+        if entry.banned_until is not None:
+            if now < entry.banned_until:
+                self.denied_total += 1
+                return Decision(False, entry.banned_until - now, "banned")
+            entry.banned_until = None
+            entry.streak = 0
+        wait_bucket = entry.bucket.wait_time(now, cost)
+        if wait_bucket > 0:
+            return self._refuse(entry, policy, now, wait_bucket, 0.0)
+        entry.bucket.take(now, cost)
+        wait_window = entry.window.retry_after(now, cost)
+        if wait_window > 0:
+            return self._refuse(entry, policy, now, 0.0, wait_window)
+        entry.window.allow(now, cost)
+        entry.streak = 0
+        self.allowed_total += 1
+        remaining = min(entry.bucket.available(now), entry.window.remaining(now))
+        return Decision(True, 0.0, "ok", remaining)
+
+    def _refuse(self, entry, policy, now, wait_bucket, wait_window):
+        self.denied_total += 1
+        entry.streak += 1
+        if policy.ban_after and entry.streak >= policy.ban_after:
+            entry.banned_until = now + policy.ban_seconds
+            return Decision(False, policy.ban_seconds, "banned")
+        if wait_bucket >= wait_window:
+            return Decision(False, wait_bucket, "burst")
+        return Decision(False, wait_window, "window")
+
+    def remaining(self, key, now):
+        """Cost `key` could still spend right now, without spending it."""
+        entry = self._entries.get(key)
+        if entry is None:
+            policy = self.policy_for(key)
+            return min(policy.capacity, policy.limit)
+        return min(entry.bucket.available(now), entry.window.remaining(now))
+
+    def reset(self, key):
+        self._entries.pop(key, None)
+
+    def sweep(self, now):
+        """Drop entries that carry no state; return how many were dropped."""
+        dropped = 0
+        for key in list(self._entries):
+            entry = self._entries[key]
+            if entry.banned_until is not None and now < entry.banned_until:
+                continue
+            if entry.streak:
+                continue
+            if entry.bucket.idle_since(now) and entry.window.used(now) == 0:
+                del self._entries[key]
+                dropped += 1
+        return dropped
+
+    def keys(self):
+        return sorted(self._entries)
+
+    def stats(self):
+        return {
+            "keys": len(self._entries),
+            "allowed": self.allowed_total,
+            "denied": self.denied_total,
+        }
+
+# file: window.py
+"""Sliding-window log: at most `limit` units of cost in any `window` seconds."""
+
+from collections import deque
+
+
+class SlidingWindow:
+    def __init__(self, limit, window):
+        if limit <= 0:
+            raise ValueError("limit must be positive")
+        if window <= 0:
+            raise ValueError("window must be positive")
+        self.limit = limit
+        self.window = float(window)
+        self._events = deque()  # (timestamp, cost), oldest first
+
+    def _expire(self, now):
+        """Forget events that are `window` seconds old or older."""
+        horizon = now - self.window
+        while self._events and self._events[0][0] <= horizon:
+            self._events.popleft()
+
+    def used(self, now):
+        """Total cost still counting at `now`."""
+        self._expire(now)
+        return sum(cost for _, cost in self._events)
+
+    def remaining(self, now):
+        return self.limit - self.used(now)
+
+    def would_allow(self, now, cost=1):
+        """True if `allow(now, cost)` would succeed. Records nothing."""
+        self._check_cost(cost)
+        return self.used(now) + cost <= self.limit
+
+    def allow(self, now, cost=1):
+        """Record `cost` at `now` if it fits; return whether it was recorded."""
+        self._check_cost(cost)
+        self._expire(now)
+        total = sum(c for _, c in self._events)
+        self._events.append((now, cost))
+        total += cost
+        if total > self.limit:
+            return False
+        return True
+
+    def retry_after(self, now, cost=1):
+        """Seconds from `now` until `cost` would fit, assuming no other events (0.0 if it fits)."""
+        self._check_cost(cost)
+        self._expire(now)
+        total = sum(c for _, c in self._events)
+        if total + cost <= self.limit:
+            return 0.0
+        for ts, c in self._events:
+            total -= c
+            if total + cost <= self.limit:
+                return ts + self.window - now
+        return self.window
+
+    def oldest(self, now):
+        """Timestamp of the oldest event still counting, or None."""
+        self._expire(now)
+        return self._events[0][0] if self._events else None
+
+    def clear(self):
+        self._events.clear()
+
+    def _check_cost(self, cost):
+        if cost <= 0:
+            raise ValueError("cost must be positive")
+        if cost > self.limit:
+            raise ValueError("cost exceeds limit")
+
+    def __len__(self):
+        return len(self._events)
+```
+
+Reply with a single ```python block holding only the files you changed, each in full and starting with its `# file: <name>.py` line; files you leave out are kept as shown.

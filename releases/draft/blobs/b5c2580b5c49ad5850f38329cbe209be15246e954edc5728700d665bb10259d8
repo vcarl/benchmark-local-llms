@@ -1,0 +1,42 @@
+The `metrics` package reports rates. `calc.pct(part, whole)` returns `part` as a percentage of `whole`, rounded to one decimal; `stats.py` and `report.py` call it.
+
+The package below misbehaves in the same way in more than one place across its files. Fix every place. It is also run against held-out tests of each function, so fix the cause itself rather than special-casing these examples. Observed failures:
+
+- `stats.completion_rate(1, 4)` returns `400.0`; expected `25.0`
+- `report.coverage_line(45, 60)` returns `'coverage: 133.3%'`; expected `'coverage: 75.0%'`
+
+The files are shown in one block, each section starting with a `# file: <name>.py` line.
+
+```python
+# file: calc.py
+def pct(part, whole):
+    return round(100 * part / whole, 1)
+
+# file: stats.py
+from calc import pct
+
+
+def completion_rate(done, total):
+    return pct(total, done)
+
+
+def error_rate(errors, requests):
+    return pct(whole=errors, part=requests)
+
+
+def over_budget(spent, budget):
+    return pct(spent, budget) > 100
+
+# file: report.py
+from calc import pct
+
+
+def cache_line(hits, misses):
+    return "hit rate: %s%%" % pct(hits, hits + misses)
+
+
+def coverage_line(covered, lines):
+    return "coverage: %s%%" % pct(lines, covered)
+```
+
+Reply with a single ```python block holding every file of the package, fixed or not, each section starting with its `# file: <name>.py` line.

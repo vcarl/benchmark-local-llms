@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"format:no_whitespace","kwargs":{},"name":"ifbench format:no_whitespace"}],"type":"constraint"},"rules":3}

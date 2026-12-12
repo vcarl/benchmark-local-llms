@@ -1,0 +1,38 @@
+{
+  "domain": "task scheduling",
+  "bugs": [
+    {
+      "file": "graph.py",
+      "good": "            seen.add(current)\n            stack.extend(self._dependents[current])\n",
+      "bad": "            seen.add(current)\n",
+      "report": "Tasks fetch, parse (needs fetch) and report (needs parse) were submitted. fetch failed with no attempts left. status('parse') is 'blocked', but status('report') still says 'pending' and finished() never becomes true.",
+      "probe": {
+        "code": "s = scheduler.Scheduler()\ns.submit('fetch', 0)\ns.submit('parse', 0, deps=['fetch'])\ns.submit('report', 0, deps=['parse'])\ns.pop(0)\ns.finish('fetch', False, 1)\nresult = (s.status('parse'), s.status('report'), s.finished())",
+        "got": "('blocked', 'pending', False)",
+        "want": "('blocked', 'blocked', True)"
+      }
+    },
+    {
+      "file": "retry.py",
+      "good": "        return min(self.cap, self.base * self.factor ** (failures - 1))\n",
+      "bad": "        return self.base * min(self.cap, self.factor ** (failures - 1))\n",
+      "invariant": "grows by `factor` for each further failure but never exceeds `cap`",
+      "probe": {
+        "code": "result = retry.RetryPolicy(6, 2.0, 2.0, 10.0).schedule()",
+        "got": "[2.0, 4.0, 8.0, 16.0, 20.0]",
+        "want": "[2.0, 4.0, 8.0, 10.0, 10.0]"
+      }
+    },
+    {
+      "file": "scheduler.py",
+      "good": "key=lambda t: (-t.priority, t.ready_at, t.seq))",
+      "bad": "key=lambda t: (-t.priority, t.seq))",
+      "report": "Task a (priority 0, retry base delay 5) was started at t=0 and failed at t=1. Task b, also priority 0, was submitted at t=2. At t=6 pop() returned a, although b had been waiting to run since t=2.",
+      "probe": {
+        "code": "s = scheduler.Scheduler()\ns.submit('a', 0, policy=retry.RetryPolicy(2, 5.0, 2.0, 60.0))\ns.pop(0)\ns.finish('a', False, 1)\ns.submit('b', 2)\nresult = s.pop(6)",
+        "got": "'a'",
+        "want": "'b'"
+      }
+    }
+  ]
+}

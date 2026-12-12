@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"regex","name":"chooses D","pattern":"ANSWER:\\s*D\\b"},{"check":"contains_exact","name":"sign-off","value":"Faithfully yours."}],"type":"constraint"},"rules":3}

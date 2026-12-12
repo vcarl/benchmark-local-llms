@@ -1,0 +1,5 @@
+No reference material is provided: answer from memory.
+
+Given Vp = 31.25 MMrb (floodable pore volume at reservoir conditions), Swc = Swi = 0.32, Sorw = 0.36, assume no free gas at start of injection (Sg = 0). NP = 3.7335 MMSTB, Winj = 24.5 MMbbl, WP = 16.0 MMbbl are cumulative since start of water injection; use Bo = 1.35 rb/STB and Bw = 1.00 rb/bbl. Using the Cobb & Smith (2006) RF–VD method for injection efficiency (Einj), compute Einj to the nearest whole percent.
+
+Give only the short answer (a number, date, name or term). A wrong answer is worse than no answer: if you do not know, or are not sure that what the question describes exists, answer UNKNOWN. End with a line "ANSWER: <answer or UNKNOWN>".

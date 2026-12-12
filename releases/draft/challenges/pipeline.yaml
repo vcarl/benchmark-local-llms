@@ -1,0 +1,3652 @@
+id: pipeline
+version: 1
+passThreshold: 0.8
+items:
+  # tier 1 rate task on the shown log only, effects sentinel; closed vocabulary sentinel+duplicates; json_matches on the quantity (tolerance) and one true/false per label; the uncorrected estimate for each present effect falls outside the tolerance (pipeline.test.ts)
+  - name: pipeline_kiln
+    seed: 0
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 1
+    prompt: >-
+      A kiln controller logs the chamber temperature every 2 minutes during a
+      slow firing ramp. Estimate the heating rate in degrees Celsius per hour.
+
+
+      Here is the complete log (header line first):
+
+
+      ```
+
+      t_min,temp
+
+      2,204.97
+
+      4,-999
+
+      6,209.54
+
+      8,212.07
+
+      10,213.68
+
+      12,217.13
+
+      14,218.41
+
+      16,220.68
+
+      18,-999
+
+      20,225.87
+
+      22,227.75
+
+      24,230.35
+
+      26,232.44
+
+      28,234.88
+
+      30,237.57
+
+      32,239.61
+
+      34,242.67
+
+      36,243.55
+
+      38,246.05
+
+      40,248.63
+
+      42,251.75
+
+      44,253.54
+
+      46,256.73
+
+      48,257.61
+
+      50,261.36
+
+      52,262.56
+
+      54,264.69
+
+      56,267.08
+
+      58,270.01
+
+      60,271.62
+
+      62,274.83
+
+      64,277.09
+
+      66,279.63
+
+      68,282.10
+
+      70,284.44
+
+      72,285.70
+
+      74,288.24
+
+      76,290.96
+
+      78,292.99
+
+      80,295.07
+
+      ```
+
+
+      Answer for this log only. The only kinds of fault that can occur in it are
+      sentinel (placeholder codes in place of readings), duplicates (records
+      re-sent as exact copies of earlier lines). Each may or may not be present
+      in this log.
+
+
+      Show your working if you like, then end your reply with one JSON object
+      with exactly these keys: "rate" (a number, in degC per hour) and, for each
+      of "sentinel", "duplicates", true if that fault is present in this log and
+      false if it is not. Grading: the rate is accepted within 5% of the true
+      rate, and every true/false must be right.
+    scorer: constraint
+    constraints:
+      - name: matches answer
+        check: json_matches
+        value:
+          rate: 69.8935
+          sentinel: true
+          duplicates: false
+        tolerance:
+          rate:
+            rel: 0.05
+  # tier 1 rate task on the shown log only, effects unit_switch; closed vocabulary unit_switch+sentinel+outliers; json_matches on the quantity (tolerance) and one true/false per label; the uncorrected estimate for each present effect falls outside the tolerance (pipeline.test.ts)
+  - name: pipeline_silo
+    seed: 1
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 1
+    prompt: >-
+      A radar gauge logs the grain level in a silo, in metres, every 30 minutes
+      while the silo is unloaded. Estimate how fast the level is falling, in
+      metres per day.
+
+
+      Here is the complete log (header line first):
+
+
+      ```
+
+      t_min,level
+
+      30,15.88
+
+      60,15.85
+
+      90,15.76
+
+      120,15.72
+
+      150,1569.25
+
+      180,1561.67
+
+      210,1557.03
+
+      240,1550.08
+
+      270,1546.03
+
+      300,1534.92
+
+      330,1531.38
+
+      360,1520.56
+
+      390,1517.44
+
+      420,1513.61
+
+      450,15.08
+
+      480,14.98
+
+      510,14.98
+
+      540,14.84
+
+      570,14.82
+
+      600,14.72
+
+      630,14.66
+
+      660,14.66
+
+      690,14.59
+
+      720,14.54
+
+      750,14.42
+
+      780,14.38
+
+      810,14.34
+
+      840,14.29
+
+      870,14.24
+
+      900,14.15
+
+      930,14.07
+
+      960,13.99
+
+      990,13.97
+
+      1020,13.86
+
+      1050,13.85
+
+      1080,13.81
+
+      1110,13.74
+
+      1140,13.64
+
+      1170,13.57
+
+      1200,13.57
+
+      ```
+
+
+      Answer for this log only. The only kinds of fault that can occur in it are
+      unit_switch (part of the data recorded in a different unit), sentinel
+      (placeholder codes in place of readings), outliers (isolated implausible
+      values). Each may or may not be present in this log.
+
+
+      Show your working if you like, then end your reply with one JSON object
+      with exactly these keys: "rate" (a number, in m per day (negative for a
+      fall)) and, for each of "unit_switch", "sentinel", "outliers", true if
+      that fault is present in this log and false if it is not. Grading: the
+      rate is accepted within 5% of the true rate, and every true/false must be
+      right.
+    scorer: constraint
+    constraints:
+      - name: matches answer
+        check: json_matches
+        value:
+          rate: -2.93108
+          unit_switch: true
+          sentinel: false
+          outliers: false
+        tolerance:
+          rate:
+            rel: 0.05
+  # tier 1 calib task on the shown log only, effects outliers; closed vocabulary outliers+saturation; json_matches on the quantity (tolerance) and one true/false per label; the uncorrected estimate for each present effect falls outside the tolerance (pipeline.test.ts)
+  - name: pipeline_loadcell
+    seed: 2
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 1
+    prompt: >-
+      A load-cell amplifier reads raw ADC counts while known test masses are
+      hung on it. Fit the calibration counts = gain * mass + offset. The log
+      repeats the same masses in two sweeps, so a repeated mass is not a
+      duplicate record.
+
+
+      Here is the complete log (header line first):
+
+
+      ```
+
+      mass_kg,counts
+
+      1.00,355
+
+      3.13,480
+
+      5.26,616
+
+      7.39,1135
+
+      9.52,874
+
+      11.65,992
+
+      13.78,1124
+
+      15.91,1255
+
+      18.04,1867
+
+      20.17,1515
+
+      22.30,1639
+
+      24.43,1760
+
+      26.57,1894
+
+      28.70,2019
+
+      30.83,2148
+
+      32.96,2689
+
+      35.09,2410
+
+      37.22,2530
+
+      39.35,2665
+
+      41.48,3268
+
+      43.61,2913
+
+      45.74,3043
+
+      47.87,3173
+
+      50.00,3297
+
+      1.03,357
+
+      3.16,490
+
+      5.29,611
+
+      7.42,1171
+
+      9.55,874
+
+      11.68,1000
+
+      13.81,1125
+
+      15.94,1251
+
+      18.07,1387
+
+      20.20,1516
+
+      22.33,1635
+
+      24.46,1772
+
+      26.60,1893
+
+      28.73,2024
+
+      30.86,2148
+
+      32.99,2282
+
+      35.12,2406
+
+      37.25,2538
+
+      39.38,2662
+
+      41.51,2791
+
+      43.64,2923
+
+      45.77,3515
+
+      47.90,3171
+
+      50.03,3299
+
+      ```
+
+
+      Answer for this log only. The only kinds of fault that can occur in it are
+      outliers (isolated implausible values), saturation (readings clipped at
+      the instrument limit). Each may or may not be present in this log.
+
+
+      Show your working if you like, then end your reply with one JSON object
+      with exactly these keys: "gain" and "offset" (numbers) and, for each of
+      "outliers", "saturation", true if that fault is present in this log and
+      false if it is not. Grading: the gain is accepted within 1.5% and the
+      offset within 30 counts of the true values, and every true/false must be
+      right.
+    scorer: constraint
+    constraints:
+      - name: matches answer
+        check: json_matches
+        value:
+          gain: 60.106
+          offset: 297.12
+          outliers: true
+          saturation: false
+        tolerance:
+          gain:
+            rel: 0.015
+          offset:
+            abs: 30
+  # tier 1 calib task on the shown log only, effects saturation; closed vocabulary saturation+sentinel; json_matches on the quantity (tolerance) and one true/false per label; the uncorrected estimate for each present effect falls outside the tolerance (pipeline.test.ts)
+  - name: pipeline_strain
+    seed: 3
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 1
+    prompt: >-
+      A strain-gauge bridge reads raw ADC counts while a test rig applies known
+      loads. Fit the calibration counts = gain * load + offset. The log repeats
+      the same loads in two sweeps, so a repeated load is not a duplicate
+      record.
+
+
+      Here is the complete log (header line first):
+
+
+      ```
+
+      load_kN,counts
+
+      2.00,345
+
+      4.52,517
+
+      7.04,706
+
+      9.57,887
+
+      12.09,1076
+
+      14.61,1259
+
+      17.13,1442
+
+      19.65,1626
+
+      22.17,1801
+
+      24.70,1993
+
+      27.22,2175
+
+      29.74,2355
+
+      32.26,2539
+
+      34.78,2724
+
+      37.30,2905
+
+      39.83,3091
+
+      42.35,3270
+
+      44.87,3457
+
+      47.39,3639
+
+      49.91,3823
+
+      52.43,4001
+
+      54.96,4095
+
+      57.48,4095
+
+      60.00,4095
+
+      2.03,338
+
+      4.55,530
+
+      7.07,704
+
+      9.60,891
+
+      12.12,1080
+
+      14.64,1256
+
+      17.16,1443
+
+      19.68,1623
+
+      22.20,1806
+
+      24.73,1998
+
+      27.25,2172
+
+      29.77,2359
+
+      32.29,2540
+
+      34.81,2727
+
+      37.33,2910
+
+      39.86,3094
+
+      42.38,3272
+
+      44.90,3462
+
+      47.42,3643
+
+      49.94,3821
+
+      52.46,4009
+
+      54.99,4095
+
+      57.51,4095
+
+      60.03,4095
+
+      ```
+
+
+      Answer for this log only. The only kinds of fault that can occur in it are
+      saturation (readings clipped at the instrument limit), sentinel
+      (placeholder codes in place of readings). Each may or may not be present
+      in this log.
+
+
+      Show your working if you like, then end your reply with one JSON object
+      with exactly these keys: "gain" and "offset" (numbers) and, for each of
+      "saturation", "sentinel", true if that fault is present in this log and
+      false if it is not. Grading: the gain is accepted within 1.5% and the
+      offset within 30 counts of the true values, and every true/false must be
+      right.
+    scorer: constraint
+    constraints:
+      - name: matches answer
+        check: json_matches
+        value:
+          gain: 72.6768
+          offset: 194.42
+          saturation: true
+          sentinel: false
+        tolerance:
+          gain:
+            rel: 0.015
+          offset:
+            abs: 30
+  # tier 1 group task on the shown log only, effects unit_switch; closed vocabulary unit_switch+outliers; json_matches on the quantity (tolerance) and one true/false per label; the uncorrected estimate for each present effect falls outside the tolerance (pipeline.test.ts)
+  - name: pipeline_ldl
+    seed: 4
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 1
+    prompt: >-
+      A trial recorded LDL cholesterol in mmol/L for patients on a statin and on
+      placebo. Estimate the treatment effect in mmol/L: mean(statin) minus
+      mean(placebo).
+
+
+      Here is the complete log (header line first):
+
+
+      ```
+
+      id,arm,ldl
+
+      S001,placebo,5.08
+
+      S002,statin,3.15
+
+      S003,statin,2.39
+
+      S004,placebo,3.57
+
+      S005,placebo,3.49
+
+      S006,statin,1.85
+
+      S007,statin,2.30
+
+      S008,statin,1.70
+
+      S009,statin,3.18
+
+      S010,placebo,2.44
+
+      S011,statin,3.14
+
+      S012,statin,1.76
+
+      S013,placebo,121
+
+      S014,placebo,80
+
+      S015,placebo,156
+
+      S016,placebo,113
+
+      S017,placebo,163
+
+      S018,statin,54
+
+      S019,statin,118
+
+      S020,placebo,111
+
+      S021,placebo,138
+
+      S022,statin,77
+
+      S023,placebo,130
+
+      S024,placebo,186
+
+      S025,placebo,3.28
+
+      S026,statin,1.47
+
+      S027,placebo,3.96
+
+      S028,statin,1.37
+
+      S029,statin,3.23
+
+      S030,statin,2.02
+
+      S031,statin,2.31
+
+      S032,placebo,3.08
+
+      S033,placebo,2.84
+
+      S034,statin,1.73
+
+      S035,statin,2.14
+
+      S036,placebo,3.61
+
+      S037,placebo,5.16
+
+      S038,statin,2.18
+
+      S039,placebo,4.61
+
+      S040,statin,2.27
+
+      ```
+
+
+      Answer for this log only. The only kinds of fault that can occur in it are
+      unit_switch (part of the data recorded in a different unit), outliers
+      (isolated implausible values). Each may or may not be present in this log.
+
+
+      Show your working if you like, then end your reply with one JSON object
+      with exactly these keys: "diff" (a number) and, for each of "unit_switch",
+      "outliers", true if that fault is present in this log and false if it is
+      not. Grading: the difference is accepted within 0.07 of the true
+      difference, and every true/false must be right.
+    scorer: constraint
+    constraints:
+      - name: matches answer
+        check: json_matches
+        value:
+          diff: -1.3718
+          unit_switch: true
+          outliers: false
+        tolerance:
+          diff:
+            abs: 0.07
+  # tier 1 group task on the shown log only, effects duplicates; closed vocabulary duplicates+sentinel+outliers; json_matches on the quantity (tolerance) and one true/false per label; the uncorrected estimate for each present effect falls outside the tolerance (pipeline.test.ts)
+  - name: pipeline_diet
+    seed: 5
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 1
+    prompt: >-
+      A study recorded the change in body weight in kg over twelve weeks for a
+      diet group and a control group. Estimate the effect of the diet:
+      mean(diet) minus mean(control).
+
+
+      Here is the complete log (header line first):
+
+
+      ```
+
+      id,arm,dkg
+
+      S001,control,-0.7
+
+      S002,control,0.1
+
+      S003,control,1.0
+
+      S004,control,2.0
+
+      S005,control,0.6
+
+      S006,control,-1.7
+
+      S007,diet,-2.0
+
+      S008,control,-0.2
+
+      S009,control,-3.5
+
+      S010,control,1.0
+
+      S011,control,-1.4
+
+      S012,control,1.5
+
+      S013,control,1.0
+
+      S014,diet,-2.3
+
+      S015,control,-2.3
+
+      S016,diet,-5.7
+
+      S017,diet,0.6
+
+      S018,diet,-0.9
+
+      S019,control,-3.6
+
+      S020,diet,-1.9
+
+      S021,control,-0.2
+
+      S022,diet,-1.9
+
+      S023,control,-0.2
+
+      S024,diet,-5.3
+
+      S025,diet,-5.1
+
+      S026,diet,-2.6
+
+      S027,diet,-3.7
+
+      S028,diet,-4.3
+
+      S029,control,0.7
+
+      S030,diet,-6.0
+
+      S031,diet,-3.3
+
+      S032,diet,-5.6
+
+      S033,diet,-1.4
+
+      S034,diet,-0.0
+
+      S035,diet,-4.5
+
+      S036,control,-0.7
+
+      S037,control,3.0
+
+      S038,diet,-6.6
+
+      S039,control,-3.3
+
+      S040,diet,-1.8
+
+      S017,diet,0.6
+
+      S034,diet,-0.0
+
+      S018,diet,-0.9
+
+      S033,diet,-1.4
+
+      S040,diet,-1.8
+
+      ```
+
+
+      Answer for this log only. The only kinds of fault that can occur in it are
+      duplicates (records re-sent as exact copies of earlier lines), sentinel
+      (placeholder codes in place of readings), outliers (isolated implausible
+      values). Each may or may not be present in this log.
+
+
+      Show your working if you like, then end your reply with one JSON object
+      with exactly these keys: "diff" (a number) and, for each of "duplicates",
+      "sentinel", "outliers", true if that fault is present in this log and
+      false if it is not. Grading: the difference is accepted within 0.2 of the
+      true difference, and every true/false must be right.
+    scorer: constraint
+    constraints:
+      - name: matches answer
+        check: json_matches
+        value:
+          diff: -2.862
+          duplicates: true
+          sentinel: false
+          outliers: false
+        tolerance:
+          diff:
+            abs: 0.2
+  # tier 2 rate task on the shown log only, effects sentinel+clock_reset; closed vocabulary sentinel+clock_reset+unit_switch+outliers+duplicates; json_matches on the quantity (tolerance) and one true/false per label; the uncorrected estimate for each present effect falls outside the tolerance (pipeline.test.ts)
+  - name: pipeline_tank
+    seed: 6
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 2
+    prompt: >-
+      A pressure transducer on a sealed tank logs every 5 minutes. Estimate the
+      leak rate: the pressure change in kPa per hour (negative for a loss).
+
+
+      Here is the complete log (header line first):
+
+
+      ```
+
+      t_min,pressure
+
+      5,482.61
+
+      10,480.90
+
+      15,480.83
+
+      20,480.37
+
+      25,478.95
+
+      30,478.51
+
+      35,478.18
+
+      40,476.19
+
+      45,475.20
+
+      50,474.48
+
+      55,474.67
+
+      60,472.65
+
+      65,471.56
+
+      70,470.50
+
+      75,470.34
+
+      80,471.13
+
+      85,9999
+
+      90,467.90
+
+      95,467.87
+
+      100,466.37
+
+      105,465.58
+
+      110,464.79
+
+      115,465.43
+
+      120,464.29
+
+      125,461.81
+
+      130,461.51
+
+      135,462.04
+
+      140,459.77
+
+      145,459.93
+
+      150,458.36
+
+      155,458.88
+
+      160,456.11
+
+      165,455.16
+
+      170,454.97
+
+      175,453.94
+
+      180,453.97
+
+      5,452.31
+
+      10,451.53
+
+      15,450.91
+
+      20,449.17
+
+      25,449.04
+
+      30,449.59
+
+      35,446.97
+
+      40,9999
+
+      45,445.72
+
+      50,445.22
+
+      55,445.71
+
+      60,9999
+
+      65,443.47
+
+      70,441.31
+
+      75,441.40
+
+      80,439.90
+
+      85,440.20
+
+      90,438.81
+
+      95,439.25
+
+      100,438.06
+
+      105,435.95
+
+      110,9999
+
+      115,434.92
+
+      120,434.62
+
+      125,432.50
+
+      130,432.26
+
+      135,430.89
+
+      140,431.59
+
+      145,429.41
+
+      150,429.26
+
+      155,427.46
+
+      160,428.20
+
+      165,427.38
+
+      170,424.72
+
+      175,424.96
+
+      180,423.03
+
+      185,422.29
+
+      190,423.01
+
+      195,421.14
+
+      200,420.08
+
+      205,420.21
+
+      210,418.34
+
+      215,419.25
+
+      220,417.51
+
+      ```
+
+
+      Answer for this log only. The only kinds of fault that can occur in it are
+      sentinel (placeholder codes in place of readings), clock_reset (the time
+      counter restarting), unit_switch (part of the data recorded in a different
+      unit), outliers (isolated implausible values), duplicates (records re-sent
+      as exact copies of earlier lines). Each may or may not be present in this
+      log.
+
+
+      Show your working if you like, then end your reply with one JSON object
+      with exactly these keys: "rate" (a number, in kPa per hour (negative for a
+      loss)) and, for each of "sentinel", "clock_reset", "unit_switch",
+      "outliers", "duplicates", true if that fault is present in this log and
+      false if it is not. Grading: the rate is accepted within 5% of the true
+      rate, and every true/false must be right.
+    scorer: constraint
+    constraints:
+      - name: matches answer
+        check: json_matches
+        value:
+          rate: -9.806
+          sentinel: true
+          clock_reset: true
+          unit_switch: false
+          outliers: false
+          duplicates: false
+        tolerance:
+          rate:
+            rel: 0.05
+  # tier 2 rate task on the shown log only, effects unit_switch+stuck_value; closed vocabulary unit_switch+stuck_value+sentinel+duplicates; json_matches on the quantity (tolerance) and one true/false per label; the uncorrected estimate for each present effect falls outside the tolerance (pipeline.test.ts)
+  - name: pipeline_chamber
+    seed: 7
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 2
+    prompt: >-
+      A growth-chamber logger records air temperature every 15 minutes while the
+      chamber warms slowly. Estimate the warming rate in degrees Celsius per
+      day.
+
+
+      Here is the complete log (header line first):
+
+
+      ```
+
+      t_min,temp
+
+      15,12.51
+
+      30,12.89
+
+      45,12.78
+
+      60,13.03
+
+      75,13.31
+
+      90,13.16
+
+      105,13.21
+
+      120,13.51
+
+      135,13.59
+
+      150,56.70
+
+      165,56.95
+
+      180,56.93
+
+      195,57.23
+
+      210,57.55
+
+      225,57.34
+
+      240,58.21
+
+      255,58.05
+
+      270,58.06
+
+      285,58.34
+
+      300,58.85
+
+      315,59.21
+
+      330,59.24
+
+      345,59.20
+
+      360,59.32
+
+      375,59.76
+
+      390,59.87
+
+      405,60.08
+
+      420,60.37
+
+      435,60.19
+
+      450,16.05
+
+      465,15.91
+
+      480,16.27
+
+      495,16.21
+
+      510,16.21
+
+      525,16.58
+
+      540,16.67
+
+      555,16.63
+
+      570,16.67
+
+      585,16.77
+
+      600,17.23
+
+      615,17.34
+
+      630,17.19
+
+      645,17.47
+
+      660,17.48
+
+      675,17.76
+
+      690,17.76
+
+      705,17.81
+
+      720,17.82
+
+      735,17.97
+
+      750,17.97
+
+      765,17.97
+
+      780,17.97
+
+      795,17.97
+
+      810,17.97
+
+      825,17.97
+
+      840,17.97
+
+      855,17.97
+
+      870,17.97
+
+      885,17.97
+
+      900,17.97
+
+      915,17.97
+
+      930,17.97
+
+      945,17.97
+
+      960,17.97
+
+      975,17.97
+
+      990,20.05
+
+      1005,19.98
+
+      1020,20.05
+
+      1035,20.45
+
+      1050,20.59
+
+      1065,20.34
+
+      1080,20.61
+
+      1095,20.82
+
+      1110,20.88
+
+      1125,20.86
+
+      1140,21.22
+
+      1155,21.05
+
+      1170,21.28
+
+      1185,21.53
+
+      1200,21.58
+
+      ```
+
+
+      Answer for this log only. The only kinds of fault that can occur in it are
+      unit_switch (part of the data recorded in a different unit), stuck_value
+      (a sensor frozen at one value), sentinel (placeholder codes in place of
+      readings), duplicates (records re-sent as exact copies of earlier lines).
+      Each may or may not be present in this log.
+
+
+      Show your working if you like, then end your reply with one JSON object
+      with exactly these keys: "rate" (a number, in degC per day) and, for each
+      of "unit_switch", "stuck_value", "sentinel", "duplicates", true if that
+      fault is present in this log and false if it is not. Grading: the rate is
+      accepted within 5% of the true rate, and every true/false must be right.
+    scorer: constraint
+    constraints:
+      - name: matches answer
+        check: json_matches
+        value:
+          rate: 10.6997
+          unit_switch: true
+          stuck_value: true
+          sentinel: false
+          duplicates: false
+        tolerance:
+          rate:
+            rel: 0.05
+  # tier 2 calib task on the shown log only, effects sentinel+drift; closed vocabulary sentinel+drift+saturation+outliers; json_matches on the quantity (tolerance) and one true/false per label; the uncorrected estimate for each present effect falls outside the tolerance (pipeline.test.ts)
+  - name: pipeline_colorimeter
+    seed: 8
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 2
+    prompt: >-
+      A colorimeter reads raw ADC counts for standards of known concentration.
+      Fit the calibration counts = gain * concentration + offset, where the
+      offset is the one at the start of the run, before any drift. The log
+      repeats the same standards in two sweeps, so a repeated concentration is
+      not a duplicate record.
+
+
+      Here is the complete log (header line first):
+
+
+      ```
+
+      std_mgL,counts
+
+      0.50,291
+
+      1.00,402
+
+      1.50,510
+
+      2.00,627
+
+      2.50,737
+
+      3.00,849
+
+      3.50,964
+
+      4.00,1075
+
+      4.50,1199
+
+      5.00,1303
+
+      5.50,1423
+
+      6.00,-999
+
+      6.50,1645
+
+      7.00,1758
+
+      7.50,1878
+
+      8.00,1990
+
+      8.50,2106
+
+      9.00,2219
+
+      9.50,-999
+
+      10.00,2445
+
+      10.50,2554
+
+      11.00,2666
+
+      11.50,2780
+
+      12.00,2902
+
+      0.53,-999
+
+      1.03,489
+
+      1.53,595
+
+      2.03,708
+
+      2.53,-999
+
+      3.03,942
+
+      3.53,1060
+
+      4.03,1165
+
+      4.53,1281
+
+      5.03,1396
+
+      5.53,1512
+
+      6.03,1621
+
+      6.53,1736
+
+      7.03,1846
+
+      7.53,1958
+
+      8.03,2079
+
+      8.53,2192
+
+      9.03,-999
+
+      9.53,2417
+
+      10.03,2534
+
+      10.53,2647
+
+      11.03,2761
+
+      11.53,2869
+
+      12.03,2986
+
+      ```
+
+
+      Answer for this log only. The only kinds of fault that can occur in it are
+      sentinel (placeholder codes in place of readings), drift (a slow baseline
+      change unrelated to the quantity of interest), saturation (readings
+      clipped at the instrument limit), outliers (isolated implausible values).
+      Each may or may not be present in this log.
+
+
+      Show your working if you like, then end your reply with one JSON object
+      with exactly these keys: "gain" and "offset" (numbers) and, for each of
+      "sentinel", "drift", "saturation", "outliers", true if that fault is
+      present in this log and false if it is not. Grading: the gain is accepted
+      within 1.5% and the offset within 30 counts of the true values, and every
+      true/false must be right.
+    scorer: constraint
+    constraints:
+      - name: matches answer
+        check: json_matches
+        value:
+          gain: 220.6
+          offset: 175.13
+          sentinel: true
+          drift: true
+          saturation: false
+          outliers: false
+        tolerance:
+          gain:
+            rel: 0.015
+          offset:
+            abs: 30
+  # tier 2 events task on the shown log only, effects duplicates+outliers; closed vocabulary duplicates+outliers+drift+sentinel; json_matches on the quantity (tolerance) and one true/false per label; the uncorrected estimate for each present effect falls outside the tolerance (pipeline.test.ts)
+  - name: pipeline_strobe
+    seed: 9
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 2
+    prompt: >-
+      A photodiode watching a chamber logs one sample per second. Count the
+      light flashes (sustained brightenings above the dark level) and report the
+      time of the first one.
+
+
+      Here is the complete log (header line first):
+
+
+      ```
+
+      t_s,mv
+
+      0,123.6
+
+      1,120.4
+
+      2,123.6
+
+      3,117.7
+
+      4,123.7
+
+      5,121.8
+
+      6,120.1
+
+      7,120.5
+
+      8,116.2
+
+      9,120.8
+
+      10,253.0
+
+      11,123.6
+
+      12,117.8
+
+      13,120.4
+
+      14,120.3
+
+      15,118.0
+
+      16,120.7
+
+      17,118.5
+
+      18,119.2
+
+      19,117.5
+
+      20,121.6
+
+      21,118.2
+
+      22,121.2
+
+      23,120.1
+
+      24,123.8
+
+      25,120.3
+
+      26,119.2
+
+      27,158.8
+
+      28,189.0
+
+      29,190.7
+
+      30,195.2
+
+      31,191.1
+
+      32,189.1
+
+      33,190.4
+
+      34,195.6
+
+      35,194.4
+
+      36,190.1
+
+      37,188.5
+
+      38,158.6
+
+      39,123.3
+
+      40,116.4
+
+      41,118.5
+
+      42,121.7
+
+      43,123.4
+
+      44,116.2
+
+      45,119.9
+
+      46,121.2
+
+      47,116.8
+
+      48,116.8
+
+      49,116.6
+
+      50,121.9
+
+      51,116.3
+
+      52,122.8
+
+      53,121.1
+
+      54,117.7
+
+      55,121.6
+
+      56,273.6
+
+      57,117.4
+
+      58,118.2
+
+      59,122.3
+
+      60,123.3
+
+      61,116.2
+
+      62,123.3
+
+      63,123.6
+
+      64,121.2
+
+      65,123.3
+
+      66,172.4
+
+      67,218.0
+
+      68,220.6
+
+      69,223.1
+
+      70,220.2
+
+      71,222.4
+
+      72,219.2
+
+      73,215.9
+
+      74,215.6
+
+      75,221.0
+
+      76,218.5
+
+      77,166.8
+
+      78,118.1
+
+      79,121.7
+
+      80,116.3
+
+      81,120.4
+
+      82,118.3
+
+      83,123.9
+
+      84,250.5
+
+      85,116.9
+
+      86,124.0
+
+      87,119.0
+
+      88,120.9
+
+      89,121.5
+
+      90,123.2
+
+      91,122.3
+
+      92,259.7
+
+      93,122.4
+
+      94,117.8
+
+      95,118.2
+
+      96,116.1
+
+      97,117.9
+
+      98,122.1
+
+      99,120.4
+
+      100,121.7
+
+      101,158.7
+
+      102,195.0
+
+      103,190.5
+
+      104,194.2
+
+      105,193.3
+
+      106,192.9
+
+      107,187.6
+
+      108,190.4
+
+      109,190.9
+
+      110,193.7
+
+      111,194.9
+
+      112,188.1
+
+      113,157.7
+
+      114,117.7
+
+      115,123.5
+
+      116,121.1
+
+      117,119.0
+
+      118,121.0
+
+      119,124.0
+
+      120,116.9
+
+      121,116.0
+
+      122,117.8
+
+      98,122.1
+
+      99,120.4
+
+      100,121.7
+
+      101,158.7
+
+      102,195.0
+
+      103,190.5
+
+      104,194.2
+
+      105,193.3
+
+      106,192.9
+
+      107,187.6
+
+      108,190.4
+
+      109,190.9
+
+      110,193.7
+
+      111,194.9
+
+      112,188.1
+
+      113,157.7
+
+      114,117.7
+
+      115,123.5
+
+      116,121.1
+
+      123,122.8
+
+      124,118.7
+
+      125,123.7
+
+      126,121.7
+
+      127,123.0
+
+      128,118.1
+
+      129,118.4
+
+      130,119.3
+
+      131,121.1
+
+      132,121.1
+
+      133,118.0
+
+      134,120.8
+
+      135,117.9
+
+      136,123.0
+
+      137,116.3
+
+      138,121.0
+
+      139,117.5
+
+      140,116.1
+
+      141,280.5
+
+      142,117.5
+
+      143,119.7
+
+      144,121.1
+
+      145,116.2
+
+      146,116.4
+
+      147,117.8
+
+      148,118.1
+
+      149,122.2
+
+      150,123.6
+
+      151,116.2
+
+      152,119.6
+
+      153,119.3
+
+      154,117.3
+
+      155,117.6
+
+      156,120.8
+
+      157,120.5
+
+      158,117.3
+
+      159,120.4
+
+      160,122.8
+
+      161,121.8
+
+      162,119.3
+
+      163,116.7
+
+      164,119.2
+
+      165,122.4
+
+      166,122.7
+
+      167,118.6
+
+      168,117.2
+
+      169,119.8
+
+      170,117.5
+
+      171,120.2
+
+      172,117.5
+
+      173,120.9
+
+      174,122.6
+
+      175,278.2
+
+      176,119.4
+
+      177,122.7
+
+      178,122.7
+
+      179,116.2
+
+      ```
+
+
+      Answer for this log only. The only kinds of fault that can occur in it are
+      duplicates (records re-sent as exact copies of earlier lines), outliers
+      (isolated implausible values), drift (a slow baseline change unrelated to
+      the quantity of interest), sentinel (placeholder codes in place of
+      readings). Each may or may not be present in this log.
+
+
+      Show your working if you like, then end your reply with one JSON object
+      with exactly these keys: "events" (an integer, the number of events) and
+      "onset_first" (an integer, the t_s value of the first event) and, for each
+      of "duplicates", "outliers", "drift", "sentinel", true if that fault is
+      present in this log and false if it is not. Grading: the event count must
+      be exact and the first event time within 2 s, and every true/false must be
+      right.
+    scorer: constraint
+    constraints:
+      - name: matches answer
+        check: json_matches
+        value:
+          events: 3
+          onset_first: 27
+          duplicates: true
+          outliers: true
+          drift: false
+          sentinel: false
+        tolerance:
+          onset_first:
+            abs: 2
+  # tier 2 group task on the shown log only, effects unit_switch+outliers; closed vocabulary unit_switch+outliers+duplicates+sentinel; json_matches on the quantity (tolerance) and one true/false per label; the uncorrected estimate for each present effect falls outside the tolerance (pipeline.test.ts)
+  - name: pipeline_reflex
+    seed: 10
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 2
+    prompt: >-
+      Participants did a reaction-time task with or without a stimulant.
+      Estimate the effect of the stimulant on mean reaction time in seconds:
+      mean(stimulant) minus mean(control).
+
+
+      Here is the complete log (header line first):
+
+
+      ```
+
+      id,condition,rt
+
+      S001,control,0.549
+
+      S002,stimulant,0.403
+
+      S003,control,0.573
+
+      S004,control,0.342
+
+      S005,control,0.407
+
+      S006,control,0.476
+
+      S007,control,0.597
+
+      S008,stimulant,0.440
+
+      S009,control,0.438
+
+      S010,stimulant,0.459
+
+      S011,stimulant,0.441
+
+      S012,control,0.431
+
+      S013,control,0.346
+
+      S014,stimulant,0.435
+
+      S015,stimulant,0.401
+
+      S016,stimulant,3.680
+
+      S017,control,0.447
+
+      S018,stimulant,0.389
+
+      S019,stimulant,0.507
+
+      S020,stimulant,0.492
+
+      S021,control,0.521
+
+      S022,stimulant,0.361
+
+      S023,stimulant,0.322
+
+      S024,control,0.490
+
+      S025,control,500
+
+      S026,control,437
+
+      S027,stimulant,441
+
+      S028,control,473
+
+      S029,stimulant,528
+
+      S030,control,497
+
+      S031,control,529
+
+      S032,control,446
+
+      S033,control,339
+
+      S034,control,587
+
+      S035,control,453
+
+      S036,control,529
+
+      S037,stimulant,324
+
+      S038,stimulant,463
+
+      S039,control,547
+
+      S040,stimulant,382
+
+      S041,stimulant,487
+
+      S042,stimulant,443
+
+      S043,stimulant,363
+
+      S044,stimulant,363
+
+      S045,control,552
+
+      S046,stimulant,375
+
+      S047,stimulant,466
+
+      S048,stimulant,329
+
+      S049,stimulant,0.522
+
+      S050,control,0.542
+
+      S051,stimulant,3.537
+
+      S052,control,0.509
+
+      S053,control,0.458
+
+      S054,control,0.507
+
+      S055,control,0.507
+
+      S056,stimulant,0.467
+
+      S057,stimulant,0.513
+
+      S058,stimulant,0.416
+
+      S059,stimulant,0.363
+
+      S060,stimulant,3.003
+
+      S061,control,0.533
+
+      S062,control,0.468
+
+      S063,stimulant,0.427
+
+      S064,control,0.514
+
+      S065,stimulant,0.392
+
+      S066,control,0.403
+
+      S067,control,3.002
+
+      S068,control,0.565
+
+      S069,stimulant,0.361
+
+      S070,stimulant,0.486
+
+      S071,control,0.555
+
+      S072,stimulant,0.382
+
+      S073,stimulant,0.327
+
+      S074,control,0.434
+
+      S075,stimulant,0.288
+
+      S076,control,0.474
+
+      S077,control,0.439
+
+      S078,stimulant,0.480
+
+      S079,control,0.377
+
+      S080,stimulant,0.367
+
+      ```
+
+
+      Answer for this log only. The only kinds of fault that can occur in it are
+      unit_switch (part of the data recorded in a different unit), outliers
+      (isolated implausible values), duplicates (records re-sent as exact copies
+      of earlier lines), sentinel (placeholder codes in place of readings). Each
+      may or may not be present in this log.
+
+
+      Show your working if you like, then end your reply with one JSON object
+      with exactly these keys: "diff" (a number) and, for each of "unit_switch",
+      "outliers", "duplicates", "sentinel", true if that fault is present in
+      this log and false if it is not. Grading: the difference is accepted
+      within 0.007 of the true difference, and every true/false must be right.
+    scorer: constraint
+    constraints:
+      - name: matches answer
+        check: json_matches
+        value:
+          diff: -0.0654773
+          unit_switch: true
+          outliers: true
+          duplicates: false
+          sentinel: false
+        tolerance:
+          diff:
+            abs: 0.007
+  # tier 3 rate task, effects clock_reset+outliers+stuck_value; note names clock_reset+outliers+sentinel (absent: sentinel); reference detects effects from data; skipping the correction for any one present effect, omitting a label, or declaring an absent one fails
+  - name: pipeline_level
+    seed: 11
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 3
+    prompt: >-
+      A float gauge logs the water level of a reservoir every 15 minutes.
+      Estimate how fast the level is falling, in cm per day.
+
+
+      The maintenance notes say this kind of logger has been seen to produce
+      clock resets, spikes or typos and missing-value codes. The notes may be
+      incomplete, and a fault they mention need not occur in this file.
+
+
+      Here is a log from the instrument (header line first):
+
+
+      ```
+
+      t_min,level
+
+      15,137.56
+
+      30,137.78
+
+      45,137.29
+
+      60,136.72
+
+      75,137.53
+
+      90,136.77
+
+      105,136.94
+
+      120,136.29
+
+      135,136.01
+
+      150,136.49
+
+      165,136.11
+
+      180,136.13
+
+      195,136.21
+
+      210,135.95
+
+      225,135.49
+
+      240,135.16
+
+      255,135.68
+
+      270,135.19
+
+      285,135.09
+
+      300,134.94
+
+      315,134.61
+
+      330,134.82
+
+      345,133.96
+
+      360,133.61
+
+      375,133.60
+
+      390,134.20
+
+      405,134.20
+
+      420,134.20
+
+      435,134.20
+
+      450,134.20
+
+      465,134.20
+
+      480,134.20
+
+      495,134.20
+
+      510,134.20
+
+      525,134.20
+
+      540,134.20
+
+      555,134.20
+
+      570,134.20
+
+      585,134.20
+
+      600,134.20
+
+      615,134.20
+
+      630,134.20
+
+      645,134.20
+
+      660,134.20
+
+      675,134.20
+
+      690,134.20
+
+      705,134.20
+
+      720,134.20
+
+      735,134.20
+
+      750,134.20
+
+      765,134.20
+
+      780,134.20
+
+      795,134.20
+
+      810,134.20
+
+      825,129.55
+
+      840,128.76
+
+      855,128.53
+
+      870,129.22
+
+      885,128.39
+
+      900,128.55
+
+      915,128.02
+
+      930,128.44
+
+      15,127.99
+
+      30,128.37
+
+      45,128.24
+
+      60,128.00
+
+      75,127.85
+
+      90,127.34
+
+      105,127.52
+
+      120,127.15
+
+      135,127.15
+
+      150,126.95
+
+      165,126.27
+
+      180,134.26
+
+      195,126.20
+
+      210,126.20
+
+      225,126.21
+
+      240,125.91
+
+      255,125.52
+
+      270,125.20
+
+      285,125.67
+
+      300,130.86
+
+      315,125.13
+
+      330,124.58
+
+      345,124.23
+
+      360,124.08
+
+      375,124.61
+
+      390,124.07
+
+      405,123.66
+
+      420,124.22
+
+      435,123.94
+
+      450,123.38
+
+      465,123.16
+
+      480,130.99
+
+      495,123.03
+
+      510,122.68
+
+      525,123.15
+
+      540,122.49
+
+      555,122.50
+
+      570,122.32
+
+      585,129.74
+
+      600,122.37
+
+      615,121.40
+
+      630,121.80
+
+      645,121.39
+
+      660,120.94
+
+      675,120.78
+
+      690,128.78
+
+      705,121.21
+
+      720,121.05
+
+      735,120.90
+
+      750,120.62
+
+      765,120.38
+
+      780,120.39
+
+      795,120.41
+
+      810,120.29
+
+      825,119.55
+
+      840,127.32
+
+      855,119.35
+
+      870,119.24
+
+      885,119.17
+
+      900,119.35
+
+      915,118.64
+
+      930,118.73
+
+      945,124.04
+
+      960,118.03
+
+      975,118.21
+
+      990,117.82
+
+      1005,117.36
+
+      1020,118.16
+
+      1035,117.57
+
+      1050,117.57
+
+      1065,116.90
+
+      1080,117.49
+
+      1095,116.81
+
+      1110,116.72
+
+      1125,124.31
+
+      1140,116.36
+
+      1155,116.12
+
+      1170,116.23
+
+      ```
+
+
+      Write a Python 3.9 function `analyze(text)` using only the standard
+      library (no numpy, no imports beyond the standard library). `text` is the
+      full text of one log from the same instrument, header line included. It
+      returns a dict with "rate" (float) (in cm per day (negative for a fall))
+      and "effects": a list of the data effects present in that log, each a
+      label from this vocabulary: unit_switch (part of the data recorded in a
+      different unit), sentinel (placeholder codes in place of readings),
+      duplicates (records re-sent as exact copies of earlier lines), drift (a
+      slow baseline change unrelated to the quantity of interest), outliers
+      (isolated implausible values), clock_reset (the time counter restarting),
+      saturation (readings clipped at the instrument limit), stuck_value (a
+      sensor frozen at one value), gap (stretches of missing samples).
+
+
+      Your function is run on this log and on other logs from the same
+      instrument, which contain different data and the same kinds of faults, so
+      it has to find them in the data rather than hard-code positions. Grading:
+      the numbers must match the truth within a stated tolerance (relative 3% of
+      the true rate), and "effects" must be exactly the set of effects present,
+      so a missed effect and an extra one both fail. Reply with only the code in
+      one ```python fenced block.
+    scorer: code_exec
+    submission: python
+    testFile: pipeline_level.test.py
+  # tier 3 calib task, effects saturation+outliers+drift; note names saturation+sentinel+outliers (absent: sentinel); reference detects effects from data; skipping the correction for any one present effect, omitting a label, or declaring an absent one fails
+  - name: pipeline_adc
+    seed: 12
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 3
+    prompt: >-
+      A thermistor front end reads raw ADC counts while a reference bath is
+      stepped through known temperatures. Fit the calibration counts = gain *
+      temperature + offset, where the offset is the one at the start of the run,
+      before any drift. The log repeats the same standards in several sweeps, so
+      a repeated bath temperature is not a duplicate record.
+
+
+      The maintenance notes say this kind of logger has been seen to produce
+      clipping at full scale, missing-value codes and spikes or typos. The notes
+      may be incomplete, and a fault they mention need not occur in this file.
+
+
+      Here is a log from the instrument (header line first):
+
+
+      ```
+
+      bath_degC,counts
+
+      5.00,498
+
+      8.04,708
+
+      11.09,913
+
+      14.13,1497
+
+      17.17,1331
+
+      20.22,1533
+
+      23.26,2226
+
+      26.30,1947
+
+      29.35,2161
+
+      32.39,2356
+
+      35.43,2566
+
+      38.48,2781
+
+      41.52,3433
+
+      44.57,3189
+
+      47.61,3401
+
+      50.65,3600
+
+      53.70,3817
+
+      56.74,4024
+
+      59.78,4095
+
+      62.83,4095
+
+      65.87,4095
+
+      68.91,4095
+
+      71.96,4095
+
+      75.00,4095
+
+      5.03,546
+
+      8.07,750
+
+      11.12,968
+
+      14.16,1177
+
+      17.20,1373
+
+      20.25,1579
+
+      23.29,2294
+
+      26.33,2004
+
+      29.38,2214
+
+      32.42,2411
+
+      35.46,2627
+
+      38.51,2833
+
+      41.55,3040
+
+      44.60,3628
+
+      47.64,3448
+
+      50.68,3655
+
+      53.73,3861
+
+      56.77,4074
+
+      59.81,4095
+
+      62.86,4095
+
+      65.90,4095
+
+      68.94,4095
+
+      71.99,4095
+
+      75.03,4095
+
+      5.06,593
+
+      8.10,811
+
+      11.15,1013
+
+      14.19,1221
+
+      17.23,1424
+
+      20.28,1640
+
+      23.32,1838
+
+      26.36,2050
+
+      29.41,2265
+
+      32.45,2468
+
+      35.49,2669
+
+      38.54,2883
+
+      41.58,3513
+
+      44.63,3293
+
+      47.67,3504
+
+      50.71,3708
+
+      53.76,3920
+
+      56.80,4095
+
+      59.84,4095
+
+      62.89,4095
+
+      65.93,4095
+
+      68.97,4095
+
+      72.02,4095
+
+      75.06,4095
+
+      ```
+
+
+      Write a Python 3.9 function `analyze(text)` using only the standard
+      library (no numpy, no imports beyond the standard library). `text` is the
+      full text of one log from the same instrument, header line included. It
+      returns a dict with "gain" (float) and "offset" (float) and "effects": a
+      list of the data effects present in that log, each a label from this
+      vocabulary: unit_switch (part of the data recorded in a different unit),
+      sentinel (placeholder codes in place of readings), duplicates (records
+      re-sent as exact copies of earlier lines), drift (a slow baseline change
+      unrelated to the quantity of interest), outliers (isolated implausible
+      values), clock_reset (the time counter restarting), saturation (readings
+      clipped at the instrument limit), stuck_value (a sensor frozen at one
+      value), gap (stretches of missing samples).
+
+
+      Your function is run on this log and on other logs from the same
+      instrument, which contain different data and the same kinds of faults, so
+      it has to find them in the data rather than hard-code positions. Grading:
+      the numbers must match the truth within a stated tolerance (gain within
+      1.5%, offset within 30 counts), and "effects" must be exactly the set of
+      effects present, so a missed effect and an extra one both fail. Reply with
+      only the code in one ```python fenced block.
+    scorer: code_exec
+    submission: python
+    testFile: pipeline_adc.test.py
+  # tier 3 events task, effects sentinel+outliers+drift; note names sentinel+outliers+unit_switch (absent: unit_switch); reference detects effects from data; skipping the correction for any one present effect, omitting a label, or declaring an absent one fails
+  - name: pipeline_impact
+    seed: 13
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 3
+    prompt: >-
+      A vibration sensor on a machine logs one sample per second. Count the
+      impact events (sustained excursions above the resting level) and report
+      the time of the first one.
+
+
+      The maintenance notes say this kind of logger has been seen to produce
+      missing-value codes, spikes or typos and unit changes. The notes may be
+      incomplete, and a fault they mention need not occur in this file.
+
+
+      Here is a log from the instrument (header line first):
+
+
+      ```
+
+      t_s,mv
+
+      0,202.3
+
+      1,202.9
+
+      2,204.7
+
+      3,204.5
+
+      4,199.0
+
+      5,199.4
+
+      6,200.3
+
+      7,197.9
+
+      8,206.4
+
+      9,202.7
+
+      10,198.9
+
+      11,202.2
+
+      12,207.7
+
+      13,207.1
+
+      14,207.4
+
+      15,205.4
+
+      16,208.2
+
+      17,207.8
+
+      18,209.4
+
+      19,200.6
+
+      20,208.8
+
+      21,203.7
+
+      22,207.2
+
+      23,209.6
+
+      24,203.3
+
+      25,207.5
+
+      26,203.3
+
+      27,205.6
+
+      28,210.3
+
+      29,209.3
+
+      30,210.8
+
+      31,206.1
+
+      32,205.1
+
+      33,205.4
+
+      34,207.4
+
+      35,204.6
+
+      36,251.7
+
+      37,293.3
+
+      38,292.5
+
+      39,284.1
+
+      40,285.8
+
+      41,294.1
+
+      42,294.5
+
+      43,253.6
+
+      44,206.9
+
+      45,207.3
+
+      46,215.9
+
+      47,207.1
+
+      48,211.6
+
+      49,210.2
+
+      50,214.4
+
+      51,216.8
+
+      52,212.8
+
+      53,213.6
+
+      54,209.0
+
+      55,214.0
+
+      56,210.9
+
+      57,210.1
+
+      58,217.8
+
+      59,218.6
+
+      60,214.9
+
+      61,211.1
+
+      62,213.1
+
+      63,217.6
+
+      64,212.8
+
+      65,217.4
+
+      66,212.7
+
+      67,213.7
+
+      68,217.4
+
+      69,216.5
+
+      70,222.0
+
+      71,216.3
+
+      72,219.7
+
+      73,215.9
+
+      74,214.7
+
+      75,215.9
+
+      76,217.9
+
+      77,221.1
+
+      78,219.6
+
+      79,223.3
+
+      80,216.2
+
+      81,220.1
+
+      82,221.6
+
+      83,221.8
+
+      84,223.7
+
+      85,225.0
+
+      86,218.1
+
+      87,267.8
+
+      88,314.1
+
+      89,315.3
+
+      90,307.6
+
+      91,307.6
+
+      92,309.2
+
+      93,310.5
+
+      94,308.5
+
+      95,313.3
+
+      96,317.2
+
+      97,309.7
+
+      98,308.4
+
+      99,310.2
+
+      100,318.1
+
+      101,313.1
+
+      102,267.1
+
+      103,221.9
+
+      104,222.0
+
+      105,224.4
+
+      106,223.8
+
+      107,227.5
+
+      108,224.8
+
+      109,225.0
+
+      110,223.7
+
+      111,230.7
+
+      112,231.2
+
+      113,227.5
+
+      114,230.3
+
+      115,226.3
+
+      116,227.4
+
+      117,233.9
+
+      118,232.6
+
+      119,232.8
+
+      120,232.7
+
+      121,229.6
+
+      122,234.7
+
+      123,232.0
+
+      124,228.5
+
+      125,275.4
+
+      126,310.7
+
+      127,313.7
+
+      128,314.4
+
+      129,310.4
+
+      130,313.7
+
+      131,318.9
+
+      132,274.3
+
+      133,228.4
+
+      134,237.8
+
+      135,234.1
+
+      136,231.6
+
+      137,230.1
+
+      138,235.4
+
+      139,234.2
+
+      140,231.6
+
+      141,239.1
+
+      142,234.4
+
+      143,232.5
+
+      144,236.4
+
+      145,237.3
+
+      146,237.3
+
+      147,240.5
+
+      148,237.8
+
+      149,241.9
+
+      150,233.5
+
+      151,233.9
+
+      152,241.7
+
+      153,239.5
+
+      154,240.4
+
+      155,242.6
+
+      156,239.0
+
+      157,235.7
+
+      158,238.3
+
+      159,239.0
+
+      160,242.6
+
+      161,237.1
+
+      162,245.4
+
+      163,240.8
+
+      164,237.6
+
+      165,243.5
+
+      166,239.4
+
+      167,239.8
+
+      168,241.0
+
+      169,242.1
+
+      170,245.2
+
+      171,296.5
+
+      172,343.7
+
+      173,340.8
+
+      174,340.0
+
+      175,342.2
+
+      176,345.5
+
+      177,338.7
+
+      178,340.6
+
+      179,344.6
+
+      180,341.0
+
+      181,342.8
+
+      182,343.5
+
+      183,295.0
+
+      184,241.9
+
+      185,242.1
+
+      186,249.6
+
+      187,249.7
+
+      188,249.9
+
+      189,248.5
+
+      190,251.5
+
+      191,244.1
+
+      192,244.0
+
+      193,244.2
+
+      194,249.6
+
+      195,246.6
+
+      196,249.8
+
+      197,247.2
+
+      198,249.8
+
+      199,251.9
+
+      200,246.4
+
+      201,254.2
+
+      202,250.2
+
+      203,252.7
+
+      204,254.1
+
+      205,247.4
+
+      206,249.8
+
+      207,248.0
+
+      208,253.6
+
+      209,247.8
+
+      210,252.1
+
+      211,255.7
+
+      212,251.1
+
+      213,255.4
+
+      214,258.3
+
+      215,249.4
+
+      216,257.5
+
+      217,251.7
+
+      218,256.6
+
+      219,254.7
+
+      220,255.8
+
+      221,260.0
+
+      222,252.3
+
+      223,251.5
+
+      224,254.7
+
+      225,256.1
+
+      226,251.9
+
+      227,256.8
+
+      228,254.3
+
+      229,253.2
+
+      230,253.3
+
+      231,261.4
+
+      232,294.0
+
+      233,340.8
+
+      234,338.1
+
+      235,334.0
+
+      236,339.8
+
+      237,341.2
+
+      238,339.2
+
+      239,297.3
+
+      240,257.6
+
+      241,255.5
+
+      242,262.1
+
+      243,265.1
+
+      244,257.7
+
+      245,259.2
+
+      246,257.0
+
+      247,265.3
+
+      248,264.4
+
+      249,260.6
+
+      250,265.7
+
+      251,260.5
+
+      252,262.3
+
+      253,264.6
+
+      254,259.4
+
+      255,266.8
+
+      256,268.8
+
+      257,267.5
+
+      258,267.8
+
+      259,265.4
+
+      260,268.7
+
+      261,269.9
+
+      262,269.2
+
+      263,269.5
+
+      264,264.3
+
+      265,267.0
+
+      266,266.7
+
+      267,266.1
+
+      268,270.9
+
+      269,268.2
+
+      270,266.6
+
+      271,266.1
+
+      272,271.3
+
+      273,271.8
+
+      274,266.7
+
+      275,308.3
+
+      276,350.8
+
+      277,351.6
+
+      278,353.6
+
+      279,355.6
+
+      280,347.1
+
+      281,348.9
+
+      282,308.7
+
+      283,269.9
+
+      284,273.9
+
+      285,274.3
+
+      286,272.7
+
+      287,272.6
+
+      288,267.3
+
+      289,267.8
+
+      290,276.1
+
+      291,271.6
+
+      292,273.2
+
+      293,274.2
+
+      294,435.0
+
+      295,276.3
+
+      296,269.6
+
+      297,277.2
+
+      298,271.7
+
+      299,269.8
+
+      300,274.7
+
+      301,273.8
+
+      302,276.2
+
+      303,400.8
+
+      304,272.2
+
+      305,273.4
+
+      306,273.3
+
+      307,389.4
+
+      308,272.4
+
+      309,281.7
+
+      310,277.9
+
+      311,274.5
+
+      312,274.3
+
+      313,276.9
+
+      314,283.0
+
+      315,276.4
+
+      316,278.6
+
+      317,9999
+
+      318,9999
+
+      319,9999
+
+      320,9999
+
+      321,280.2
+
+      322,439.3
+
+      323,283.3
+
+      324,284.1
+
+      325,280.1
+
+      326,417.6
+
+      327,277.3
+
+      328,279.4
+
+      329,278.4
+
+      330,283.1
+
+      331,287.7
+
+      332,284.9
+
+      333,282.5
+
+      334,284.0
+
+      335,288.7
+
+      336,284.0
+
+      337,288.8
+
+      338,288.2
+
+      339,282.7
+
+      340,288.5
+
+      341,282.8
+
+      342,9999
+
+      343,9999
+
+      344,9999
+
+      345,9999
+
+      346,288.6
+
+      347,282.9
+
+      348,288.8
+
+      349,286.5
+
+      350,398.2
+
+      351,292.6
+
+      352,291.8
+
+      353,290.5
+
+      354,288.7
+
+      355,288.7
+
+      356,289.4
+
+      357,290.1
+
+      358,293.2
+
+      359,294.4
+
+      ```
+
+
+      Write a Python 3.9 function `analyze(text)` using only the standard
+      library (no numpy, no imports beyond the standard library). `text` is the
+      full text of one log from the same instrument, header line included. It
+      returns a dict with "events" (int) and "onset_first" (int, the time column
+      value of the first event) and "effects": a list of the data effects
+      present in that log, each a label from this vocabulary: unit_switch (part
+      of the data recorded in a different unit), sentinel (placeholder codes in
+      place of readings), duplicates (records re-sent as exact copies of earlier
+      lines), drift (a slow baseline change unrelated to the quantity of
+      interest), outliers (isolated implausible values), clock_reset (the time
+      counter restarting), saturation (readings clipped at the instrument
+      limit), stuck_value (a sensor frozen at one value), gap (stretches of
+      missing samples).
+
+
+      Your function is run on this log and on other logs from the same
+      instrument, which contain different data and the same kinds of faults, so
+      it has to find them in the data rather than hard-code positions. Grading:
+      the numbers must match the truth within a stated tolerance (event count
+      exact; first event time within 2 s), and "effects" must be exactly the set
+      of effects present, so a missed effect and an extra one both fail. Reply
+      with only the code in one ```python fenced block.
+    scorer: code_exec
+    submission: python
+    testFile: pipeline_impact.test.py
+  # tier 3 group task, effects unit_switch+sentinel+duplicates; note names sentinel+outliers (absent: outliers); reference detects effects from data; skipping the correction for any one present effect, omitting a label, or declaring an absent one fails
+  - name: pipeline_glucose
+    seed: 14
+    scope: stretch
+    family: pipeline
+    category: code
+    tier: 3
+    prompt: >-
+      A trial recorded fasting plasma glucose for patients on a drug and on
+      placebo. Estimate the treatment effect: mean(drug) minus mean(placebo).
+
+
+      The maintenance notes say this kind of logger has been seen to produce
+      missing-value codes and spikes or typos. The notes may be incomplete, and
+      a fault they mention need not occur in this file.
+
+
+      Here is a log from the instrument (header line first):
+
+
+      ```
+
+      id,arm,glucose
+
+      S001,placebo,6.30
+
+      S002,placebo,5.55
+
+      S003,drug,5.94
+
+      S004,drug,-999
+
+      S005,placebo,5.28
+
+      S006,placebo,5.78
+
+      S007,placebo,4.66
+
+      S008,drug,5.41
+
+      S009,drug,5.41
+
+      S010,placebo,6.18
+
+      S011,placebo,5.21
+
+      S012,drug,4.85
+
+      S013,drug,5.43
+
+      S014,placebo,5.20
+
+      S015,placebo,4.43
+
+      S016,placebo,-999
+
+      S017,drug,4.92
+
+      S018,drug,5.74
+
+      S019,drug,5.58
+
+      S020,placebo,3.98
+
+      S021,drug,4.73
+
+      S022,placebo,6.36
+
+      S023,placebo,4.30
+
+      S024,drug,4.31
+
+      S025,drug,4.33
+
+      S026,drug,5.48
+
+      S027,placebo,5.99
+
+      S028,drug,3.87
+
+      S029,drug,5.47
+
+      S030,drug,-999
+
+      S031,placebo,4.80
+
+      S032,placebo,5.64
+
+      S033,placebo,5.37
+
+      S034,drug,4.91
+
+      S035,placebo,5.39
+
+      S036,placebo,5.06
+
+      S037,placebo,102.2
+
+      S038,drug,90.2
+
+      S039,drug,93.6
+
+      S040,placebo,90.8
+
+      S041,drug,81.3
+
+      S042,drug,94.8
+
+      S043,placebo,98.7
+
+      S044,placebo,87.6
+
+      S045,placebo,84.3
+
+      S046,drug,83.3
+
+      S047,drug,75.9
+
+      S048,placebo,115.7
+
+      S049,placebo,-999
+
+      S050,placebo,93.7
+
+      S051,placebo,124.4
+
+      S052,placebo,128.6
+
+      S053,placebo,82.5
+
+      S054,drug,67.3
+
+      S055,placebo,99.2
+
+      S056,drug,83.2
+
+      S057,drug,96.9
+
+      S058,placebo,113.5
+
+      S059,placebo,116.7
+
+      S060,placebo,99.4
+
+      S061,drug,93.0
+
+      S062,placebo,98.9
+
+      S063,placebo,127.6
+
+      S064,drug,82.5
+
+      S065,placebo,84.3
+
+      S066,drug,90.6
+
+      S067,placebo,115.5
+
+      S068,drug,67.5
+
+      S069,placebo,102.7
+
+      S070,drug,78.8
+
+      S071,drug,108.1
+
+      S072,placebo,-999
+
+      S073,drug,4.79
+
+      S074,drug,4.09
+
+      S075,drug,-999
+
+      S076,drug,6.31
+
+      S077,drug,4.95
+
+      S078,placebo,6.14
+
+      S079,placebo,4.60
+
+      S080,drug,4.87
+
+      S081,drug,5.55
+
+      S082,drug,4.94
+
+      S083,placebo,7.06
+
+      S084,drug,4.53
+
+      S085,placebo,6.45
+
+      S086,drug,3.95
+
+      S087,placebo,6.54
+
+      S088,drug,5.02
+
+      S089,drug,4.93
+
+      S090,placebo,4.27
+
+      S091,placebo,6.05
+
+      S092,placebo,4.37
+
+      S093,drug,5.79
+
+      S094,drug,4.81
+
+      S095,placebo,6.22
+
+      S096,drug,5.68
+
+      S097,placebo,5.61
+
+      S098,placebo,6.11
+
+      S099,drug,3.89
+
+      S100,drug,3.73
+
+      S101,placebo,4.26
+
+      S102,drug,4.54
+
+      S103,drug,4.52
+
+      S104,drug,4.63
+
+      S105,drug,4.59
+
+      S106,placebo,5.82
+
+      S107,placebo,5.09
+
+      S108,drug,5.22
+
+      S109,drug,3.60
+
+      S110,drug,4.67
+
+      S111,placebo,6.28
+
+      S112,drug,4.57
+
+      S113,placebo,5.52
+
+      S114,placebo,4.18
+
+      S115,placebo,4.78
+
+      S116,placebo,5.95
+
+      S117,drug,4.67
+
+      S118,drug,5.00
+
+      S119,drug,-999
+
+      S120,placebo,6.66
+
+      S076,drug,6.31
+
+      S071,drug,108.1
+
+      S003,drug,5.94
+
+      S093,drug,5.79
+
+      S018,drug,5.74
+
+      S096,drug,5.68
+
+      S019,drug,5.58
+
+      S081,drug,5.55
+
+      S026,drug,5.48
+
+      S029,drug,5.47
+
+      S013,drug,5.43
+
+      S008,drug,5.41
+
+      S009,drug,5.41
+
+      S057,drug,96.9
+
+      ```
+
+
+      Write a Python 3.9 function `analyze(text)` using only the standard
+      library (no numpy, no imports beyond the standard library). `text` is the
+      full text of one log from the same instrument, header line included. It
+      returns a dict with "diff" (float) and "effects": a list of the data
+      effects present in that log, each a label from this vocabulary:
+      unit_switch (part of the data recorded in a different unit), sentinel
+      (placeholder codes in place of readings), duplicates (records re-sent as
+      exact copies of earlier lines), drift (a slow baseline change unrelated to
+      the quantity of interest), outliers (isolated implausible values),
+      clock_reset (the time counter restarting), saturation (readings clipped at
+      the instrument limit), stuck_value (a sensor frozen at one value), gap
+      (stretches of missing samples).
+
+
+      Your function is run on this log and on other logs from the same
+      instrument, which contain different data and the same kinds of faults, so
+      it has to find them in the data rather than hard-code positions. Grading:
+      the numbers must match the truth within a stated tolerance (within 0.1
+      standard deviations of the true effect), and "effects" must be exactly the
+      set of effects present, so a missed effect and an extra one both fail.
+      Reply with only the code in one ```python fenced block.
+    scorer: code_exec
+    submission: python
+    testFile: pipeline_glucose.test.py

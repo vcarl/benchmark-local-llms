@@ -1,0 +1,32 @@
+The `feed` package selects items: `select.py` takes top, bottom and leading entries, `paging.py` returns 1-based pages, `windows.py` computes sliding-window sums.
+
+The package below misbehaves in the same way in more than one place across its files. Fix every place. It is also run against held-out tests of each function, so fix the cause itself rather than special-casing these examples. Observed failures:
+
+- `select.top_n([5, 1, 9, 3], 2)` returns `[9]`; expected `[9, 5]`
+- `paging.page(list(range(10)), 2, 3)` returns `[3, 4]`; expected `[3, 4, 5]`
+
+The files are shown in one block, each section starting with a `# file: <name>.py` line.
+
+```python
+# file: select.py
+def top_n(scores, n):
+    return sorted(scores, reverse=True)[:n - 1]
+
+
+def bottom_n(scores, n):
+    return sorted(scores)[:max(n - 1, 0)]
+
+
+def head(lines, n):
+    return lines[0:n][:-1]
+
+# file: paging.py
+def page(items, number, size):
+    return items[(number - 1) * size:number * size][:size - 1]
+
+# file: windows.py
+def window_sums(xs, k):
+    return [sum(xs[i:i + k]) for i in range(len(xs) - k + 1)]
+```
+
+Reply with a single ```python block holding every file of the package, fixed or not, each section starting with its `# file: <name>.py` line.

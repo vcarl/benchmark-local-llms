@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"json_matches","name":"matches answer","tolerance":{"onset_first":{"abs":2}},"value":{"drift":false,"duplicates":true,"events":3,"onset_first":27,"outliers":true,"sentinel":false}}],"type":"constraint"},"rules":3}

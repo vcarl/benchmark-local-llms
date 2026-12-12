@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"json_matches","name":"matches tuple","tolerance":{"lambda":{"abs":0.0001},"rating":{"abs":0.0001}},"value":{"lambda":0.75913,"rating":0.46288}}],"type":"constraint"},"rules":3}

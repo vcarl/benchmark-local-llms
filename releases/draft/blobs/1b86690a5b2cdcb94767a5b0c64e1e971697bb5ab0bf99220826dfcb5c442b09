@@ -1,0 +1,13 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+Lyle wants to buy himself and his friends a sandwich and a pack of juice. A sandwich costs $0.30 while a pack of juice costs $0.2. If Lyle has $2.50, how many of his friends can have a sandwich and a pack of juice?
+
+Solution:
+Step 0: A sandwich and a pack of juice cost $0.3 + $0.2 = $0.50.
+
+Step 1: With Lyle's $2.50, he can buy $2.50/$0.50 = 5 sets of sandwiches and juice.
+
+Step 2: Therefore, 5 - 1 = 4 of his friends can have a sandwich and a pack of juice since the other 1 set is for Lyle himself.
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

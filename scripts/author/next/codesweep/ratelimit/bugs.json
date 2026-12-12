@@ -1,0 +1,38 @@
+{
+  "domain": "rate limiting",
+  "bugs": [
+    {
+      "file": "bucket.py",
+      "good": "        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)\n        self.updated = now\n",
+      "bad": "        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)\n        if self.tokens < self.capacity:\n            self.updated = now\n",
+      "report": "Clients returning after a long idle spell get through a burst bigger than the bucket capacity.",
+      "probe": {
+        "code": "b = bucket.TokenBucket(5, 1, now=0)\nresult = [b.take(100) for _ in range(6)]",
+        "got": "[True, True, True, True, True, True]",
+        "want": "[True, True, True, True, True, False]"
+      }
+    },
+    {
+      "file": "window.py",
+      "good": "        if total + cost > self.limit:\n            return False\n        self._events.append((now, cost))\n        return True\n",
+      "bad": "        self._events.append((now, cost))\n        total += cost\n        if total > self.limit:\n            return False\n        return True\n",
+      "report": "A client that keeps retrying after hitting the window limit stays locked out long after its old requests should have aged out of the window.",
+      "probe": {
+        "code": "w = window.SlidingWindow(3, 10)\nfor t in (0, 1, 2):\n    w.allow(t)\nfor t in range(3, 10):\n    w.allow(t)\nresult = w.allow(10.5)",
+        "got": "False",
+        "want": "True"
+      }
+    },
+    {
+      "file": "limiter.py",
+      "good": "        wait_bucket = entry.bucket.wait_time(now, cost)\n        wait_window = entry.window.retry_after(now, cost)\n        if wait_bucket > 0 or wait_window > 0:\n            return self._refuse(entry, policy, now, wait_bucket, wait_window)\n        entry.bucket.take(now, cost)\n        entry.window.allow(now, cost)\n",
+      "bad": "        wait_bucket = entry.bucket.wait_time(now, cost)\n        if wait_bucket > 0:\n            return self._refuse(entry, policy, now, wait_bucket, 0.0)\n        entry.bucket.take(now, cost)\n        wait_window = entry.window.retry_after(now, cost)\n        if wait_window > 0:\n            return self._refuse(entry, policy, now, 0.0, wait_window)\n        entry.window.allow(now, cost)\n",
+      "invariant": "if either tier refuses, neither tier may be charged, and a refused request leaves no trace in either tier",
+      "probe": {
+        "code": "rl = limiter.RateLimiter(limiter.Policy(4, 0.01, 2, 100))\nfor t in (0, 0, 1, 2):\n    rl.check('k', t)\nd = rl.check('k', 101, cost=2)\nresult = (d.allowed, d.reason)",
+        "got": "(False, 'burst')",
+        "want": "(True, 'ok')"
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+A new arcade opens up and Jack decides to play with his 3 friends.  Jack can play a game with 1 quarter for 20 minutes.  Two of his friends are significantly worse than him and can only play half as long.  One of them is significantly better and can play for 1.5 times as long.  They play for 4 hours.  How much money is used?
+
+Solution:
+Step 0: Let's break down the problem step by step. First, we need to determine how long each person can play in minutes. We know that: First, Jack can play for 20 minutes.
+Second, two of Jack's friends can play for half as long as Jack, which is \(20 \div 2 = 10\) minutes each.
+Third, one friend can play for 1.5 times as long as Jack, which is \(20 \times 1.5 = 30\) minutes.
+
+Step 1: Next, we calculate the total time played by each person:
+
+Step 2: Jack plays for 20 minutes.
+The two friends who can play for 10 minutes each will play for a total of \(10 + 10 = 20\) minutes.
+The one friend who can play for 30 minutes will play for 30 minutes.
+
+Step 3: Adding these together, the total time played by all four friends is:
+\[20 + 20 + 30 = 70 \text{ minutes}\]
+
+Step 4: Since they play for 4 hours, we convert 4 hours into minutes:
+\[4 \text{ hours} \times 60 \text{ minutes/hour} = 240 \text{ minutes}\]
+
+Step 5: Now, we need to find out how many quarters are used. Since each game costs 1 quarter and lasts 20 minutes, we need to determine how many 20-minute intervals fit into the 70 minutes played by each person:
+
+Step 6: Jack plays 70 minutes, so he uses \(\frac{70}{20} = 3.5\) quarters.
+Each of the two friends who play for 10 minutes each uses \(\frac{10}{20} = 0.5\) quarters.
+The one friend who plays for 30 minutes uses \(\frac{30}{20} = 1.5\) quarters.
+
+Step 7: Adding these together gives the total number of quarters used:
+\[3.5 + 0.5 + 0.5 + 1.5 = 6\]
+
+Step 8: Thus, the total amount of money used is \(\boxed{6}\) quarters.
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

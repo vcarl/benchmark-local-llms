@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["Christine McGuiness","The Dark Side Tour","Patrick mcguiness","Paddy McGuinness","dark side tour","paddy mcguinness comedian"],"expected":"Paddy McGuiness","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

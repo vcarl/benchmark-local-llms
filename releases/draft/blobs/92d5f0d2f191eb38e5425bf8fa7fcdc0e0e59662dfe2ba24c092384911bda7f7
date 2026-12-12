@@ -1,0 +1,15 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+Mia and Emma are currently 16 years apart in age. If Mia, who is younger than Emma, is 40 years old, what's the average of their ages?
+
+Solution:
+Step 0: To find the average of their ages, we first need to find Emma's age.
+
+Step 1: We know Mia is 40 years old. We also know Mia and Emma are 16 years apart in age, and Mia is younger than Emma. This means Emma's age = Mia's age + 16 years. Emma's age = 40 years + 16 years. Emma's age = 56 years.
+
+Step 2: Now that we know both Mia's and Emma's ages, we can calculate the average of their ages: Average age = (Mia's age + Emma's age) / 2. Average age = (40 years + 56 years) / 2. Average age = 96 years / 2. Average age = 48 years.
+
+Step 3: So, the average of Mia's and Emma's ages is 48 years. \boxed{48}
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

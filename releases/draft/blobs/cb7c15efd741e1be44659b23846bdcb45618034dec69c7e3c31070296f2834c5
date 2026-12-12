@@ -1,0 +1,47 @@
+Below is a document with its amendments. Answer the questions about the terms in force once every amendment has taken effect, reading tables as their note directs.
+
+---
+RESIDENTIAL LEASE (as amended)
+
+Between Landlord and Tenant, commencing 2026-05-23.
+
+1. Term. The lease runs 12 months from 2026-05-23.
+2. Rent. Rent is $1,500 per month, due on the first day of each month.
+3. Security deposit. Tenant pays a deposit equal to 2 months of Rent.*
+4. Notice to vacate. Either party gives 30 days' written notice before the lease ends.
+5. Parking. A parking space costs $50 per month.
+6. Pets. A one-time pet deposit of $300 is payable per pet.
+
+* No deposit is held for Unit 4B (the garden unit).
+
+Schedule A: storage cage monthly rates
+| Small | Medium | Large | Extra large |
+| Building A | $65 | $90 | $140 | $40 |
+| Building B | $80 | $25 | $35 | $110 |
+| Building C | $50 | $130 | $85 | $20 |
+Note: in this schedule the heading row is shifted one column to the left. The first heading is printed above the row-label column, so each value belongs to the heading printed one column to its left (the heading above the preceding cell), and the last value's heading is the last one printed.
+
+AMENDMENT A, effective 2026-10-23
+- Section 1 (Term) is deleted and replaced with: "The lease runs 36 months from 2026-05-23."
+- Section 2 (Rent) is deleted and replaced with: "Rent is $1,600 per month, due on the first day of each month."
+- In the schedule, the entry for "Building A" under the heading "Large" (read as the note explains) is replaced with $360.
+
+AMENDMENT B, effective 2027-03-23
+- Section 2 (Rent) is deleted and replaced with: "Rent is $1,750 per month, due on the first day of each month."
+- Section 5 (Parking) is deleted and replaced with: "A parking space costs $70 per month."
+- Section 6 (Pets) is deleted in its entirety.
+
+Where amendments conflict, the one with the later effective date controls, whatever its position above. A footnote continues to apply to its section after the section is replaced.
+---
+
+Questions:
+q1. What is the monthly rent in USD? (number)
+q2. On what date does the lease end (the date that many months after commencement)? (YYYY-MM-DD)
+q3. What security deposit, in USD, is held for an ordinary unit? (number)
+q4. What is the total security deposit, in USD, held for two ordinary units and Unit 4B together? (number)
+q5. What does a parking space cost per month, in USD? (number)
+q6. What is the one-time pet deposit in USD? (number)
+q7. What is the figure (number only) for "Building B" under the heading "Large", in dollars per month? (number)
+q8. What is the total of the figure for "Building A" under the heading "Large" and the figure for "Building C" under the heading "Medium", in dollars per month? (number)
+
+Reply with only a JSON object with the keys "q1" to "q8". Numbers are plain JSON numbers (no currency symbol, units or commas). Give the string "unlimited" only where a clause in force says a liability is unlimited. Give the string "none" only where the section a question asks about has been deleted and nothing in force replaces it. A figure that an exclusion reduces to nothing is the number 0, not "none".

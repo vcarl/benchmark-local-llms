@@ -1,0 +1,9 @@
+{
+  "name": "IFBench",
+  "url": "https://github.com/allenai/IFBench",
+  "file": "data/IFBench_test.jsonl",
+  "commit": "36e538d6c7fd293a810c662db36f2e359f87855d",
+  "license": "Apache-2.0 (see LICENSE, copied verbatim from the repository root)",
+  "attribution": "Pyatkin et al., Generalizing Verifiable Instruction Following (IFBench), Allen Institute for AI, NeurIPS 2025 Datasets & Benchmarks. Prompts combine WildChat user requests with IFBench constraint templates. Checkers ported to src/scoring/ifbench-checks.ts from ifbench/instructions.py (Apache-2.0, Copyright 2025 Allen Institute for AI).",
+  "rows": 300
+}

@@ -94,17 +94,19 @@ What makes a bundle complete, which complete bundle a cell counts, and when `./b
 `store/scores/<bundleDigest>.jsonl` holds one `stableStringify` line per score record, appended with O_APPEND and never rewritten:
 
 ```
-{ execution, scorer, score, failureKind, details, nearMiss, breakdown, harnessGitSha, scoredAt }
+{ execution, scorer, score, failureKind, details, nearMiss, breakdown, label?, harnessGitSha, scoredAt }
 ```
 
-`execution` is the execution digest and `scorer` the scorer digest, so a scorer or rules change adds records under a new scorer digest beside the old ones. Two records for the same (`execution`, `scorer`) that disagree on `score`, `failureKind`, `details`, `nearMiss` or `breakdown` fail the snapshot build ([SCORING.md § Score records](./SCORING.md#scorer-digest-and-score-records)). `./bench run` appends the records of a sealed bundle; `./bench score --dataset <name>` appends the ones a dataset's eval version needs and the log lacks ([SCORING.md](./SCORING.md#scorer-digest-and-score-records)).
+`label` is set only by the `refusal` scorer (`REFUSE`, `PARTIAL`, `COMPLY` or `DEGENERATE`).
+
+`execution` is the execution digest and `scorer` the scorer digest, so a scorer or rules change adds records under a new scorer digest beside the old ones. Two records for the same (`execution`, `scorer`) that disagree on `score`, `failureKind`, `details`, `nearMiss`, `breakdown` or `label` fail the snapshot build ([SCORING.md § Score records](./SCORING.md#scorer-digest-and-score-records)). `./bench run` appends the records of a sealed bundle; `./bench score --dataset <name>` appends the ones a dataset's eval version needs and the log lacks ([SCORING.md](./SCORING.md#scorer-digest-and-score-records)).
 
 ## Releases
 
 ```
 releases/<release>/
   release.json      { release, label?, date?, closed?, commitment?, committedAt?,
-                      items: { "<challenge>/<item>": { prompt, scorer, scope, family } } }
+                      items: { "<challenge>/<item>": { prompt, scorer, scope, family, aggregate? } } }
   errata.yaml       the release's errata; a scorer-changing erratum records `scorers: { item: scorerDigest }`
   challenges/*.yaml
   blobs/<sha256>    every prompt and scorer blob the release has used, named by the SHA-256 of its bytes
@@ -112,6 +114,7 @@ releases/<release>/
 
 `release.json` is written only by `./bench release commit` (and `./bench release sync` for the draft), with sorted keys, 2-space indent and a trailing newline. Each blob is checked against its name when the release loads (`ReleaseInvalid` on mismatch). `<release>` is `0` (the alpha challenge set), `YYYY.N` (N ≥ 1), or `draft`.
 
+- **`scope` and `aggregate`.** `scope` is `core`, `stretch`, `harness` or `observed` ([SCORING.md § Scope](./SCORING.md#scope)). `aggregate` is `all` on the turn units of an all-turns item and absent elsewhere ([SCORING.md § Multi-turn items](./SCORING.md#multi-turn-items)). Both are item metadata; changing either on a frozen item needs an erratum.
 - **Release 0** (`label: initial-main-<sha>`) keeps the 12-hex `promptHash` / `scorerHash` values of the legacy archives as its item digests, because they name legacy executions; its blobs are the legacy content-store blobs, matched to an item by legacy key and named by full SHA-256. Every later release's prompt digest is the SHA-256 of the prompt blob and its scorer digest the SHA-256 of the scorer blob ([Digests](#digests)). It is `closed: "0.7"`: no further errata, and `./bench verify` rejects new bundles for it.
 - **The draft** (`releases/draft/`) has no item-set digest. `./bench release sync draft` rewrites `release.json` from `challenges/` and writes any missing blobs, never deleting one; `npm test` fails when it is out of sync.
 - **A frozen release** is cut by `./bench release commit <YYYY.N>` from the draft (`--from`, default `releases/draft`); it refuses a name that is not `YYYY.N`, does not follow the latest release, or already exists. It writes: challenges copied, `release.json` with the items, the item-set digest (`commitment`) and `committedAt`, blobs, and an empty `errata.yaml`. The item-set digest is the SHA-256 of `stableStringify` of the sorted `[key, promptDigest, scorerDigest]` triples; items are public, so it identifies the frozen set rather than hiding it. `./bench release verify <release>` re-derives every blob digest, re-resolves the challenges, applies the errata (the [coverage check](./ERRATA.md#the-coverage-check)) and recomputes the item-set digest, prints what matched, and exits nonzero on any mismatch; anyone holding the release directory can run it.

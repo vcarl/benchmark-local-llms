@@ -1,0 +1,17 @@
+Below is a worked solution for an invoice.
+
+Givens: 22 units at $35.88 each, 20% discount, $10.04 shipping (added after the discount), 6% sales tax on the discounted goods plus shipping, and a $100.00 deposit already paid. The balance then carries a 2% card surcharge and is split into 3 instalments, the first 2 rounded to the cent and the last taking the remainder.
+
+Step 1: 22 x $35.88 = $789.36
+Step 2: 20% of $789.36 = $157.87
+Step 3: $789.36 - $157.87 = $631.49
+Step 4: $631.49 + $10.04 shipping = $641.53
+Step 5: 6% tax on $641.53 = $38.49
+Step 6: $641.53 + $38.49 = $680.02
+Step 7: $680.02 - $100.00 deposit = $580.02
+Step 8: 2% of $580.02 = $11.60
+Step 9: $580.02 + $11.60 = $591.62
+Step 10: $591.62 / 3, rounded to the cent = $197.21
+Step 11: $591.62 - 2 x $197.21 = $197.20
+
+At most one step contains a mistake. Every step after a mistake is computed correctly from the (wrong) value printed before it, so only the first wrong step is inconsistent with its own inputs. Check each step against the givens and the earlier printed values. Which step is the first wrong one? If every step is correct, answer -1. Work it out, then write ANSWER: followed by only the step number (or -1).

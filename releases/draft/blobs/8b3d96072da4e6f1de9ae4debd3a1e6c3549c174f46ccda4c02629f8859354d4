@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["Black-Beetle","Coleopteran","Palm beetle","Coleopterists","Beetel","Beetle","Chafer","Choleoptera","Coleopterist","black beetle"],"expected":"Beetles","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

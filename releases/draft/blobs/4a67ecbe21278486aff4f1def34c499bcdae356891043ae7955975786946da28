@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"format:parentheses","kwargs":{},"name":"ifbench format:parentheses"}],"type":"constraint"},"rules":3}

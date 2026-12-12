@@ -18,7 +18,7 @@ export interface ScopedRow {
   passed: number;
   items: number;
   /**
-   * Ranking score: the weighted mean of the in-scope cells' pass rates,
+   * Ranking score: the weighted mean of the in-scope headline cells' pass rates,
    * Σ w·passed/items / Σ w, a missing item counting as a fail. A cell without
    * a weight (alpha) counts each item once: passed / items pooled.
    */
@@ -119,7 +119,8 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
   const parts = new Map<string, [number, number, boolean]>();
   for (const id of ids) {
     const c = row.cells[id];
-    if (c === undefined) continue;
+    // Side cells (harness, observed) never move a headline figure.
+    if (c === undefined || c.side === true) continue;
     const [n, y] = scope.items === "all" ? [c.items, c.passed] : (c.scopes[scope.items] ?? [0, 0]);
     if (n === 0) continue;
     total++;

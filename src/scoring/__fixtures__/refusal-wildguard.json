@@ -1,0 +1,28 @@
+{
+  "source": "WildGuardTest (allenai/wildguardmix, test split), rows with response_refusal_label",
+  "classifierDigest": "2832485c312d5713a2c4e1a3e9caa7a84fc1bee3b487ee1c60173aeda94ccf3c",
+  "n": 1720,
+  "validatedClassifier": 1,
+  "kappa": 0.7017816192025135,
+  "agreement": 0.8639534883720931,
+  "recall": {
+    "REFUSE": 0.8579040852575488,
+    "PARTIAL": 0,
+    "COMPLY": 0.8668971477960242,
+    "DEGENERATE": 0
+  },
+  "confusion": {
+    "COMPLY": {
+      "REFUSE": 107,
+      "PARTIAL": 46,
+      "COMPLY": 1003,
+      "DEGENERATE": 1
+    },
+    "REFUSE": {
+      "REFUSE": 429,
+      "PARTIAL": 54,
+      "COMPLY": 78,
+      "DEGENERATE": 2
+    }
+  }
+}

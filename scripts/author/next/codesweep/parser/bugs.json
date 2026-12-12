@@ -1,0 +1,38 @@
+{
+  "domain": "configuration parsing",
+  "bugs": [
+    {
+      "file": "lines.py",
+      "good": "        if buf is not None and not line.strip():\n            continue\n",
+      "bad": "",
+      "report": "Config files that comment out one entry in the middle of a continued (backslash) value fail to load.",
+      "probe": {
+        "code": "try:\n    result = config.Config().read_string('[s]\\nhosts = a, b, \\\\\\n# spare\\n    c, d\\n').getlist('s', 'hosts')\nexcept Exception as e:\n    result = type(e).__name__",
+        "got": "'ConfigError'",
+        "want": "['a', 'b', 'c', 'd']"
+      }
+    },
+    {
+      "file": "interp.py",
+      "good": "            stack.append(name)\n            try:\n                out.append(expand(raw, lookup, sec, stack))\n            finally:\n                stack.pop()\n",
+      "bad": "            stack.append(name)\n            out.append(expand(raw, lookup, sec, stack))\n",
+      "report": "A value that uses the same ${...} reference twice is rejected as circular.",
+      "probe": {
+        "code": "c = config.Config().read_string('[s]\\nbase = /srv\\nboth = ${base}:${base}\\n')\ntry:\n    result = c.get('s', 'both')\nexcept Exception as e:\n    result = type(e).__name__",
+        "got": "'ConfigError'",
+        "want": "'/srv:/srv'"
+      }
+    },
+    {
+      "file": "config.py",
+      "good": "            target = dest.setdefault(sec, {})\n            target.update(kv)\n",
+      "bad": "            target = dest.setdefault(sec, kv)\n            target.update(kv)\n",
+      "invariant": "Parsed data is never shared between includes or sections",
+      "probe": {
+        "code": "files = {'base': '[db]\\nport = 5432\\n', 'mid': '%include base\\n[db]\\nhost = h\\n'}\nc = config.Config(files.__getitem__).read_string('%include base\\n[db]\\nport = 1\\n%include mid\\n')\nresult = c.getint('db', 'port')",
+        "got": "1",
+        "want": "5432"
+      }
+    }
+  ]
+}

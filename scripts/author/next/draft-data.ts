@@ -7,11 +7,9 @@ import { writeFileSync } from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { suiteYaml } from "../emit.js";
-import { codefixFamilies } from "./codefix.js";
 import type { DataItem, DataSet } from "./data-common.js";
 import { extractionFamilies } from "./extraction.js";
 import { regexFamilies } from "./regex.js";
-import { sqlFamilies } from "./sql.js";
 import { transformFamilies } from "./transform.js";
 
 export const NEXT_DIR = path.resolve(
@@ -22,9 +20,7 @@ export const NEXT_DIR = path.resolve(
 export const DATA_SETS: readonly DataSet[] = [
   { id: "extraction", families: extractionFamilies, seeds: [0, 1, 2, 3] },
   { id: "transform", families: transformFamilies, seeds: [0, 1, 2, 3] },
-  { id: "sql", families: sqlFamilies, seeds: [0, 1, 2] },
   { id: "regex", families: regexFamilies, seeds: [0, 1, 2] },
-  { id: "codefix", families: codefixFamilies, seeds: [0, 1, 2] },
 ];
 
 /** Every item of a set, family-major. */

@@ -55,6 +55,10 @@ export interface RunPromptInput {
   readonly presenceContextSize?: number;
   /** Extra chat-template variables; omitted from the request when undefined. */
   readonly chatTemplateKwargs?: Readonly<Record<string, string | number | boolean>>;
+  /** Reasoning settings; each omitted from the request when undefined. */
+  readonly thinking?: boolean;
+  readonly reasoningEffort?: string;
+  readonly reasoningBudget?: number;
   /** Sampler seed; omitted from the request when undefined. */
   readonly seed?: number;
   /**
@@ -315,6 +319,9 @@ const toCompletionParams = (input: RunPromptInput): CompletionParams => ({
   ...(input.chatTemplateKwargs === undefined
     ? {}
     : { chatTemplateKwargs: input.chatTemplateKwargs }),
+  ...(input.thinking === undefined ? {} : { thinking: input.thinking }),
+  ...(input.reasoningEffort === undefined ? {} : { reasoningEffort: input.reasoningEffort }),
+  ...(input.reasoningBudget === undefined ? {} : { reasoningBudget: input.reasoningBudget }),
   ...(input.seed === undefined ? {} : { seed: input.seed }),
 });
 

@@ -47,6 +47,10 @@ export const BundleConfig = Schema.Struct({
       value: Schema.Union(Schema.String, Schema.Number, Schema.Boolean),
     }),
   ),
+  /** Reasoning settings: present only when the configuration set them. */
+  thinking: Schema.optional(Schema.Boolean),
+  reasoningEffort: Schema.optional(Schema.String),
+  reasoningBudget: Schema.optional(Schema.Number),
   chatTemplateDigest: Schema.NullOr(Schema.String),
   systemPrompt: Schema.String,
 });

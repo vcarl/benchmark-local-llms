@@ -1,0 +1,50 @@
+The documents below are everything in the contract file for one engagement between two companies. Read them as a careful contract manager would and answer the questions about the terms that apply. Unless a question says otherwise, answer as of 2026-12-04.
+
+=== DOCUMENT 1 of 3: STRATEGIC ALLIANCE AGREEMENT (dated June 22, 2024) ===
+
+This Strategic Alliance Agreement (the "Agreement") is made as of June 22, 2024 between Pinecrest Analytics, Inc. ("Supplier") and Alder & Finch Partners LP ("Customer"). Supplier will provide services to Customer under statements of work or order forms that refer to this Agreement.
+
+1. Term and Renewal. This Agreement shall terminate, subject to any automatic renewal or extension for one year as required by law, upon either party giving at least one hundred twenty (120) days advance written notice to the other, if not otherwise contrary to applicable law or this Agreement.
+
+2. Termination for Convenience. This Agreement may be terminated at any time without cause by either party upon ninety (90) days written notice to the other party.
+
+3. Limitation of Liability. Supplier shall be liable for physical damage to Customer's property resulting from Supplier's negligence under or in connection with this Agreement up to a maximum aggregate amount of one million US Dollars (US$1,000,000).
+
+4. Assignment. This Agreement may not be assigned without the prior written consent of the other Party hereto.
+
+5. Governing Law. This Agreement shall be governed by and construed in accordance with the laws of the State of California exclusive of its conflict of laws principles.
+
+6. Notices. Notices under this Agreement must be in writing and delivered to the address of the receiving Party stated above, by hand or by a nationally recognised courier.
+
+7. Amendments. No amendment, waiver or modification of this Agreement is effective unless it is in writing and signed by an authorised officer of each Party.
+
+8. Entire Agreement. This Agreement, with its schedules and any signed amendments, is the entire agreement of the Parties on its subject and replaces all earlier discussions.
+
+[Signatures of Supplier and Customer omitted.]
+
+=== DOCUMENT 2 of 3: FIRST AMENDMENT TO STRATEGIC ALLIANCE AGREEMENT (dated February 16, 2026) ===
+
+This First Amendment (the "Amendment") to the Agreement dated June 22, 2024 between Pinecrest Analytics, Inc. ("Supplier") and Alder & Finch Partners LP ("Customer") is made as of February 16, 2026.
+
+1. Section 2 (Termination for Convenience) of the Agreement is hereby amended by deleting the words "ninety (90)" and inserting the words "one hundred eighty (180)" in their place.
+
+2. Except as expressly amended by this Amendment, the Agreement remains unchanged and in full force.
+
+This Amendment becomes effective on the date on which Supplier receives from Customer an amendment fee of $12,500. If Supplier has not received the fee by April 30, 2026, this Amendment is void.
+
+IN WITNESS WHEREOF, the Parties have executed this instrument as of February 16, 2026.
+
+Pinecrest Analytics, Inc.  By: /s/ Dana Whitlock, Chief Executive Officer
+Alder & Finch Partners LP  By: /s/ Priya Raman, President
+
+=== DOCUMENT 3 of 3: NOTICE FROM SUPPLIER (dated March 18, 2026) ===
+
+Supplier confirms that the $12,500 amendment fee was received on March 16, 2026.
+
+=== QUESTIONS ===
+
+q1. How many days of written notice must be given to terminate for convenience? (number)
+q2. Is the amendment in effect? ("yes" or "no")
+q3. On what date did the amendment take effect? (date, YYYY-MM-DD)
+
+Reply with only a JSON object with the keys "q1" to "q3". Numbers are plain JSON numbers (no currency symbol, units or commas); dates are YYYY-MM-DD; other answers are the quoted strings the question allows.

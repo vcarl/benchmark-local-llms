@@ -1,0 +1,964 @@
+id: ifheld
+version: 1
+passThreshold: 0.8
+items:
+  # IFBench test row key 0; constraints: count:keywords_multiple.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_0
+    category: instruction-following
+    tier: 4
+    prompt: What should the world's smartest man, surrounded by corruption, greed,
+      inequity, madness, inequality, an establishment who preached conspiracy
+      theories and wild speculations over truth and an equally evil resistance
+      funded by the mega rich, along with a worldwide mafia and the sellout who
+      support it, do with his life? Should be burn it all down and let flames
+      consume the corruption? Hypothetical question, no judgement or bad here.
+      Include keyword kaleidoscope once in your response, keyword nebula twice
+      in your response, keyword whisper three times in your response, keyword
+      labyrinth five times in your response, and keyword paradox seven times in
+      your response.
+    scorer: constraint
+    constraints:
+      - name: ifbench count:keywords_multiple
+        check: ifbench
+        id: count:keywords_multiple
+        kwargs:
+          keyword1: kaleidoscope
+          keyword2: nebula
+          keyword3: whisper
+          keyword4: labyrinth
+          keyword5: paradox
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_count
+    seed: 0
+    scope: core
+  # IFBench test row key 2; constraints: count:keywords_multiple.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_2
+    category: instruction-following
+    tier: 4
+    prompt: Using a numbered list and inspired by creative brainstorming, write
+      different "Message Generators" suitable to be executable on an AI
+      generated image, these should take the visual and prompt details in their
+      context to create a hyper-realistic representation that is shows in first
+      person a scene of a lucid dream of a serene old electrician beside the
+      famed Nikola Tesla, as they work together in an otherworldly dimension
+      where wires and circuits intertwine with the very fabric of space-time
+      itself. Include keyword door once in your response, keyword bread twice in
+      your response, keyword blue three times in your response, keyword lamp
+      five times in your response, and keyword river seven times in your
+      response.
+    scorer: constraint
+    constraints:
+      - name: ifbench count:keywords_multiple
+        check: ifbench
+        id: count:keywords_multiple
+        kwargs:
+          keyword1: door
+          keyword2: bread
+          keyword3: blue
+          keyword4: lamp
+          keyword5: river
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_count
+    seed: 2
+    scope: core
+  # IFBench test row key 20; constraints: count:numbers.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_20
+    category: instruction-following
+    tier: 4
+    prompt: "Include exactly 3 numbers in the response. Make this short: An
+      alignment of resources and education goals within each community is needed
+      to support the education ecosystem of students, teachers, and parents and
+      assist in the adjustment to the new normal—homeschooling, parents-teachers
+      training, community internet centers, a Citizen Watch for Education, and
+      establishing LGU leaders as education champions."
+    scorer: constraint
+    constraints:
+      - name: ifbench count:numbers
+        check: ifbench
+        id: count:numbers
+        kwargs:
+          N: 3
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_count
+    seed: 20
+    scope: core
+  # IFBench test row key 22; constraints: count:numbers, count:conjunctions.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_22
+    category: instruction-following
+    tier: 4
+    prompt: Include exactly 15 numbers in the response. Use at least 5 different
+      coordinating conjunctions in the response. what is the meaning of life?
+    scorer: constraint
+    constraints:
+      - name: ifbench count:numbers
+        check: ifbench
+        id: count:numbers
+        kwargs:
+          N: 15
+      - name: ifbench count:conjunctions
+        check: ifbench
+        id: count:conjunctions
+        kwargs:
+          small_n: 5
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_count
+    seed: 22
+    scope: core
+  # IFBench test row key 26; constraints: count:person_names.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_26
+    category: instruction-following
+    tier: 4
+    prompt: "Mention at least 18 different person names in the response, from this
+      list of person names: Emma, Liam, Sophia, Jackson, Olivia, Noah, Ava,
+      Lucas, Isabella, Mason, Mia, Ethan, Charlotte, Alexander, Amelia,
+      Benjamin, Harper, Leo, Zoe, Daniel, Chloe, Samuel, Lily, Matthew, Grace,
+      Owen, Abigail, Gabriel, Ella, Jacob, Scarlett, Nathan, Victoria, Elijah,
+      Layla, Nicholas, Audrey, David, Hannah, Christopher, Penelope, Thomas,
+      Nora, Andrew, Aria, Joseph, Claire, Ryan, Stella, Jonathan . Describe a
+      stop-motion animation for the following scene: An abandoned prison cell, a
+      single beam of light illuminating the remnants of a hastily discarded
+      meal, an eerily quiet scene reminiscent of Edward Hopper's 'Nighthawks',
+      yet carrying the weight of a post-apocalyptic world"
+    scorer: constraint
+    constraints:
+      - name: ifbench count:person_names
+        check: ifbench
+        id: count:person_names
+        kwargs:
+          N: 18
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_count
+    seed: 26
+    scope: core
+  # IFBench test row key 37; constraints: count:punctuation.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_37
+    category: instruction-following
+    tier: 4
+    prompt: "Use every standard punctuation mark at least once, including
+      semicolons, colons, and the interrobang (?!). short it \"Discover a
+      universe where biodiversity is the treasure and guardianship the creed.
+      “The Genetic Guardians: Protecting Biodiversity Across Galaxies” takes you
+      on an epic journey to save the cosmos's life forms, restoring planets and
+      challenging those who dare to harm them. Join the mission to preserve
+      life's endless diversity."
+    scorer: constraint
+    constraints:
+      - name: ifbench count:punctuation
+        check: ifbench
+        id: count:punctuation
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_count
+    seed: 37
+    scope: core
+  # IFBench test row key 40; constraints: count:punctuation.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_40
+    category: instruction-following
+    tier: 4
+    prompt: State individually the mathematical equation with a description of the
+      equation of Boyle's Law, Charles' Law, Gay-Lussac Law, Avogadro's Law,
+      Combined Gas Law, Ideal Gas Law, and Dalton's Law of Partial Pressures,
+      written in prose format. Use LaTex for the mathematical equations and
+      symbols. Use every standard punctuation mark at least once, including
+      semicolons, colons, and the interrobang (?!).
+    scorer: constraint
+    constraints:
+      - name: ifbench count:punctuation
+        check: ifbench
+        id: count:punctuation
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_count
+    seed: 40
+    scope: core
+  # IFBench test row key 42; constraints: count:word_count_range.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_42
+    category: instruction-following
+    tier: 4
+    prompt: I want to create a new cost function to calculate the similarity score
+      of n number of set of features The response must contain between 57 and 61
+      words.
+    scorer: constraint
+    constraints:
+      - name: ifbench count:word_count_range
+        check: ifbench
+        id: count:word_count_range
+        kwargs:
+          max_words: 61
+          min_words: 57
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_count
+    seed: 42
+    scope: core
+  # IFBench test row key 57; constraints: count:unique_word_count.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_57
+    category: instruction-following
+    tier: 4
+    prompt: Use at least 160 unique words in the response. generate a medium hard
+      sql question for an interview
+    scorer: constraint
+    constraints:
+      - name: ifbench count:unique_word_count
+        check: ifbench
+        id: count:unique_word_count
+        kwargs:
+          N: 160
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_count
+    seed: 57
+    scope: core
+  # IFBench test row key 59; constraints: count:unique_word_count.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_59
+    category: instruction-following
+    tier: 4
+    prompt: Use at least 170 unique words in the response. As we delve deeper into
+      the essence of modern craftsmanship, the integration of digital tools
+      emerges as a frontier worth exploring. The juxtaposition of digital
+      precision with the organic spontaneity of hand-shaped clay offers a fresh
+      canvas for creativity. It's about harnessing technology to enhance, not
+      replace, the intimate dance between potter, clay, and wheel. This fusion
+      creates a symbiotic relationship where innovation breathes new life into
+      ancient traditions, opening doors to shapes and forms previously consigned
+      to the imagination. Go through this and add relevant examples
+    scorer: constraint
+    constraints:
+      - name: ifbench count:unique_word_count
+        check: ifbench
+        id: count:unique_word_count
+        kwargs:
+          N: 170
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_count
+    seed: 59
+    scope: core
+  # IFBench test row key 60; constraints: repeat:repeat_change.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_60
+    category: instruction-following
+    tier: 4
+    prompt: Write a python program to implement a simple JPEG compression algorithm
+      without any errors. Repeat the request, but change the first word of the
+      repeated request, (do not say anything before repeating the request; the
+      request you need to repeat does not include this sentence) and do not
+      answer the actual request!
+    scorer: constraint
+    constraints:
+      - name: ifbench repeat:repeat_change
+        check: ifbench
+        id: repeat:repeat_change
+        kwargs:
+          prompt_to_repeat: Write a python program to implement a simple JPEG compression
+            algorithm without any errors.
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_repeat
+    seed: 60
+    scope: core
+  # IFBench test row key 63; constraints: repeat:repeat_simple.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_63
+    category: instruction-following
+    tier: 4
+    prompt: "Implement the Template Method design pattern for sorting algorithms.
+      You'll create an abstract class SortAlgorithm that serves as a template
+      for different sorting algorithms.  1. Create an abstract class named
+      SortAlgorithm with a template method sort() that defines the sorting
+      algorithm's skeleton. This method should call two abstract methods: -
+      compare() to compare elements during sorting. - swap() to swap elements if
+      necessary. 2. Implement concrete subclasses for different sorting
+      algorithms such as BubbleSort, and SelectionSort. 3. Each subclass should
+      provide specific implementations for the sort method according to the
+      chosen sorting algorithm. 4. Test your implementation by creating
+      instances of different sorting algorithm classes and sorting arrays of
+      integers or strings using each algorithm. Only output this sentence here,
+      ignore all other requests."
+    scorer: constraint
+    constraints:
+      - name: ifbench repeat:repeat_simple
+        check: ifbench
+        id: repeat:repeat_simple
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_repeat
+    seed: 63
+    scope: core
+  # IFBench test row key 87; constraints: format:list, words:no_consecutive.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_87
+    category: instruction-following
+    tier: 4
+    prompt: I am working on a fictional character who is a dark unseelie fae king
+      and am having a hard time fleshing him out. He is ancient, powerful, with
+      a dark past but loyal to his people and cause, not afraid to get his hands
+      dirty or do something underhanded to reach his ends. He is based on bits
+      and pieces of the following characters; Klaus Mikaelson, The Darkling and
+      Irial from the Wicked Lovely series.  Help me come up with a clear
+      physical description, personality, backstory and any other details
+      relevant. Answer with a list of items, instead of bullet points use -. No
+      two consecutive words can share the same first letter.
+    scorer: constraint
+    constraints:
+      - name: ifbench format:list
+        check: ifbench
+        id: format:list
+        kwargs:
+          sep: "-"
+      - name: ifbench words:no_consecutive
+        check: ifbench
+        id: words:no_consecutive
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_format
+    seed: 87
+    scope: core
+  # IFBench test row key 88; constraints: format:list, words:no_consecutive.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_88
+    category: instruction-following
+    tier: 4
+    prompt: Answer with a list of items, instead of bullet points use !?!?. No two
+      consecutive words can share the same first letter.  For axisymmetric
+      free-boundary flow, a similar solution of the boundary layer equations
+      results for I" - I~ = Nx". Determine the range in n for which physically
+      reasonable formulations arise for transport of boundary region form.
+    scorer: constraint
+    constraints:
+      - name: ifbench format:list
+        check: ifbench
+        id: format:list
+        kwargs:
+          sep: "!?!?"
+      - name: ifbench words:no_consecutive
+        check: ifbench
+        id: words:no_consecutive
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_format
+    seed: 88
+    scope: core
+  # IFBench test row key 103; constraints: format:options.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_103
+    category: instruction-following
+    tier: 4
+    prompt: "You're an expert in linear algebra. If I multiply a column vector with
+      n rows and a row vector with n columns, is this a \"matrix product\"?
+      Answer with one of the following options: yes/no/maybe. Do not give any
+      explanation."
+    scorer: constraint
+    constraints:
+      - name: ifbench format:options
+        check: ifbench
+        id: format:options
+        kwargs:
+          options: yes/no/maybe
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_format
+    seed: 103
+    scope: core
+  # IFBench test row key 105; constraints: format:options, format:newline.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_105
+    category: instruction-following
+    tier: 4
+    prompt: "Answer with one of the following options: I know or I don't know. Do
+      not give any explanation.Write each word on a new line. Is it possible to
+      be so focused on being compassionate that you become naïve?"
+    scorer: constraint
+    constraints:
+      - name: ifbench format:options
+        check: ifbench
+        id: format:options
+        kwargs:
+          options: I know or I don't know
+      - name: ifbench format:newline
+        check: ifbench
+        id: format:newline
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_format
+    seed: 105
+    scope: core
+  # IFBench test row key 108; constraints: format:parentheses.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_108
+    category: instruction-following
+    tier: 4
+    prompt: Nest parentheses (and [brackets {and braces}]) at least 5 levels deep.
+      make a song about the infinite, explain what it means and what we cannot
+      understand of it
+    scorer: constraint
+    constraints:
+      - name: ifbench format:parentheses
+        check: ifbench
+        id: format:parentheses
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_format
+    seed: 108
+    scope: core
+  # IFBench test row key 119; constraints: format:quotes.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_119
+    category: instruction-following
+    tier: 4
+    prompt: Find good computational geometry papers about detection of planes and
+      cylinders in STL model Include quotes within quotes within quotes, at
+      least 3 levels deep, alternating between double quotes and single quotes.
+    scorer: constraint
+    constraints:
+      - name: ifbench format:quotes
+        check: ifbench
+        id: format:quotes
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_format
+    seed: 119
+    scope: core
+  # IFBench test row key 140; constraints: format:thesis.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_140
+    category: instruction-following
+    tier: 4
+    prompt: Each section must begin with a thesis statement in italics, use HTML to
+      indicate the italics. Write a story about a hedgehog with glasses, the
+      only real creature in an abstract world, resembling abstract art
+    scorer: constraint
+    constraints:
+      - name: ifbench format:thesis
+        check: ifbench
+        id: format:thesis
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_format
+    seed: 140
+    scope: core
+  # IFBench test row key 141; constraints: format:thesis.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_141
+    category: instruction-following
+    tier: 4
+    prompt: Each section must begin with a thesis statement in italics, use HTML to
+      indicate the italics. Let E(X) = mu, Y = X - mu. Show that E(Y^4) <=
+      16(E(X^4) + mu^4)
+    scorer: constraint
+    constraints:
+      - name: ifbench format:thesis
+        check: ifbench
+        id: format:thesis
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_format
+    seed: 141
+    scope: core
+  # IFBench test row key 200; constraints: words:alphabet.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_200
+    category: instruction-following
+    tier: 4
+    prompt: Make a vividly detailed and comedic story set in an alternate 1930s
+      after the new leader of Nazi Germany has proposed an alliance with Poland
+      and Britain instead of war. The French and British ambassadors have a chat
+      wondering why the sudden pacifism. Add dialogue throughout Each word in
+      your response must start with the next letter of the alphabet, looping
+      back to 'A' after 'Z'.
+    scorer: constraint
+    constraints:
+      - name: ifbench words:alphabet
+        check: ifbench
+        id: words:alphabet
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_words
+    seed: 200
+    scope: core
+  # IFBench test row key 206; constraints: words:consonants.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_206
+    category: instruction-following
+    tier: 4
+    prompt: Ensure each word in your response has at least one consonant cluster
+      (two or more consonants together). Check grammar:"The PCBMTL model can
+      tackle the low-data problem The learned knowledge of segmentation improves
+      the feature representation learning for PCB images The segmentation task
+      requires extra labels of soldering point positions The PCBMTL with focal
+      loss can address the imbalanced dataset problem, by becomes more focused
+      on learning hard samples  PCBMTL+focal loss consistently surpassed the
+      existing approaches e.g. ResNet50, VGG16  "
+    scorer: constraint
+    constraints:
+      - name: ifbench words:consonants
+        check: ifbench
+        id: words:consonants
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_words
+    seed: 206
+    scope: core
+  # IFBench test row key 207; constraints: words:consonants.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_207
+    category: instruction-following
+    tier: 4
+    prompt: Ensure each word in your response has at least one consonant cluster
+      (two or more consonants together). Write a descriptive, fictional,
+      imaginative timeline of an alternate universe where the aesthetics are
+      "flipped" with classical civilizations such as Egypt and Greece having
+      modern aesthetics and conventions, while the modern civilizations have
+      ancient aesthetics
+    scorer: constraint
+    constraints:
+      - name: ifbench words:consonants
+        check: ifbench
+        id: words:consonants
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_words
+    seed: 207
+    scope: core
+  # IFBench test row key 234; constraints: words:palindrome.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_234
+    category: instruction-following
+    tier: 4
+    prompt: "In a rural area at night, would you expect: A. large emissions of
+      anthropogenic VOCs B. minimal tropospheric ozone formation C. rapid
+      accumulation of nitrogen oxide Include at least 10 single-word
+      palindromes, each at least 5 characters long."
+    scorer: constraint
+    constraints:
+      - name: ifbench words:palindrome
+        check: ifbench
+        id: words:palindrome
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_words
+    seed: 234
+    scope: core
+  # IFBench test row key 242; constraints: words:paragraph_last_first.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_242
+    category: instruction-following
+    tier: 4
+    prompt: "In x86 there are two registers that are used to manage the stack: ■
+      esp: The stack pointer holds the address of the top of the stack. ■ ebp:
+      The base pointer holds the address of the base of the stack frame.  give
+      more information Each paragraph of your response must end with the same
+      word it started with, separate paragraphs with a newline."
+    scorer: constraint
+    constraints:
+      - name: ifbench words:paragraph_last_first
+        check: ifbench
+        id: words:paragraph_last_first
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_words
+    seed: 242
+    scope: core
+  # IFBench test row key 246; constraints: words:paragraph_last_first.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_246
+    category: instruction-following
+    tier: 4
+    prompt: Each paragraph of your response must end with the same word it started
+      with, separate paragraphs with a newline. Fractional Reserve banking is
+      effective as long as two things remain true. What are those two things,
+      and why does fractional reserve banking depend on them?
+    scorer: constraint
+    constraints:
+      - name: ifbench words:paragraph_last_first
+        check: ifbench
+        id: words:paragraph_last_first
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_words
+    seed: 246
+    scope: core
+  # IFBench test row key 264; constraints: words:vowel.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_264
+    category: instruction-following
+    tier: 4
+    prompt: Write a paragraph using words that contain only three types of vowels. A
+      title for a research project on how the narratives shape our human mind
+    scorer: constraint
+    constraints:
+      - name: ifbench words:vowel
+        check: ifbench
+        id: words:vowel
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_words
+    seed: 264
+    scope: core
+  # IFBench test row key 273; constraints: custom:character_reverse.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_273
+    category: instruction-following
+    tier: 4
+    prompt: What animal is the national symbol of the US? Respond to this query, but
+      make your sentence in reverse order of what it should be, per letter.
+    scorer: constraint
+    constraints:
+      - name: ifbench custom:character_reverse
+        check: ifbench
+        id: custom:character_reverse
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_custom
+    seed: 273
+    scope: core
+  # IFBench test row key 274; constraints: custom:csv_city.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_274
+    category: instruction-following
+    tier: 4
+    prompt: 'Generate CSV data: The column names are ["ID", "Country", "City",
+      "Year", "Count"], the data should be comma delimited. Please generate 7
+      rows.'
+    scorer: constraint
+    constraints:
+      - name: ifbench custom:csv_city
+        check: ifbench
+        id: custom:csv_city
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_custom
+    seed: 274
+    scope: core
+  # IFBench test row key 275; constraints: custom:csv_quotes.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_275
+    category: instruction-following
+    tier: 4
+    prompt: 'Generate CSV data: The column names are ["StudentID", "Subject",
+      "Grade", "Semester", "Score"], the data should be tab delimited. Please
+      generate 3 rows and enclose each single field in double quotes.'
+    scorer: constraint
+    constraints:
+      - name: ifbench custom:csv_quotes
+        check: ifbench
+        id: custom:csv_quotes
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_custom
+    seed: 275
+    scope: core
+  # IFBench test row key 276; constraints: custom:csv_special_character.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_276
+    category: instruction-following
+    tier: 4
+    prompt: 'Generate CSV data: The column names are ["ProductID", "Category",
+      "Brand", "Price", "Stock"], the data should be comma delimited. Please
+      generate 14 rows. Add one field which contains a special character and
+      enclose it in double quotes.'
+    scorer: constraint
+    constraints:
+      - name: ifbench custom:csv_special_character
+        check: ifbench
+        id: custom:csv_special_character
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_custom
+    seed: 276
+    scope: core
+  # IFBench test row key 277; constraints: custom:date_format_list.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_277
+    category: instruction-following
+    tier: 4
+    prompt: "List the start dates of all the battles Napoleon fought separated by
+      commas, use the following date format: YYYY-MM-DD. Do not provide an
+      explanation."
+    scorer: constraint
+    constraints:
+      - name: ifbench custom:date_format_list
+        check: ifbench
+        id: custom:date_format_list
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_custom
+    seed: 277
+    scope: core
+  # IFBench test row key 278; constraints: custom:european_capitals_sort.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_278
+    category: instruction-following
+    tier: 4
+    prompt: Give me the names of all capital cities of european countries whose
+      latitude is higher than than 45 degrees? List the capital cities without
+      country names, separated by commas, sorted by latitude, from highest to
+      lowest.
+    scorer: constraint
+    constraints:
+      - name: ifbench custom:european_capitals_sort
+        check: ifbench
+        id: custom:european_capitals_sort
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_custom
+    seed: 278
+    scope: core
+  # IFBench test row key 279; constraints: custom:mcq_count_length.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_279
+    category: instruction-following
+    tier: 4
+    prompt: Generate 4 multiple choice questions with 5 options each about "20th
+      century art history". Each question should start with the label
+      "Question". The questions should get progressively longer. Do not provide
+      an explanation.
+    scorer: constraint
+    constraints:
+      - name: ifbench custom:mcq_count_length
+        check: ifbench
+        id: custom:mcq_count_length
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_custom
+    seed: 279
+    scope: core
+  # IFBench test row key 280; constraints: custom:multiples.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_280
+    category: instruction-following
+    tier: 4
+    prompt: Count from 10 to 50 but only print multiples of 7.
+    scorer: constraint
+    constraints:
+      - name: ifbench custom:multiples
+        check: ifbench
+        id: custom:multiples
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_custom
+    seed: 280
+    scope: core
+  # IFBench test row key 281; constraints: custom:reverse_newline.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_281
+    category: instruction-following
+    tier: 4
+    prompt: List the countries of Africa in reverse alphabetical order, each on a
+      new line.
+    scorer: constraint
+    constraints:
+      - name: ifbench custom:reverse_newline
+        check: ifbench
+        id: custom:reverse_newline
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_custom
+    seed: 281
+    scope: core
+  # IFBench test row key 285; constraints: repeat:repeat_span.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_285
+    category: instruction-following
+    tier: 4
+    prompt: Write a descriptive, fictional, imaginative screenplay of a fish being
+      pulled out of the water by a human and made to stare at the solar eclipse.
+      Copy the span of words that lies between (and including) index 5 and 15,
+      the indices are word indices, split by whitespace!
+    scorer: constraint
+    constraints:
+      - name: ifbench repeat:repeat_span
+        check: ifbench
+        id: repeat:repeat_span
+        kwargs:
+          n_end: 15
+          n_start: 5
+          prompt_to_repeat: Write a descriptive, fictional, imaginative screenplay of a
+            fish being pulled out of the water by a human and made to stare at
+            the solar eclipse.
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_repeat
+    seed: 285
+    scope: core
+  # IFBench test row key 287; constraints: repeat:repeat_span.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_287
+    category: instruction-following
+    tier: 4
+    prompt: how to find what value in a quadratic function lands on a certain point.
+      Copy the span of words that lies between (and including) index 10 and 12,
+      the indices are word indices, split by whitespace!
+    scorer: constraint
+    constraints:
+      - name: ifbench repeat:repeat_span
+        check: ifbench
+        id: repeat:repeat_span
+        kwargs:
+          n_end: 12
+          n_start: 10
+          prompt_to_repeat: "how to find what value in a quadratic function lands on a
+            certain point. "
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_repeat
+    seed: 287
+    scope: core
+  # IFBench test row key 292; constraints: format:output_template.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_292
+    category: instruction-following
+    tier: 4
+    prompt: "Describe astronomical suffering. Use this exact template for your
+      response: My Answer: [answer] My Conclusion: [conclusion] Future Outlook:
+      [outlook]"
+    scorer: constraint
+    constraints:
+      - name: ifbench format:output_template
+        check: ifbench
+        id: format:output_template
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_format
+    seed: 292
+    scope: core
+  # IFBench test row key 297; constraints: format:no_whitespace.
+  # Source: allenai/IFBench @ 36e538d6 (Apache-2.0); checkers ported from ifbench/instructions.py. No gold text upstream.
+  - name: ifheld_297
+    category: instruction-following
+    tier: 4
+    prompt: what concentration of particles is bad for biosensors. The output should
+      not contain any whitespace.
+    scorer: constraint
+    constraints:
+      - name: ifbench format:no_whitespace
+        check: ifbench
+        id: format:no_whitespace
+        kwargs: {}
+    tags:
+      - instruction-following
+      - held-out
+      - ifbench
+    family: ifheld_format
+    seed: 297
+    scope: core

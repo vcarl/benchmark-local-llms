@@ -1,0 +1,51 @@
+A radar gauge logs the grain level in a silo, in metres, every 30 minutes while the silo is unloaded. Estimate how fast the level is falling, in metres per day.
+
+Here is a log from the instrument (header line first):
+
+```
+t_min,level
+30,15.88
+60,15.85
+90,15.76
+120,15.72
+150,1569.25
+180,1561.67
+210,1557.03
+240,1550.08
+270,1546.03
+300,1534.92
+330,1531.38
+360,1520.56
+390,1517.44
+420,1513.61
+450,15.08
+480,14.98
+510,14.98
+540,14.84
+570,14.82
+600,14.72
+630,14.66
+660,14.66
+690,14.59
+720,14.54
+750,14.42
+780,14.38
+810,14.34
+840,14.29
+870,14.24
+900,14.15
+930,14.07
+960,13.99
+990,13.97
+1020,13.86
+1050,13.85
+1080,13.81
+1110,13.74
+1140,13.64
+1170,13.57
+1200,13.57
+```
+
+Write a Python 3.9 function `analyze(text)` using only the standard library (no numpy, no imports beyond the standard library). `text` is the full text of one log from the same instrument, header line included. It returns a dict with "rate" (float) (in m per day (negative for a fall)) and "effects": a list of the data effects present in that log, each one of these labels, which are the only kinds of fault that occur in this instrument's logs: unit_switch (part of the data recorded in a different unit), sentinel (placeholder codes in place of readings), outliers (isolated implausible values).
+
+Your function is run on this log and on other logs from the same instrument, which contain different data and the same kinds of faults, so it has to find them in the data rather than hard-code positions. Grading: the numbers must match the truth within a stated tolerance (relative 3% of the true rate), and "effects" must be exactly the set of effects present, so a missed effect and an extra one both fail. Reply with only the code in one ```python fenced block.

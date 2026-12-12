@@ -262,7 +262,7 @@ describe("constraint checks — Python inline regex flags (translated at eval ti
     const def: ConstraintDef = {
       check: "regex",
       name: "t",
-      pattern: String.raw`foo(?i)bar`,
+      pattern: "foo(?i)bar",
     };
     expect(runEither("foobar", def)._tag).toBe("Left");
   });
@@ -273,7 +273,7 @@ describe("constraint checks — Python inline regex flags (translated at eval ti
     const def: ConstraintDef = {
       check: "regex",
       name: "t",
-      pattern: String.raw`foo(?i:bar)`,
+      pattern: "foo(?i:bar)",
     };
     expect(run("fooBAR", def)).toBe(true);
   });
@@ -516,5 +516,67 @@ describe("constraint checks — json_matches", () => {
 
   it("fails on unparseable output", () => {
     expect(run("no json here", def)).toBe(false);
+  });
+});
+
+describe("constraint checks — A4 additions", () => {
+  const jm = (tolerance?: Record<string, { abs?: number; rel?: number }>): ConstraintDef => ({
+    check: "json_matches",
+    name: "m",
+    value: { p: 100, label: "x" },
+    ...(tolerance === undefined ? {} : { tolerance }),
+  });
+
+  it("tolerance abs: boundary passes, beyond fails", () => {
+    const d = jm({ p: { abs: 0.5 } });
+    expect(run('{"p": 100.5, "label": "x"}', d)).toBe(true);
+    expect(run('{"p": 99.5, "label": "x"}', d)).toBe(true);
+    expect(run('{"p": 100.51, "label": "x"}', d)).toBe(false);
+  });
+
+  it("tolerance rel: boundary passes, beyond fails", () => {
+    const d = jm({ p: { rel: 0.25 } });
+    expect(run('{"p": 125, "label": "x"}', d)).toBe(true);
+    expect(run('{"p": 125.1, "label": "x"}', d)).toBe(false);
+  });
+
+  it("tolerance: string number fails; unlisted key stays exact", () => {
+    const d = jm({ p: { abs: 1 } });
+    expect(run('{"p": "5.00", "label": "x"}', jm({ p: { abs: 1000 } }))).toBe(false);
+    expect(run('{"p": 100, "label": "y"}', d)).toBe(false);
+  });
+
+  it("absent tolerance: exact, and digest-neutral", () => {
+    expect(run('{"p": 100.5, "label": "x"}', jm())).toBe(false);
+    expect(JSON.stringify(jm())).not.toContain("tolerance");
+  });
+
+  it("not_regex: no match passes; honors dotall and (?i)", () => {
+    const d = (pattern: string, dotall?: boolean): ConstraintDef => ({
+      check: "not_regex",
+      name: "n",
+      pattern,
+      ...(dotall === undefined ? {} : { dotall }),
+    });
+    expect(run("hello", d("bye"))).toBe(true);
+    expect(run("hello bye", d("bye"))).toBe(false);
+    expect(run("As an AI", d("(?i)as an ai"))).toBe(false);
+    expect(run("a\nb", d("a.b"))).toBe(true);
+    expect(run("a\nb", d("a.b", true))).toBe(false);
+  });
+
+  it("word_count_range: inclusive bounds", () => {
+    const d: ConstraintDef = { check: "word_count_range", name: "w", min: 2, max: 3 };
+    expect(run("one", d)).toBe(false);
+    expect(run("one two", d)).toBe(true);
+    expect(run("one two\nthree", d)).toBe(true);
+    expect(run("one two three four", d)).toBe(false);
+  });
+
+  it("sentence_count: simple rule, abbreviations documented as splits", () => {
+    const d = (count: number): ConstraintDef => ({ check: "sentence_count", name: "s", count });
+    expect(run("Hi. Ok!  Done?", d(3))).toBe(true);
+    expect(run("Hi. Ok!  Done?", d(2))).toBe(false);
+    expect(run("e.g. this", d(2))).toBe(true);
   });
 });

@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["162, F. Supp., 647","162 F.Supp. 647","162, F.Supp., 647","162 F. Supp 647","162, F. Supp, 647"],"expected":"162 F. Supp. 647","extract":"(?i)ANSWER:\\*{0,2}\\s*\\*{0,2}\\s*(\\d+,? [A-Za-z][A-Za-z0-9. ]*,? \\d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)","ignoreCase":true,"type":"exact_match"},"rules":3}

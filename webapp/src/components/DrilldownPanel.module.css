@@ -20,6 +20,8 @@
   font: inherit;
 }
 .challengeRow:hover { background: var(--surface-hover); }
+.sideHeading { margin-top: var(--space-4); padding: var(--space-2) var(--space-4); color: var(--text-faint); font-size: var(--fz-10); text-transform: uppercase; letter-spacing: 0.05em; }
+.closedBook { color: var(--text-secondary); font-weight: 400; font-size: var(--fz-11); }
 .nowrap { white-space: nowrap; }
 .challengeKey { font-family: ui-monospace, SFMono-Regular, monospace; white-space: nowrap; flex: none; }
 .challengeScore { flex: none; white-space: nowrap; margin-left: auto; font-variant-numeric: tabular-nums; color: var(--band, var(--text-primary)); font-weight: 600; }

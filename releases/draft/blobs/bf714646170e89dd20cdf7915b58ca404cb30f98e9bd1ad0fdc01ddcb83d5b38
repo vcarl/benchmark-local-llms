@@ -1,0 +1,13 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+The pizza delivery person has 12 pizzas to deliver.  If two of the stops are for orders of two pizzas and the rest are for single pizzas, how many minutes per stop does the delivery person need to average to deliver all of the pizzas in 40 minutes?
+
+Solution:
+Step 0: There are 12 - 2 - 2 = 8 stops for single pizzas.
+
+Step 1: The delivery person needs to deliver 12 pizzas in 8 stops, so an average of 12/8 = 1.5 pizzas per stop.
+
+Step 2: The delivery person has 40 minutes to deliver all the pizzas, so needs to average 40/8 = 5 minutes per stop.
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

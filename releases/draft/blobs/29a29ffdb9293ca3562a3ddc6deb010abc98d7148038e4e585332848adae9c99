@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["Margrave of the Marshes","John Robert Parker Ravenscroft","Peel Acres","Peel session","John Peel Sessions","John Peel Session","Peel Sessions","margrave of marshes"],"expected":"John Peel","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

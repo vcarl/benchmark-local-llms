@@ -1,0 +1,21 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+When Frederick was born, his grandparents gave him a gift of $\$2000$, which was invested at a simple interest rate of $5\%$ per year.  How much money will Frederick have when he can collect the money at the age of $18$?  (Assume no money is added to the account besides the interest.)
+
+Solution:
+Step 0: To determine how much money Frederick will have when he is 18 years old, we need to calculate the future value of the initial investment using the formula for simple interest. The formula for the future value \( A \) with simple interest is: \[ A = P(1 + rt) \] where: - \( P \) is the principal amount (initial investment), - \( r \) is the annual interest rate, - \( t \) is the time the money is invested for in years.
+
+Step 1: Given: - \( P = 2000 \) dollars, - \( r = 5\% = 0.05 \) (as a decimal), - \( t = 18 \) years.
+
+Step 2: Substituting these values into the formula, we get: \[ A = 2000 \left(1 + 0.05 \times 18 \right) \]
+
+Step 3: First, calculate the product of the interest rate and the time: \[ 0.05 \times 18 = 0.9 \]
+
+Step 4: Then add 1 to this product: \[ 1 + 0.9 = 1.9 \]
+
+Step 5: Now, multiply the principal by this sum: \[ A = 2000 \times 1.9 = 3800 \]
+
+Step 6: Therefore, the amount of money Frederick will have when he is 18 years old is: \[ \boxed{3800} \]
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

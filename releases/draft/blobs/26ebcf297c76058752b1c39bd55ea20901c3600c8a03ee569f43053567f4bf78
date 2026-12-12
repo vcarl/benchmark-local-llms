@@ -1,0 +1,17 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+James has 20 pairs of red socks and half as many black socks.  He has twice as many white socks as red and black combined.  How many total socks does he have combined?
+
+Solution:
+Step 0: James has 20/2 = 10 pairs of black socks.
+
+Step 1: James has a total of 20 + 10 = 30 pairs of red and black socks.
+
+Step 2: James has twice as many white socks as red and black combined, so he has 2 x 30 = 60 white socks.
+
+Step 3: Each pair of socks is two socks, so James has a total of 30 + 60 = 90 pairs of socks.
+
+Step 4: Thus, James has 90 x 2 = 180 total socks.
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

@@ -26,6 +26,8 @@ export const ScoreRecord = Schema.Struct({
   ),
   harnessGitSha: Schema.String,
   scoredAt: Schema.String,
+  /** Refusal-classifier label; absent for every other scorer. */
+  label: Schema.optional(Schema.String),
 });
 export type ScoreRecord = typeof ScoreRecord.Type;
 

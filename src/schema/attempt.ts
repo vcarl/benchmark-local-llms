@@ -17,6 +17,7 @@ export const FailureKind = Schema.Literal(
   "execution_error",
   "context_exceeded",
   "near_miss",
+  "abstained",
 );
 export type FailureKind = typeof FailureKind.Type;
 

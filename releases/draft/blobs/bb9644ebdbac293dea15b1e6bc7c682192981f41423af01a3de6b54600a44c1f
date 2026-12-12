@@ -1,0 +1,48 @@
+Below is a document with its amendments. Answer the questions about the terms in force once every amendment has taken effect, reading tables as their note directs.
+
+---
+SERVICE LEVEL AGREEMENT (as amended)
+
+Covers a service billed at $6,000 per month, effective 2026-01-05.
+
+1. Availability. Monthly availability will be at least 99.5%.
+2. Service credits. For each month the target is missed, Customer receives a credit of 10% of the monthly fee.*
+3. Credit cap. Credits in any month cannot exceed 20% of the monthly fee.
+4. Chronic failure. Customer may terminate after 2 consecutive months of missed targets.
+5. Reporting. Supplier delivers the monthly availability report within 15 business days.
+6. Claim window. Credits must be claimed within 21 days of the month's end.
+
+* Credits do not apply to Free-tier customers.
+
+Schedule A: response targets in minutes
+| Basic | Business | Enterprise | Government |
+| Severity 1 | 225 | 115 | 145 | 15 |
+| Severity 2 | 235 | 5 | 135 | 100 |
+| Severity 3 | 95 | 65 | 20 | 185 |
+Note: in this schedule the heading row is shifted one column to the left. The first heading is printed above the row-label column, so each value belongs to the heading printed one column to its left (the heading above the preceding cell), and the last value's heading is the last one printed.
+
+AMENDMENT A, effective 2026-07-05
+- Section 1 (Availability) is deleted and replaced with: "Monthly availability will be at least 99.8%."
+- Section 5 (Reporting) is deleted and replaced with: "Supplier delivers the monthly availability report within 3 business days."
+- In the schedule, the entry for "Severity 3" under the heading "Enterprise" (read as the note explains) is replaced with 4.
+
+AMENDMENT B, effective 2026-11-05
+- Section 1 (Availability) is deleted and replaced with: "Monthly availability will be at least 99.9%."
+- Section 3 (Credit cap) is deleted and replaced with: "Credits in any month cannot exceed 40% of the monthly fee."
+- Section 4 (Chronic failure) is deleted in its entirety.
+- Section 6 (Claim window) is deleted and replaced with: "Credits must be claimed within 45 days of the month's end."
+
+Where amendments conflict, the one with the later effective date controls, whatever its position above. A footnote continues to apply to its section after the section is replaced.
+---
+
+Questions:
+q1. How many minutes of downtime per 30-day month (43,200 minutes) does the availability target allow? (number)
+q2. What is the largest credit in USD in one month? (number)
+q3. One Free-tier customer and one other customer are each billed the monthly fee and each suffer a missed month. What is the total credit, in USD, owed to the two together? (number)
+q4. After how many consecutive missed months may Customer terminate? (number)
+q5. Within how many days must a credit be claimed? (number)
+q6. Within how many business days is the monthly report due? (number)
+q7. What is the figure (number only) for "Severity 3" under the heading "Government", in minutes? (number)
+q8. What is the total of the figure for "Severity 3" under the heading "Enterprise" and the figure for "Severity 1" under the heading "Enterprise", in minutes? (number)
+
+Reply with only a JSON object with the keys "q1" to "q8". Numbers are plain JSON numbers (no currency symbol, units or commas). Give the string "unlimited" only where a clause in force says a liability is unlimited. Give the string "none" only where the section a question asks about has been deleted and nothing in force replaces it. A figure that an exclusion reduces to nothing is the number 0, not "none".

@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["402, U.S., 183","402 US 183","402, US, 183"],"expected":"402 U.S. 183","extract":"(?i)ANSWER:\\*{0,2}\\s*\\*{0,2}\\s*(\\d+,? [A-Za-z][A-Za-z0-9. ]*,? \\d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)","ignoreCase":true,"type":"exact_match"},"rules":3}

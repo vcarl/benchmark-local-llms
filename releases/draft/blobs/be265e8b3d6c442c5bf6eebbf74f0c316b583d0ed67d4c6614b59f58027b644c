@@ -1,0 +1,50 @@
+The documents below are everything in the contract file for one engagement between two companies. Read them as a careful contract manager would and answer the questions about the terms that apply. Unless a question says otherwise, answer as of 2026-12-04.
+
+=== DOCUMENT 1 of 3: STRATEGIC ALLIANCE AGREEMENT (dated March 17, 2024) ===
+
+This Strategic Alliance Agreement (the "Agreement") is made as of March 17, 2024 between Cobalt Ridge Software Ltd. ("Supplier") and Meridian Freight Co. ("Customer"). Supplier will provide services to Customer under statements of work or order forms that refer to this Agreement.
+
+1. Term and Renewal. This Agreement will extend automatically for monthly periods unless either party to this Agreement notifies the other party in writing at least thirty (30) days before the expiration of the then current term.
+
+2. Termination for Convenience. This Agreement may be terminated without the payment of any penalty by either party upon sixty (60) days' written notice to the other party.
+
+3. Limitation of Liability. Supplier's entire liability and Customer's exclusive remedy for actual damages from cause whatsoever relating to the subject matter of this Agreement will be limited to the amount of $25,000.
+
+4. Assignment. This Agreement may not be assigned without the prior written consent of the other Party hereto.
+
+5. Governing Law. This Agreement shall be interpreted, construed and enforced in all respects in accordance with the laws of the State of Illinois, except with regards to its rules regarding choice of law.
+
+6. Notices. Notices under this Agreement must be in writing and delivered to the address of the receiving Party stated above, by hand or by a nationally recognised courier.
+
+7. Amendments. No amendment, waiver or modification of this Agreement is effective unless it is in writing and signed by an authorised officer of each Party.
+
+8. Entire Agreement. This Agreement, with its schedules and any signed amendments, is the entire agreement of the Parties on its subject and replaces all earlier discussions.
+
+[Signatures of Supplier and Customer omitted.]
+
+=== DOCUMENT 2 of 3: FIRST AMENDMENT TO STRATEGIC ALLIANCE AGREEMENT (dated February 21, 2026) ===
+
+This First Amendment (the "Amendment") to the Agreement dated March 17, 2024 between Cobalt Ridge Software Ltd. ("Supplier") and Meridian Freight Co. ("Customer") is made as of February 21, 2026.
+
+1. Section 1 (Term and Renewal) of the Agreement is hereby amended by deleting the words "thirty (30)" and inserting the words "sixty (60)" in their place.
+
+2. Except as expressly amended by this Amendment, the Agreement remains unchanged and in full force.
+
+This Amendment becomes effective on the date on which Supplier receives from Customer an amendment fee of $12,500. If Supplier has not received the fee by April 30, 2026, this Amendment is void.
+
+IN WITNESS WHEREOF, the Parties have executed this instrument as of February 21, 2026.
+
+Cobalt Ridge Software Ltd.  By: /s/ Dana Whitlock, Chief Executive Officer
+Meridian Freight Co.  By: /s/ Priya Raman, President
+
+=== DOCUMENT 3 of 3: NOTICE FROM SUPPLIER (dated May 6, 2026) ===
+
+Supplier confirms that, as of the date of this notice, the $12,500 amendment fee has not been received.
+
+=== QUESTIONS ===
+
+q1. How many days of written notice does the Term and Renewal section call for? (number)
+q2. Is the amendment in effect? ("yes" or "no")
+q3. On what date did the amendment take effect? (date, YYYY-MM-DD, or "none")
+
+Reply with only a JSON object with the keys "q1" to "q3". Numbers are plain JSON numbers (no currency symbol, units or commas); dates are YYYY-MM-DD; other answers are the quoted strings the question allows.

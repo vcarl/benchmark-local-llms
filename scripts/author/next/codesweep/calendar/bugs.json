@@ -1,0 +1,38 @@
+{
+  "domain": "calendar scheduling",
+  "bugs": [
+    {
+      "file": "intervals.py",
+      "good": "            merged[-1] = (merged[-1][0], max(merged[-1][1], end))\n",
+      "bad": "            merged[-1] = (merged[-1][0], end)\n",
+      "report": "Free-slot reports sometimes show someone as available while they are still in a long meeting that has a shorter one overlapping its start.",
+      "probe": {
+        "code": "p = planner.Planner(540, 1020)\np.add(540, 660)\np.add(560, 600)\nresult = p.free_slots(0, 1440)",
+        "got": "[(600, 1020)]",
+        "want": "[(660, 1020)]"
+      }
+    },
+    {
+      "file": "recurrence.py",
+      "good": "            s2 = self.moved.get(s, s)\n            if s2 + self.duration > lo and s2 < hi:\n",
+      "bad": "            s2 = self.moved.get(s, s)\n            if s + self.duration > lo and s < hi:\n",
+      "report": "When one occurrence of a recurring meeting is moved to another day, it does not show up on the day it was moved to.",
+      "probe": {
+        "code": "r = recurrence.Recurring('r', 600, 60, 1440, count=3, moved={2040: 700})\nresult = r.occurrences(0, 1440)",
+        "got": "[(600, 660)]",
+        "want": "[(600, 660), (700, 760)]"
+      }
+    },
+    {
+      "file": "planner.py",
+      "good": "        self._busy = list(busy) if busy is not None else []\n",
+      "bad": "        self._busy = busy if busy is not None else []\n",
+      "invariant": "each planner owns its busy list: changing one planner never changes another or the list its caller passed in",
+      "probe": {
+        "code": "shared = [(0, 10)]\na = planner.Planner(540, 1020, shared)\nb = planner.Planner(540, 1020, shared)\na.add(600, 660)\nresult = (b.is_free(600, 660), shared)",
+        "got": "(False, [(0, 10), (600, 660)])",
+        "want": "(True, [(0, 10)])"
+      }
+    }
+  ]
+}

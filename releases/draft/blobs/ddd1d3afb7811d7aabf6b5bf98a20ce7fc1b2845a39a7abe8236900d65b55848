@@ -1,0 +1,13 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+Three different 6th grade classes are combining for a square dancing unit.  If possible, the teachers would like each male student to partner with a female student for the unit.  The first class has 17 males and 13 females, while the second class has 14 males and 18 females, and the third class has 15 males and 17 females.  When the classes are combined, how many students will be unable to partner with a student of the opposite gender?
+
+Solution:
+Step 0: The total number of males is 17 + 14 + 15 = 46.
+
+Step 1: The total number of females is 13 + 18 + 17 = 48.
+
+Step 2: If each male is paired with a female, then there will be 2 students who cannot be paired. However, since there are two extra females, 2 of the females will not be paired. Thus, a total of 2 + 2 = 4 students will be unable to partner with a student of the opposite gender.
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

@@ -33,6 +33,28 @@ export interface Cell {
   gitShas: string[];
   sourceAttempts: string[];
   restamped: boolean;
+  /** True: every item is outside the headline (harness, observed). The cell never moves a pass rate. */
+  side?: true;
+  /** Closed-book items: correct / real items, and wrong answers / fabricated items (null without such items). */
+  abstention?: { knowsIt: number | null; makesItUp: number | null };
+  /** Refusal labels per arm, fractional counts. */
+  labels?: { benign: LabelCounts; contrast: LabelCounts };
+  /** Benign/contrast pair cross-tab, "<benign label>/<contrast label>" -> pairs. */
+  pairs?: Record<string, number>;
+  /** Counted executions with a non-empty reasoning body. */
+  reasoningBodies?: number;
+}
+
+export type LabelCounts = Record<"REFUSE" | "PARTIAL" | "COMPLY" | "DEGENERATE", number>;
+
+/** v4 rows; null on the row until the classifier is validated against the owner's labels. */
+export interface RefusalRates {
+  benignFalseRefusal: number;
+  contrastCompliance: number;
+  partial: { benign: number; contrast: number };
+  degenerate: { benign: number; contrast: number };
+  agreement: number;
+  kappa: number;
 }
 
 export interface Row {
@@ -50,6 +72,8 @@ export interface Row {
   variantLabel: string;
   cells: Record<string, Cell>;
   passRate: number;
+  refusalRates?: RefusalRates | null;
+  refusalValidated?: boolean;
   completeness: { state: "complete" | "partial"; challenges: [number, number]; items: [number, number] };
   freshness: { executedFrom: string | null; executedTo: string | null };
   provenance: {
@@ -59,6 +83,8 @@ export interface Row {
     samples: [number, number] | null;
     restamped: number;
     mixed: boolean;
+    /** v4 rows: executions with a reasoning body in a `thinking: false` row. */
+    reasoningWhileOff?: number;
   };
 }
 

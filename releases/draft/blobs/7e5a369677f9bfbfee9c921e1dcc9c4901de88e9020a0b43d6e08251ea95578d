@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"custom:csv_city","kwargs":{},"name":"ifbench custom:csv_city"}],"type":"constraint"},"rules":3}

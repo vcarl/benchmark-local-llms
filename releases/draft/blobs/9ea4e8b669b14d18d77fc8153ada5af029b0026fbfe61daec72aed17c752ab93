@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"count:keywords_multiple","kwargs":{"keyword1":"door","keyword2":"bread","keyword3":"blue","keyword4":"lamp","keyword5":"river"},"name":"ifbench count:keywords_multiple"}],"type":"constraint"},"rules":3}

@@ -28,8 +28,8 @@ These words have one meaning each across code, docs, CLI and webapp. The target 
 | **Draft** | The complete set of the upcoming release under development: `releases/draft/challenges/` holds every release item an erratum does not retire (identical to `releases/0/challenges/` unless a pending-next-release erratum names it) plus the new candidate items. Reported as the `draft` dataset. |
 | **Row** | One config on one machine within a dataset: config digest × hardwareId × contributor for v4, `configHash × hardwareId` for legacy. Every config version is its own row. The unit that is ranked. |
 | **Cell** | One row's results for one challenge. |
-| **Pass rate** | Fraction of a row's (or cell's) items whose score is exactly 1, coverage-adjusted over the dataset's challenges: a challenge the row did not run counts as failed. |
-| **Partial pass rate** | The same fraction over only the challenges the row ran. |
+| **Pass rate** | Of a cell: the fraction of its items whose score is exactly 1. Of a row: the weighted mean of its headline cells' pass rates (alpha: item-weighted), coverage-adjusted: a challenge the row did not run counts as failed. |
+| **Partial pass rate** | The same mean over only the challenges the row ran. |
 
 A row has a pass rate, never a score.
 

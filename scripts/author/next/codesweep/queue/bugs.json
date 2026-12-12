@@ -1,0 +1,38 @@
+{
+  "domain": "job queue",
+  "bugs": [
+    {
+      "file": "message.py",
+      "good": "clone.body = copy.deepcopy(self.body)",
+      "bad": "clone.body = self.body",
+      "report": "A consumer received a job with body {'steps': ['a', 'b']}, appended 'c' to its steps and nacked it. The next delivery of the same job arrives with steps ['a', 'b', 'c'].",
+      "probe": {
+        "code": "q = jobq.Queue()\nq.send({'steps': ['a', 'b']}, 0)\nm = q.receive(0)[0]\nm.body['steps'].append('c')\nq.nack(m.receipt, 0, delay=0)\nresult = q.receive(1)[0].body['steps']",
+        "got": "['a', 'b', 'c']",
+        "want": "['a', 'b']"
+      }
+    },
+    {
+      "file": "backoff.py",
+      "good": "min(self.cap, self.base * self.factor ** (attempts - 1))",
+      "bad": "min(self.cap, self.base) * self.factor ** (attempts - 1)",
+      "report": "With Backoff(1, 2, 10), the delay after the 6th failed attempt came back as 32 seconds. Nothing should ever wait longer than 10.",
+      "probe": {
+        "code": "result = backoff.Backoff(1, 2, 10).delay(6)",
+        "got": "32",
+        "want": "10"
+      }
+    },
+    {
+      "file": "jobq.py",
+      "good": "        if msg is None or not msg.in_flight or msg.receipt != receipt:\n",
+      "bad": "        if msg is None or not msg.in_flight:\n",
+      "invariant": "a receipt from an earlier delivery, or one whose timeout ran out, is refused (returns False) and changes nothing",
+      "probe": {
+        "code": "q = jobq.Queue(visibility_timeout=10)\nq.send('x', 0)\na = q.receive(0)[0]\nb = q.receive(11)[0]\nresult = (q.ack(a.receipt, 12), q.ack(b.receipt, 13))",
+        "got": "(True, False)",
+        "want": "(False, True)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "domain": "billing",
+  "bugs": [
+    {
+      "file": "plans.py",
+      "good": "        top = billable if limit is None else min(billable, limit)\n        if top > done:\n            total += (top - done) * cents\n",
+      "bad": "        top = billable if limit is None else min(billable, limit - plan.included)\n        if top > done:\n            total += (top - done) * cents\n",
+      "report": "Since overage pricing moved to tiers, heavy-usage customers on plans with an included allowance are billed less overage than the rate card says. Light users look right.",
+      "probe": {
+        "code": "result = plans.usage_charge(plans.get_plan('starter'), 600)",
+        "got": "5400",
+        "want": "5700"
+      }
+    },
+    {
+      "file": "proration.py",
+      "good": "    return div_round(cents * used, total)\n",
+      "bad": "    return round(cents * used / total)\n",
+      "report": "Credit and charge lines from mid-period plan changes are sometimes a cent short of finance's spreadsheet, which rounds half cents up.",
+      "probe": {
+        "code": "p = plans.Plan('a', 250)\nq = plans.Plan('b', 0)\ninv = invoice.build_invoice(p, 0, proration.Period(0, 4), change=(q, 3))\nresult = inv.lines[1].cents",
+        "got": "-62",
+        "want": "-63"
+      }
+    },
+    {
+      "file": "invoice.py",
+      "good": "    tax = tax_for(subtotal, tax_bps, exempt)\n    gross = max(0, subtotal) + tax\n    applied = min(credit_cents, gross)\n    return Invoice(lines, subtotal, tax, applied, gross - applied, credit_cents - applied)\n",
+      "bad": "    applied = min(credit_cents, max(0, subtotal))\n    tax = tax_for(subtotal - applied, tax_bps, exempt)\n    total = max(0, subtotal) - applied + tax\n    return Invoice(lines, subtotal, tax, applied, total, credit_cents - applied)\n",
+      "invariant": "Account credit is applied last, against the invoice total including tax",
+      "probe": {
+        "code": "inv = invoice.build_invoice(plans.Plan('p', 10000), 0, proration.Period(0, 30), credit_cents=2000, tax_bps=1000)\nresult = (inv.total, inv.tax)",
+        "got": "(8800, 800)",
+        "want": "(9000, 1000)"
+      }
+    }
+  ]
+}

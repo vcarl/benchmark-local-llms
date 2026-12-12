@@ -1,0 +1,11 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+Tom can type 90 words a minute.  A page is 450 words.  How long would it take him to type out 10 pages?
+
+Solution:
+Step 0: He can type out 1 page in 450/90=5 minutes
+
+Step 1: So it would take 5*10=50 minutes
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

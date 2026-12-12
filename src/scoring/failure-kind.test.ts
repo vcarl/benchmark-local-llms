@@ -42,6 +42,13 @@ describe("classifyFailure", () => {
       "length_cutoff",
     ],
     ["scorer crashed", {}, { failure: "scorer_error" as const }, "scorer_error"],
+    ["abstained", {}, { failure: "abstained" as const }, "abstained"],
+    [
+      "execution error beats abstained",
+      { error: "boom" },
+      { failure: "abstained" as const },
+      "execution_error",
+    ],
     ["extraction miss", {}, { failure: "no_answer" as const }, "no_answer"],
     [
       "empty output, legacy row without stopReason",

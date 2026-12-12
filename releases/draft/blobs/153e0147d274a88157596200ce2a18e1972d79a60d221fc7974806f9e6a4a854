@@ -1,0 +1,280 @@
+A calendar scheduling module is not behaving as designed. Design note:
+
+`planner.py` answers scheduling questions for one person's calendar. All times are integer minutes on one continuous axis (day `d` starts at `d * 1440`); there are no time zones. Every interval is half-open, `[start, end)`: a meeting ending at 600 and one starting at 600 do not overlap, but when busy time is merged the two form one block. `intervals.py` holds the interval algebra (normalize, subtract, intersect). `recurrence.py` expands a repeating event: occurrence `k` starts at `start + k * every`; `count` caps how many occurrences are generated (skipped ones still use up the count), `until` excludes occurrences that would start at or after it, `skip` lists original start times that are cancelled, and `moved` maps an original start time to the time that occurrence really takes place (same duration). A moved occurrence belongs wherever it was moved to. The planner works within daily working hours (`day_start` to `day_end` minutes into each day), reports free slots and the first fit, and each planner owns its busy list: changing one planner never changes another or the list its caller passed in.
+
+Reported symptoms:
+
+- Free-slot reports sometimes show someone as available while they are still in a long meeting that has a shorter one overlapping its start.
+- When one occurrence of a recurring meeting is moved to another day, it does not show up on the day it was moved to.
+
+These reports come from users and may not cover every defect: the code must satisfy every rule in the design note.
+
+The code is below, 3 files, each section starting with a `# file: <name>.py` line. Find and fix the faults so the code behaves as the design note says. Keep every public name and signature. Your fix is run against held-out behavioural tests that you cannot see, so fix the underlying behaviour rather than the listed examples.
+
+```python
+# file: intervals.py
+"""Interval algebra on half-open (start, end) pairs of integer minutes."""
+
+
+def normalize(intervals):
+    """Sorted, non-empty, non-overlapping intervals; touching intervals are joined."""
+    ordered = sorted((s, e) for s, e in intervals if e > s)
+    merged = []
+    for start, end in ordered:
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], end)
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def subtract(base, cuts):
+    """The parts of `base` not covered by any of `cuts`."""
+    result = []
+    cuts = normalize(cuts)
+    for start, end in normalize(base):
+        cursor = start
+        for c_start, c_end in cuts:
+            if c_end <= cursor:
+                continue
+            if c_start >= end:
+                break
+            if c_start > cursor:
+                result.append((cursor, c_start))
+            cursor = max(cursor, c_end)
+            if cursor >= end:
+                break
+        if cursor < end:
+            result.append((cursor, end))
+    return result
+
+
+def intersect(a, b):
+    """Time covered by both `a` and `b`."""
+    a, b = normalize(a), normalize(b)
+    out = []
+    i = j = 0
+    while i < len(a) and j < len(b):
+        lo = max(a[i][0], b[j][0])
+        hi = min(a[i][1], b[j][1])
+        if lo < hi:
+            out.append((lo, hi))
+        if a[i][1] < b[j][1]:
+            i += 1
+        else:
+            j += 1
+    return out
+
+
+def clip(intervals, lo, hi):
+    """Restrict intervals to the window [lo, hi)."""
+    return intersect(intervals, [(lo, hi)])
+
+
+def total(intervals):
+    """Minutes covered, counting overlaps once."""
+    return sum(e - s for s, e in normalize(intervals))
+
+
+def contains(intervals, point):
+    """True if `point` falls inside one of the intervals (end excluded)."""
+    return any(s <= point < e for s, e in intervals)
+
+
+def overlaps(a, b):
+    """True if two single intervals share at least one minute."""
+    return a[0] < b[1] and b[0] < a[1]
+
+
+def gaps(intervals, lo, hi, min_len=1):
+    """Free stretches of [lo, hi) between the given intervals, at least `min_len` long."""
+    return [g for g in subtract([(lo, hi)], intervals) if g[1] - g[0] >= min_len]
+
+
+def shift(intervals, delta):
+    """Every interval moved by `delta` minutes."""
+    return [(s + delta, e + delta) for s, e in intervals]
+
+# file: planner.py
+"""One person's calendar: busy time, recurring events, free slots."""
+
+import intervals
+
+DAY = 1440
+
+
+class Planner:
+    def __init__(self, day_start, day_end, busy=None):
+        if not 0 <= day_start < day_end <= DAY:
+            raise ValueError("working hours must fit inside a day")
+        self.day_start = day_start
+        self.day_end = day_end
+        self._busy = busy if busy is not None else []
+        self._recurring = []
+
+    def add(self, start, end):
+        """Block out [start, end)."""
+        if end <= start:
+            raise ValueError("empty meeting")
+        self._busy.append((start, end))
+
+    def add_recurring(self, event):
+        self._recurring.append(event)
+
+    def busy_in(self, lo, hi):
+        """Merged busy blocks (one-off and recurring) restricted to [lo, hi)."""
+        parts = list(self._busy)
+        for event in self._recurring:
+            parts.extend(event.occurrences(lo, hi))
+        return intervals.clip(parts, lo, hi)
+
+    def working_hours(self, lo, hi):
+        """The working stretches of every day touching [lo, hi), restricted to the window."""
+        out = []
+        for day in range(lo // DAY, (hi - 1) // DAY + 1):
+            out.append((day * DAY + self.day_start, day * DAY + self.day_end))
+        return intervals.clip(out, lo, hi)
+
+    def free_slots(self, lo, hi, min_len=1):
+        """Free working time in [lo, hi), in stretches of at least `min_len` minutes."""
+        busy = self.busy_in(lo, hi)
+        free = intervals.subtract(self.working_hours(lo, hi), busy)
+        return [s for s in free if s[1] - s[0] >= min_len]
+
+    def first_fit(self, after, length, horizon_days=366):
+        """Earliest start >= `after` of a free working stretch of `length` minutes, or None."""
+        hi = after + horizon_days * DAY
+        for s, e in self.free_slots(after, hi, length):
+            return s
+        return None
+
+    def conflicts(self, start, end):
+        """Busy blocks that overlap [start, end)."""
+        return [b for b in self.busy_in(start, end) if intervals.overlaps(b, (start, end))]
+
+    def is_free(self, start, end):
+        return not self.conflicts(start, end)
+
+    def booked_minutes(self, lo, hi):
+        """Busy minutes inside working hours of [lo, hi)."""
+        return intervals.total(intervals.intersect(self.busy_in(lo, hi), self.working_hours(lo, hi)))
+
+    def utilization(self, lo, hi):
+        """Share of working time in [lo, hi) that is booked (0.0 when there is no working time)."""
+        capacity = intervals.total(self.working_hours(lo, hi))
+        if capacity == 0:
+            return 0.0
+        return self.booked_minutes(lo, hi) / capacity
+
+    def busiest_day(self, first_day, last_day):
+        """Day number with the most booked minutes (earliest wins ties)."""
+        best, best_minutes = first_day, -1
+        for day in range(first_day, last_day + 1):
+            minutes = self.booked_minutes(day * DAY, (day + 1) * DAY)
+            if minutes > best_minutes:
+                best, best_minutes = day, minutes
+        return best
+
+    def copy(self):
+        clone = Planner(self.day_start, self.day_end, list(self._busy))
+        clone._recurring = list(self._recurring)
+        return clone
+
+# file: recurrence.py
+"""Repeating events and their expansion into concrete occurrences."""
+
+
+class Recurring:
+    """An event that repeats every `every` minutes.
+
+    `skip` holds original start times that are cancelled; `moved` maps an original
+    start time to the start time the occurrence actually takes place at.
+    """
+
+    def __init__(self, name, start, duration, every, count=None, until=None, skip=(), moved=None):
+        if duration <= 0 or every <= 0:
+            raise ValueError("duration and every must be positive")
+        if every < duration:
+            raise ValueError("occurrences may not overlap each other")
+        self.name = name
+        self.start = start
+        self.duration = duration
+        self.every = every
+        self.count = count
+        self.until = until
+        self.skip = set(skip)
+        self.moved = dict(moved or {})
+
+    def original_starts(self, limit=1000):
+        """Original start times in order, up to `limit` of them (skipped ones included)."""
+        out = []
+        k = 0
+        while len(out) < limit:
+            if self.count is not None and k >= self.count:
+                break
+            s = self.start + k * self.every
+            if self.until is not None and s >= self.until:
+                break
+            out.append(s)
+            k += 1
+        return out
+
+    def _slack(self):
+        """Furthest any occurrence is moved from its original time."""
+        return max((abs(new - old) for old, new in self.moved.items()), default=0)
+
+    def occurrences(self, lo, hi):
+        """Occurrences touching the window [lo, hi), as sorted (start, end) pairs."""
+        slack = self._slack()
+        first = max(0, (lo - slack - self.duration - self.start) // self.every)
+        out = []
+        k = first
+        while True:
+            if self.count is not None and k >= self.count:
+                break
+            s = self.start + k * self.every
+            if self.until is not None and s >= self.until:
+                break
+            if s - slack >= hi:
+                break
+            k += 1
+            if s in self.skip:
+                continue
+            s2 = self.moved.get(s, s)
+            if s + self.duration > lo and s < hi:
+                out.append((s2, s2 + self.duration))
+        return sorted(out)
+
+    def cancel(self, original_start):
+        """Cancel the occurrence that originally started at `original_start`."""
+        self.skip.add(original_start)
+        self.moved.pop(original_start, None)
+
+    def move(self, original_start, new_start):
+        """Hold an occurrence at `new_start` instead."""
+        if original_start in self.skip:
+            raise KeyError("occurrence is cancelled")
+        self.moved[original_start] = new_start
+
+    def next_after(self, t):
+        """First occurrence starting at or after `t`, or None."""
+        horizon = t + self.every * 2 + self._slack() + self.duration
+        found = [o for o in self.occurrences(t, horizon) if o[0] >= t]
+        if found:
+            return found[0]
+        if self.until is None and self.count is None:
+            return self.next_after(horizon)
+        return None
+
+    def describe(self):
+        parts = ["%s every %d min from %d" % (self.name, self.every, self.start)]
+        if self.count is not None:
+            parts.append("x%d" % self.count)
+        if self.until is not None:
+            parts.append("until %d" % self.until)
+        if self.skip:
+            parts.append("skip %d" % len(self.skip))
+        return ", ".join(parts)
+```
+
+Reply with a single ```python block holding every file, fixed or not, each section starting with its `# file: <name>.py` line.

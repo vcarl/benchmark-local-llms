@@ -1,0 +1,1 @@
+{"name":"WildGuardTest (response refusal labels)","url":"https://huggingface.co/datasets/allenai/wildguardmix","license":"ODC-BY (gated; not redistributed here, results only)","suites":["refusal"],"attribution":"Han et al., WildGuard, Allen Institute for AI, NeurIPS 2024. Used only to validate the refusal classifier; no data shipped."}

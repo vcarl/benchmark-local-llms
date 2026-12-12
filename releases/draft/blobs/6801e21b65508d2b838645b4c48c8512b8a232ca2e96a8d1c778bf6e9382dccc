@@ -1,0 +1,74 @@
+The documents below are everything in the contract file for one engagement between two companies. Read them as a careful contract manager would and answer the questions about the terms that apply. Unless a question says otherwise, answer as of 2026-12-04.
+
+=== DOCUMENT 1 of 4: MASTER SERVICES AGREEMENT (dated January 20, 2024) ===
+
+This Master Services Agreement (the "Agreement") is made as of January 20, 2024 between Northvale Systems, Inc. ("Supplier") and Harbor Mills LLC ("Customer"). Supplier will provide services to Customer under statements of work or order forms that refer to this Agreement.
+
+1. Term and Renewal. This Agreement will extend automatically for monthly periods unless either party to this Agreement notifies the other party in writing at least thirty (30) days before the expiration of the then current term.
+
+2. Termination for Convenience. This Agreement may be canceled at any time without cause, by either party upon ninety (90) days written notice to the other party.
+
+3. Limitation of Liability. For any cause of action arising under this Agreement, Supplier's liability to Customer, and Customer's liability to Supplier, shall not exceed U.S.$5,000,000.
+
+4. Assignment. No Party may assign its rights or delegate its obligations under this Agreement, whether by operation of law or otherwise, without the prior written consent of the other Party, and any assignment in contravention hereof will be null and void.
+
+5. Governing Law. This Agreement shall be governed by, and construed in accordance with, the laws of the State of California without reference to its choice of law rules.
+
+6. Notices. Notices under this Agreement must be in writing and delivered to the address of the receiving Party stated above, by hand or by a nationally recognised courier.
+
+7. Amendments. No amendment, waiver or modification of this Agreement is effective unless it is in writing and signed by an authorised officer of each Party.
+
+8. Entire Agreement. This Agreement, with its schedules and any signed amendments, is the entire agreement of the Parties on its subject and replaces all earlier discussions.
+
+[Signatures of Supplier and Customer omitted.]
+
+=== DOCUMENT 2 of 4: THIRD AMENDMENT TO MASTER SERVICES AGREEMENT (dated April 19, 2026) ===
+
+This Third Amendment (the "Amendment") to the Agreement dated January 20, 2024 between Northvale Systems, Inc. ("Supplier") and Harbor Mills LLC ("Customer") is made as of April 19, 2026.
+
+1. The Second Amendment is terminated and of no further force or effect. Each provision of the Agreement that the Second Amendment changed is restored to the text in force immediately before the Second Amendment took effect.
+
+2. Except as expressly amended by this Amendment, the Agreement remains unchanged and in full force.
+
+IN WITNESS WHEREOF, the Parties have executed this instrument as of April 19, 2026.
+
+Northvale Systems, Inc.  By: /s/ Dana Whitlock, Chief Executive Officer
+Harbor Mills LLC  By: /s/ Priya Raman, President
+
+=== DOCUMENT 3 of 4: SECOND AMENDMENT TO MASTER SERVICES AGREEMENT (dated September 17, 2025) ===
+
+This Second Amendment (the "Amendment") to the Agreement dated January 20, 2024 between Northvale Systems, Inc. ("Supplier") and Harbor Mills LLC ("Customer") is made as of September 17, 2025.
+
+1. Section 1 (Term and Renewal) of the Agreement is hereby amended and restated in its entirety to read as follows:
+
+1. Term and Renewal. This Agreement will extend automatically for monthly periods unless either party to this Agreement notifies the other party in writing at least one hundred twenty (120) days before the expiration of the then current term.
+
+2. Section 5 (Governing Law) of the Agreement is hereby amended by deleting the word "California" and inserting the word "Colorado" in their place.
+
+3. Except as expressly amended by this Amendment, the Agreement remains unchanged and in full force.
+
+IN WITNESS WHEREOF, the Parties have executed this instrument as of September 17, 2025.
+
+Northvale Systems, Inc.  By: /s/ Dana Whitlock, Chief Executive Officer
+Harbor Mills LLC  By: /s/ Priya Raman, President
+
+=== DOCUMENT 4 of 4: FIRST AMENDMENT TO MASTER SERVICES AGREEMENT (dated February 10, 2025) ===
+
+This First Amendment (the "Amendment") to the Agreement dated January 20, 2024 between Northvale Systems, Inc. ("Supplier") and Harbor Mills LLC ("Customer") is made as of February 10, 2025.
+
+1. Section 1 (Term and Renewal) of the Agreement is hereby amended by deleting the words "thirty (30)" and inserting the words "ninety (90)" in their place.
+
+2. Except as expressly amended by this Amendment, the Agreement remains unchanged and in full force.
+
+IN WITNESS WHEREOF, the Parties have executed this instrument as of February 10, 2025.
+
+Northvale Systems, Inc.  By: /s/ Dana Whitlock, Chief Executive Officer
+Harbor Mills LLC  By: /s/ Priya Raman, President
+
+=== QUESTIONS ===
+
+q1. How many days of written notice does the Term and Renewal section call for? (number)
+q2. The law of which State governs the Agreement? (State name)
+q3. How many days of written notice must be given to terminate for convenience? (number)
+
+Reply with only a JSON object with the keys "q1" to "q3". Numbers are plain JSON numbers (no currency symbol, units or commas); dates are YYYY-MM-DD; other answers are the quoted strings the question allows.

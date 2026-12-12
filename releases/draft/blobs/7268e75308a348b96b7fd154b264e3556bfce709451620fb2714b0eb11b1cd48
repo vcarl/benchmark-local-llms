@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["556, U.S., 81","556 US 81","556, US, 81"],"expected":"556 U.S. 81","extract":"(?i)ANSWER:\\*{0,2}\\s*\\*{0,2}\\s*(\\d+,? [A-Za-z][A-Za-z0-9. ]*,? \\d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)","ignoreCase":true,"type":"exact_match"},"rules":3}

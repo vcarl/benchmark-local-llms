@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["661, F.2d, 1206","661 F.2d. 1206","661, F.2d., 1206","661 F. 2d 1206","661, F. 2d, 1206"],"expected":"661 F.2d 1206","extract":"(?i)ANSWER:\\*{0,2}\\s*\\*{0,2}\\s*(\\d+,? [A-Za-z][A-Za-z0-9. ]*,? \\d+|[A-Za-z0-9](?:[A-Za-z0-9 .]*[A-Za-z0-9])?)","ignoreCase":true,"type":"exact_match"},"rules":3}

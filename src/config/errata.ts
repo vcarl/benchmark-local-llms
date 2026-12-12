@@ -74,6 +74,8 @@ export const ReleaseItem = Schema.Struct({
   scorer: Schema.String,
   scope: Scope,
   family: Schema.String,
+  /** `all`: a multi-turn item the report counts once (every turn must score 1). */
+  aggregate: Schema.optional(Schema.Literal("all")),
 });
 export type ReleaseItem = typeof ReleaseItem.Type;
 

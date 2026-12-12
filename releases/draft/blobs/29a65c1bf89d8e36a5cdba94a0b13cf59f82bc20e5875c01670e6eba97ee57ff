@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["Karl Marx","Karl Heinrich Marx","K. H. Marx","Marx Karl","K Marx","Carl Heinrich Marx","Carl Marks","K. Marx","Karol Marks","Carl Marx","Father of Communism","Karl Marks","k h marx"],"expected":"Marx","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

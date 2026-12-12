@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["Trinacrian","Jewel of the Mediterranean","Sicily Italy","Sicilia","Sicilly","Island of Sicily","jewel of mediterranean"],"expected":"Sicily","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

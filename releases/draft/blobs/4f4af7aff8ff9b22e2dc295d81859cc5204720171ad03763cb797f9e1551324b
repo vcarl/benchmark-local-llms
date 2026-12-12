@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"repeat:repeat_span","kwargs":{"n_end":12,"n_start":10,"prompt_to_repeat":"how to find what value in a quadratic function lands on a certain point. "},"name":"ifbench repeat:repeat_span"}],"type":"constraint"},"rules":3}

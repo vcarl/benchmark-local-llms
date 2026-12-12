@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"json_matches","name":"matches tuple","tolerance":{"ayla":{"abs":0.0005},"brin":{"abs":0.0005},"cato":{"abs":0.0005}},"value":{"ayla":0.6359,"brin":0.6537,"cato":0.6996,"most_trusted":"Cato"}}],"type":"constraint"},"rules":3}

@@ -1,0 +1,15 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+Tayzia and her two young daughters get haircuts.  Women’s haircuts are $48.  Children’s haircuts are $36.  If Tayzia wants to give a 20% tip to the hair stylist, how much would it be?
+
+Solution:
+Step 0: The cost of Tayzia's haircut is $48. The cost of each daughter's haircut is $36, so the total cost for both daughters' haircuts is $36 x 2 = $72.
+
+Step 1: The total cost for all haircuts is $48 + $72 = $120.
+
+Step 2: A 20% tip on $120 is 0.2 x $120 = $24.
+
+Step 3: The total cost with the tip is $120 + $24 = $144.
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

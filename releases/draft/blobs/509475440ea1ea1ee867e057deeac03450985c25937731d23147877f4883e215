@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["abel disambiguation","abel name"],"expected":"ABEL","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

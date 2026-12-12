@@ -1,0 +1,15 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+It takes 1 person working 10 hours to figure out the solution to a math problem.  If you add a second person who's equally good at math, how long will the two of them have to work to solve the same problem?
+
+Solution:
+Step 0: If one person takes 10 hours to solve the problem, then the work required is 1 x 10 = 10 person-hours.
+
+Step 1: If two people work together, they can divide the work between them, so each person only needs to do half the work.
+
+Step 2: So, each person needs to do 10/2 = 5 person-hours of work.
+
+Step 3: Therefore, the two of them will have to work for 5 + 5 = 10 hours to solve the same problem.
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

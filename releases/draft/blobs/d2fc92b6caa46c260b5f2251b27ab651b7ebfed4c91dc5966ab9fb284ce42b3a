@@ -1,0 +1,17 @@
+Below is a worked solution for a loan schedule.
+
+Givens: A $5038 loan accrues 1% interest per month on the balance at the start of the month (rounded to the nearest whole dollar). A payment of $730 is made at the end of each month, after interest. Track five months, then total the interest charged.
+
+Step 1: 1% of $5038 = $50
+Step 2: $5038 + $50 interest - $730 payment = $4358
+Step 3: 1% of $4358 = $44
+Step 4: $4358 + $44 interest - $730 payment = $3672
+Step 5: 1% of $3672 = $37
+Step 6: $3672 + $37 interest - $730 payment = $2979
+Step 7: 1% of $2979 = $30
+Step 8: $2979 + $30 interest - $730 payment = $2279
+Step 9: 1% of $2279 = $23
+Step 10: $2279 + $23 interest - $730 payment = $1572
+Step 11: $50 + $44 + $37 + $30 + $23 = $184
+
+At most one step contains a mistake. Every step after a mistake is computed correctly from the (wrong) value printed before it, so only the first wrong step is inconsistent with its own inputs. Check each step against the givens and the earlier printed values. Which step is the first wrong one? If every step is correct, answer -1. Work it out, then write ANSWER: followed by only the step number (or -1).

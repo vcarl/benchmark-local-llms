@@ -1,0 +1,24 @@
+Below is a math problem and a proposed solution, split into steps. Steps are numbered starting from 0: the first step is Step 0, the second is Step 1, and so on.
+
+Problem:
+In the circle below, $\overline{AB} \| \overline{CD}$. $\overline{AD}$ is a diameter of the circle, and $AD = 36^{\prime \prime}$. What is the number of inches in the length of $\widehat{AB}$? Express your answer in terms of $\pi$. [asy]
+import markers;
+import olympiad; size(150); import geometry; import graph; defaultpen(linewidth(0.8));
+draw(Circle(origin,36));
+pair A = 36*dir(130);
+pair B = 36*dir(50);
+pair D = 36*dir(-50);
+pair C = 36*dir(-130);
+draw(B--A--D--C);
+label("$A$",A,W); label("$B$",B,E); label("$C$",C,W); label("$D$",D,E);
+markangle("$50^{\circ}$",D,A,B,radius=10);
+[/asy]
+
+Solution:
+Step 0: First, we notice that since $\overline{AB} \| \overline{CD}$, then $\angle ADB = \angle BAC = 90^\circ$ because $\overline{AD}$ is a diameter of the circle. The measure of an arc is equal to the measure of its corresponding central angle. Therefore, the measure of arc $AB$ is equal to the measure of $\angle ADB$, which is $90^\circ$.
+
+Step 1: Since the circumference of a circle is $2\pi r$, and the radius of this circle is $36$ inches, the total circumference of the circle is $2\pi \cdot 36 = 72\pi$ inches. The fraction of the circle that arc $AB$ represents is $\frac{90}{360} = \frac{1}{4}$, because $90^\circ$ is one fourth of $360^\circ$.
+
+Step 2: Therefore, the length of arc $AB$ is $\frac{1}{4}$ of the total circumference of the circle, which is $\frac{1}{4} \cdot 72\pi = 18\pi$ inches. The answer is: $\boxed{18\pi}$.
+
+Find the earliest step that contains an error: an incorrect calculation, a false or unjustified claim, or a misreading of the problem. Later steps may be wrong too, but only the earliest one counts. If every step is correct, answer -1. Otherwise give that step's number exactly as printed above (counting from 0, so the first step is 0). Work it out, then write ANSWER: followed by only the integer.

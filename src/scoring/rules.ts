@@ -13,7 +13,9 @@
  * Rules 1 produced the alpha (legacy) scores. Rules 2 adds format-flaw partial
  * credit and the exact_match `fallbackExtract`, scores a `code_exec` timeout as
  * a runtime failure, classifies `context_exceeded`, and runs code scorers in
- * the sandbox.
+ * the sandbox. Rules 3 adds the `abstained` failure kind (exact_match
+ * `abstain`), ranked before `no_answer`. The `refusal` scorer's label rides on the
+ * record (unversioned: a new scorer type, no existing result changes).
  */
 import type { CommandExecutor } from "@effect/platform";
 import { Effect, Schema } from "effect";
@@ -26,7 +28,7 @@ import { scoreOrFold } from "./dispatch.js";
 import { classifyFailure, echoesTruncatedReasoning } from "./failure-kind.js";
 import { SANDBOX_IMAGE } from "./sandbox.js";
 
-export const SCORING_RULES = 2;
+export const SCORING_RULES = 3;
 
 /** Scorer blob bytes: `{ config, rules, runner? }`, `runner` only for code scorers. */
 export const scorerBlob = (config: ScorerConfig): string =>
@@ -49,7 +51,7 @@ export const scorerDigest = (config: ScorerConfig): string => sha256Hex(scorerBl
 
 export type ScoreFields = Pick<
   ScoreRecord,
-  "score" | "failureKind" | "details" | "nearMiss" | "breakdown"
+  "score" | "failureKind" | "details" | "nearMiss" | "breakdown" | "label"
 >;
 
 type Gradable = Pick<Execution, "item" | "output" | "reasoning" | "error" | "stopReason">;
@@ -75,6 +77,7 @@ export const scoreFields = (
       details: scored?.details ?? null,
       nearMiss: scored?.nearMiss ?? null,
       breakdown: scored?.breakdown ?? null,
+      ...(scored?.label === undefined ? {} : { label: scored.label }),
     };
   });
 

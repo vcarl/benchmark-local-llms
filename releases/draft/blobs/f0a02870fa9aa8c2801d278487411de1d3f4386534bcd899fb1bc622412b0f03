@@ -1,0 +1,54 @@
+The documents below are everything in the contract file for one engagement between two companies. Read them as a careful contract manager would and answer the questions about the terms that apply. Unless a question says otherwise, answer as of 2026-12-04.
+
+=== DOCUMENT 1 of 3: MASTER SERVICES AGREEMENT (dated June 23, 2024) ===
+
+This Master Services Agreement (the "Agreement") is made as of June 23, 2024 between Cobalt Ridge Software Ltd. ("Supplier") and Meridian Freight Co. ("Customer"). Supplier will provide services to Customer under statements of work or order forms that refer to this Agreement.
+
+1. Term and Renewal. This Agreement will renew automatically thereafter for successive one-year terms unless and until one Party gives notification of termination with at least sixty (60) days written notice.
+
+2. Termination for Convenience. This Agreement may be terminated by either party for any reason or no reason, whether or not extended beyond the initial term, by giving the other party written notice ninety (90) days in advance.
+
+3. Limitation of Liability. For any cause of action arising under this Agreement, Supplier's liability to Customer, and Customer's liability to Supplier, shall not exceed U.S.$5,000,000.
+
+4. Assignment. This Agreement, or the rights granted under it, may not be assigned transferred or sublicense by either party without the express prior written consent of the other party.
+
+5. Governing Law. This Agreement and any amendments thereto shall be construed according to the laws of the State of Colorado without regard to conflicts of law principles and any disputes hereunder shall be litigated in a state court in Colorado.
+
+6. Notices. Notices under this Agreement must be in writing and delivered to the address of the receiving Party stated above, by hand or by a nationally recognised courier.
+
+7. Amendments. No amendment, waiver or modification of this Agreement is effective unless it is in writing and signed by an authorised officer of each Party.
+
+8. Entire Agreement. This Agreement, with its schedules and any signed amendments, is the entire agreement of the Parties on its subject and replaces all earlier discussions.
+
+[Signatures of Supplier and Customer omitted.]
+
+=== DOCUMENT 2 of 3: FIRST AMENDMENT TO MASTER SERVICES AGREEMENT (dated September 12, 2026) ===
+
+This First Amendment (the "Amendment") to the Agreement dated June 23, 2024 between Cobalt Ridge Software Ltd. ("Supplier") and Meridian Freight Co. ("Customer") is made as of September 12, 2026.
+
+1. Section 3 (Limitation of Liability) of the Agreement is hereby amended by deleting the words "U.S.$5,000,000" and inserting the words "U.S.$10,000" in their place.
+
+2. Except as expressly amended by this Amendment, the Agreement remains unchanged and in full force.
+
+This Amendment replaces any earlier letter agreement or understanding of the Parties about Section 3 (Limitation of Liability).
+
+IN WITNESS WHEREOF, the Parties have executed this instrument as of September 12, 2026.
+
+Cobalt Ridge Software Ltd.  By: /s/ Dana Whitlock, Chief Executive Officer
+Meridian Freight Co.  By: /s/ Priya Raman, President
+
+=== DOCUMENT 3 of 3: LETTER AGREEMENT (dated March 14, 2026) ===
+
+Dear Meridian Freight Co.: As discussed, Cobalt Ridge Software Ltd. agrees that the notice period in Section 2 (Termination for Convenience) of the Agreement is sixty (60) days. It also agrees that the liability limit in Section 3 (Limitation of Liability) is U.S.$50,000.
+
+Sincerely,
+Cobalt Ridge Software Ltd.  /s/ Dana Whitlock, Chief Executive Officer
+Agreed: Meridian Freight Co.  /s/ Priya Raman, President
+
+=== QUESTIONS ===
+
+q1. How many days of written notice must be given to terminate for convenience? (number)
+q2. What is the dollar limit on liability under the Limitation of Liability section? (number, no currency symbol or commas)
+q3. How many days' written notice does the Agreement's Section 1 call for? (number)
+
+Reply with only a JSON object with the keys "q1" to "q3". Numbers are plain JSON numbers (no currency symbol, units or commas); dates are YYYY-MM-DD; other answers are the quoted strings the question allows.

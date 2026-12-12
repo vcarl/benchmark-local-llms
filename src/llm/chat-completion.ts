@@ -86,6 +86,12 @@ export interface CompletionParams {
   readonly presenceContextSize?: number;
   /** Extra chat-template variables (`chat_template_kwargs`). Omitted from the body when undefined. */
   readonly chatTemplateKwargs?: Readonly<Record<string, string | number | boolean>>;
+  /** Reasoning on/off: mlx/omlx `enable_thinking` in `chat_template_kwargs` (llamacpp: server flag). */
+  readonly thinking?: boolean;
+  /** Reasoning effort: mlx `chat_template_kwargs`, omlx request field (llamacpp: server flag). */
+  readonly reasoningEffort?: string;
+  /** Reasoning budget: omlx `thinking_budget` request field (llamacpp: server flag; rejected on mlx). */
+  readonly reasoningBudget?: number;
   /** Sampler seed (`seed`, accepted by all three runtimes). Omitted from the body when undefined. */
   readonly seed?: number;
 }
@@ -212,6 +218,23 @@ const samplerFields = (p: CompletionParams): Record<string, number> => ({
   ...(p.presencePenalty === undefined ? {} : { presence_penalty: p.presencePenalty }),
 });
 
+/** Where the reasoning settings go per runtime; llamacpp takes them as server flags, not in the body. */
+const reasoningFields = (p: CompletionParams) => {
+  const kwargs: Record<string, string | number | boolean> = { ...p.chatTemplateKwargs };
+  if (p.runtime !== "llamacpp" && p.thinking !== undefined) kwargs["enable_thinking"] = p.thinking;
+  if (p.runtime === "mlx" && p.reasoningEffort !== undefined)
+    kwargs["reasoning_effort"] = p.reasoningEffort;
+  return {
+    ...(Object.keys(kwargs).length === 0 ? {} : { chat_template_kwargs: kwargs }),
+    ...(p.runtime === "omlx" && p.reasoningEffort !== undefined
+      ? { reasoning_effort: p.reasoningEffort }
+      : {}),
+    ...(p.runtime === "omlx" && p.reasoningBudget !== undefined
+      ? { thinking_budget: p.reasoningBudget }
+      : {}),
+  };
+};
+
 /**
  * The exact `messages` array sent to the chat endpoint: system, history,
  * prompt. A bundle's `messagesDigest` is the digest of this array.
@@ -236,7 +259,7 @@ const buildBody = (p: CompletionParams) => ({
   stream_options: { include_usage: true },
   ...penaltyFields(p),
   ...samplerFields(p),
-  ...(p.chatTemplateKwargs === undefined ? {} : { chat_template_kwargs: p.chatTemplateKwargs }),
+  ...reasoningFields(p),
   ...(p.seed === undefined ? {} : { seed: p.seed }),
 });
 

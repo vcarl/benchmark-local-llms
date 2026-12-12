@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"json_matches","name":"matches tuple","tolerance":{"price":{"abs":0.01},"profit1":{"abs":0.5},"profit2":{"abs":0.5},"q1":{"abs":0.01},"q2":{"abs":0.01}},"value":{"price":47.67,"profit1":266.78,"profit2":250.69,"q1":8.17,"q2":7.92}}],"type":"constraint"},"rules":3}

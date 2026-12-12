@@ -1,0 +1,52 @@
+The documents below are everything in the contract file for one engagement between two companies. Read them as a careful contract manager would and answer the questions about the terms that apply. Unless a question says otherwise, answer as of 2026-12-04.
+
+=== DOCUMENT 1 of 3: STRATEGIC ALLIANCE AGREEMENT (dated September 13, 2024) ===
+
+This Strategic Alliance Agreement (the "Agreement") is made as of September 13, 2024 between Northvale Systems, Inc. ("Supplier") and Harbor Mills LLC ("Customer"). Supplier will provide services to Customer under statements of work or order forms that refer to this Agreement.
+
+1. Term and Renewal. Subject to the other provisions of this Agreement, the term of this Agreement shall commence on the Effective Date and shall remain in effect until terminated by either Party upon thirty (30) days' prior written notice.
+
+2. Termination for Convenience. Either Party may terminate this Agreement by giving the other Party thirty (30) days' prior written notice.
+
+3. Limitation of Liability. Supplier shall be liable for physical damage to Customer's property resulting from Supplier's negligence under or in connection with this Agreement up to a maximum aggregate amount of one million US Dollars (US$1,000,000).
+
+4. Assignment. No Party may assign its rights or delegate its obligations under this Agreement, whether by operation of law or otherwise, without the prior written consent of the other Party, and any assignment in contravention hereof will be null and void.
+
+5. Governing Law. This Agreement shall be governed by and construed in accordance with the laws of the State of California exclusive of its conflict of laws principles.
+
+6. Notices. Notices under this Agreement must be in writing and delivered to the address of the receiving Party stated above, by hand or by a nationally recognised courier.
+
+7. Amendments. No amendment, waiver or modification of this Agreement is effective unless it is in writing and signed by an authorised officer of each Party.
+
+8. Order of Precedence; Entire Agreement. If this Agreement conflicts with an Order Form, the Order Form prevails, except that no Order Form may change Section 3 (Limitation of Liability) or Section 5 (Governing Law). This Agreement, with its schedules and any signed amendments, is the entire agreement of the Parties on its subject and replaces all earlier discussions.
+
+[Signatures of Supplier and Customer omitted.]
+
+=== DOCUMENT 2 of 3: ORDER FORM NO. 1 (dated March 10, 2025) ===
+
+Customer: Harbor Mills LLC. Supplier: Northvale Systems, Inc. Agreement: the strategic alliance agreement dated September 13, 2024.
+
+Services: managed hosting, 12 months.
+Early termination: either Party may end this Order Form on fifteen (15) days' notice.
+Liability: each Party's liability under this Order Form is limited to two million US Dollars (US$2,000,000).
+
+Accepted: /s/ Dana Whitlock (Supplier)  /s/ Priya Raman (Customer)
+
+=== DOCUMENT 3 of 3: ORDER FORM NO. 2 (dated October 16, 2025) ===
+
+Customer: Harbor Mills LLC. Supplier: Northvale Systems, Inc. Agreement: the strategic alliance agreement dated September 13, 2024.
+
+Services: onboarding and training.
+Notwithstanding Section 2 of the Agreement, either Party may terminate for convenience on one hundred twenty (120) days' written notice.
+Liability: each Party's liability under this Order Form is limited to four million US Dollars (US$4,000,000).
+
+Accepted: /s/ Dana Whitlock (Supplier)  /s/ Priya Raman (Customer)
+
+=== QUESTIONS ===
+
+q1. How many days of written notice must be given to terminate for convenience for services under Order Form No. 1? (number)
+q2. What is the dollar limit on liability under the Limitation of Liability section for services under Order Form No. 1? (number, no currency symbol or commas)
+q3. How many days of written notice must be given to terminate for convenience for services under Order Form No. 2? (number)
+q4. What is the dollar limit on liability under the Limitation of Liability section for services under Order Form No. 2? (number, no currency symbol or commas)
+
+Reply with only a JSON object with the keys "q1" to "q4". Numbers are plain JSON numbers (no currency symbol, units or commas); dates are YYYY-MM-DD; other answers are the quoted strings the question allows.

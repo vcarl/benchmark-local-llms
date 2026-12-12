@@ -66,6 +66,12 @@ export interface LlamacppConfig {
    * template; omitted for runtimes that use their embedded template.
    */
   readonly chatTemplatePath?: string;
+  /** `--reasoning on|off`. */
+  readonly thinking?: boolean;
+  /** `--reasoning-effort`. */
+  readonly reasoningEffort?: string;
+  /** `--reasoning-budget`. */
+  readonly reasoningBudget?: number;
   /** Extra CLI args appended after the built-in flags. */
   readonly extraArgs?: ReadonlyArray<string>;
 }
@@ -104,6 +110,10 @@ const buildArgs = (cfg: LlamacppConfig, port: number): ReadonlyArray<string> => 
   if (cfg.chatTemplatePath !== undefined) {
     base.push("--chat-template-file", cfg.chatTemplatePath);
   }
+  if (cfg.thinking !== undefined) base.push("--reasoning", cfg.thinking ? "on" : "off");
+  if (cfg.reasoningEffort !== undefined) base.push("--reasoning-effort", cfg.reasoningEffort);
+  if (cfg.reasoningBudget !== undefined)
+    base.push("--reasoning-budget", String(cfg.reasoningBudget));
   if (cfg.extraArgs) {
     base.push(...cfg.extraArgs);
   }

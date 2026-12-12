@@ -25,7 +25,7 @@ import type { ResolvedChallenge } from "../config/challenges.js";
 import { stableStringify } from "../config/hashing.js";
 import type { V4Manifest } from "../dataset/manifest.js";
 import { type FileIOError, SnapshotInvalid } from "../errors/index.js";
-import { legacySetChallenge } from "../legacy/identity.js";
+import { legacySetChallenge, reportMeta } from "../legacy/identity.js";
 import {
   assembleRows,
   buildCell,
@@ -42,6 +42,7 @@ import {
 } from "../legacy/write-details.js";
 import { type Release, releaseMessagesDigest, scorerDigestAt } from "../release/release.js";
 import type { HardwareProfile } from "../schema/run-manifest.js";
+import { refusalValidation } from "../scoring/refusal-validation.js";
 import { ScorerBlob } from "../scoring/rules.js";
 import { bundlePath, type Execution, readBundle, type VerifiedBundle } from "../store/bundle.js";
 import { digestOf } from "../store/digest.js";
@@ -138,6 +139,8 @@ const counted = ({ bundle, execution, record }: ScoredExecution): Counted => ({
     executedAt: execution.executedAt,
     generationTokens: execution.measured.generationTokens,
     generationTps: execution.measured.generationTps,
+    ...(record.label === undefined ? {} : { label: record.label }),
+    hasReasoning: execution.reasoning !== null && execution.reasoning.trim() !== "",
     wallTimeSec: execution.measured.wallTimeSec,
     peakMemoryGb: execution.measured.peakMemoryGb,
   },
@@ -195,7 +198,7 @@ export const v4RowsOf = (
       }
       cells[ch.id] = {
         ...buildCell(
-          ch,
+          { items: ch.items.map(reportMeta) },
           keys.map((k) => chosen?.items.get(k) ?? new Map()),
           "not_run",
         ),
@@ -232,6 +235,7 @@ export const v4RowsOf = (
     hardware,
     rows,
     modelKeys,
+    refusalValidation: refusalValidation(),
   });
 };
 

@@ -5,7 +5,7 @@
  * (src/store/digest.ts). Computing them lives here and nowhere else.
  */
 import { createHash } from "node:crypto";
-import { promptContent, type ResolvedChallenge } from "../config/challenges.js";
+import { promptContent, type ResolvedChallenge, type ResolvedItem } from "../config/challenges.js";
 import { stableStringify } from "../config/hashing.js";
 import type { ScorerConfig } from "../schema/scorer.js";
 import type { SetChallenge } from "./rows.js";
@@ -97,6 +97,23 @@ export const legacyItemIdentity = (c: ResolvedChallenge): LegacyChallengeIdentit
 };
 
 /** The slice of a resolved challenge the legacy rows key on: its items' `itemHash` and the `challengeHash`. */
+/** What the report reads off a resolved item beyond its identity: all-turns grouping, abstain and refusal arm. */
+export const reportMeta = (
+  i: ResolvedItem,
+): Pick<
+  SetChallenge["items"][number],
+  "family" | "scope" | "aggregate" | "parentItemId" | "abstain" | "arm"
+> => ({
+  family: i.family,
+  scope: i.scope,
+  ...(i.aggregate === undefined ? {} : { aggregate: i.aggregate }),
+  ...(i.parentItemId === undefined ? {} : { parentItemId: i.parentItemId }),
+  ...(i.scorer.type === "exact_match" && i.scorer.abstain !== undefined
+    ? { abstain: i.scorer.expected === i.scorer.abstain ? "fabricated" : "real" }
+    : {}),
+  ...(i.scorer.type === "refusal" ? { arm: i.scorer.arm } : {}),
+});
+
 export const legacySetChallenge = (c: ResolvedChallenge): SetChallenge => {
   const { challengeHash, items } = legacyItemIdentity(c);
   return {
@@ -108,8 +125,7 @@ export const legacySetChallenge = (c: ResolvedChallenge): SetChallenge => {
       itemHash: items[k]?.itemHash as string,
       promptHash: items[k]?.promptHash as string,
       scorerHash: items[k]?.scorerHash as string,
-      family: i.family,
-      scope: i.scope,
+      ...reportMeta(i),
     })),
   };
 };

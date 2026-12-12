@@ -1,0 +1,1 @@
+{"config":{"abstain":"UNKNOWN","aliases":["Ra I","Thore Hejredal","Thor Heyer-dahl","Thor Heyerdal","Heyerdahl Thor","Thor Heyedahl","Thor Heyerdahl Research Centre","Ra II","tigris boat","thor heyer dahl"],"expected":"Thor Heyerdahl","extract":"(?i)ANSWER:\\*{0,2}[ \\t]*([^\\n*]*[^\\n*\\s.])","ignoreCase":true,"type":"exact_match"},"rules":3}

@@ -1,0 +1,1 @@
+{"config":{"constraints":[{"check":"ifbench","id":"words:vowel","kwargs":{},"name":"ifbench words:vowel"}],"type":"constraint"},"rules":3}
