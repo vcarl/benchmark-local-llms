@@ -1,7 +1,7 @@
 import styles from "./RunSpread.module.css";
 import { scoreBand } from "../lib/constants";
 import type { Scope, ScopedRow } from "../lib/model";
-import { challengeBoxes, FAILURE_AXES, failureProfiles } from "../lib/run-spread";
+import { challengeBoxes, FAILURE_AXES, failureProfiles, hasScoreSums } from "../lib/run-spread";
 
 const RUNTIME_COLORS: Record<string, string> = { omlx: "#66bbff", mlx: "#e8a33d", llamacpp: "#b48cff" };
 const runtimeColor = (rt: string) => RUNTIME_COLORS[rt] ?? "#9aa0a6";
@@ -23,13 +23,13 @@ const BW = 480;
 const BH = 300;
 const PAD = { l: 28, r: 4, t: 8, b: 64 };
 
-function ChallengeBoxes({ runs, scope }: { runs: ScopedRow[]; scope: Scope }) {
-  const boxes = challengeBoxes(runs, scope);
+function ChallengeBoxes({ runs, scope, by, title }: { runs: ScopedRow[]; scope: Scope; by: "score" | "pass"; title: string }) {
+  const boxes = challengeBoxes(runs, scope, by);
   const plotH = BH - PAD.t - PAD.b;
   const colW = (BW - PAD.l - PAD.r) / Math.max(1, boxes.length);
   const y = (v: number) => PAD.t + (1 - v) * plotH;
   return (
-    <svg viewBox={`0 0 ${BW} ${BH}`} className={styles.chart} role="img" aria-label="Pass rate per challenge across runs">
+    <svg viewBox={`0 0 ${BW} ${BH}`} className={styles.chart} role="img" aria-label={`${title} across runs`}>
       {[0, 0.25, 0.5, 0.75, 1].map((t) => (
         <g key={t}>
           <line x1={PAD.l} x2={BW - PAD.r} y1={y(t)} y2={y(t)} className={styles.grid} />
@@ -159,6 +159,8 @@ export function RunSpread({ rows, scope }: { rows: ScopedRow[]; scope: Scope }) 
   const runs = rows.filter((r) => r.complete);
   const partial = rows.length - runs.length;
   const runtimes = [...new Set(runs.map((r) => r.row.runtime))].sort();
+  const by = hasScoreSums(runs, scope) ? "score" : "pass";
+  const title = by === "score" ? "Mean score per challenge" : "Pass rate per challenge";
   if (runs.length === 0) return <div className={styles.empty}>No complete runs to compare.</div>;
   return (
     <div className={styles.spread}>
@@ -168,9 +170,9 @@ export function RunSpread({ rows, scope }: { rows: ScopedRow[]; scope: Scope }) 
       </div>
       <div className={styles.charts}>
       <section className={styles.section}>
-        <h3 className={styles.heading}>Pass rate per challenge</h3>
+        <h3 className={styles.heading}>{title}</h3>
         <Legend runtimes={runtimes} swatch="dot" />
-        <ChallengeBoxes runs={runs} scope={scope} />
+        <ChallengeBoxes runs={runs} scope={scope} by={by} title={title} />
       </section>
       <section className={styles.section}>
         <h3 className={styles.heading}>Failure reasons</h3>

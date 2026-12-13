@@ -1,6 +1,6 @@
 // Scope → per-row score, ranking and grouping. Every number is summed from the
 // row's cells (src/legacy/rows.ts); the report already chose the evidence.
-import type { CellCost, Row } from "./rows";
+import type { Cell, CellCost, Row } from "./rows";
 import { ci95, type Cluster, pairedDiff, passRateSE, type PairedDiff } from "./stats";
 
 export type ItemScope = "all" | "core" | "stretch";
@@ -98,6 +98,32 @@ export const withEfficiency = (rows: ScopedRow[]): ScopedRow[] => {
     });
     return { ...r, efficiency: e };
   });
+};
+
+/**
+ * A cell's raw score sum in the item scope; undefined without `scoreSum`, or when
+ * the scope covers only part of the cell (scopes carry no score sums).
+ */
+export const cellScoreSum = (c: Cell, scope: Scope): number | undefined =>
+  scope.items === "all" || c.scopes[scope.items]?.[0] === c.items ? c.scoreSum : undefined;
+
+/**
+ * Mean raw item score over `cells`, weighted like the pass rate (an item counts
+ * weight / in-scope items of its cell, 1 without a weight); null when a cell has no score sum in scope.
+ */
+export const meanScore = (cells: Cell[], scope: Scope): number | null => {
+  let w = 0;
+  let s = 0;
+  for (const c of cells) {
+    const n = scope.items === "all" ? c.items : (c.scopes[scope.items]?.[0] ?? 0);
+    if (n === 0) continue;
+    const sum = cellScoreSum(c, scope);
+    if (sum === undefined) return null;
+    const a = c.weight === undefined ? 1 : c.weight / n;
+    w += a * n;
+    s += a * sum;
+  }
+  return w === 0 ? null : s / w;
 };
 
 export const scopeRow = (row: Row, scope: Scope): ScopedRow => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupRows, scopeRow, sortRows, withEfficiency } from "./model";
+import { groupRows, meanScore, scopeRow, sortRows, withEfficiency } from "./model";
 import type { RowsDataset } from "./rows";
 import type { Cell, Row } from "./rows";
 import { tCrit } from "./stats";
@@ -345,5 +345,18 @@ describe("side cells", () => {
     expect(order({}, {})).toEqual(["a", "p", "b"]);
     expect(order(unrunSides, scoredSides)).toEqual(["a", "p", "b"]);
     expect(order(scoredSides, unrunSides)).toEqual(["a", "p", "b"]);
+  });
+});
+
+describe("meanScore", () => {
+  it("weights each cell's raw score sum like the pass rate; a missing sum or a partial scope is null", () => {
+    const a = cell({ items: 10, passed: 5, scoreSum: 8, weight: 2 });
+    const b = { ...missing(20), scoreSum: 0, weight: 1 };
+    expect(meanScore([a, b], ALL)).toBeCloseTo((2 * 0.8 + 0) / 3);
+    expect(meanScore([a, cell({ items: 4, passed: 1 })], ALL)).toBeNull();
+    const core = { items: "core" as const, challenges: [] };
+    expect(meanScore([a], core)).toBeCloseTo(0.8);
+    const split = cell({ items: 10, passed: 5, scoreSum: 8, scopes: { core: [6, 3], stretch: [4, 2] } });
+    expect(meanScore([split], core)).toBeNull();
   });
 });

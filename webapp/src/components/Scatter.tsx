@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, useRef, useEffect } from "react";
+import { useCallback, useMemo, useState, useRef, useEffect, useLayoutEffect } from "react";
 import styles from "./Scatter.module.css";
 import type { ScatterPoint } from "../lib/encoding";
 import { computeTpsDomain } from "../lib/encoding";
@@ -8,6 +8,7 @@ import { glyphDrawParams, starPath } from "./ScatterGlyph";
 import { fitXDomain, fitYDomain, paretoFrontier, placeLabels, pointLabels, type AxisDomain } from "../lib/scatter-layout";
 import { type Action, type GestureEvent, type GestureState, IDLE, type Rect, step } from "../lib/gesture";
 import { type Frame, useTweenedFrame } from "../lib/tween";
+import { placeTip } from "../lib/tip-position";
 import { centerViewport, clampViewport, formatViewport, minimapShown, toUnit, linTicks, logTicks, panViewport, subViewport, type Viewport, zoomViewport } from "../lib/viewport";
 
 interface Props {
@@ -109,6 +110,16 @@ export function Scatter({ points, hovered, onHover, selected, onTap, viewport, o
   );
   const [tip, setTip] = useState<{ dot: ScatterPoint; x: number; y: number } | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const tipRef = useRef<HTMLDivElement | null>(null);
+  // Position after measuring, against the wrap (the pane's visible area), not the window.
+  useLayoutEffect(() => {
+    const el = tipRef.current;
+    const wrap = wrapRef.current;
+    if (!tip || !el || !wrap) return;
+    const p = placeTip(tip.x, tip.y, el.offsetWidth, el.offsetHeight, wrap.clientWidth, wrap.clientHeight);
+    el.style.left = `${p.left}px`;
+    el.style.top = `${p.top}px`;
+  }, [tip]);
 
   // Measure the wrapper's live pixel size and drive the viewBox from it so the
   // plot fills its container instead of letterboxing at a fixed aspect ratio.
@@ -553,7 +564,7 @@ export function Scatter({ points, hovered, onHover, selected, onTap, viewport, o
       </div>
 
       {tip && (
-        <div className={styles.scatterTip} style={{ left: tip.x + 12, top: tip.y + 12 }}>
+        <div className={styles.scatterTip} ref={tipRef}>
           <div className={styles.scatterTipTitle}>{tip.dot.artifact}</div>
           <div className={styles.scatterTipMeta}>
             {tip.dot.quant ?? "—"} · {tip.dot.runtime} · t{tip.dot.temperature} · {tip.dot.generation_tps.toFixed(0)} tok/s · {formatWallTime(tip.dot.wall_time_sec)}

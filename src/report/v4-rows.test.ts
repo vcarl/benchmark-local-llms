@@ -137,7 +137,7 @@ describe("v4 rows", () => {
     await score();
     let cell = (await snapshot()).rows[0]?.cells["math"];
     // Run 2's results only: no pooling of run 1's pass on a, run 3 is incomplete.
-    expect(cell).toMatchObject({ status: "scored", passed: 1, sourceAttempts: [two] });
+    expect(cell).toMatchObject({ status: "scored", passed: 1, scoreSum: 1, sourceAttempts: [two] });
 
     // Two complete runs started together: the lower bundle digest counts.
     const tieA = await seal("r4", all({ a: "4" }), "local", day(4));

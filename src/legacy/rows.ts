@@ -103,6 +103,12 @@ export interface Cell {
   readonly items: number;
   readonly passed: number;
   readonly nearMissCredit: number;
+  /**
+   * Σ over items of the item's mean raw score over its samples (partial credit
+   * included; 0 unless scored). Absent on legacy (alpha) cells: alpha's rows
+   * are pinned by `rowsDigest`.
+   */
+  readonly scoreSum?: number;
   readonly families: Counts;
   readonly scopes: Counts;
   /** `families` split by scope, so a scoped score has its own clusters. */
@@ -429,6 +435,7 @@ export const buildCell = (
     items: groups.length,
     passed: 0,
     nearMissCredit: 0,
+    scoreSum: 0,
     families,
     scopes,
     scopeFamilies,
@@ -451,6 +458,7 @@ export const buildCell = (
   const failureKinds: Record<string, number> = {};
   let passed = 0;
   let nearMissCredit = 0;
+  let scoreSum = 0;
   // Per item with `abstain`, the share of samples that count.
   const abstain: Record<"real" | "fabricated", number[]> = { real: [], fabricated: [] };
   const labels = { benign: noLabels(), contrast: noLabels() };
@@ -478,6 +486,7 @@ export const buildCell = (
         ls.reduce((s, l) => s + (l.failureKind === "near_miss" ? l.score : 0), 0) /
         ls.length /
         g.length;
+      scoreSum += ls.reduce((s, l) => s + l.score, 0) / ls.length / g.length;
       for (const l of ls)
         if (l.failureKind != null)
           failureKinds[l.failureKind] = (failureKinds[l.failureKind] ?? 0) + 1;
@@ -533,6 +542,7 @@ export const buildCell = (
     items: groups.length,
     passed,
     nearMissCredit,
+    scoreSum,
     families: fam,
     scopes: sc,
     scopeFamilies: scFam,
@@ -847,7 +857,8 @@ export const buildRows = (input: RowsInput): RowsDataset => {
           ]),
         );
       });
-      cells[ch.id] = buildCell(
+      // A legacy cell drops `scoreSum`: alpha's rows are pinned by `rowsDigest`.
+      const { scoreSum: _, ...cell } = buildCell(
         ch,
         byItemSample,
         mine.some((a) => isCompleted(a.manifest))
@@ -856,6 +867,7 @@ export const buildRows = (input: RowsInput): RowsDataset => {
             ? "interrupted"
             : "not_run",
       );
+      cells[ch.id] = cell;
     }
 
     for (const a of attempts)

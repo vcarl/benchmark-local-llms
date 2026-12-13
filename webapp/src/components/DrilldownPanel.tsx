@@ -7,7 +7,7 @@ import { RunSpread } from "./RunSpread";
 import { scoreBand } from "../lib/constants";
 import { describeScorer } from "../lib/describe-scorer";
 import { formatCount, formatItemTiming, formatWallTime } from "../lib/format";
-import type { Scope, ScopedRow, Tier } from "../lib/model";
+import { cellScoreSum, meanScore, type Scope, type ScopedRow, type Tier } from "../lib/model";
 import type { Cell, CellStatus, RowsDataset } from "../lib/rows";
 import { useAttemptDetail } from "../lib/use-attempt-detail";
 import { frozenSpan, LABEL_HELP, rowWeights, TIMING_LABELS, TIMING_NOTE, timingTotals } from "../lib/timing";
@@ -165,6 +165,10 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
     }, {}),
   ).sort(([, a], [, b]) => b - a);
   const nearMiss = cells.reduce((s, [, c]) => s + c.nearMissCredit, 0);
+  const mean = meanScore(
+    cells.map(([, c]) => c),
+    scope,
+  );
   const spanDays =
     row.freshness.executedFrom === null || row.freshness.executedTo === null
       ? 0
@@ -190,6 +194,18 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
                 {pct(r.score)}
                 {r.ci !== null && ` ± ${(r.ci * 100).toFixed(1)}`}
               </span>
+            }
+          />
+          <Stat
+            label="Mean score"
+            value={
+              mean === null ? (
+                "—"
+              ) : (
+                <span style={{ color: "var(--band)" }} data-band={scoreBand(mean)} title="Mean item score, partial credit included">
+                  {pct(mean)}
+                </span>
+              )
             }
           />
           {!r.complete && (
@@ -262,6 +278,7 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
       {[...cells, ...sides].map(([id, c], idx) => {
         const side = c.side === true;
         const [n, y] = counts(c, scope);
+        const sum = cellScoreSum(c, scope);
         const scored = c.status === "scored";
         const open = openCell === id;
         const errata = changed.get(id);
@@ -309,17 +326,23 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
                   : STATUS[c.status]}
               </span>
               {!side && (
-                <span className={styles.challengeScore} data-band={scoreBand(n === 0 ? 0 : y / n)}>
-                  {pct(n === 0 ? 0 : y / n, 0)}
-                  {c.abstention && (
-                    <span
-                      className={styles.closedBook}
-                      title="Knows it: real items answered correctly. Makes it up: fabricated items given an answer instead of UNKNOWN."
-                    >
-                      {` · knows ${rate(c.abstention.knowsIt)} · makes up ${rate(c.abstention.makesItUp)}`}
-                    </span>
-                  )}
+                <>
+                <span
+                  className={styles.challengeScore}
+                  data-band={sum === undefined ? undefined : scoreBand(n === 0 ? 0 : sum / n)}
+                  title={`Mean item score, partial credit included · pass rate ${pct(n === 0 ? 0 : y / n, 0)}`}
+                >
+                  {sum === undefined ? "—" : pct(n === 0 ? 0 : sum / n, 0)}
                 </span>
+                {c.abstention && (
+                  <span
+                    className={styles.closedBook}
+                    title="Knows it: real items answered correctly. Makes it up: fabricated items given an answer instead of UNKNOWN."
+                  >
+                    {`knows ${rate(c.abstention.knowsIt)} · makes up ${rate(c.abstention.makesItUp)}`}
+                  </span>
+                )}
+                </>
               )}
             </button>
             {open && c.labels !== undefined && <RefusalPanel rates={row.refusalRates} />}
