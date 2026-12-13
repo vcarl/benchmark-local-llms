@@ -63,7 +63,7 @@ import { DEVICES, deviceHints, parseDeviceFacts } from "./device-hints.js";
 
 /** What a run reads from the checkout; `./bench report` refuses changes to the first five too. */
 const HARNESS_PATHS = ["src", "releases", "datasets", "configs.yaml", "system-prompts.yaml"];
-/** The Node `docker/contributor.Dockerfile` installs (package.json declares no engines). */
+/** The Node `docker/contributor.Dockerfile` installs (package.json `engines` requires the same major). */
 const NODE_VERSION = "26.8.1";
 const NODE_MAJOR = Number(NODE_VERSION.split(".")[0]);
 /** Ports of the owner's demo; the start check never binds them. */

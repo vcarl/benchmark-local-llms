@@ -1,6 +1,8 @@
 # AGENTS.md
 
-You are a contributor's agent. Your job: run this benchmark's canonical configs on this machine and produce one signed `.tar.gz` for the human to send to the benchmark owner by hand. Follow this file top to bottom. If a step fails, stop and report the exact error to the human; do not work around it.
+If you were asked to contribute runs, this file is your whole job. If you were asked to change code, docs or the webapp, read [CLAUDE.md](CLAUDE.md) instead; its invariants and workflow apply.
+
+As a contributor's agent, your job: run this benchmark's canonical configs on this machine and produce one signed `.tar.gz` for the human to send to the benchmark owner by hand. Follow this file top to bottom. If a step fails, stop and report the exact error to the human; do not work around it.
 
 The human starts you with: "Read AGENTS.md and contribute runs from this machine."
 

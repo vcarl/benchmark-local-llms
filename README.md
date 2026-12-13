@@ -4,6 +4,12 @@ TypeScript + Effect-TS harness for benchmarking local LLMs.
 
 The harness sweeps a set of **configurations** against a set of **challenges** and records each pairing as a sealed, content-addressed bundle. A configuration is a model plus its runtime, quantization, sampling settings, and system prompt, defined in [`configs.yaml`](./configs.yaml). A challenge is a named, versioned set of scored items, defined in [`releases/<release>/challenges/*.yaml`](./releases/). The unit of work is a **bundle** — one `(configuration × challenge)` pairing executed within a run — written as one `.jsonl` file in the store. A static webapp reads the aggregated results.
 
+## Who are you?
+
+- **Running canonical configs on your hardware:** follow [docs/CONTRIBUTING-RUNS.md](./docs/CONTRIBUTING-RUNS.md), or tell your coding agent "Read AGENTS.md and contribute runs from this machine."
+- **Changing code, docs or the webapp:** see [Dev loop](#dev-loop), [Contributing code](#contributing-code) and [CLAUDE.md](./CLAUDE.md).
+- **Browsing results:** the published report is at <https://vcarl.com/evals/>.
+
 ## Quickstart
 
 ```bash
@@ -18,7 +24,7 @@ npm install
 # Check the sealed bundle the run wrote:
 ./bench verify /tmp/bench-smoke/bundles/*.jsonl
 
-# Build the snapshots (store/scores is gitignored, so a fresh checkout grades first):
+# Owner only (needs the gitignored benchmark-archive/ and store/): grade and build the snapshots
 ./bench score --dataset alpha
 ./bench score --dataset draft
 ./bench report
@@ -27,13 +33,16 @@ npm install
 cd webapp && npm install && npm run dev
 ```
 
+A fork can't score or report the alpha and draft datasets, verify release 0 (its blobs aren't in git), or deploy; those need the owner's local data and hosting.
+
 `run` writes one sealed bundle, `bundles/<digest>.jsonl`, plus its score records into the store for each matched configuration × challenge cell. A dataset manifest (`datasets/<name>.yaml`) lists the bundles a dataset counts; `report` builds one snapshot per manifest into `webapp/public/snapshots/` (and the drilldown detail files); the webapp renders them.
 
 To run a real benchmark, add a configuration to `configs.yaml` (a model artifact, runtime, quant, sampling, and system-prompt key) and point `run` at a challenge suite under `releases/draft/challenges/`.
 
 ## Prerequisites
 
-- `llama-server` (llama.cpp) — install a pinned release tarball (see [`llama-cpp-guide.md`](./llama-cpp-guide.md)) and put it on `PATH`, or set `BENCH_LLAMA_SERVER` to its path. Required for any configuration with `runtime: llamacpp`.
+- Node.js 26 or newer (`engines` in `package.json`).
+- `llama-server` (llama.cpp) — on macOS `brew install llama.cpp`; on Linux build it per [AGENTS.md § Build llama.cpp (Linux)](./AGENTS.md#build-llamacpp-linux). Put it on `PATH`, or set `BENCH_LLAMA_SERVER` to its path. Required for any configuration with `runtime: llamacpp`.
 - `python3 -m mlx_lm.server` (MLX runtime, mlx-lm) — `pip install mlx-lm` into a venv, default `~/llm-env`. Required for any configuration with `runtime: mlx`.
 - `omlx` (oMLX) — `brew tap jundot/omlx https://github.com/jundot/omlx && brew install jundot/omlx/omlx`, or `pip install -e .` from a source checkout. Required for any configuration with `runtime: omlx`. The harness runs `omlx serve` under a scratch `HOME`, so it boots from stock defaults and neither reads nor writes the `~/.omlx/settings.json` your desktop oMLX install owns.
 
@@ -60,7 +69,7 @@ A configuration's `runtime` field selects which server the harness launches per 
 | `configs.yaml` | Configuration registry: `id`, `artifact`, `runtime`, `quant`, `temperature`, `systemPrompt`, `maxTokens` |
 | `system-prompts.yaml` | System-prompt registry (key → text); a configuration selects one via `systemPrompt:` |
 | `store/` | Default `--store` — `open/` (bundles being written), `bundles/<digest>.jsonl` (sealed), `scores/<digest>.jsonl` (score records), `scores/legacy.jsonl` (regraded legacy alpha lines), `weights.json` (local weights-digest cache) |
-| `benchmark-archive/` | Legacy attempt archives (schemaVersion 1–3): `.jsonl` files plus the shared `content/` store; read by `report`, `audit`, `export-eee` |
+| `benchmark-archive/` | Not in git (owner's local data). Legacy attempt archives (schemaVersion 1–3): `.jsonl` files plus the shared `content/` store; read by `report`, `audit`, `export-eee` |
 | `datasets/` | Default `--datasets-dir`: dataset manifests, the bundles (v4) or pinned legacy attempts a dataset counts, its release and eval version |
 | `webapp/` | Static report viewer; reads `webapp/public/snapshots/` written by `./bench report` |
 
@@ -72,7 +81,7 @@ A configuration's `runtime` field selects which server the harness launches per 
 - [`docs/ARCHIVE-FORMAT.md`](./docs/ARCHIVE-FORMAT.md) — the store (bundles, score log), releases, dataset manifests and snapshots, and the read-only legacy attempt format (schemaVersion 1–3); the design rationale is in [`docs/superpowers/specs/2026-11-17-archive-data-model-design.md`](./docs/superpowers/specs/2026-11-17-archive-data-model-design.md)
 - [`docs/SCORING.md`](./docs/SCORING.md) — scorer dispatch and the constraint-check catalog
 - [`docs/ERRATA.md`](./docs/ERRATA.md) — errata registry, release file, eval versions, and the release command
-- [`docs/DEPLOY.md`](./docs/DEPLOY.md) — publishing the report to GitHub Pages behind `vcarl.com/evals`, and the agent-facing `llms.txt`
+- [`docs/DEPLOY.md`](./docs/DEPLOY.md) — owner only: publishing the report to GitHub Pages behind `vcarl.com/evals`, and the agent-facing `llms.txt`
 - [`docs/CONTRIBUTING-RUNS.md`](./docs/CONTRIBUTING-RUNS.md) — contributors running canonical configs on their own machines and sending a signed tarball; the owner's import
 - [`docs/EVAL-TIMING.md`](./docs/EVAL-TIMING.md) — when each item's release was frozen versus when the weights a run loaded were published, and the per-row timing labels
 
@@ -147,6 +156,7 @@ For invariants the harness commits to (complete-run skip, scope-managed cleanup,
 ## Dev loop
 
 ```bash
+npm install && npm --prefix webapp install   # once: the webapp tests need webapp/node_modules
 npm run test         # vitest
 npm run typecheck    # tsc --noEmit
 npm run lint         # biome + scripts/lint-strict.sh (bans try/catch/throw/console outside CLI)
@@ -154,3 +164,7 @@ npm run lint:fix     # biome --write
 ```
 
 `scripts/lint-strict.sh` enforces the Effect error-channel discipline: `throw`, `try`/`catch`, and `console.*` are only allowed inside `src/cli/`. Everything else surfaces errors through tagged `Data.TaggedError` classes in `src/errors/`.
+
+## Contributing code
+
+Fork the repo, work on a branch, and run `npm test`, `npm run typecheck` and `npm run lint` (the husky pre-push hook runs `npm run lint`). Open a pull request against `main`. Contributions are under the repo's license, AGPL-3.0 ([LICENSE](./LICENSE)).
