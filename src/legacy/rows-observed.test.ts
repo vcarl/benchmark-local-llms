@@ -287,3 +287,40 @@ describe("legacy rows", () => {
     expect(Object.keys(cell)).not.toContain("side");
   });
 });
+
+describe("scoreSum", () => {
+  const set = ch("c", [item("a"), item("b"), item("x")]);
+
+  it("sums each item's mean raw score over its samples, partial credit included", () => {
+    const cell = buildCell(
+      set,
+      [
+        samples(line(0.75, { failureKind: "near_miss" }), line(1)),
+        samples(line(0.5, { failureKind: "wrong" })),
+        new Map(),
+      ],
+      "not_run",
+    );
+    expect(cell.scoreSum).toBe(0);
+    const scored = buildCell(
+      set,
+      [
+        samples(line(0.75, { failureKind: "near_miss" }), line(1)),
+        samples(line(0.5, { failureKind: "wrong" })),
+        samples(line(0), line(0.25, { failureKind: "wrong" })),
+      ],
+      "not_run",
+    );
+    expect([scored.passed, scored.nearMissCredit, scored.scoreSum]).toEqual([
+      0.5,
+      0.375,
+      0.875 + 0.5 + 0.125,
+    ]);
+  });
+
+  it("averages the turns of an all-turns item", () => {
+    const turns = [0, 1].map((t) => item(`p_t${t}`, { aggregate: "all", parentItemId: "p" }));
+    const cell = buildCell(ch("p", turns), [samples(line(1)), samples(line(0.5))], "not_run");
+    expect([cell.items, cell.passed, cell.scoreSum]).toEqual([1, 0, 0.75]);
+  });
+});

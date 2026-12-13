@@ -152,6 +152,7 @@ describe("buildRows selection", () => {
       ]),
     ]);
     expect(row.cells["c1"]?.passed).toBe(1);
+    expect(row.cells["c1"]).not.toHaveProperty("scoreSum");
     expect(row.cells["c1"]?.executedFrom).toBe(T(3, 1));
     expect(row.cells["c1"]?.sourceAttempts).toEqual(["att-new"]);
   });
