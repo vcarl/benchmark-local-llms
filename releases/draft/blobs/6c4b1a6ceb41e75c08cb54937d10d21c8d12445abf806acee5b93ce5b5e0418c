@@ -1,1 +1,0 @@
-{"config":{"constraints":[{"check":"ifbench","id":"count:person_names","kwargs":{"N":3},"name":"ifbench count:person_names"}],"type":"constraint"},"rules":3}
