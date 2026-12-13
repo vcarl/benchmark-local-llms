@@ -1,9 +1,14 @@
-# Linux contributor image: Node, CPU-only llama-server, and this repo's Linux
-# node_modules at /opt/bench/node_modules. The repo itself is not baked in.
+# Linux contributor image: Node, llama-server (CPU, or Vulkan with
+# --build-arg GGML_VULKAN=ON), the `hf` CLI, and this repo's Linux node_modules
+# at /opt/bench/node_modules. The repo itself is not baked in.
 #
 # Build (run from the repo root; the named context supplies package*.json):
 #   docker build -f docker/contributor.Dockerfile --build-context repo=. \
 #     -t bench-contributor:local docker
+# Vulkan (an AMD or Intel GPU passed in with --device /dev/dri; AGENTS.md
+# § Appliance OS); untested on real GPU hardware:
+#   docker build -f docker/contributor.Dockerfile --build-context repo=. \
+#     --build-arg GGML_VULKAN=ON -t bench-contributor:vulkan docker
 #
 # Use: mount a checkout and symlink the Linux dependencies into it (the host's
 # macOS node_modules, esbuild and biome included, do not run on Linux):
@@ -12,17 +17,21 @@
 
 ARG LLAMA_CPP_TAG=b13190
 ARG NODE_VERSION=26.8.1
+ARG GGML_VULKAN=OFF
 
 FROM ubuntu:24.04 AS llama
 ARG LLAMA_CPP_TAG
+ARG GGML_VULKAN
+# Vulkan build packages: llama.cpp docs/build.md (Vulkan, Debian/Ubuntu).
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates git build-essential cmake \
+      $([ "$GGML_VULKAN" = ON ] && echo libvulkan-dev glslc spirv-headers) \
     && rm -rf /var/lib/apt/lists/*
 # GGML_NATIVE=OFF: portable binary, not tuned to the build machine's CPU.
 # LLAMA_BUILD_NUMBER: a shallow clone has no commit count, so state the tag's
 # number (bNNNN) for `llama-server --version`.
 RUN git clone --depth 1 --branch "$LLAMA_CPP_TAG" https://github.com/ggml-org/llama.cpp /src \
-    && cmake -S /src -B /src/build -DGGML_NATIVE=OFF -DLLAMA_CURL=OFF \
+    && cmake -S /src -B /src/build -DGGML_NATIVE=OFF -DGGML_VULKAN="$GGML_VULKAN" -DLLAMA_CURL=OFF \
          -DLLAMA_BUILD_NUMBER="${LLAMA_CPP_TAG#b}" \
          -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DCMAKE_BUILD_TYPE=Release \
     && cmake --build /src/build --target llama-server -j"$(nproc)" \
@@ -44,9 +53,13 @@ COPY --from=repo package.json package-lock.json ./
 RUN HUSKY=0 npm ci
 
 FROM ubuntu:24.04
+ARG GGML_VULKAN
+# Vulkan runtime: the loader and Mesa's drivers (RADV for AMD, ANV for Intel).
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      ca-certificates curl git xz-utils libgomp1 libatomic1 \
-    && rm -rf /var/lib/apt/lists/*
+      ca-certificates curl git xz-utils libgomp1 libatomic1 pipx \
+      $([ "$GGML_VULKAN" = ON ] && echo libvulkan1 mesa-vulkan-drivers) \
+    && rm -rf /var/lib/apt/lists/* \
+    && PIPX_HOME=/opt/pipx PIPX_BIN_DIR=/usr/local/bin pipx install huggingface_hub
 COPY --from=deps /usr/local/bin/node /usr/local/bin/node
 COPY --from=deps /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
