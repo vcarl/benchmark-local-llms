@@ -58,7 +58,12 @@ const hashFile = (file: string) =>
     catch: ioErr(file, "hash"),
   });
 
-const locate = (model: { artifact: string; runtime: Runtime; quant?: string | undefined }) =>
+/** The weight files the server loads for `model`; undefined when they cannot be located. */
+export const weightsFiles = (model: {
+  artifact: string;
+  runtime: Runtime;
+  quant?: string | undefined;
+}) =>
   Effect.gen(function* () {
     if (model.runtime === "llamacpp") {
       if (model.quant === undefined) return undefined;
@@ -87,7 +92,7 @@ export const weightsDigest = (
   model: { artifact: string; runtime: Runtime; quant?: string | undefined },
 ) =>
   Effect.gen(function* () {
-    const files = yield* locate(model);
+    const files = yield* weightsFiles(model);
     if (files === undefined || files.length === 0) return null;
 
     const cachePath = path.join(store, "weights.json");
@@ -162,7 +167,7 @@ export const weightsSource = (model: {
   quant?: string | undefined;
 }): Effect.Effect<WeightsSource | null, never, HttpClient.HttpClient> =>
   Effect.gen(function* () {
-    const files = yield* locate(model).pipe(Effect.orElseSucceed(() => undefined));
+    const files = yield* weightsFiles(model).pipe(Effect.orElseSucceed(() => undefined));
     const source = files?.[0] === undefined ? null : hfRevisionOf(files[0]);
     if (source === null) return null;
     return { ...source, publishedAt: yield* revisionPublishedAt(source.repo, source.revision) };

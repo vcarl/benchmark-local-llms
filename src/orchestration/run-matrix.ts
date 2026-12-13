@@ -21,7 +21,8 @@ import { weightsDigest, weightsSource } from "../store/weights.js";
 import { modelFromConfig, type RunEnv, runChallengeWithServer } from "./run-challenge.js";
 import type { RunModelDeps } from "./run-model.js";
 
-export type MatrixCellStatus = "PASS" | "FAIL" | "ERROR" | "SKIPPED";
+/** `PENDING`: some items are left unscored (`skipSandboxScoring`); no score. */
+export type MatrixCellStatus = "PASS" | "FAIL" | "PENDING" | "ERROR" | "SKIPPED";
 
 export interface MatrixCell {
   readonly configId: string;
@@ -31,6 +32,8 @@ export interface MatrixCell {
   readonly status: MatrixCellStatus;
   readonly score?: number;
   readonly reason?: string;
+  /** The server's last output lines when it failed to start (`ModelLoadError.logTail`). */
+  readonly logTail?: string;
 }
 
 export interface MatrixChallenge {
@@ -49,7 +52,11 @@ export interface RunMatrixInput {
   /** See `RunChallengeInput.present`. */
   readonly present: ReadonlyArray<Held>;
   readonly deps: RunModelDeps;
+  /** See `RunChallengeInput.ownRunOnly`. */
+  readonly ownRunOnly?: boolean;
   readonly noSkip?: boolean;
+  /** See `RunChallengeInput.skipSandboxScoring`. */
+  readonly skipSandboxScoring?: boolean;
   /** Samples per item of a challenge (see `RunChallengeInput.samplesOf`); default 1. */
   readonly samplesOf?: (challengeId: string, item: ResolvedItem) => number;
   readonly onCell?: (
@@ -58,6 +65,18 @@ export interface RunMatrixInput {
     configTotal: number,
   ) => Effect.Effect<void>;
 }
+
+/** A boot error's tag and reason (a tagged error's `String()` is only its tag) and its server log tail. */
+const bootFailure = (e: unknown): Pick<MatrixCell, "reason" | "logTail"> => {
+  const f = (typeof e === "object" && e !== null ? e : {}) as Record<string, unknown>;
+  return {
+    reason:
+      typeof f["reason"] === "string"
+        ? `${typeof f["_tag"] === "string" ? `${f["_tag"]}: ` : ""}${f["reason"]}`
+        : String(e),
+    ...(typeof f["logTail"] === "string" ? { logTail: f["logTail"] } : {}),
+  };
+};
 
 export const runMatrix = (
   input: RunMatrixInput,
@@ -111,7 +130,9 @@ export const runMatrix = (
                 env,
                 weightsDigest: weights,
                 present: input.present,
+                ...(input.ownRunOnly === true ? { ownRunOnly: true } : {}),
                 ...(input.noSkip === undefined ? {} : { noSkip: input.noSkip }),
+                ...(input.skipSandboxScoring === true ? { skipSandboxScoring: true } : {}),
                 ...(input.samplesOf === undefined
                   ? {}
                   : {
@@ -129,8 +150,12 @@ export const runMatrix = (
                     challengeStem: ch.stem,
                     challengeId: ch.resolved.id,
                     version: ch.resolved.version,
-                    status: result.right.aggregate.passed ? "PASS" : "FAIL",
-                    score: result.right.aggregate.score,
+                    ...(result.right.pending > 0
+                      ? { status: "PENDING" as const }
+                      : {
+                          status: result.right.aggregate.passed ? "PASS" : "FAIL",
+                          score: result.right.aggregate.score,
+                        }),
                   }
                 : {
                     configId: config.id,
@@ -154,7 +179,7 @@ export const runMatrix = (
                 challengeStem: ch.stem,
                 challengeId: ch.resolved.id,
                 status: "SKIPPED",
-                reason: String(bootErr),
+                ...bootFailure(bootErr),
               }),
             );
             if (input.onCell !== undefined) {

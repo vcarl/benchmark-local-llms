@@ -85,14 +85,17 @@ const jsonlIn = (dir: string) =>
 /**
  * Each sealed bundle's {@link heldOf}, one map per bundle. Each bundle is
  * verified as it is read; a bundle that fails verification fails the load.
+ * With `runId`, only that run's bundles count.
  */
 // ponytail: re-reads every sealed bundle per run; keep a persisted index when the store grows large.
-export const loadPresent = (store: string) =>
+export const loadPresent = (store: string, runId?: string) =>
   Effect.gen(function* () {
     const present: Held[] = [];
     for (const file of yield* jsonlIn(path.join(store, "bundles"))) {
       const b = yield* readBundle(file);
-      present.push(heldOf(b.header, b.executions));
+      if (runId === undefined || b.header.run.id === runId) {
+        present.push(heldOf(b.header, b.executions));
+      }
     }
     return present;
   });
@@ -105,6 +108,8 @@ export const findOpenBundle = (
     readonly hardwareId: string;
     readonly release: string;
     readonly challenge: string;
+    /** Only this run's open file counts. */
+    readonly runId?: string;
   },
 ) =>
   Effect.gen(function* () {
@@ -115,7 +120,8 @@ export const findOpenBundle = (
         h.configDigest === match.configDigest &&
         h.env.hardwareId === match.hardwareId &&
         h.release === match.release &&
-        h.challenge === match.challenge
+        h.challenge === match.challenge &&
+        (match.runId === undefined || h.run.id === match.runId)
       ) {
         return o;
       }

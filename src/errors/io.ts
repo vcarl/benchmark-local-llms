@@ -71,3 +71,12 @@ export class MachineKeyError extends Data.TaggedError("MachineKeyError")<{
     return this.reason;
   }
 }
+
+/** A contribution step refused or failed (`./bench contribute`): a bad handle, a config that cannot run here, nothing to pack. */
+export class ContributeError extends Data.TaggedError("ContributeError")<{
+  readonly reason: string;
+}> {
+  override get message(): string {
+    return this.reason;
+  }
+}
