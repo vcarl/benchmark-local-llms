@@ -31,15 +31,28 @@ const escapeRegExp = (s: string): string => s.replace(/[\\^$.*+?()[\]{}|]/g, "\\
  * Submission mode: the first ```<lang> fenced block, as asked. Any looser
  * reading is a format flaw: the text after the tag on a ```<lang> fence line
  * (through the closing fence), else the first unlabeled fence, else the whole
- * trimmed output. Bound as a Python string, never run.
+ * trimmed output. Several ```<lang> blocks that each open with a `# file:`
+ * line are joined in order (a format flaw). Bound as a Python string, never run.
  */
 export const extractSubmission = (
   output: string,
   lang: string,
-): { readonly text: string; readonly formatFlaw: boolean } => {
+): { readonly text: string; readonly formatFlaw: boolean; readonly detail?: string } => {
   const tag = escapeRegExp(lang);
-  const fenced = new RegExp(`\`\`\`${tag}[ \\t]*\\r?\\n([\\s\\S]*?)\`\`\``).exec(output)?.[1];
-  if (fenced !== undefined) return { text: fenced.trim(), formatFlaw: false };
+  const blocks = [
+    ...output.matchAll(new RegExp(`\`\`\`${tag}[ \\t]*\\r?\\n([\\s\\S]*?)\`\`\``, "g")),
+  ].map((m) => m[1] ?? "");
+  const fenced = blocks[0];
+  if (fenced !== undefined) {
+    // One block per file (each opening with `# file:`) is the files joined: a format flaw.
+    if (blocks.length > 1 && blocks.every((b) => /^\s*# file:/.test(b)))
+      return {
+        text: blocks.map((b) => b.trim()).join("\n"),
+        formatFlaw: true,
+        detail: `files split across ${blocks.length} \`\`\`${lang} blocks`,
+      };
+    return { text: fenced.trim(), formatFlaw: false };
+  }
   const loose =
     new RegExp(`\`\`\`${tag}[ \\t]+(\\S[\\s\\S]*?)\`\`\``).exec(output) ??
     /```[ \t]*\r?\n([\s\S]*?)```/.exec(output);
@@ -111,5 +124,7 @@ export const scoreCodeExec = (
         }),
       ),
     );
-    return sub?.formatFlaw === true ? asFormatFlaw(scored, `no \`\`\`${lang} block`) : scored;
+    return sub?.formatFlaw === true
+      ? asFormatFlaw(scored, sub.detail ?? `no \`\`\`${lang} block`)
+      : scored;
   });
