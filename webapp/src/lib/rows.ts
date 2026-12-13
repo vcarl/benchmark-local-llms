@@ -21,6 +21,8 @@ export interface Cell {
   items: number;
   passed: number;
   nearMissCredit: number;
+  /** Σ over items of the item's mean raw score over its samples (partial credit included); absent on alpha cells. */
+  scoreSum?: number;
   families: Counts;
   scopes: Counts;
   scopeFamilies: Record<string, Counts>;
