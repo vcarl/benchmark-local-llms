@@ -39,5 +39,6 @@ benchmark-archive*
 # Execution store (bundles, score records, open runs)
 /store/
 
-# Generated draft release blobs (written by `./bench release sync draft`, never deleted)
+# Release blobs: kept on disk (backup in store/release-blobs/), not published in git; draft ones are written by `./bench release sync draft`
 /releases/draft/blobs/
+/releases/0/blobs/
