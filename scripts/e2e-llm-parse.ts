@@ -19,9 +19,10 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { extractOutput } from "../src/llm/chat-completion.js";
+import { hfHubCache } from "../src/llm/servers/resolve-mlx.js";
 import { stripThinkingTags } from "../src/scoring/strip-thinking.js";
 
-const HF_CACHE = join(homedir(), ".cache", "huggingface", "hub");
+const HF_CACHE = hfHubCache();
 const PROMPT = "What is 7+5? Respond with just the number.";
 const EXPECTED_SUBSTRING = "12";
 const MAX_TOKENS = 2048;

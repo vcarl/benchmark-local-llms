@@ -293,7 +293,7 @@
 # one the Qwen4 blog links (`qwen4exp` arch, `qwen4` pre-tokenizer). llama.cpp
 # 1.1.0 (b12774) has the arch but not the tokenizer; it needs PR #33626
 # (merged 2026-12-03; b12986 has it). Run with a pinned build ahead on PATH
-# (llama-cpp-guide.md).
+# (docs/research/llama-cpp-guide.md).
 # Q4_K_M is a 3-way split; the resolver takes shard 1.
 # No mlx entry: mlx_lm 0.31.3 lacks qwen4_moe (unmerged mlx-lm PR #2140).
 # oMLX 0.8.5 serves qwen4_moe with its vendored Qwen4-Exp model. The 4bit-text

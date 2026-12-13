@@ -4,6 +4,9 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
   "description": "LLM benchmarking system (Effect-TS rewrite)",
   "scripts": {
     "lint": "biome check src/ && bash scripts/lint-strict.sh",

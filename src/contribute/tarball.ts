@@ -31,7 +31,8 @@ export const ContributionManifest = S.Struct({
   publicKey: S.String,
   hardware: HardwareProfile,
   hardwareId: S.String,
-  runs: S.NonEmptyArray(
+  /** Empty when every config failed: the tarball then carries only the reports. */
+  runs: S.Array(
     S.Struct({
       runId: S.String,
       configId: S.String,

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-**Contributors' agents: read [AGENTS.md](AGENTS.md) instead; it is the whole job.**
+**Asked to contribute runs (an eval contributor's agent)? Read [AGENTS.md](AGENTS.md) instead; it is the whole job. Code, docs and webapp changes follow this file.**
 
 Local-LLM benchmark harness (TypeScript + Effect-TS). The `./bench` CLI (`src/`) runs configurations against challenges into a content-addressed store and builds content-addressed snapshots; `webapp/` is a static viewer that reads them.
 
@@ -25,6 +25,7 @@ Each line links to the doc that owns the rule. Change the owner, not this file, 
 ## Workflow
 
 ```bash
+npm install && npm --prefix webapp install   # fresh clone: the webapp tests need webapp/node_modules
 ./bench release sync draft # fresh checkout: draft blobs are untracked; `npm test` runs this first
 npm test                    # vitest: src/, scripts/author/, webapp/src/
 npm run typecheck           # tsc --noEmit (src/ only)

@@ -235,16 +235,21 @@ export const parseCpuinfo = (raw: string): string | undefined =>
  * Bytes of GPU memory a model can spread over; 0 without GPUs. Discrete VRAM adds
  * up across cards (llama.cpp splits layers over every visible device) plus the
  * largest GTT, which is system memory every amdgpu card shares; a unified pool
- * (GB10) is system memory, so it counts once.
+ * (GB10) is system memory, so it counts once. Those two host-memory parts are
+ * capped at `hostBytes` (a container's memory limit binds them; VRAM is outside it).
  */
-export const gpuPoolBytes = (p: HardwareProfile): number => {
+export const gpuPoolBytes = (p: HardwareProfile, hostBytes = Number.POSITIVE_INFINITY): number => {
+  const GiB = 2 ** 30;
   const gpus = p.gpus ?? [];
   const discrete = gpus.filter((g) => g.unified !== true);
+  const host = (gb: number) => Math.min(gb * GiB, hostBytes);
   const vram =
-    discrete.reduce((sum, g) => sum + g.count * g.memoryGb, 0) +
-    Math.max(0, ...discrete.map((g) => g.gttGb ?? 0));
-  const unified = Math.max(0, ...gpus.filter((g) => g.unified === true).map((g) => g.memoryGb));
-  return Math.max(vram, unified) * 2 ** 30;
+    discrete.reduce((sum, g) => sum + g.count * g.memoryGb, 0) * GiB +
+    host(Math.max(0, ...discrete.map((g) => g.gttGb ?? 0)));
+  const unified = host(
+    Math.max(0, ...gpus.filter((g) => g.unified === true).map((g) => g.memoryGb)),
+  );
+  return Math.max(vram, unified);
 };
 
 /** `systemd-detect-virt --vm`, else lscpu's `Hypervisor vendor` (KVM, VMware, Microsoft…); undefined on bare metal. */

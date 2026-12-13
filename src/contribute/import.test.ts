@@ -55,7 +55,7 @@ afterEach(() => fsp.rm(root, { recursive: true, force: true }));
 /** A sealed contributor bundle of `math` under `runId`; `stale` items answer another prompt. */
 const bundle = (
   runId: string,
-  o: { items?: string[]; stale?: string[]; config?: Partial<typeof CFG> } = {},
+  o: { items?: string[]; stale?: string[]; config?: Partial<typeof CFG>; sha?: string } = {},
 ) =>
   run(
     Effect.gen(function* () {
@@ -66,6 +66,7 @@ const bundle = (
           startedAt: "2026-01-01T00:00:00.000Z",
           finishedAt: null,
         },
+        ...(o.sha === undefined ? {} : { env: { ...header().env, harnessGitSha: o.sha } }),
       });
       const open = yield* createOpenBundle(src, h);
       for (const item of o.items ?? ITEMS)
@@ -171,6 +172,18 @@ describe("importTarball", () => {
     expect(again.scoring).toEqual({ appended: 0, present: 4 });
   });
 
+  it("imports a tarball with no run: nothing placed, the failures and doctor reported", async () => {
+    const r = await importIt(await tarball([]));
+    expect(r.fileProblems).toEqual([]);
+    expect(r.error).toBeNull();
+    expect(r.runs).toEqual([]);
+    expect(r.scoring).toBeNull();
+    expect(r.failures).toEqual(FAILURES);
+    expect(formatReport(r)).toEqual(
+      expect.arrayContaining(["contributor failures: 1", "doctor: 1 pass, 0 warn, 1 fail"]),
+    );
+  });
+
   it("surfaces failures.json and the doctor summary, escaping control characters", async () => {
     const r = await importIt(await tarball([{ runId: RUN_A, bundles: [await bundle(RUN_A)] }]));
     expect(r.failures).toEqual(FAILURES);
@@ -251,6 +264,16 @@ describe("importTarball", () => {
     expect(r.scoring).toBeNull();
     const ok = await importIt(file);
     expect(ok.runs.map((x) => x.state)).toEqual(["accepted", "accepted"]);
+  });
+
+  it("refuses a run whose harness commit is unknown", async () => {
+    const file = await tarball([
+      { runId: RUN_A, bundles: [await bundle(RUN_A, { sha: "unknown" })] },
+      { runId: RUN_B, bundles: [await bundle(RUN_B)] },
+    ]);
+    const r = await importIt(file);
+    expect(r.runs.map((x) => x.state)).toEqual(["refused", "accepted"]);
+    expect(refusedReasons(r, RUN_A)).toContain("harness commit unknown");
   });
 
   it("reports a stale prompt per item and an incomplete bundle, refusing those runs only", async () => {

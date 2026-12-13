@@ -72,6 +72,17 @@ it("CUDA: nvcc too old for the compute capability, or off PATH, names the toolki
   ).toEqual([]);
 });
 
+it("CUDA: a driver older than the toolkit says update the driver, not rebuild with it", () => {
+  const raw = "pci 0x10de\nnvidia-dev\ncc 8.9\nnvcc path 12.8\ndriver-cuda 12.4\n";
+  expect(parseDeviceFacts(raw).driverCuda).toBe("12.4");
+  const hs = deviceHints(linux(raw, { nvidiaSmi: true, backend: "cpu" }));
+  expect(hs.map((h) => h.id)).toEqual(["cuda-driver"]);
+  expect(hs[0]?.fix).toContain("update the NVIDIA driver to one supporting CUDA 12.8");
+  expect(hs[0]?.fix).toContain("CUDA toolkit 12.4 or older");
+  // A driver at or past the toolkit: no hint.
+  expect(ids(linux(raw.replace("12.4", "12.8"), { nvidiaSmi: true, backend: "cpu" }))).toEqual([]);
+});
+
 it("AMD: no render node, no access to it, no Vulkan loader, no ROCm", () => {
   const fedora = { ...linux("pci 0x1002\n"), pkg: "dnf" as const, distro: "fedora" };
   expect(deviceHints(fedora).map((h) => [h.id, h.fix.split("\n")[0]])).toEqual([

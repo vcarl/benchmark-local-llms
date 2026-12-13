@@ -15,6 +15,8 @@ export class ServerSpawnError extends Data.TaggedError("ServerSpawnError")<{
   readonly runtime: Runtime;
   readonly reason: string;
   readonly logTail?: string;
+  /** The weights are present but only partly downloaded. */
+  readonly incomplete?: boolean;
 }> {}
 
 /** The server process started but `/health` never returned 200 within the window. */

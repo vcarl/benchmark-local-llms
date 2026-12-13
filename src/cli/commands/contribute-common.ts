@@ -5,11 +5,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Options } from "@effect/cli";
 import { Command } from "@effect/platform";
-import { Console, Effect, Layer } from "effect";
+import { Console, Effect, Either, Layer } from "effect";
 import { loadConfigurations, type ResolvedConfiguration } from "../../config/configurations.js";
 import { loadSystemPrompts, SystemPromptRegistry } from "../../config/system-prompts.js";
 import { DEFAULT_HOME } from "../../contribute/machine-key.js";
 import { listedDevices } from "../../llm/servers/compute.js";
+import { ggufDownloadCommand } from "../../llm/servers/resolve-gguf.js";
 import { gpuPoolBytes } from "../../orchestration/hardware.js";
 import type { Runtime } from "../../schema/enums.js";
 import type { HardwareProfile } from "../../schema/run-manifest.js";
@@ -57,7 +58,7 @@ export const installHint = (runtime: Runtime, platform: string = process.platfor
       platform === "darwin"
         ? "brew install llama.cpp"
         : "build llama.cpp for your GPU backend (see AGENTS.md) and put llama-server on PATH or set BENCH_LLAMA_SERVER",
-    // cli/deps.ts runs `mlx_lm` under this venv's python (or $VIRTUAL_ENV's).
+    // cli/deps.ts runs `mlx_lm` under $VIRTUAL_ENV's python, else this venv's, else python3.
     mlx: "python3 -m venv ~/llm-env && ~/llm-env/bin/pip install mlx-lm",
     omlx: "brew install jundot/omlx/omlx",
   })[runtime];
@@ -72,28 +73,91 @@ export const hostMemory = () => ({
   constrained: process.constrainedMemory(),
 });
 
+/** The memory a config must fit, where that figure came from, and the GPU pool within it (0: none). */
+export interface FitMemory {
+  readonly bytes: number;
+  readonly source: string;
+  readonly gpuPool: number;
+}
+
 /**
- * The memory a config must fit: on a Mac, the Metal working set
- * `llama-server --list-devices` reports for MTL0 (below total RAM); else the
- * larger of system memory (a container's limit when lower) and the GPU pool.
+ * The memory a config must fit. On a Mac, the Metal working set: what
+ * `llama-server --list-devices` reports for MTL0, else `iogpu.wired_limit_mb`
+ * when set (non-zero), else Apple's default GPU working set, 2/3 of RAM up to
+ * 36 GB and 3/4 above. Elsewhere, the larger of system memory (a container's
+ * memory limit when lower) and the GPU pool, whose host-memory parts (GTT, a
+ * unified pool) are capped at that system memory: a cgroup limit binds them,
+ * while discrete VRAM is outside it.
  */
-export const fitMemoryBytes = (
+export const fitMemory = (
   p: HardwareProfile,
-  o: { readonly total: number; readonly constrained: number; readonly devices?: string },
-): number => {
-  const metal = listedDevices(o.devices ?? "").find((d) => d.backend === "metal");
-  if (metal !== undefined) return metal.mib * 2 ** 20;
-  const system = o.constrained > 0 ? Math.min(o.total, o.constrained) : o.total;
-  return Math.max(system, gpuPoolBytes(p));
+  o: {
+    readonly total: number;
+    readonly constrained: number;
+    readonly devices?: string;
+    readonly platform?: string;
+    readonly wiredLimitMb?: number;
+  },
+): FitMemory => {
+  if (o.platform === "darwin") {
+    const metal = listedDevices(o.devices ?? "").find((d) => d.backend === "metal");
+    if (metal !== undefined)
+      return { bytes: metal.mib * 2 ** 20, source: "Metal working set", gpuPool: 0 };
+    if ((o.wiredLimitMb ?? 0) > 0)
+      return {
+        bytes: (o.wiredLimitMb ?? 0) * 2 ** 20,
+        source: "sysctl iogpu.wired_limit_mb",
+        gpuPool: 0,
+      };
+    const share = o.total <= 36 * 2 ** 30 ? 2 / 3 : 3 / 4;
+    return {
+      bytes: Math.floor(o.total * share),
+      source: `macOS default GPU working set (${share === 0.75 ? "3/4" : "2/3"} of RAM)`,
+      gpuPool: 0,
+    };
+  }
+  const limited = o.constrained > 0 && o.constrained < o.total;
+  const system = limited ? o.constrained : o.total;
+  const gpuPool = gpuPoolBytes(p, system);
+  return gpuPool > system
+    ? { bytes: gpuPool, source: "GPU pool", gpuPool }
+    : { bytes: system, source: limited ? "container memory limit" : "system RAM", gpuPool };
 };
 
-export const downloadCommand = (c: ResolvedConfiguration) =>
-  [
-    `hf download ${c.artifact}`,
-    ...(c.runtime === "llamacpp" && c.quant !== undefined ? [`--include "*${c.quant}*.gguf"`] : []),
-  ].join(" ");
+export const fitMemoryBytes = (...a: Parameters<typeof fitMemory>) => fitMemory(...a).bytes;
 
-/** `llama-server --list-devices` on a Mac, for `fitMemoryBytes`; "" elsewhere or when it does not run. */
+/** `sysctl -n iogpu.wired_limit_mb` on a Mac (0: unset, or elsewhere), for `fitMemory`. */
+export const macWiredLimitMb = (platform: string = process.platform) =>
+  platform !== "darwin"
+    ? Effect.succeed(0)
+    : Command.string(Command.make("sysctl", "-n", "iogpu.wired_limit_mb")).pipe(
+        Effect.map((s) => Number(s.trim()) || 0),
+        Effect.orElseSucceed(() => 0),
+      );
+
+/**
+ * The fix when git refuses the checkout for "dubious ownership" (another user
+ * owns it: root in a container over a bind-mounted checkout).
+ */
+export const safeDirectoryFix = (repo: string, container: string | undefined) => {
+  const dir = path.resolve(repo);
+  return container === undefined
+    ? `git config --global --add safe.directory ${dir}`
+    : `rerun the container with -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=${dir}`;
+};
+
+/** Why `git rev-parse HEAD` gave no commit, with the fix: the harness commit a run records must be known. */
+export const unknownShaProblem = (stderr: string, repo: string, container: string | undefined) =>
+  /dubious ownership/.test(stderr)
+    ? `git refuses this checkout (dubious ownership: another user owns it), so the harness commit is unknown; ${safeDirectoryFix(repo, container)}`
+    : `the harness commit is unknown (git rev-parse HEAD: ${stderr.trim() || "no output"}); run in a git checkout of the repository`;
+
+export const downloadCommand = (c: ResolvedConfiguration) =>
+  c.runtime === "llamacpp" && c.quant !== undefined
+    ? ggufDownloadCommand(c.artifact, c.quant)
+    : `hf download ${c.artifact}`;
+
+/** `llama-server --list-devices` on a Mac, for `fitMemory`; "" elsewhere or when it does not run. */
 export const macDevices = (platform: string = process.platform) =>
   platform !== "darwin"
     ? Effect.succeed("")
@@ -102,7 +166,8 @@ export const macDevices = (platform: string = process.platform) =>
       ).pipe(Effect.orElseSucceed(() => ""));
 
 /**
- * `c` on this machine: whether its weights are downloaded and their size (on
+ * `c` on this machine: whether its weights are downloaded (or only partly:
+ * `incomplete`, not `downloaded`) and their size (on
  * disk, else from `sizeOnHub` when given), whether they fit `memoryBytes` (null
  * while the size is unknown), and its runtime (`version` "unknown": not installed).
  */
@@ -114,8 +179,14 @@ export const localState = <R = never>(
   sizeOnHub?: (c: ResolvedConfiguration) => Effect.Effect<number | null, never, R>,
 ) =>
   Effect.gen(function* () {
-    const files = yield* weightsFiles(c).pipe(Effect.orElseSucceed(() => undefined));
+    const found = yield* Effect.either(weightsFiles(c));
+    const files = Either.getOrUndefined(found);
     const downloaded = files !== undefined && files.length > 0;
+    // Present but partly downloaded: `hf download` resumes it.
+    const incomplete =
+      Either.isLeft(found) &&
+      found.left._tag === "ServerSpawnError" &&
+      found.left.incomplete === true;
     const weightsBytes = downloaded
       ? yield* Effect.promise(() =>
           Promise.all(files.map((f) => fsp.stat(f).then((s) => s.size))).then(
@@ -129,6 +200,7 @@ export const localState = <R = never>(
     const need = memoryBytesOf(weightsBytes);
     return {
       downloaded,
+      incomplete,
       weightsBytes,
       fits: need === null ? null : need <= memoryBytes,
       runtimeInstalled: version !== "unknown",

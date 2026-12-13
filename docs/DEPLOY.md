@@ -1,5 +1,7 @@
 # Deploy
 
+This is the owner's publishing process. On a fork, `--push` pushes to the fork's own `gh-pages`.
+
 The report is a static site: the webapp, the snapshots it reads, and markdown renderings of the same data for agents. GitHub Pages serves every byte; `https://vcarl.com/evals/` is the public, canonical URL.
 
 ## Hosting
