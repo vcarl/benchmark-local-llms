@@ -54,6 +54,7 @@ short_sha="$(git rev-parse --short HEAD)"
 
 # --- Build ---
 echo "==> Snapshots → webapp/public/snapshots/ (store $store, legacy root $legacy_root)"
+./bench release sync draft   # draft blobs are untracked; regenerate them
 ./bench report --store "$store" --legacy-root "$legacy_root"
 
 echo "==> Webapp → $out (assets and data from $PAGES_ORIGIN, canonical $SITE_URL)"

@@ -38,3 +38,6 @@ benchmark-archive*
 
 # Execution store (bundles, score records, open runs)
 /store/
+
+# Generated draft release blobs (written by `./bench release sync draft`, never deleted)
+/releases/draft/blobs/
