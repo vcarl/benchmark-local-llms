@@ -7,6 +7,8 @@ import { NodeContext } from "@effect/platform-node";
 import { Effect } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { machineKey } from "../../../contribute/machine-key.js";
+import { AMD_DRM, CONTAINER } from "../../../orchestration/hardware.js";
+import { DEVICES } from "../device-hints.js";
 import {
   benchPaths,
   contributeDoctor,
@@ -20,6 +22,43 @@ import {
 } from "../doctor.js";
 
 const REPO = fileURLToPath(new URL("../../../../", import.meta.url));
+/** No network in tests: the hub size lookup fails as it does offline. */
+const offline = () => Effect.succeed(null);
+
+/** runDoctor on Linux with `--no-start`, every command answered by `answer` (else not found). */
+const doctorWith = async (
+  answer: (cmd: string, args: ReadonlyArray<string>) => string | undefined,
+  more: Partial<Parameters<typeof runDoctor>[0]> = {},
+) => {
+  const run: Runner = (cmd, args) => {
+    const out = answer(cmd, args);
+    return Effect.succeed(
+      out === undefined
+        ? { code: null, stdout: "", stderr: "stubbed" }
+        : { code: 0, stdout: out, stderr: "" },
+    );
+  };
+  const r = await Effect.runPromise(
+    runDoctor({
+      home: join(dir, "bench"),
+      store: join(dir, "store"),
+      repo: REPO,
+      run,
+      hubSize: offline,
+      platform: "linux",
+      llamaServer: "llama-server",
+      noStart: true,
+      ...more,
+    }).pipe(Effect.provide(NodeContext.layer)),
+  );
+  return (id: string) => r.checks.find((c) => c.id === id);
+};
+const llama = (devices: string) => (cmd: string, args: ReadonlyArray<string>) =>
+  cmd !== "llama-server"
+    ? undefined
+    : args[0] === "--version"
+      ? "version: 13190 (abc1234)\n"
+      : `Available devices:\n${devices}`;
 
 let dir: string;
 const saved = { HOME: process.env["HOME"], BENCH: process.env["BENCH_LLAMA_SERVER"] };
@@ -131,6 +170,7 @@ it("reports every broken thing at once and still writes a redacted diagnostics f
       handle: "test-friend",
       repo,
       run,
+      hubSize: offline,
       platform: "linux",
       out,
       json: true,
@@ -190,7 +230,7 @@ it("reports every broken thing at once and still writes a redacted diagnostics f
     ]),
   );
   expect(files.get("raw/lscpu.txt")).toMatch(/user <user> on <host> at .* and <home>/);
-  expect(JSON.parse(files.get("doctor.json") ?? "").checks).toHaveLength(11);
+  expect(JSON.parse(files.get("doctor.json") ?? "").checks).toHaveLength(12);
   const all = [...files.values()].join("\n") + (await readFile(join(bench, "doctor.json"), "utf8"));
   for (const v of [home, real.home, real.hostname, real.username]) expect(all).not.toContain(v);
 });
@@ -205,6 +245,7 @@ it("fails missing weights of a config named with --config (all configs: a warnin
         store: join(dir, "store"),
         repo: REPO,
         run,
+        hubSize: offline,
         platform: "linux",
         configs,
       }).pipe(Effect.provide(NodeContext.layer)),
@@ -237,6 +278,7 @@ it("warns about a CPU-only llama-server build on a machine with a GPU, not on a 
         store: join(dir, "store"),
         repo: REPO,
         run,
+        hubSize: offline,
         platform: "linux",
         llamaServer: "llama-server",
         noStart: true,
@@ -270,11 +312,67 @@ it("without --diagnostics writes only <home>/doctor.json", async () => {
       store: join(dir, "store"),
       repo: REPO,
       run,
+      hubSize: offline,
       platform: "linux",
       noStart: true,
       json: true,
     }).pipe(Effect.provide(NodeContext.layer)),
   ).finally(() => spy.mockRestore());
   expect(r.path).toBeNull();
-  expect(JSON.parse(await readFile(join(bench, "doctor.json"), "utf8")).checks).toHaveLength(11);
+  expect(JSON.parse(await readFile(join(bench, "doctor.json"), "utf8")).checks).toHaveLength(12);
+});
+
+it("sizes configs on the hub before download: fit names the too-large ones, weights lists only the rest", async () => {
+  process.env["HOME"] = join(dir, "home");
+  const check = await doctorWith(() => undefined, {
+    hubSize: (c) => Effect.succeed(c.id === "smoke-config" ? 4e8 : 2 ** 50),
+  });
+  expect(check("fit")?.detail).toMatch(
+    /^1 of \d+ configs fit .*; too large: .*qwen3\.5-9b-llamacpp/,
+  );
+  expect(check("weights")?.fix).toBe(
+    'hf download Qwen/Qwen2.5-0.5B-Instruct-GGUF --include "*Q4_K_M*.gguf"',
+  );
+  expect(check("weights")?.detail).toContain("too large here, not to download: ");
+  // Offline: the sizes stay unknown, and fit says why.
+  const off = await doctorWith(() => undefined);
+  expect(off("fit")?.detail).toContain("the Hugging Face size lookup failed: offline?");
+});
+
+it("warns when llama-server sees fewer GPUs than the probe found", async () => {
+  process.env["HOME"] = join(dir, "home");
+  const pro = "NVIDIA RTX PRO 6000 Blackwell Workstation Edition";
+  const check = await doctorWith((cmd, args) =>
+    cmd === "nvidia-smi" && args.length > 0
+      ? `${pro}, 97887\n${pro}, 97887\n`
+      : llama(`  CUDA0: ${pro} (97887 MiB, 97000 MiB free)\n`)(cmd, args),
+  );
+  expect(check("llama-server")).toMatchObject({
+    status: "warn",
+    detail: expect.stringContaining(
+      `llama-server sees 1 cuda device(s), the hardware probe found 2`,
+    ),
+    fix: expect.stringContaining("CUDA_VISIBLE_DEVICES"),
+  });
+});
+
+it("in a container without /dev/dri, says to pass the GPU in, not to rebuild llama.cpp", async () => {
+  process.env["HOME"] = join(dir, "home");
+  const check = await doctorWith((cmd, args) =>
+    cmd === "sh" && args[1] === AMD_DRM
+      ? `0x1002 0x15bf ${2 ** 31} ${2 ** 35}\n`
+      : cmd === "sh" && args[1] === CONTAINER
+        ? "docker\n0::/\n"
+        : cmd === "sh" && args[1] === DEVICES
+          ? "pci 0x1002\nID=ubuntu\nID_LIKE=debian\n"
+          : llama("  (none)\n")(cmd, args),
+  );
+  expect(check("probe")?.detail).toContain("in a docker container");
+  expect(check("devices")).toMatchObject({
+    status: "warn",
+    fix: expect.stringContaining("--device /dev/dri"),
+  });
+  expect(check("llama-server")?.detail).toContain("a CPU-only build on a machine with a GPU");
+  expect(check("llama-server")?.fix).toContain("--device /dev/dri");
+  expect(check("llama-server")?.fix).not.toContain("AGENTS.md § Build llama.cpp");
 });

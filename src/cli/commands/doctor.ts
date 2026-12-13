@@ -18,24 +18,33 @@ import { Command, Options } from "@effect/cli";
 import { type CommandExecutor, FileSystem, type Path } from "@effect/platform";
 import { NodeHttpClient } from "@effect/platform-node";
 import { Cause, Effect, Either, FiberRef, HashSet, Logger, Option, Schema as S } from "effect";
+import type { ResolvedConfiguration } from "../../config/configurations.js";
 import { loadMachineKey } from "../../contribute/machine-key.js";
 import { Handle, writeTarGz } from "../../contribute/tarball.js";
-import { computeOf, foldBootLine, listedBackend } from "../../llm/servers/compute.js";
+import {
+  computeOf,
+  foldBootLine,
+  listedBackend,
+  listedDevices,
+} from "../../llm/servers/compute.js";
 import { llamacppServer } from "../../llm/servers/llamacpp.js";
 import { resolveLlamacppGguf } from "../../llm/servers/resolve-gguf.js";
 import { parseLlamacppVersion } from "../../llm/servers/runtime-version.js";
 import {
   AMD_DRM,
+  CONTAINER,
   type Exec,
-  gpuPoolBytes,
   probeWith,
   runtimeRunsHere,
 } from "../../orchestration/hardware.js";
 import type { HardwareProfile } from "../../schema/run-manifest.js";
+import { hubWeightsBytes } from "../../store/weights.js";
 import {
   canonicalConfigs,
   emit,
+  fitMemoryBytes,
   homeOpt,
+  hostMemory,
   installHint,
   jsonOpt,
   localState,
@@ -44,6 +53,7 @@ import {
   SMOKE,
   storeOpt,
 } from "./contribute-common.js";
+import { DEVICES, deviceHints, parseDeviceFacts } from "./device-hints.js";
 
 /** What a run reads from the checkout; `./bench report` refuses changes to the first five too. */
 const HARNESS_PATHS = ["src", "releases", "datasets", "configs.yaml", "system-prompts.yaml"];
@@ -105,7 +115,9 @@ const rawName = (cmd: string, args: ReadonlyArray<string>) =>
   cmd === "sh"
     ? args[1] === AMD_DRM
       ? "amdgpu-drm"
-      : "perflevels"
+      : args[1] === CONTAINER
+        ? "container"
+        : "perflevels"
     : cmd === "cat"
       ? path.basename(args[0] ?? "cat")
       : [cmd, ...args]
@@ -213,6 +225,8 @@ export interface DoctorOptions {
   /** default `$BENCH_LLAMA_SERVER`, else `llama-server` */
   readonly llamaServer?: string;
   readonly platform?: string;
+  /** a config's weight size on the Hugging Face hub before download; default `hubWeightsBytes` */
+  readonly hubSize?: (c: ResolvedConfiguration) => Effect.Effect<number | null>;
   /** each `check` event as it happens */
   readonly onEvent?: (
     e: { readonly event: string } & Record<string, unknown>,
@@ -352,13 +366,42 @@ export const runDoctor = (o: DoctorOptions) =>
         return profile;
       }),
     );
+    const listDevices = yield* Effect.cached(
+      Effect.map(record("llama-server-devices", llamaBin, ["--list-devices"]), (r) =>
+        r.code === null ? "" : `${r.stdout}\n${r.stderr}`,
+      ),
+    );
+    /** "Missing X: run Y" for each GPU device or driver this machine shows missing. */
+    const hints = yield* Effect.cached(
+      Effect.gen(function* () {
+        const p = Option.getOrUndefined(yield* Effect.option(probe));
+        const raw =
+          platform === "linux" ? (yield* record("devices", "sh", ["-c", DEVICES])).stdout : "";
+        return deviceHints({
+          ...parseDeviceFacts(raw),
+          platform,
+          container: p?.container,
+          nvidiaSmi: (p?.gpus ?? []).some((g) => g.vendor === "nvidia"),
+          backend: listedBackend(yield* listDevices),
+        });
+      }),
+    );
+    const hubSize =
+      o.hubSize ??
+      ((c: ResolvedConfiguration) => hubWeightsBytes(c).pipe(Effect.provide(NodeHttpClient.layer)));
     const states = yield* Effect.cached(
       Effect.gen(function* () {
         const configs = yield* selected;
-        const memory = Math.max(os.totalmem(), gpuPoolBytes(yield* probe));
-        const out = [];
-        for (const c of configs)
-          out.push({ c, ...(yield* localState(c, "unknown", memory, platform)) });
+        const memory = fitMemoryBytes(yield* probe, {
+          ...hostMemory(),
+          ...(platform === "darwin" ? { devices: yield* listDevices } : {}),
+        });
+        const out = yield* Effect.forEach(
+          configs,
+          (c) =>
+            Effect.map(localState(c, "unknown", memory, platform, hubSize), (s) => ({ c, ...s })),
+          { concurrency: 8 },
+        );
         return { memory, states: out };
       }),
     );
@@ -502,7 +545,7 @@ export const runDoctor = (o: DoctorOptions) =>
             ...(p.cpu === "unknown" ? ["cpu"] : []),
             ...expected.filter((k) => p[k] === undefined),
           ];
-          const summary = `${p.cpu}, ${p.cpuCores} cores, ${p.memoryGb} GB${p.gpu === undefined ? "" : `, ${p.gpu}`}${(p.gpus ?? []).map((g) => `, ${g.count}x ${g.name} ${g.memoryGb} GB`).join("")}, ${p.os}`;
+          const summary = `${p.cpu}, ${p.cpuCores} cores, ${p.memoryGb} GB${p.gpu === undefined ? "" : `, ${p.gpu}`}${(p.gpus ?? []).map((g) => `, ${g.count}x ${g.name} ${g.memoryGb} GB`).join("")}, ${p.os}${p.virtualization === undefined ? "" : `, VM (${p.virtualization})`}${p.container === undefined ? "" : `, in a ${p.container} container`}`;
           if (absent.length === 0) return pass(summary);
           return warn(
             `${summary}; not read: ${absent.join(", ")}`,
@@ -511,6 +554,17 @@ export const runDoctor = (o: DoctorOptions) =>
               : "if this machine has a GPU, install its driver tools so `nvidia-smi` (NVIDIA) or `amd-smi static --json` (AMD) runs, then rerun doctor; a CPU-only machine needs nothing",
           );
         }),
+      },
+      {
+        id: "devices",
+        run: Effect.map(hints, (hs) =>
+          hs.length === 0
+            ? pass("no missing GPU device or driver found")
+            : warn(
+                hs.map((h) => `missing ${h.missing}`).join("; "),
+                hs.map((h) => h.fix).join("\n"),
+              ),
+        ),
       },
       {
         id: "llama-server",
@@ -527,37 +581,65 @@ export const runDoctor = (o: DoctorOptions) =>
           if (version === "unknown")
             return failed(`${llamaBin} --version printed no llama.cpp version`, install);
           // The build's backend: its device list, else what the version output names.
-          const devices = yield* record("llama-server-devices", llamaBin, ["--list-devices"]);
+          const devices = yield* listDevices;
           const listed =
-            listedBackend(`${devices.stdout}\n${devices.stderr}`) ??
+            listedBackend(devices) ??
             computeOf("llamacpp", versionOut.split("\n").reduce(foldBootLine, {}))?.backend;
-          const unstarted = `${version}, backend ${listed ?? "unread until start"}`;
+          const seen = listedDevices(devices);
+          const unstarted = `${version}, backend ${listed ?? "unread until start"}${seen.length === 0 ? "" : `, sees ${seen.length} GPU device(s): ${seen.map((d) => d.name).join(", ")}`}`;
           // A CPU-only build on a machine whose probe found a GPU leaves the GPU unused.
           const p = Option.getOrUndefined(yield* Effect.option(probe));
           const vendor = p?.gpu !== undefined ? "apple" : (p?.gpus ?? []).map((g) => g.vendor)[0];
+          // In a container the build is fine when the GPU was never passed in.
+          const passIn = (yield* hints).find((h) => h.id === "container-gpu")?.fix;
           const cpuOnGpuFor = (backend: string | undefined) =>
             backend === "cpu" && vendor !== undefined
               ? {
                   detail: `a CPU-only build on a machine with a GPU (${p?.gpu ?? p?.gpus?.[0]?.name})`,
                   fix:
-                    vendor === "apple"
+                    passIn ??
+                    (vendor === "apple"
                       ? "brew reinstall llama.cpp   # Homebrew's build uses Metal"
-                      : `rebuild llama.cpp for the GPU: AGENTS.md § Build llama.cpp (Linux), ${vendor === "nvidia" ? "NVIDIA" : vendor === "amd" ? "AMD" : "the GPU's vendor"}`,
+                      : `rebuild llama.cpp for the GPU: AGENTS.md § Build llama.cpp (Linux), ${vendor === "nvidia" ? "NVIDIA" : vendor === "amd" ? "AMD" : "the GPU's vendor"}`),
                 }
               : undefined;
-          /** `r` with the CPU-only-build warning folded in. */
+          // Fewer devices than the probe found: one is hidden from the runtime. (More is
+          // fine: Vulkan also lists an iGPU the probe does not read.)
+          const count = (v?: string) =>
+            (p?.gpus ?? [])
+              .filter((g) => v === undefined || g.vendor === v)
+              .reduce((n, g) => n + g.count, 0);
+          const seenBackend = seen[0]?.backend;
+          const probed =
+            seenBackend === "cuda"
+              ? count("nvidia")
+              : seenBackend === "rocm"
+                ? count("amd")
+                : seenBackend === "vulkan"
+                  ? count()
+                  : 0;
+          const backendSeen = seen.filter((d) => d.backend === seenBackend).length;
+          const fewer =
+            backendSeen < probed
+              ? {
+                  detail: `llama-server sees ${backendSeen} ${seenBackend} device(s), the hardware probe found ${probed}`,
+                  fix: "a GPU is hidden from llama.cpp: check CUDA_VISIBLE_DEVICES / HIP_VISIBLE_DEVICES / GGML_VK_VISIBLE_DEVICES, the driver (nvidia-smi, amd-smi), and the VM's GPU passthrough",
+                }
+              : undefined;
+          /** `r` with the CPU-only-build and device-count warnings folded in. */
           const withBuild = (
             r: Omit<Check, "id">,
             cpuOnGpu = cpuOnGpuFor(listed),
-          ): Omit<Check, "id"> =>
-            cpuOnGpu === undefined
-              ? r
-              : r.status === "fail"
-                ? { ...r, detail: `${r.detail}; ${cpuOnGpu.detail}` }
-                : warn(
-                    `${r.detail}; ${cpuOnGpu.detail}`,
-                    r.fix === undefined ? cpuOnGpu.fix : `${cpuOnGpu.fix}\n${r.fix}`,
-                  );
+          ): Omit<Check, "id"> => {
+            const notes = [cpuOnGpu, fewer].filter((n) => n !== undefined);
+            if (notes.length === 0) return r;
+            const detail = [r.detail, ...notes.map((n) => n.detail)].join("; ");
+            if (r.status === "fail") return { ...r, detail };
+            return warn(
+              detail,
+              [...notes.map((n) => n.fix), ...(r.fix === undefined ? [] : [r.fix])].join("\n"),
+            );
+          };
           if (/^llama\.cpp b1 /.test(version))
             return withBuild(
               warn(
@@ -659,18 +741,21 @@ export const runDoctor = (o: DoctorOptions) =>
         id: "disk",
         run: Effect.gen(function* () {
           const { states: s } = yield* states;
-          const missing = s.filter((x) => !x.downloaded);
+          // The weights still to download: those not too large for this machine.
+          const missing = s.filter((x) => !x.downloaded && x.fits !== false);
+          const unsized = missing.filter((x) => x.weightsBytes === null).length;
+          const need =
+            missing.reduce((n, x) => n + (x.weightsBytes ?? 0), 0) + (unsized > 0 ? DISK_FLOOR : 0);
           const dir = yield* existingAncestor(
             path.join(os.homedir(), ".cache", "huggingface", "hub"),
           );
           const fsStat = yield* Effect.promise(() => fsp.statfs(dir));
           const free = fsStat.bavail * fsStat.bsize;
-          const detail = `${gb(free)} free at ${dir}; ${missing.length} configs' weights not downloaded (size unknown until downloaded)`;
-          // ponytail: no size registry, so a flat floor; check per-config sizes if one is added.
-          return missing.length === 0 || free >= DISK_FLOOR
+          const detail = `${gb(free)} free at ${dir}; ${missing.length} configs' weights to download, ${gb(need)}${unsized > 0 ? ` (with ${gb(DISK_FLOOR)} for ${unsized} of unknown size)` : ""}`;
+          return missing.length === 0 || free >= need
             ? pass(detail)
             : warn(
-                `${detail}; under ${gb(DISK_FLOOR)} free`,
+                `${detail}; not enough free`,
                 `free space under ${dir}, or check fewer configs: ./bench contribute doctor --config <id>`,
               );
         }),
@@ -686,7 +771,9 @@ export const runDoctor = (o: DoctorOptions) =>
             ...(big.length === 0 ? [] : [`too large: ${big.map((x) => x.c.id).join(", ")}`]),
             ...(unknown.length === 0
               ? []
-              : [`size unknown (not downloaded): ${unknown.map((x) => x.c.id).join(", ")}`]),
+              : [
+                  `size unknown (not downloaded, and the Hugging Face size lookup failed: offline?): ${unknown.map((x) => x.c.id).join(", ")}`,
+                ]),
           ].join("; ");
           return big.length === 0 && unknown.length === 0
             ? pass(detail)
@@ -694,7 +781,7 @@ export const runDoctor = (o: DoctorOptions) =>
                 detail,
                 big.length > 0
                   ? "./bench contribute --config <id>   # run only configs that fit; with no --config it picks them"
-                  : "download the weights to size them (see the weights check)",
+                  : "rerun doctor online, or download the weights to size them (see the weights check)",
               );
         }),
       },
@@ -702,17 +789,25 @@ export const runDoctor = (o: DoctorOptions) =>
         id: "weights",
         run: Effect.gen(function* () {
           const { states: s } = yield* states;
-          const missing = s.filter((x) => !x.downloaded);
+          // Configs named with --config are the ones to run, so their missing weights fail;
+          // otherwise a config too large for this machine is not worth downloading.
+          const named = (o.configs ?? []).length > 0;
+          const absent = s.filter((x) => !x.downloaded);
+          const missing = absent.filter((x) => named || x.fits !== false);
+          const skipped = absent.filter((x) => !missing.includes(x));
           const got = s.filter((x) => x.downloaded);
           const detail = [
             `${got.length} of ${s.length} downloaded${got.length === 0 ? "" : ` (${got.map((x) => `${x.c.id} ${x.weightsBytes === null ? "size unread" : gb(x.weightsBytes)}`).join(", ")})`}`,
             ...(missing.length === 0
               ? []
-              : [`not downloaded: ${missing.map((x) => x.c.id).join(", ")}`]),
+              : [
+                  `not downloaded: ${missing.map((x) => `${x.c.id}${x.weightsBytes === null ? "" : ` ${gb(x.weightsBytes)}`}`).join(", ")}`,
+                ]),
+            ...(skipped.length === 0
+              ? []
+              : [`too large here, not to download: ${skipped.map((x) => x.c.id).join(", ")}`]),
           ].join("; ");
           const fix = missing.map((x) => x.downloadCommand).join("\n");
-          // Configs named with --config are the ones to run, so their missing weights fail.
-          const named = (o.configs ?? []).length > 0;
           return missing.length === 0
             ? pass(detail)
             : named

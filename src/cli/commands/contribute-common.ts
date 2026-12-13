@@ -1,13 +1,18 @@
 /** Options, output and per-config local state shared by `contribute` and `contribute doctor`. */
 import * as fsp from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Options } from "@effect/cli";
+import { Command } from "@effect/platform";
 import { Console, Effect, Layer } from "effect";
 import { loadConfigurations, type ResolvedConfiguration } from "../../config/configurations.js";
 import { loadSystemPrompts, SystemPromptRegistry } from "../../config/system-prompts.js";
 import { DEFAULT_HOME } from "../../contribute/machine-key.js";
+import { listedDevices } from "../../llm/servers/compute.js";
+import { gpuPoolBytes } from "../../orchestration/hardware.js";
 import type { Runtime } from "../../schema/enums.js";
+import type { HardwareProfile } from "../../schema/run-manifest.js";
 import { weightsFiles } from "../../store/weights.js";
 
 /** The checkout: its `configs.yaml`, `system-prompts.yaml`, `templates/` and `releases/draft`. */
@@ -61,22 +66,52 @@ export const installHint = (runtime: Runtime, platform: string = process.platfor
 export const memoryBytesOf = (weightsBytes: number | null) =>
   weightsBytes === null ? null : Math.ceil(weightsBytes / 0.75);
 
+/** System memory as Node sees it: `os.totalmem()` and, in a container, the cgroup limit (0 or huge without one). */
+export const hostMemory = () => ({
+  total: os.totalmem(),
+  constrained: process.constrainedMemory(),
+});
+
+/**
+ * The memory a config must fit: on a Mac, the Metal working set
+ * `llama-server --list-devices` reports for MTL0 (below total RAM); else the
+ * larger of system memory (a container's limit when lower) and the GPU pool.
+ */
+export const fitMemoryBytes = (
+  p: HardwareProfile,
+  o: { readonly total: number; readonly constrained: number; readonly devices?: string },
+): number => {
+  const metal = listedDevices(o.devices ?? "").find((d) => d.backend === "metal");
+  if (metal !== undefined) return metal.mib * 2 ** 20;
+  const system = o.constrained > 0 ? Math.min(o.total, o.constrained) : o.total;
+  return Math.max(system, gpuPoolBytes(p));
+};
+
 export const downloadCommand = (c: ResolvedConfiguration) =>
   [
     `hf download ${c.artifact}`,
     ...(c.runtime === "llamacpp" && c.quant !== undefined ? [`--include "*${c.quant}*.gguf"`] : []),
   ].join(" ");
 
+/** `llama-server --list-devices` on a Mac, for `fitMemoryBytes`; "" elsewhere or when it does not run. */
+export const macDevices = (platform: string = process.platform) =>
+  platform !== "darwin"
+    ? Effect.succeed("")
+    : Command.string(
+        Command.make(process.env["BENCH_LLAMA_SERVER"] || "llama-server", "--list-devices"),
+      ).pipe(Effect.orElseSucceed(() => ""));
+
 /**
- * `c` on this machine: whether its weights are downloaded and their size on
- * disk, whether they fit `memoryBytes` (null while the size is unknown), and its
- * runtime (`version` "unknown": not installed).
+ * `c` on this machine: whether its weights are downloaded and their size (on
+ * disk, else from `sizeOnHub` when given), whether they fit `memoryBytes` (null
+ * while the size is unknown), and its runtime (`version` "unknown": not installed).
  */
-export const localState = (
+export const localState = <R = never>(
   c: ResolvedConfiguration,
   version: string,
   memoryBytes: number,
   platform: string = process.platform,
+  sizeOnHub?: (c: ResolvedConfiguration) => Effect.Effect<number | null, never, R>,
 ) =>
   Effect.gen(function* () {
     const files = yield* weightsFiles(c).pipe(Effect.orElseSucceed(() => undefined));
@@ -88,7 +123,9 @@ export const localState = (
             () => null,
           ),
         )
-      : null;
+      : sizeOnHub === undefined
+        ? null
+        : yield* sizeOnHub(c);
     const need = memoryBytesOf(weightsBytes);
     return {
       downloaded,

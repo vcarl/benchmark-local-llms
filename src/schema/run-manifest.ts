@@ -32,6 +32,10 @@ export const HardwareProfile = Schema.Struct({
     ),
   ),
   arch: Schema.optional(Schema.String),
+  /** Linux in a VM: the hypervisor (`systemd-detect-virt --vm`, else lscpu's `Hypervisor vendor`). */
+  virtualization: Schema.optional(Schema.String),
+  /** Linux in a container: its kind (`docker`, `podman`, …); `memoryGb` is then the host's. */
+  container: Schema.optional(Schema.String),
   memoryGb: Schema.Number,
   os: Schema.String,
 });

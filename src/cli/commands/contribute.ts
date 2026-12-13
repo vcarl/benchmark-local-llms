@@ -29,7 +29,7 @@ import { loadMachineKey, machineKey, sign } from "../../contribute/machine-key.j
 import { ContributionFailure, Handle, jsonEntry, writeTarGz } from "../../contribute/tarball.js";
 import { ContributeError } from "../../errors/index.js";
 import { ChatCompletionLive } from "../../llm/chat-completion.js";
-import { gpuPoolBytes, probeHardware, runtimeRunsHere } from "../../orchestration/hardware.js";
+import { probeHardware, runtimeRunsHere } from "../../orchestration/hardware.js";
 import { defaultRunEnv, gitSha } from "../../orchestration/run-loop.js";
 import { runMatrix } from "../../orchestration/run-matrix.js";
 import type { RunModelDeps } from "../../orchestration/run-model.js";
@@ -44,10 +44,13 @@ import { formatCellLine } from "../matrix-format.js";
 import {
   canonicalConfigs,
   downloadCommand,
+  fitMemoryBytes,
   homeOpt,
+  hostMemory,
   installHint,
   jsonOpt,
   localState,
+  macDevices,
   RELEASE,
   REPO,
   SMOKE,
@@ -91,8 +94,7 @@ const checkoutConfigs = Effect.mapError(
 
 /**
  * The canonical configs runnable on `platform` (no MLX or oMLX off macOS), each
- * with its local state (`localState`) against the larger of system memory and
- * the largest GPU pool.
+ * with its local state (`localState`) against `fitMemoryBytes`.
  */
 export const contributeConfigs = (
   runtimeVersion: RunModelDeps["runtimeVersion"],
@@ -101,7 +103,12 @@ export const contributeConfigs = (
 ) =>
   Effect.gen(function* () {
     const canonical = yield* checkoutConfigs;
-    const memory = memoryBytes ?? Math.max(os.totalmem(), gpuPoolBytes(yield* probeHardware));
+    const memory =
+      memoryBytes ??
+      fitMemoryBytes(yield* probeHardware, {
+        ...hostMemory(),
+        devices: yield* macDevices(platform),
+      });
     const configs = [];
     for (const c of canonical.filter((x) => runtimeRunsHere(x.runtime, platform)))
       configs.push({

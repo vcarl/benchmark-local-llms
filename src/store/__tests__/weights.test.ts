@@ -8,6 +8,7 @@ import { digestOf, sha256Hex } from "../digest.js";
 import {
   ggufShards,
   hfRevisionOf,
+  hubWeightsBytes,
   revisionPublishedAt,
   weightsDigest,
   weightsSource,
@@ -145,6 +146,31 @@ describe("weightsSource", () => {
           revisionPublishedAt("o/m", sha).pipe(Effect.provide(hub(respond).layer)),
         ),
       ).toBeNull();
+  });
+
+  it("hubWeightsBytes sums the files a download takes from the hub listing; null offline", async () => {
+    const tree = [
+      { type: "file", path: "README.md", size: 10 },
+      { type: "file", path: "m-Q4_K_M.gguf", size: 7, lfs: { size: 400 } },
+      { type: "file", path: "m-Q8_0.gguf", size: 7, lfs: { size: 800 } },
+      { type: "directory", path: "Q4_K_M", size: 0 },
+      { type: "file", path: "Q4_K_M/big-Q4_K_M-00001-of-00002.gguf", size: 7, lfs: { size: 50 } },
+      { type: "file", path: "model-00001-of-00002.safetensors", size: 7, lfs: { size: 30 } },
+      { type: "file", path: "model-00002-of-00002.safetensors", size: 7, lfs: { size: 20 } },
+    ];
+    const h = hub(() => json(tree));
+    const bytes = (m: { artifact: string; runtime: "llamacpp" | "mlx"; quant?: string }) =>
+      Effect.runPromise(hubWeightsBytes(m).pipe(Effect.provide(h.layer)));
+    expect(await bytes({ artifact: "o/m", runtime: "llamacpp", quant: "Q4_K_M" })).toBe(450);
+    expect(await bytes({ artifact: "o/m", runtime: "mlx", quant: "4bit" })).toBe(50);
+    expect(await bytes({ artifact: "o/m", runtime: "llamacpp", quant: "IQ1_S" })).toBeNull();
+    expect(h.urls[0]).toBe("https://huggingface.co/api/models/o/m/tree/main?recursive=true");
+    const offline = hub(() => Effect.fail(new Error("offline")));
+    expect(
+      await Effect.runPromise(
+        hubWeightsBytes({ artifact: "o/m", runtime: "mlx" }).pipe(Effect.provide(offline.layer)),
+      ),
+    ).toBeNull();
   });
 
   it("is null for weights outside the hub cache, without a request", async () => {

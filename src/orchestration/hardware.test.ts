@@ -1,17 +1,21 @@
 import { readFileSync } from "node:fs";
+import { Schema } from "effect";
 import { describe, expect, it } from "vitest";
+import { HardwareProfile } from "../schema/run-manifest.js";
 import { hardwareIdOf } from "../store/bundle.js";
 import {
   gpuPoolBytes,
   hardwareId,
   parseAmdDrm,
   parseArmCpus,
+  parseContainer,
   parseCoreTypes,
   parseCpuinfo,
   parseGpuCores,
   parseLscpu,
   parseNvidiaSmi,
   parseOsRelease,
+  parseVirtualization,
   runtimeRunsHere,
 } from "./hardware.js";
 
@@ -85,6 +89,35 @@ describe("hardware parsers", () => {
     const na = parseAmdDrm([halo(96, 15)], '{"asic": {"market_name": "N/A"}}');
     expect(na?.[0]?.name).toBe("AMD GPU 1002:1586");
     expect(parseAmdDrm([{ vendor: "0x10de", device: "0x2684", vramBytes: "1" }])).toBeUndefined();
+  });
+
+  it("gpuPoolBytes sums discrete cards by count; shared pools (GTT, unified) count once", () => {
+    const pro = parseNvidiaSmi(
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 97887\n".repeat(2),
+      94,
+    );
+    expect(pro?.[0]?.count).toBe(2);
+    expect(gpuPoolBytes({ cpu: "x", cpuCores: 16, memoryGb: 94, os: "", gpus: pro })).toBe(
+      192 * 2 ** 30,
+    );
+    const mixed = parseNvidiaSmi(
+      "NVIDIA GeForce RTX 4090, 24564\nNVIDIA GeForce RTX 4090, 24564\nNVIDIA RTX A2000, 6138\n",
+      64,
+    );
+    expect(gpuPoolBytes({ cpu: "x", cpuCores: 16, memoryGb: 64, os: "", gpus: mixed })).toBe(
+      54 * 2 ** 30,
+    );
+  });
+
+  it("parseVirtualization and parseContainer read a VM and a container, absent on bare metal", () => {
+    const vmLscpu = "Model name: AMD Ryzen 9 9950X3D 16-Core Processor\nHypervisor vendor: KVM\n";
+    expect(parseVirtualization("", vmLscpu)).toBe("KVM");
+    expect(parseVirtualization("kvm\n", vmLscpu)).toBe("kvm");
+    expect(parseVirtualization("none\n", fixture("lscpu-strix-halo.txt"))).toBeUndefined();
+    expect(parseContainer("docker\n0::/\n")).toBe("docker");
+    expect(parseContainer("none\n12:devices:/kubepods/pod1/abc\n")).toBe("kubepods");
+    expect(parseContainer("none\n0::/init.scope\n")).toBeUndefined();
+    expect(parseContainer("")).toBeUndefined();
   });
 
   it("gpuPoolBytes is 0 without GPUs", () => {
@@ -163,5 +196,12 @@ describe("hardware parsers", () => {
       "771252e96dfed8bd703d9bf1720ab9beee5767f541cc2a9bf6fd5678e4e3bfd3",
     );
     expect(hardwareId(owner)).toBe("771252e96dfe");
+  });
+
+  it("a profile without virtualization or container decodes, and one with them too", () => {
+    const old = { cpu: "x", cpuCores: 8, memoryGb: 32, os: "Ubuntu 24.04.5 LTS" };
+    expect(Schema.decodeUnknownSync(HardwareProfile)(old)).toEqual(old);
+    const boxed = { ...old, virtualization: "KVM", container: "docker" };
+    expect(Schema.decodeUnknownSync(HardwareProfile)(boxed)).toEqual(boxed);
   });
 });

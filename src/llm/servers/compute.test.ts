@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { computeOf, foldBootLine, listedBackend } from "./compute.js";
+import { computeOf, foldBootLine, listedBackend, listedDevices } from "./compute.js";
 
 describe("listedBackend", () => {
   it("reads the GPU backend from --list-devices, else cpu; undefined for other output", () => {
@@ -16,6 +16,27 @@ describe("listedBackend", () => {
     ).toBe("cpu");
     expect(listedBackend("Available devices:\n")).toBe("cpu");
     expect(listedBackend("error: invalid argument: --list-devices")).toBeUndefined();
+  });
+});
+
+describe("listedDevices", () => {
+  it("lists the GPU devices with their memory, skipping CPU and llvmpipe", () => {
+    const pro = "NVIDIA RTX PRO 6000 Blackwell Workstation Edition";
+    expect(
+      listedDevices(
+        `Available devices:\n  CUDA0: ${pro} (97887 MiB, 97000 MiB free)\n  CUDA1: ${pro} (97887 MiB, 97000 MiB free)\n  Vulkan0: llvmpipe (LLVM 19) (8000 MiB, 8000 MiB free)\n`,
+      ),
+    ).toEqual([
+      { backend: "cuda", name: pro, mib: 97887 },
+      { backend: "cuda", name: pro, mib: 97887 },
+    ]);
+    // A 16 GB M1 Pro: ggml-metal reports Metal's recommended working set, not total RAM.
+    expect(
+      listedDevices(
+        "Available devices:\n  BLAS: Accelerate (0 MiB, 0 MiB free)\n  MTL0: Apple M1 Pro (10922 MiB, 10922 MiB free)\n",
+      ),
+    ).toEqual([{ backend: "metal", name: "Apple M1 Pro", mib: 10922 }]);
+    expect(listedDevices("error: invalid argument: --list-devices")).toEqual([]);
   });
 });
 

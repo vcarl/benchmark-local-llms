@@ -231,9 +231,41 @@ export const parseArmCpus = (raw: string): CpuInfo => {
 export const parseCpuinfo = (raw: string): string | undefined =>
   raw.match(/^model name\s*:\s*(.+?)\s*$/m)?.[1];
 
-/** Bytes of the largest GPU memory pool (VRAM plus GTT; unified: system memory); 0 without GPUs. */
-export const gpuPoolBytes = (p: HardwareProfile): number =>
-  Math.max(0, ...(p.gpus ?? []).map((g) => (g.memoryGb + (g.gttGb ?? 0)) * 2 ** 30));
+/**
+ * Bytes of GPU memory a model can spread over; 0 without GPUs. Discrete VRAM adds
+ * up across cards (llama.cpp splits layers over every visible device) plus the
+ * largest GTT, which is system memory every amdgpu card shares; a unified pool
+ * (GB10) is system memory, so it counts once.
+ */
+export const gpuPoolBytes = (p: HardwareProfile): number => {
+  const gpus = p.gpus ?? [];
+  const discrete = gpus.filter((g) => g.unified !== true);
+  const vram =
+    discrete.reduce((sum, g) => sum + g.count * g.memoryGb, 0) +
+    Math.max(0, ...discrete.map((g) => g.gttGb ?? 0));
+  const unified = Math.max(0, ...gpus.filter((g) => g.unified === true).map((g) => g.memoryGb));
+  return Math.max(vram, unified) * 2 ** 30;
+};
+
+/** `systemd-detect-virt --vm`, else lscpu's `Hypervisor vendor` (KVM, VMware, Microsoft…); undefined on bare metal. */
+export const parseVirtualization = (detectVirt: string, lscpu: string): string | undefined => {
+  const vm = detectVirt.trim();
+  return vm !== "" && vm !== "none" ? vm : /^Hypervisor vendor:\s*(.+?)\s*$/m.exec(lscpu)?.[1];
+};
+
+/**
+ * `CONTAINER`'s output → the container kind: `systemd-detect-virt --container`,
+ * the `/.dockerenv` / `/run/.containerenv` marker, else a runtime named in
+ * `/proc/1/cgroup`; undefined outside one.
+ */
+export const parseContainer = (raw: string): string | undefined => {
+  for (const line of raw.split("\n").map((l) => l.trim())) {
+    if (/^[a-z][a-z-]*$/.test(line) && line !== "none") return line;
+    const runtime = /docker|kubepods|containerd|libpod|lxc/.exec(line)?.[0];
+    if (runtime !== undefined) return runtime;
+  }
+  return undefined;
+};
 
 /** MLX and oMLX need macOS; llama.cpp runs everywhere. */
 export const runtimeRunsHere = (runtime: Runtime, platform: string = process.platform): boolean =>
@@ -268,6 +300,9 @@ const NVIDIA_ARGS = ["--query-gpu=name,memory.total", "--format=csv,noheader,nou
 /** One line per amdgpu card: `0x1002 <device> <vram bytes> <gtt bytes>` (`-` when unreadable). */
 export const AMD_DRM =
   'for d in /sys/class/drm/card*; do case "$d" in *-*) continue;; esac; v="$d/device"; [ "$(cat "$v/vendor" 2>/dev/null)" = 0x1002 ] || continue; echo "0x1002 $(cat "$v/device") $(cat "$v/mem_info_vram_total" 2>/dev/null || echo -) $(cat "$v/mem_info_gtt_total" 2>/dev/null || echo -)"; done';
+
+export const CONTAINER =
+  "systemd-detect-virt --container 2>/dev/null; [ -f /.dockerenv ] && echo docker; [ -f /run/.containerenv ] && echo podman; cat /proc/1/cgroup 2>/dev/null; true";
 
 /** Each CPU's `midr_el1` file: absent on x86, so `cat` fails and reads "". */
 const midrPaths = (cpus: number) =>
@@ -314,7 +349,8 @@ export const probeWith = <R>(
       };
     }
     // `Model name` and the core-count keys are translated outside the C locale.
-    let cores = parseLscpu(yield* exec("lscpu", [], { LC_ALL: "C" }));
+    const lscpu = yield* exec("lscpu", [], { LC_ALL: "C" });
+    let cores = parseLscpu(lscpu);
     let cpuinfoModel: string | undefined;
     if (cores.cpu === undefined) {
       const cpuinfo = yield* exec("cat", ["/proc/cpuinfo"]);
@@ -332,11 +368,15 @@ export const probeWith = <R>(
         : (yield* exec("amd-smi", ["static", "--asic", "--json"])) ||
           (yield* exec("rocm-smi", ["--showproductname"]));
     const gpus = [...(nvidia ?? []), ...(parseAmdDrm(cards, amdNames) ?? [])];
+    const virtualization = parseVirtualization(yield* exec("systemd-detect-virt", ["--vm"]), lscpu);
+    const container = parseContainer(yield* sh(CONTAINER));
     return {
       ...base,
       cpu,
       ...(cores.coreTypes === undefined ? {} : { coreTypes: cores.coreTypes }),
       ...(gpus.length === 0 ? {} : { gpus }),
+      ...(virtualization === undefined ? {} : { virtualization }),
+      ...(container === undefined ? {} : { container }),
       arch: process.arch,
       os: parseOsRelease(yield* exec("cat", ["/etc/os-release"])) ?? fallbackOs,
     };

@@ -11,9 +11,7 @@ import type { Runtime } from "../../schema/enums.js";
 export const Compute = Schema.Struct({
   backend: Schema.Literal("metal", "mlx", "cuda", "rocm", "vulkan", "sycl", "cpu"),
   backendVersion: Schema.optional(Schema.String),
-  driverVersion: Schema.optional(Schema.String),
   gpuLayers: Schema.optional(Schema.Struct({ offloaded: Schema.Number, total: Schema.Number })),
-  tensorSplit: Schema.optional(Schema.Array(Schema.Number)),
   flashAttn: Schema.optional(Schema.Boolean),
 });
 export type Compute = typeof Compute.Type;
@@ -50,22 +48,28 @@ const backendOf = (line: string): Compute["backend"] | undefined => {
 };
 
 /**
- * `llama-server --list-devices` (`  CUDA0: NVIDIA GB10 (122502 MiB, 119000 MiB free)`,
- * one line per device) → the backend the build runs on: a GPU backend when it lists
- * one, else `cpu`; undefined when the output is not a device list (an older build).
+ * The GPU devices `llama-server --list-devices` lists
+ * (`  CUDA0: NVIDIA GB10 (122502 MiB, 119000 MiB free)`, one line per device), with
+ * the memory it reports (on Metal: the recommended working set). CPU, BLAS and
+ * llvmpipe/lavapipe entries are not GPUs.
  */
-export const listedBackend = (raw: string): Compute["backend"] | undefined => {
-  if (!raw.includes("Available devices:")) return undefined;
-  let found: Compute["backend"] = "cpu";
-  for (const line of raw.split("\n")) {
-    const m = /^\s+([A-Za-z]+?)\d*: (.*)\(\d+ MiB, \d+ MiB free\)/.exec(line);
+export const listedDevices = (
+  raw: string,
+): Array<{ backend: Compute["backend"]; name: string; mib: number }> =>
+  raw.split("\n").flatMap((line) => {
+    const m = /^\s+([A-Za-z]+?)\d*: (.*) \((\d+) MiB, \d+ MiB free\)/.exec(line);
     const backend = m === null ? undefined : BACKENDS[m[1] ?? ""];
-    if (backend === undefined || backend === "cpu") continue;
-    if (backend === "vulkan" && /llvmpipe|lavapipe/i.test(m?.[2] ?? "")) continue;
-    if (found === "cpu") found = backend;
-  }
-  return found;
-};
+    if (backend === undefined || backend === "cpu") return [];
+    if (backend === "vulkan" && /llvmpipe|lavapipe/i.test(m?.[2] ?? "")) return [];
+    return [{ backend, name: m?.[2] ?? "", mib: Number(m?.[3]) }];
+  });
+
+/**
+ * `llama-server --list-devices` → the backend the build runs on: the first GPU
+ * device's, else `cpu`; undefined when the output is not a device list (an older build).
+ */
+export const listedBackend = (raw: string): Compute["backend"] | undefined =>
+  raw.includes("Available devices:") ? (listedDevices(raw)[0]?.backend ?? "cpu") : undefined;
 
 /**
  * Fold one llama-server output line into what has been read so far. A GPU

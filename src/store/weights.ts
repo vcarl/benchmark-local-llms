@@ -160,6 +160,45 @@ export const revisionPublishedAt = (repo: string, revision: string) =>
     Effect.orElseSucceed(() => null),
   );
 
+const HubTree = Schema.Array(
+  Schema.Struct({
+    type: Schema.String,
+    path: Schema.String,
+    size: Schema.Number,
+    lfs: Schema.optional(Schema.Struct({ size: Schema.Number })),
+  }),
+);
+
+/**
+ * Bytes `downloadCommand` would fetch for `model`, from the hub's file listing
+ * of `main` (`GET /api/models/<repo>/tree/main?recursive=true`): llama.cpp, the
+ * `*<quant>*.gguf` files; mlx/omlx, the `*.safetensors`. Null offline, on any
+ * failure, or when no file matches. ponytail: one page (the hub lists 1000
+ * entries per page); follow the `Link` header if a repo outgrows it.
+ */
+export const hubWeightsBytes = (model: {
+  artifact: string;
+  runtime: Runtime;
+  quant?: string | undefined;
+}) =>
+  Effect.gen(function* () {
+    const client = yield* HttpClient.HttpClient;
+    const res = yield* client
+      .get(`https://huggingface.co/api/models/${model.artifact}/tree/main?recursive=true`)
+      .pipe(Effect.flatMap(HttpClientResponse.filterStatusOk));
+    const files = (yield* HttpClientResponse.schemaBodyJson(HubTree)(res)).filter(
+      (f) =>
+        f.type === "file" &&
+        (model.runtime === "llamacpp"
+          ? model.quant !== undefined && f.path.includes(model.quant) && f.path.endsWith(".gguf")
+          : f.path.endsWith(".safetensors")),
+    );
+    return files.length === 0 ? null : files.reduce((n, f) => n + (f.lfs?.size ?? f.size), 0);
+  }).pipe(
+    Effect.timeout(Duration.seconds(5)),
+    Effect.orElseSucceed(() => null),
+  );
+
 /** The located weights' hub revision and its publication time; null when they are not in the hub cache. */
 export const weightsSource = (model: {
   artifact: string;

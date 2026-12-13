@@ -29,6 +29,7 @@ import {
   packFailures,
   runOrder,
 } from "../contribute.js";
+import { fitMemoryBytes, memoryBytesOf } from "../contribute-common.js";
 
 // No weights on disk in tests: every config's weights hash to a fixed digest.
 vi.mock("../../../store/weights.js", async (importOriginal) => ({
@@ -371,6 +372,34 @@ it("allFitting picks configs that fit, are downloaded and have their runtime", (
       c("no-runtime", true, true, false),
     ]),
   ).toEqual(["ok"]);
+});
+
+it("fitMemoryBytes: Metal's working set on a Mac, a container's limit, else RAM or GPU pool", () => {
+  const GiB = 2 ** 30;
+  const mac = {
+    cpu: "Apple M1 Pro",
+    cpuCores: 10,
+    memoryGb: 16,
+    os: "macOS 15",
+    gpu: "Apple M1 Pro",
+  };
+  const m1 =
+    "Available devices:\n  BLAS: Accelerate (0 MiB, 0 MiB free)\n  MTL0: Apple M1 Pro (10922 MiB, 10922 MiB free)\n";
+  // 16 GB M1 Pro: the 10922 MiB Metal limit, not 16 GiB; a 9 GB Q8_0 model no longer fits.
+  const metal = fitMemoryBytes(mac, { total: 16 * GiB, constrained: 0, devices: m1 });
+  expect(metal).toBe(10922 * 2 ** 20);
+  expect((memoryBytesOf(9 * GiB) ?? 0) <= metal).toBe(false);
+  // No device list (no llama-server): the old rule.
+  expect(fitMemoryBytes(mac, { total: 16 * GiB, constrained: 0 })).toBe(16 * GiB);
+  // A container limited to 8 GiB on a 64 GiB host; Node's "no limit" values change nothing.
+  const box = { cpu: "x", cpuCores: 16, memoryGb: 64, os: "Ubuntu 24.04.5 LTS" };
+  expect(fitMemoryBytes(box, { total: 64 * GiB, constrained: 8 * GiB })).toBe(8 * GiB);
+  expect(fitMemoryBytes(box, { total: 64 * GiB, constrained: 2 ** 64 - 1 })).toBe(64 * GiB);
+  // Two 96 GB cards outweigh 94 GB of RAM.
+  const gpus = [{ vendor: "nvidia" as const, name: "RTX PRO 6000", memoryGb: 96, count: 2 }];
+  expect(fitMemoryBytes({ ...box, memoryGb: 94, gpus }, { total: 94 * GiB, constrained: 0 })).toBe(
+    192 * GiB,
+  );
 });
 
 it("runOrder puts smoke-config first, once", () => {
