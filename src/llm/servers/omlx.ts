@@ -63,7 +63,7 @@ export interface OmlxConfig {
   readonly healthTimeoutSec?: number;
   /** Extra CLI args appended after the built-in flags. */
   readonly extraArgs?: ReadonlyArray<string>;
-  /** HF hub cache root override. Defaults to `~/.cache/huggingface/hub`. */
+  /** HF hub cache root override. Defaults to `hfHubCache()`. */
   readonly cacheRoot?: string;
 }
 

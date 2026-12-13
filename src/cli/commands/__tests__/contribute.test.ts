@@ -10,6 +10,7 @@ import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { loadSelectedChallenges } from "../../../config/challenges.js";
 import { machineKey } from "../../../contribute/machine-key.js";
 import { readTarGz, verifyContribution } from "../../../contribute/tarball.js";
+import { ContributeError } from "../../../errors/index.js";
 import { ModelLoadError } from "../../../errors/server.js";
 import { fakeServerHandle, okStub } from "../../../orchestration/__tests__/fixtures.js";
 import { execution, hardware, header } from "../../../store/__tests__/fixtures.js";
@@ -25,11 +26,18 @@ import {
   contributePack,
   contributeRun,
   contributeRuns,
+  hostText,
   localKinds,
   packFailures,
+  reportFailure,
   runOrder,
 } from "../contribute.js";
-import { fitMemoryBytes, memoryBytesOf } from "../contribute-common.js";
+import {
+  fitMemory,
+  fitMemoryBytes,
+  memoryBytesOf,
+  unknownShaProblem,
+} from "../contribute-common.js";
 
 // No weights on disk in tests: every config's weights hash to a fixed digest.
 vi.mock("../../../store/weights.js", async (importOriginal) => ({
@@ -179,20 +187,67 @@ it("run resumes a recorded run; pack signs a verifiable tarball of the complete 
     expect(text).not.toContain(s);
 }, 30_000);
 
-it("pack refuses when no run is complete", async () => {
+it("pack with no complete run writes a tarball of the failures alone; with nothing recorded it refuses", async () => {
   const home = join(dir, "home");
   const store = join(dir, "store");
-  await Effect.runPromise(machineKey(home).pipe(Effect.provide(NodeContext.layer)));
-  await writeRecord(store, R1);
-  const pack = () =>
-    Effect.runPromise(
-      Effect.flip(contributePack({ store, home, out: dir, json: true })).pipe(
+  const pack = (out: string) =>
+    contributePack({ store, home, out, json: true }).pipe(Effect.provide(NodeContext.layer));
+  expect((await Effect.runPromise(Effect.flip(pack(join(dir, "none.tar.gz"))))).message).toMatch(
+    /no contribution run or failure/,
+  );
+  // Every config failed before a run started: only failures.json records it, with the handle.
+  await mkdir(join(store, "contributions"), { recursive: true });
+  await writeFile(
+    join(store, "contributions", "failures.json"),
+    JSON.stringify([{ configId: "big", contributor: "alice", reason: "boom", at: "1" }]),
+  );
+  const ev = await events(pack(join(dir, "t.tar.gz")));
+  expect(ev.at(-1)).toMatchObject({ event: "packed", runs: 0, failures: 1 });
+  const { manifest, failures, bundles } = Either.getOrThrow(
+    Either.flatMap(readTarGz(await readFile(join(dir, "t.tar.gz"))), verifyContribution),
+  );
+  expect(manifest).toMatchObject({ contributor: "alice", runs: [] });
+  expect(manifest.hardwareId).toBe(hardwareIdOf(manifest.hardware));
+  expect(bundles.size).toBe(0);
+  expect(failures).toEqual([expect.objectContaining({ configId: "big", reason: "boom" })]);
+}, 30_000);
+
+it("refuses before anything runs when smoke-config's runtime is missing, recording nothing", async () => {
+  const home = join(dir, "home");
+  const store = join(dir, "store");
+  const missing = { ...(deps as object), runtimeVersion: () => Effect.succeed("unknown") } as never;
+  const err = await Effect.runPromise(
+    Effect.flip(
+      contributeRuns({ ...args(store, home), configIds: ["smoke-config"] }, missing).pipe(
+        Effect.provide(okStub().layer),
+        Effect.provide(offline),
         Effect.provide(NodeContext.layer),
       ),
-    );
-  const spy = vi.spyOn(console, "log").mockImplementation(() => undefined);
-  expect((await pack()).message).toMatch(/no complete run to pack/);
-  spy.mockRestore();
+    ),
+  );
+  expect(err.message).toMatch(/mlx is not installed.*Nothing ran.*contribute doctor/);
+  await expect(readFile(join(store, "contributions", "failures.json"))).rejects.toThrow();
+});
+
+it("reportFailure prints an expected failure as one line (or a JSON event) and exits non-zero", async () => {
+  onTestFinished(() => {
+    process.exitCode = undefined;
+  });
+  const out: string[] = [];
+  const log = vi.spyOn(console, "log").mockImplementation((m: unknown) => void out.push(String(m)));
+  const err = vi
+    .spyOn(console, "error")
+    .mockImplementation((m: unknown) => void out.push(String(m)));
+  const boom = Effect.fail(new ContributeError({ reason: "no weights" }));
+  await Effect.runPromise(reportFailure(true)(boom));
+  await Effect.runPromise(reportFailure(false)(boom));
+  log.mockRestore();
+  err.mockRestore();
+  expect(out).toEqual([
+    JSON.stringify({ event: "error", message: "no weights" }),
+    "error: no weights",
+  ]);
+  expect(process.exitCode).toBe(1);
 });
 
 it("run refuses an MLX config on Linux and a bad handle", async () => {
@@ -374,7 +429,7 @@ it("allFitting picks configs that fit, are downloaded and have their runtime", (
   ).toEqual(["ok"]);
 });
 
-it("fitMemoryBytes: Metal's working set on a Mac, a container's limit, else RAM or GPU pool", () => {
+it("fitMemory: Metal's working set on a Mac, a container's limit, else RAM or GPU pool", () => {
   const GiB = 2 ** 30;
   const mac = {
     cpu: "Apple M1 Pro",
@@ -385,20 +440,57 @@ it("fitMemoryBytes: Metal's working set on a Mac, a container's limit, else RAM 
   };
   const m1 =
     "Available devices:\n  BLAS: Accelerate (0 MiB, 0 MiB free)\n  MTL0: Apple M1 Pro (10922 MiB, 10922 MiB free)\n";
+  const darwin = { constrained: 0, platform: "darwin" };
   // 16 GB M1 Pro: the 10922 MiB Metal limit, not 16 GiB; a 9 GB Q8_0 model no longer fits.
-  const metal = fitMemoryBytes(mac, { total: 16 * GiB, constrained: 0, devices: m1 });
+  const metal = fitMemoryBytes(mac, { ...darwin, total: 16 * GiB, devices: m1 });
   expect(metal).toBe(10922 * 2 ** 20);
   expect((memoryBytesOf(9 * GiB) ?? 0) <= metal).toBe(false);
-  // No device list (no llama-server): the old rule.
-  expect(fitMemoryBytes(mac, { total: 16 * GiB, constrained: 0 })).toBe(16 * GiB);
+  // No device list (no llama-server): a raised wired limit, else Apple's default share.
+  expect(fitMemory(mac, { ...darwin, total: 16 * GiB, wiredLimitMb: 14336 })).toEqual({
+    bytes: 14 * GiB,
+    source: "sysctl iogpu.wired_limit_mb",
+    gpuPool: 0,
+  });
+  const m1Default = fitMemory(mac, { ...darwin, total: 16 * GiB, wiredLimitMb: 0 });
+  expect(m1Default.bytes).toBe(Math.floor((16 * GiB * 2) / 3));
+  expect(m1Default.source).toContain("2/3 of RAM");
+  // 10.4 GB weights no longer fit 16 GB; 384 GB weights no longer fit 512 GB.
+  expect((memoryBytesOf(10.4 * GiB) ?? 0) <= m1Default.bytes).toBe(false);
+  const ultra = fitMemoryBytes({ ...mac, memoryGb: 512 }, { ...darwin, total: 512 * GiB });
+  expect(ultra).toBe(384 * GiB);
+  expect((memoryBytesOf(384 * GiB) ?? 0) <= ultra).toBe(false);
   // A container limited to 8 GiB on a 64 GiB host; Node's "no limit" values change nothing.
   const box = { cpu: "x", cpuCores: 16, memoryGb: 64, os: "Ubuntu 24.04.5 LTS" };
-  expect(fitMemoryBytes(box, { total: 64 * GiB, constrained: 8 * GiB })).toBe(8 * GiB);
+  expect(fitMemory(box, { total: 64 * GiB, constrained: 8 * GiB })).toMatchObject({
+    bytes: 8 * GiB,
+    source: "container memory limit",
+  });
   expect(fitMemoryBytes(box, { total: 64 * GiB, constrained: 2 ** 64 - 1 })).toBe(64 * GiB);
-  // Two 96 GB cards outweigh 94 GB of RAM.
+  // Two 96 GB cards outweigh 94 GB of RAM, and a container's limit does not bind VRAM.
   const gpus = [{ vendor: "nvidia" as const, name: "RTX PRO 6000", memoryGb: 96, count: 2 }];
-  expect(fitMemoryBytes({ ...box, memoryGb: 94, gpus }, { total: 94 * GiB, constrained: 0 })).toBe(
-    192 * GiB,
+  const pro = { ...box, memoryGb: 94, gpus };
+  expect(fitMemoryBytes(pro, { total: 94 * GiB, constrained: 0 })).toBe(192 * GiB);
+  expect(fitMemoryBytes(pro, { total: 94 * GiB, constrained: 16 * GiB })).toBe(192 * GiB);
+  // A Radeon 780M (2 GB carve-out, 48 GB GTT) in a 16 GiB container: GTT is host memory, capped.
+  const igpu = {
+    ...box,
+    memoryGb: 96,
+    gpus: [{ vendor: "amd" as const, name: "780M", memoryGb: 2, gttGb: 48, count: 1 }],
+  };
+  expect(fitMemoryBytes(igpu, { total: 96 * GiB, constrained: 16 * GiB })).toBe(18 * GiB);
+  expect(fitMemoryBytes(igpu, { total: 96 * GiB, constrained: 0 })).toBe(96 * GiB);
+});
+
+it("unknownShaProblem: dubious ownership gets the safe.directory fix, host or container", () => {
+  const dubious = "fatal: detected dubious ownership in repository at '/work'\n";
+  expect(unknownShaProblem(dubious, "/work/", undefined)).toContain(
+    "git config --global --add safe.directory /work",
+  );
+  expect(unknownShaProblem(dubious, "/work/", "docker")).toContain(
+    "-e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/work",
+  );
+  expect(unknownShaProblem("fatal: not a git repository\n", "/x", undefined)).toContain(
+    "the harness commit is unknown (git rev-parse HEAD: fatal: not a git repository)",
   );
 });
 
@@ -450,8 +542,9 @@ it("run over several configs: smoke first, each failure recorded, the rest still
             }),
           )
         : fakeServerHandle(),
-    runtimeVersion: () => Effect.succeed("test"),
+    runtimeVersion: () => Effect.sync(() => void probes++).pipe(Effect.as("test")),
   } as never;
+  let probes = 0;
   const lines: string[] = [];
   const spy = vi
     .spyOn(console, "log")
@@ -472,6 +565,8 @@ it("run over several configs: smoke first, each failure recorded, the rest still
   const exit = await runAll().finally(() => spy.mockRestore());
   if (Either.isRight(exit)) throw new Error("expected failure");
   expect(exit.left.message).toBe("2 of 4 configs failed");
+  // One version probe for the one runtime of four configs.
+  expect(probes).toBe(1);
   const ev = lines.map((l) => JSON.parse(l));
   expect(ev.filter((e) => e.event === "created").map((e) => e.configId)).toEqual([
     "smoke-config",
@@ -525,6 +620,9 @@ it("run over several configs: smoke first, each failure recorded, the rest still
   ]);
   expect(ev2.filter((e) => e.event === "resumed").map((e) => e.configId)).toEqual(["bad"]);
   expect(ev2.filter((e) => e.event === "created")).toEqual([]);
+  // A retry's failure replaces the earlier one of its config.
+  const after = JSON.parse(await readFile(join(store, "contributions", "failures.json"), "utf8"));
+  expect(after.map((f: { configId: string }) => f.configId).sort()).toEqual(["bad", "nowhere"]);
 }, 30_000);
 
 it("pack writes no local path into failures.json, and refuses a report that still holds one", async () => {
@@ -572,7 +670,7 @@ it("pack writes no local path into failures.json, and refuses a report that stil
   expect(refused.message).toMatch(/doctor.json still holds a local path or name/);
 });
 
-it("pack matches a short user name only in a path and the hostname only as a word; every run left out is in failures.json", async () => {
+it("pack matches a short user name only in a path, and never the hostname in model output", async () => {
   const home = join(dir, "home");
   const store = join(dir, "store");
   await Effect.runPromise(machineKey(home).pipe(Effect.provide(NodeContext.layer)));
@@ -590,13 +688,13 @@ it("pack matches a short user name only in a path and the hostname only as a wor
   });
   await sealSmoke(store, R2, { startedAt: at, output: "saved to /home/dev/x" });
   await sealSmoke(store, R3, { startedAt: at, output: "see C:\\Users\\dev\\notes" });
+  // A hostname that is a word models write (`ubuntu`, `server`) is no leak in output.
   await sealSmoke(store, R4, { startedAt: at, output: "built on BuildHost today" });
   const { skipped, manifest } = await packOf(store, home);
-  expect(manifest.runs.map((r) => r.runId)).toEqual([R1]);
+  expect(manifest.runs.map((r) => r.runId).sort()).toEqual([R1, R4]);
   expect(skipped.map((e) => [e.runId, e.reason])).toEqual([
     [R2, "its bundles hold this machine's user name"],
     [R3, "its bundles hold this machine's user name"],
-    [R4, "its bundles hold this machine's hostname"],
   ]);
 });
 
@@ -641,4 +739,29 @@ it("localKinds: a user name only in a home path (any length), the hostname as a 
   expect(localKinds("/data/store/x", ident, [["store path", "/data/store"]])).toEqual([
     "store path",
   ]);
+  // A home of /root is a path prefix, not a substring.
+  const root = { home: "/root", hostname: "ubuntu", username: "" };
+  expect(localKinds('{"o":"/rooted /root-ish chroot"}', root, [])).toEqual([]);
+  expect(localKinds('{"o":"/root/.cache"}', root, [])).toEqual(["home directory"]);
+  expect(localKinds('{"o":"/root"}', root, [])).toEqual(["home directory"]);
+  // The hostname only in the host text the caller passes.
+  expect(localKinds("I run ubuntu", root, [], "")).toEqual([]);
+  expect(localKinds("", root, [], "http://ubuntu:8080")).toEqual(["hostname"]);
+});
+
+it("hostText: headers without config and hardware, and execution errors; never outputs", () => {
+  const h = header();
+  const b = {
+    path: "",
+    digest: "",
+    header: { ...h, env: { ...h.env, hardware: { ...hardware, os: "Ubuntu 24.04" } } },
+    executions: [
+      execution("a", 0, { output: "ubuntu output" }),
+      execution("b", 0, { error: "connect to ubuntu:8080 refused" }),
+    ],
+  };
+  const t = hostText([b as never]);
+  expect(t).not.toContain("Ubuntu 24.04");
+  expect(t).not.toContain("ubuntu output");
+  expect(t).toContain("connect to ubuntu:8080");
 });

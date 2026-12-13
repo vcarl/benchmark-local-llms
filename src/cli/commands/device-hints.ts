@@ -30,6 +30,8 @@ export interface DeviceFacts {
   /** `nvidia-smi --query-gpu=compute_cap` of the first GPU, e.g. `12.0` */
   readonly computeCap?: string;
   readonly nvcc?: { readonly version: string; readonly onPath: boolean };
+  /** the newest CUDA the NVIDIA driver supports: `nvidia-smi`'s `CUDA Version:` */
+  readonly driverCuda?: string;
 }
 
 /** One shell pass over everything `parseDeviceFacts` reads (Linux). */
@@ -41,6 +43,7 @@ export const DEVICES = [
   `[ -d /opt/rocm ] && echo rocm`,
   `cat /etc/os-release 2>/dev/null`,
   `nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null | sed 's/^/cc /'`,
+  `nvidia-smi 2>/dev/null | sed -n 's/.*CUDA Version: *\\([0-9.]*\\).*/driver-cuda \\1/p'`,
   `v() { "$1" --version 2>/dev/null | sed -n 's/.*release \\([0-9.]*\\).*/\\1/p'; }`,
   `if command -v nvcc >/dev/null; then echo "nvcc path $(v nvcc)"; elif [ -x /usr/local/cuda/bin/nvcc ]; then echo "nvcc offpath $(v /usr/local/cuda/bin/nvcc)"; fi`,
   "true",
@@ -72,6 +75,7 @@ export const parseDeviceFacts = (raw: string): Omit<DeviceFacts, "platform"> => 
   const render = values("render");
   const [where, version] = (values("nvcc")[0] ?? "").split(" ");
   const cc = values("cc")[0];
+  const driverCuda = values("driver-cuda")[0];
   return {
     ...(pkg === undefined ? {} : { pkg }),
     ...(distro === "" ? {} : { distro }),
@@ -81,6 +85,7 @@ export const parseDeviceFacts = (raw: string): Omit<DeviceFacts, "platform"> => 
     vulkanLoader: lines.includes("vulkan-loader"),
     rocm: lines.includes("rocm"),
     ...(cc === undefined ? {} : { computeCap: cc }),
+    ...(driverCuda === undefined ? {} : { driverCuda }),
     ...(where === undefined || where === ""
       ? {}
       : { nvcc: { version: version ?? "", onPath: where === "path" } }),
@@ -165,6 +170,20 @@ const HINTS: ReadonlyArray<(f: DeviceFacts) => DeviceHint | undefined> = [
             },
             "NVIDIA's driver install guide: https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/",
           )}\n${OPEN_MODULES}`,
+        }
+      : undefined,
+  // A build for a newer CUDA than the driver supports fails CUDA init and runs on the
+  // CPU; rebuilding with the same toolkit reproduces it.
+  (f) =>
+    gpuOf(f) === "nvidia" &&
+    f.backend !== "cuda" &&
+    f.nvcc !== undefined &&
+    f.driverCuda !== undefined &&
+    older(f.driverCuda, f.nvcc.version)
+      ? {
+          id: "cuda-driver",
+          missing: `an NVIDIA driver for CUDA ${f.nvcc.version} (the driver supports CUDA ${f.driverCuda}, so llama.cpp built with nvcc ${f.nvcc.version} cannot initialise CUDA)`,
+          fix: `update the NVIDIA driver to one supporting CUDA ${f.nvcc.version} or newer (each toolkit's minimum driver: https://docs.nvidia.com/deploy/cuda-compatibility/), or rebuild llama.cpp with a CUDA toolkit ${f.driverCuda} or older`,
         }
       : undefined,
   // nvcc matters only while llama.cpp still needs a CUDA build.

@@ -164,6 +164,20 @@ describe("weightsSource", () => {
     expect(await bytes({ artifact: "o/m", runtime: "llamacpp", quant: "Q4_K_M" })).toBe(450);
     expect(await bytes({ artifact: "o/m", runtime: "mlx", quant: "4bit" })).toBe(50);
     expect(await bytes({ artifact: "o/m", runtime: "llamacpp", quant: "IQ1_S" })).toBeNull();
+    // The resolver's rule: case-insensitive, and Q6_K is not Q6_K_XL.
+    const h2 = hub(() =>
+      json([
+        { type: "file", path: "m-q6_k.gguf", size: 6 },
+        { type: "file", path: "m-UD-Q6_K_XL.gguf", size: 9 },
+      ]),
+    );
+    expect(
+      await Effect.runPromise(
+        hubWeightsBytes({ artifact: "o/m", runtime: "llamacpp", quant: "Q6_K" }).pipe(
+          Effect.provide(h2.layer),
+        ),
+      ),
+    ).toBe(6);
     expect(h.urls[0]).toBe("https://huggingface.co/api/models/o/m/tree/main?recursive=true");
     const offline = hub(() => Effect.fail(new Error("offline")));
     expect(

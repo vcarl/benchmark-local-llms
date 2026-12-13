@@ -25,7 +25,7 @@ import { loadSelectedChallenges } from "../../config/challenges.js";
 import type { ResolvedConfiguration } from "../../config/configurations.js";
 import { stableStringify } from "../../config/hashing.js";
 import { formatReport, hostPathProblems, importTarball } from "../../contribute/import.js";
-import { loadMachineKey, machineKey, sign } from "../../contribute/machine-key.js";
+import { machineKey, sign } from "../../contribute/machine-key.js";
 import { ContributionFailure, Handle, jsonEntry, writeTarGz } from "../../contribute/tarball.js";
 import { ContributeError } from "../../errors/index.js";
 import { ChatCompletionLive } from "../../llm/chat-completion.js";
@@ -34,7 +34,7 @@ import { defaultRunEnv, gitSha } from "../../orchestration/run-loop.js";
 import { runMatrix } from "../../orchestration/run-matrix.js";
 import type { RunModelDeps } from "../../orchestration/run-model.js";
 import { loadRelease } from "../../release/release.js";
-import { bundlePath, readBundle, type VerifiedBundle } from "../../store/bundle.js";
+import { bundlePath, hardwareIdOf, readBundle, type VerifiedBundle } from "../../store/bundle.js";
 import { sha256Hex } from "../../store/digest.js";
 import { loadPresent } from "../../store/store-index.js";
 import { weightsDigest } from "../../store/weights.js";
@@ -44,6 +44,7 @@ import { formatCellLine } from "../matrix-format.js";
 import {
   canonicalConfigs,
   downloadCommand,
+  emit,
   fitMemoryBytes,
   homeOpt,
   hostMemory,
@@ -51,13 +52,15 @@ import {
   jsonOpt,
   localState,
   macDevices,
+  macWiredLimitMb,
   RELEASE,
   REPO,
   SMOKE,
   say,
   storeOpt,
+  unknownShaProblem,
 } from "./contribute-common.js";
-import { benchPaths, doctorCommand, recordedHandle, redactPaths } from "./doctor.js";
+import { benchPaths, doctorCommand, nodeRunner, recordedHandle, redactPaths } from "./doctor.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const challengesDir = (repo: string) => path.join(repo, "releases", RELEASE, "challenges");
@@ -108,6 +111,8 @@ export const contributeConfigs = (
       fitMemoryBytes(yield* probeHardware, {
         ...hostMemory(),
         devices: yield* macDevices(platform),
+        platform,
+        wiredLimitMb: yield* macWiredLimitMb(platform),
       });
     const configs = [];
     for (const c of canonical.filter((x) => runtimeRunsHere(x.runtime, platform)))
@@ -152,7 +157,7 @@ export interface ContributeArgs {
  * Runs one config: the unfinished recorded run of the same resolved config and
  * challenge selection (`resume`), or a new run under a new local run id. Creates
  * the machine key on first use. Fails before anything runs when the config is
- * not canonical, cannot run here or has no weights.
+ * not canonical, cannot run here or has no weights, or the harness commit is unknown.
  */
 export const contributeRun = (
   args: ContributeArgs & { readonly configId: string; readonly resume?: ContributionRecord },
@@ -171,7 +176,17 @@ export const contributeRun = (
     if (selected.stems.length === 0)
       return yield* fail(`no challenges matched '${args.challengesPattern}'`);
     if ((yield* weightsDigest(args.store, config)) === null)
-      return yield* fail(`weights not downloaded: ${downloadCommand(config)}`);
+      return yield* fail(`weights not downloaded or incomplete: ${downloadCommand(config)}`);
+    // A run whose harness commit is unknown is useless to the owner (import refuses it).
+    const env = yield* defaultRunEnv();
+    if (env.harnessGitSha === "unknown")
+      return yield* fail(
+        unknownShaProblem(
+          (yield* nodeRunner("git", ["rev-parse", "HEAD"])).stderr,
+          process.cwd(),
+          env.hardware.container,
+        ),
+      );
     yield* machineKey(args.home);
     let record = args.resume;
     if (record === undefined) {
@@ -209,7 +224,7 @@ export const contributeRun = (
       release: RELEASE,
       runId,
       contributor: record.contributor,
-      env: yield* defaultRunEnv(),
+      env,
       present: yield* loadPresent(args.store, runId),
       ownRunOnly: true,
       // Code items need the Docker sandbox; the owner scores them at import.
@@ -256,34 +271,58 @@ const escapeRe = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
  * The kinds of this machine's values in `text`: the home directory and each of
- * `paths` (absolute, ≥3 chars) as substrings; the hostname or its first DNS
- * label (≥3 chars) as a whole word, any case; the user name (any length) only
- * as a home-directory path segment (`/home/<u>`, `/Users/<u>`, `C:\Users\<u>`
- * and its JSON-escaped form, ending at a separator, a quote or the line's end),
- * so a short name inside ordinary output (`dev` in `devices`) is not one.
+ * `paths` (absolute, ≥3 chars) as a path prefix (followed by a separator, a
+ * quote or the line's end, so a home `/root` is not `/rooted`); the user name
+ * (any length) only as a home-directory path segment (`/home/<u>`,
+ * `/Users/<u>`, `C:\Users\<u>` and its JSON-escaped form), so a short name
+ * inside ordinary output (`dev` in `devices`) is not one; the hostname or its
+ * first DNS label (≥3 chars) as a whole word, any case, in `hostText` only
+ * (default `text`): a hostname like `ubuntu` or `server` is an ordinary word in
+ * model output, so callers pass only the text a host identifier could leak into.
  */
 export const localKinds = (
   text: string,
   ident: Ident,
   paths: ReadonlyArray<readonly [string, string]>,
+  hostText: string = text,
 ): string[] => {
   const u = escapeRe(ident.username);
   const word = (v: string) =>
     v.length >= 3 &&
-    new RegExp(`(?<![A-Za-z0-9_-])${escapeRe(v)}(?![A-Za-z0-9_-])`, "i").test(text);
+    new RegExp(`(?<![A-Za-z0-9_-])${escapeRe(v)}(?![A-Za-z0-9_-])`, "i").test(hostText);
+  const prefix = (p: string) =>
+    p.length >= 3 && new RegExp(String.raw`${escapeRe(p)}(?=[/\\"]|$)`, "m").test(text);
   const userPath =
     u !== "" &&
     (new RegExp(`/(?:home|Users)/${u}(?=/|"|$)`, "m").test(text) ||
       new RegExp(String.raw`[A-Za-z]:\\Users\\${u}(?=\\|"|$)`, "im").test(text) ||
       new RegExp(String.raw`[A-Za-z]:\\\\Users\\\\${u}(?=\\\\|"|$)`, "im").test(text));
   const hits: ReadonlyArray<readonly [string, boolean]> = [
-    ["home directory", ident.home.length >= 3 && text.includes(ident.home)],
+    ["home directory", prefix(ident.home)],
     ["hostname", word(ident.hostname) || word(ident.hostname.split(".")[0] ?? "")],
     ["user name", userPath],
-    ...paths.map(([kind, p]) => [kind, p.length >= 3 && text.includes(p)] as const),
+    ...paths.map(([kind, p]) => [kind, prefix(p)] as const),
   ];
   return hits.filter(([, hit]) => hit).map(([kind]) => kind);
 };
+
+/**
+ * Where a host identifier could leak structurally: each header without its
+ * `config` (the canonical config's text; its host paths are `hostPathProblems`)
+ * and `env.hardware` (the probe's os, cpu and gpu strings name products, not
+ * this host), and each execution's harness `error`; never model-generated text.
+ */
+export const hostText = (bundles: ReadonlyArray<VerifiedBundle>) =>
+  bundles
+    .flatMap((b) => {
+      const { config: _config, env: fullEnv, ...header } = b.header;
+      const { hardware: _hardware, ...env } = fullEnv;
+      return [
+        JSON.stringify({ ...header, env }),
+        ...b.executions.flatMap((e) => (e.error === null ? [] : [e.error])),
+      ];
+    })
+    .join("\n");
 
 interface Stored {
   readonly bundle: VerifiedBundle;
@@ -298,7 +337,7 @@ interface Stored {
 const completeBundles = (
   r: ContributionRecord,
   mine: ReadonlyArray<Stored>,
-  local: (text: string) => string[],
+  local: (text: string, host: string) => string[],
 ) =>
   Effect.gen(function* () {
     const dir = challengesDir(REPO);
@@ -330,7 +369,7 @@ const completeBundles = (
     const hostPaths = chosen.flatMap((s) => hostPathProblems(s.bundle.header));
     if (hostPaths.length > 0) return Either.left(hostPaths.join("; "));
     const text = chosen.map((s) => Buffer.from(s.bytes).toString("utf8")).join("\n");
-    const found = local(text);
+    const found = local(text, hostText(chosen.map((s) => s.bundle)));
     if (found.length > 0) return Either.left(`its bundles hold this machine's ${found.join(", ")}`);
     if (new Set(chosen.map((s) => s.bundle.header.configDigest)).size !== 1)
       return Either.left("its bundles name several config digests");
@@ -397,7 +436,7 @@ const scanRuns = (store: string, home: string) =>
       ["store path", path.resolve(store)],
       ["bench home path", path.resolve(home)],
     ] as const;
-    const local = (text: string) => localKinds(text, ident, paths);
+    const local = (text: string, host: string) => localKinds(text, ident, paths, host);
     const complete: Array<{ record: ContributionRecord; bundles: VerifiedBundle[] }> = [];
     for (const r of records.sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
       const bad = broken.get(r.runId);
@@ -476,19 +515,20 @@ export const contributePack = (o: {
         },
       );
     const scan = yield* scanRuns(o.store, o.home);
-    if (scan.records.length === 0 && scan.left.length === 0)
+    const recorded = yield* readFailures(o.store);
+    if (scan.records.length === 0 && scan.left.length === 0 && recorded.length === 0)
       return yield* fail(
-        `no contribution run in ${recordsDir(o.store)}; run \`./bench contribute\``,
+        `no contribution run or failure in ${recordsDir(o.store)}; run \`./bench contribute\``,
       );
     const left = [...scan.left];
     const newest = scan.complete
       .flatMap((r) => r.bundles)
       .sort((a, b) => b.header.run.startedAt.localeCompare(a.header.run.startedAt))[0];
-    if (newest === undefined) {
-      for (const l of left) yield* skip(l);
-      return yield* fail("no complete run to pack");
-    }
-    const { hardware, hardwareId, harnessGitSha: clientGitSha } = newest.header.env;
+    // No complete run: the tarball carries only the failures and doctor report, on this machine's hardware.
+    const env = newest?.header.env;
+    const hardware = env?.hardware ?? (yield* probeHardware);
+    const hardwareId = env?.hardwareId ?? hardwareIdOf(hardware);
+    const clientGitSha = env?.harnessGitSha ?? (yield* gitSha);
     const runs = scan.complete.filter((r) =>
       r.bundles.every((b) => b.header.env.hardwareId === hardwareId),
     );
@@ -500,16 +540,24 @@ export const contributePack = (o: {
       });
     for (const l of left) yield* skip(l);
     const handles = new Set(runs.map((r) => r.record.contributor));
-    if (handles.size !== 1)
+    if (handles.size > 1)
       return yield* fail(
         `the complete runs name several handles (${[...handles].join(", ")}); one tarball holds one handle`,
       );
-    const key = yield* loadMachineKey(o.home);
-    const contributor = newest.header.run.contributor;
+    const contributor =
+      newest?.header.run.contributor ??
+      (yield* recordedHandle(o.store)) ??
+      recorded
+        .map((f) => f["contributor"])
+        .filter((h) => typeof h === "string")
+        .at(-1);
+    if (typeof contributor !== "string")
+      return yield* fail("no handle recorded; run `./bench contribute --handle <handle>`");
+    const key = yield* machineKey(o.home);
     // The owner's reports.
     const hide = (t: string) => redactPaths(t, benchPaths(o));
     const failureList = packFailures(
-      yield* readFailures(o.store),
+      recorded,
       runs.map((r) => r.record),
       left,
     ).map(({ reason, stderrTail, ...f }) => ({
@@ -543,7 +591,7 @@ export const contributePack = (o: {
       format: 1 as const,
       contributor,
       clientGitSha,
-      release: newest.header.release,
+      release: newest?.header.release ?? RELEASE,
       publicKey: key.publicKey,
       hardware,
       hardwareId,
@@ -628,6 +676,27 @@ const reasonOf = (e: unknown) => {
 };
 
 /**
+ * The command boundary: an expected failure prints as one line on stderr (or,
+ * under `--json`, an `error` event on stdout) and exits non-zero, not as a
+ * stack trace. Defects still surface whole.
+ */
+export const reportFailure =
+  (json: boolean) =>
+  <A, E, R>(e: Effect.Effect<A, E, R>) =>
+    e.pipe(
+      Effect.catchAll((err) =>
+        Effect.zipRight(
+          json
+            ? emit({ event: "error", message: reasonOf(err) })
+            : Console.error(`error: ${reasonOf(err)}`),
+          Effect.sync(() => {
+            process.exitCode = 1;
+          }),
+        ),
+      ),
+    );
+
+/**
  * Runs each config of `configIds` (none: every canonical config that runs here,
  * fits and has its weights and runtime), `smoke-config` first (`runOrder`). A
  * config whose recorded run of the same resolved config and challenges is
@@ -642,29 +711,48 @@ export const contributeRuns = (
     readonly handle: string | undefined;
     readonly configIds: ReadonlyArray<string>;
   },
-  deps: RunModelDeps,
+  runDeps: RunModelDeps,
 ) =>
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
+    const platform = args.platform ?? process.platform;
+    // One version probe per runtime, however many configs use it.
+    const deps = {
+      ...runDeps,
+      runtimeVersion: yield* Effect.cachedFunction(runDeps.runtimeVersion),
+    };
     const handle = args.handle ?? (yield* recordedHandle(args.store));
     if (handle === undefined) return yield* fail("a first run needs --handle <handle>");
     if (Either.isLeft(S.decodeEither(Handle)(handle)))
       return yield* fail(
         `handle '${handle}': 2-32 of a-z, 0-9 and '-', starting with a letter or digit`,
       );
+    const canonical = args.canonical ?? (yield* checkoutConfigs);
+    // A missing prerequisite is the machine's, not a config's: refuse before anything runs or is recorded.
+    const smoke = canonical.find((c) => c.id === SMOKE);
+    const missing =
+      smoke === undefined
+        ? [`no ${SMOKE} in configs.yaml`]
+        : [
+            hereProblem(smoke, yield* deps.runtimeVersion(smoke.runtime), platform),
+            (yield* weightsDigest(args.store, smoke)) === null
+              ? `${SMOKE} weights not downloaded: ${downloadCommand(smoke)}`
+              : undefined,
+          ].filter((p) => p !== undefined);
+    if (missing.length > 0)
+      return yield* fail(
+        `${missing.join("; ")}. Nothing ran; fix this (\`./bench contribute doctor\` lists every check with its fix), then rerun`,
+      );
     let wanted = args.configIds;
     if (wanted.length === 0) {
-      const { configs } = yield* contributeConfigs(
-        deps.runtimeVersion,
-        args.platform ?? process.platform,
-      );
+      const { configs } = yield* contributeConfigs(deps.runtimeVersion, platform);
       wanted = allFitting(configs);
       for (const c of configs.filter((x) => !wanted.includes(x.id)))
         yield* say(
           args.json,
           `not picked ${c.id}: ${
             !c.downloaded
-              ? `weights not downloaded (${c.downloadCommand})`
+              ? `${c.incomplete ? "incomplete download: rerun" : "weights not downloaded:"} ${c.downloadCommand}`
               : !c.runtimeInstalled
                 ? `${c.runtime} missing (${c.installHint})`
                 : "too large for this machine"
@@ -677,9 +765,12 @@ export const contributeRuns = (
             fits: c.fits,
           },
         );
+      if (wanted.length === 0)
+        return yield* fail(
+          "no config is ready here (each is not downloaded, lacks its runtime or is too large; see above). Nothing ran; `./bench contribute doctor` lists every check with its fix",
+        );
     }
     const ids = runOrder(wanted);
-    const canonical = args.canonical ?? (yield* checkoutConfigs);
     const scan = yield* scanRuns(args.store, args.home);
     const done = new Set(scan.complete.map((r) => r.record.runId));
     const failed: ContributionFailure[] = [];
@@ -723,6 +814,7 @@ export const contributeRuns = (
       const tail = down.find((c) => c.logTail !== undefined)?.logTail;
       const failure: ContributionFailure = {
         configId,
+        contributor: handle,
         ...(Either.isRight(got) ? { runId: got.right.runId } : {}),
         reason: redactPaths(
           Either.isLeft(got)
@@ -737,7 +829,8 @@ export const contributeRuns = (
       yield* fs.makeDirectory(recordsDir(args.store), { recursive: true });
       yield* fs.writeFileString(
         failuresPath(args.store),
-        `${JSON.stringify([...(yield* readFailures(args.store)), failure])}\n`,
+        // A retry's failure replaces the config's earlier one.
+        `${JSON.stringify([...(yield* readFailures(args.store)).filter((f) => f.configId !== configId), failure])}\n`,
       );
       yield* say(args.json, `config ${configId} failed: ${failure.reason}`, {
         event: "failed",
@@ -772,14 +865,12 @@ const packCommand = Command.make(
     json: jsonOpt,
   },
   (o) =>
-    Effect.asVoid(
-      contributePack({
-        store: o.store,
-        home: o.home,
-        out: Option.getOrUndefined(o.out),
-        json: o.json,
-      }),
-    ),
+    contributePack({
+      store: o.store,
+      home: o.home,
+      out: Option.getOrUndefined(o.out),
+      json: o.json,
+    }).pipe(Effect.asVoid, reportFailure(o.json)),
 ).pipe(Command.withDescription("Write the signed tarball of every complete run, to send by hand"));
 
 /**
@@ -808,7 +899,7 @@ const importCommand = Command.make(
       yield* Console.log(`report: ${o.file}.import.json`);
       if (report.fileProblems.length > 0) return yield* fail("the tarball was refused");
       if (report.error !== null) return yield* fail("the import stopped on an error");
-    }).pipe(Effect.provide(makeLoggerLayer(false))),
+    }).pipe(Effect.provide(makeLoggerLayer(false)), reportFailure(false)),
 ).pipe(
   Command.withDescription(
     "Owner: verify a contribution tarball, place accepted runs' bundles in the store and score them",
@@ -852,6 +943,7 @@ export const contributeCommand = Command.make(
       },
       makeRunDeps({}),
     ).pipe(
+      reportFailure(o.json),
       Effect.provide(ChatCompletionLive),
       // Hugging Face lookups of the weights' revision (`weightsSource`).
       Effect.provide(NodeHttpClient.layer),

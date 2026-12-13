@@ -29,7 +29,8 @@ import {
 } from "../../llm/servers/compute.js";
 import { llamacppServer } from "../../llm/servers/llamacpp.js";
 import { resolveLlamacppGguf } from "../../llm/servers/resolve-gguf.js";
-import { parseLlamacppVersion } from "../../llm/servers/runtime-version.js";
+import { hfHubCache } from "../../llm/servers/resolve-mlx.js";
+import { parseLlamacppVersion, probeRuntimeVersion } from "../../llm/servers/runtime-version.js";
 import {
   AMD_DRM,
   CONTAINER,
@@ -37,20 +38,25 @@ import {
   probeWith,
   runtimeRunsHere,
 } from "../../orchestration/hardware.js";
+import type { Runtime } from "../../schema/enums.js";
 import type { HardwareProfile } from "../../schema/run-manifest.js";
 import { hubWeightsBytes } from "../../store/weights.js";
+import { resolveMlxPython } from "../deps.js";
 import {
   canonicalConfigs,
+  downloadCommand,
   emit,
-  fitMemoryBytes,
+  fitMemory,
   homeOpt,
   hostMemory,
   installHint,
   jsonOpt,
   localState,
+  memoryBytesOf,
   RELEASE,
   REPO,
   SMOKE,
+  safeDirectoryFix,
   storeOpt,
 } from "./contribute-common.js";
 import { DEVICES, deviceHints, parseDeviceFacts } from "./device-hints.js";
@@ -227,6 +233,10 @@ export interface DoctorOptions {
   readonly platform?: string;
   /** a config's weight size on the Hugging Face hub before download; default `hubWeightsBytes` */
   readonly hubSize?: (c: ResolvedConfiguration) => Effect.Effect<number | null>;
+  /** a runtime's version, "unknown" when not installed; default the probe `contribute` uses */
+  readonly runtimeVersion?: (
+    r: Runtime,
+  ) => Effect.Effect<string, never, CommandExecutor.CommandExecutor>;
   /** each `check` event as it happens */
   readonly onEvent?: (
     e: { readonly event: string } & Record<string, unknown>,
@@ -253,6 +263,56 @@ const pass = (detail: string) => ({ status: "pass" as const, detail });
 const warn = (detail: string, fix: string) => ({ status: "warn" as const, detail, fix });
 const failed = (detail: string, fix: string) => ({ status: "fail" as const, detail, fix });
 const SEND = "send the diagnostics file doctor writes to the benchmark owner";
+/** A VM's CPU model when the hypervisor hides the host's (QEMU's and KVM's defaults). */
+const VIRTUAL_CPU = /QEMU|KVM|Virtual CPU|Common KVM/i;
+
+/**
+ * Whether `dir` lives on a mount of its own (a volume or bind mount), not the
+ * container's root filesystem, per `/proc/self/mountinfo` (field 5: the mount
+ * point, spaces escaped as `\040`).
+ */
+export const onMount = (mountinfo: string, dir: string) =>
+  mountinfo
+    .split("\n")
+    .map((l) =>
+      (l.split(" ")[4] ?? "").replace(/\\(\d{3})/g, (_, o: string) =>
+        String.fromCharCode(Number.parseInt(o, 8)),
+      ),
+    )
+    .some((m) => m !== "" && m !== "/" && (dir === m || dir.startsWith(`${m}/`)));
+
+/** One of each download among `xs`: configs sharing weights (mlx and omlx) share a `downloadCommand`. */
+const byDownload = <T extends { readonly downloadCommand: string }>(xs: ReadonlyArray<T>) => [
+  ...new Map(xs.map((x) => [x.downloadCommand, x])).values(),
+];
+
+/**
+ * The disk check: `free` bytes at `dir` against the weights still to download
+ * (not downloaded, not too large here), each download counted once; fails when
+ * they do not fit.
+ */
+export const diskCheck = (
+  s: ReadonlyArray<{
+    readonly downloaded: boolean;
+    readonly fits: boolean | null;
+    readonly weightsBytes: number | null;
+    readonly downloadCommand: string;
+  }>,
+  free: number,
+  dir: string,
+) => {
+  const missing = byDownload(s.filter((x) => !x.downloaded && x.fits !== false));
+  const unsized = missing.filter((x) => x.weightsBytes === null).length;
+  const need =
+    missing.reduce((n, x) => n + (x.weightsBytes ?? 0), 0) + (unsized > 0 ? DISK_FLOOR : 0);
+  const detail = `${gb(free)} free at ${dir}; ${missing.length} downloads to make, ${gb(need)}${unsized > 0 ? ` (with ${gb(DISK_FLOOR)} for ${unsized} of unknown size)` : ""}`;
+  return missing.length === 0 || free >= need
+    ? pass(detail)
+    : failed(
+        `${detail}; not enough free: ${gb(need)} needed, ${gb(free)} free`,
+        `free space under ${dir}, or point HF_HUB_CACHE at a larger disk, or pick configs: ./bench contribute doctor --config <id>`,
+      );
+};
 
 /** The nearest existing directory at or above `dir`. */
 const existingAncestor = (dir: string): Effect.Effect<string> =>
@@ -278,6 +338,23 @@ const freePort: Effect.Effect<number, Error> = Effect.async<number, Error>((resu
   });
 }).pipe(Effect.repeat({ until: (p) => p !== 0 && !RESERVED_PORTS.has(p) }));
 
+/** Hostnames that are words reports and outputs use (distro, vendor and role names). */
+const COMMON_HOSTNAMES = new Set(
+  "ubuntu debian fedora centos rocky alma arch manjaro linux nixos alpine proxmox pve truenas unraid nas server host localhost node worker master main gpu ai llm nvidia amd intel radeon geforce cuda rocm docker container vm desktop laptop workstation pc box test dev home mac macbook mini studio apple".split(
+    " ",
+  ),
+);
+
+/** Why `hostname` (or its first DNS label) is a poor one to redact: a common word, or in the probe's strings. */
+export const hostnameProblem = (hostname: string, probed: ReadonlyArray<string>) => {
+  const label = (hostname.split(".")[0] ?? "").toLowerCase();
+  if (label.length < 3) return undefined;
+  if (COMMON_HOSTNAMES.has(label)) return `hostname '${hostname}' is a common word`;
+  const word = new RegExp(`(?<![A-Za-z0-9_-])${escapeRe(label)}(?![A-Za-z0-9_-])`, "i");
+  const hit = probed.find((s) => word.test(s));
+  return hit === undefined ? undefined : `hostname '${hostname}' appears in '${hit}'`;
+};
+
 /** The handle the newest contribution record under `store` names. */
 export const recordedHandle = (store: string) =>
   Effect.promise(async () => {
@@ -299,6 +376,10 @@ export const recordedHandle = (store: string) =>
       | string
       | undefined;
   });
+
+/** The probe `contribute` uses: `mlx_lm` under the resolved python, `omlx` on PATH. */
+const defaultRuntimeVersion = (r: Runtime) =>
+  probeRuntimeVersion(r, r === "mlx" ? resolveMlxPython() : r === "omlx" ? "omlx" : "llama-server");
 
 /** Every check, in report order; never fails. */
 export const runDoctor = (o: DoctorOptions) =>
@@ -335,10 +416,28 @@ export const runDoctor = (o: DoctorOptions) =>
       Effect.gen(function* () {
         const canonical = yield* canonicalHere;
         const unknown = (o.configs ?? []).filter((id) => !canonical.some((c) => c.id === id));
-        if (unknown.length > 0)
+        if (unknown.length > 0) {
+          // A config of a macOS-only runtime is the platform's limit, not a bug to send in.
+          const all = yield* canonicalConfigs(repo);
+          const macOnly = unknown.filter((id) => all.some((c) => c.id === id));
           return yield* Effect.fail(
-            new Error(`no canonical config runnable here named ${unknown.join(", ")}`),
+            Object.assign(
+              new Error(
+                [
+                  ...macOnly.map(
+                    (id) => `${id}: ${all.find((c) => c.id === id)?.runtime} runs only on macOS`,
+                  ),
+                  ...unknown
+                    .filter((id) => !macOnly.includes(id))
+                    .map((id) => `no canonical config named ${id}`),
+                ].join("; "),
+              ),
+              {
+                fix: "./bench contribute doctor --config <id>   # pick llama.cpp configs from configs.yaml",
+              },
+            ),
           );
+        }
         return o.configs === undefined || o.configs.length === 0
           ? canonical
           : canonical.filter((c) => o.configs?.includes(c.id));
@@ -392,17 +491,30 @@ export const runDoctor = (o: DoctorOptions) =>
     const states = yield* Effect.cached(
       Effect.gen(function* () {
         const configs = yield* selected;
-        const memory = fitMemoryBytes(yield* probe, {
+        const fit = fitMemory(yield* probe, {
           ...hostMemory(),
-          ...(platform === "darwin" ? { devices: yield* listDevices } : {}),
+          platform,
+          ...(platform === "darwin"
+            ? {
+                devices: yield* listDevices,
+                wiredLimitMb:
+                  Number(
+                    (yield* record("sysctl-iogpu", "sysctl", ["-n", "iogpu.wired_limit_mb"]))
+                      .stdout,
+                  ) || 0,
+              }
+            : {}),
         });
         const out = yield* Effect.forEach(
           configs,
           (c) =>
-            Effect.map(localState(c, "unknown", memory, platform, hubSize), (s) => ({ c, ...s })),
+            Effect.map(localState(c, "unknown", fit.bytes, platform, hubSize), (s) => ({
+              c,
+              ...s,
+            })),
           { concurrency: 8 },
         );
-        return { memory, states: out };
+        return { fit, states: out };
       }),
     );
 
@@ -442,6 +554,13 @@ export const runDoctor = (o: DoctorOptions) =>
           const CHECKOUT = "git fetch origin && git checkout <the commit the owner named>";
           const head = yield* git("rev-parse", "--verify", "HEAD^{commit}");
           const sha = head.stdout.trim();
+          if (/dubious ownership/.test(head.stderr)) {
+            const container = Option.getOrUndefined(yield* Effect.option(probe))?.container;
+            return failed(
+              "git refuses this checkout: dubious ownership (another user owns it, e.g. root in a container over a bind mount), so contribute cannot read the harness commit",
+              safeDirectoryFix(repo, container),
+            );
+          }
           if (head.code !== 0)
             problem(
               `not a git checkout with a commit (${head.stderr.trim()})`,
@@ -545,13 +664,26 @@ export const runDoctor = (o: DoctorOptions) =>
             ...(p.cpu === "unknown" ? ["cpu"] : []),
             ...expected.filter((k) => p[k] === undefined),
           ];
+          const vmCpu =
+            p.virtualization !== undefined && VIRTUAL_CPU.test(p.cpu)
+              ? {
+                  detail: `the VM shows a generic CPU (${p.cpu}), not the host's`,
+                  fix: "set the VM's CPU type to `host` (Proxmox: Hardware → Processors → Type: host; libvirt: <cpu mode='host-passthrough'/>), then rerun doctor",
+                }
+              : undefined;
           const summary = `${p.cpu}, ${p.cpuCores} cores, ${p.memoryGb} GB${p.gpu === undefined ? "" : `, ${p.gpu}`}${(p.gpus ?? []).map((g) => `, ${g.count}x ${g.name} ${g.memoryGb} GB`).join("")}, ${p.os}${p.virtualization === undefined ? "" : `, VM (${p.virtualization})`}${p.container === undefined ? "" : `, in a ${p.container} container`}`;
-          if (absent.length === 0) return pass(summary);
+          if (absent.length === 0)
+            return vmCpu === undefined
+              ? pass(summary)
+              : warn(`${summary}; ${vmCpu.detail}`, vmCpu.fix);
           return warn(
-            `${summary}; not read: ${absent.join(", ")}`,
-            platform === "darwin"
-              ? SEND
-              : "if this machine has a GPU, install its driver tools so `nvidia-smi` (NVIDIA) or `amd-smi static --json` (AMD) runs, then rerun doctor; a CPU-only machine needs nothing",
+            `${summary}; not read: ${absent.join(", ")}${vmCpu === undefined ? "" : `; ${vmCpu.detail}`}`,
+            [
+              platform === "darwin"
+                ? SEND
+                : "if this machine has a GPU, install its driver tools so `nvidia-smi` (NVIDIA) or `amd-smi static --json` (AMD) runs, then rerun doctor; a CPU-only machine needs nothing",
+              ...(vmCpu === undefined ? [] : [vmCpu.fix]),
+            ].join("\n"),
           );
         }),
       },
@@ -590,14 +722,30 @@ export const runDoctor = (o: DoctorOptions) =>
           // A CPU-only build on a machine whose probe found a GPU leaves the GPU unused.
           const p = Option.getOrUndefined(yield* Effect.option(probe));
           const vendor = p?.gpu !== undefined ? "apple" : (p?.gpus ?? []).map((g) => g.vendor)[0];
-          // In a container the build is fine when the GPU was never passed in.
-          const passIn = (yield* hints).find((h) => h.id === "container-gpu")?.fix;
+          // In a container the build is fine when the GPU was never passed in; a CUDA
+          // build on a driver too old for it needs the driver, not the same rebuild.
+          const passIn = (yield* hints).find(
+            (h) => h.id === "container-gpu" || h.id === "cuda-driver",
+          )?.fix;
+          // CUDA init errors: why a CUDA build fell back to the CPU.
+          const cudaErrors = devices
+            .split("\n")
+            .map((l) => l.trim())
+            .filter((l) => /ggml_cuda_init|CUDA error/.test(l));
+          // In the contributor image llama.cpp is the image's build: rebuild the image, on the host.
+          const inImage =
+            p?.container === undefined
+              ? undefined
+              : /vulkan/i.test(devices)
+                ? "the image is a Vulkan build that sees no GPU: run `vulkaninfo --summary` in the container (it should list the GPU), and check /dev/dri/renderD* is passed in (--device /dev/dri) and readable (on the host: --group-add $(stat -c %g /dev/dri/renderD128))"
+                : "rebuild the contributor image for the GPU, on the host: docker build -f docker/contributor.Dockerfile --build-context repo=. --build-arg GGML_VULKAN=ON -t bench-contributor:vulkan docker   # AGENTS.md § Appliance OS";
           const cpuOnGpuFor = (backend: string | undefined) =>
             backend === "cpu" && vendor !== undefined
               ? {
-                  detail: `a CPU-only build on a machine with a GPU (${p?.gpu ?? p?.gpus?.[0]?.name})`,
+                  detail: `a CPU-only build on a machine with a GPU (${p?.gpu ?? p?.gpus?.[0]?.name})${cudaErrors.length === 0 ? "" : `; llama-server: ${cudaErrors.join(" | ")}`}`,
                   fix:
                     passIn ??
+                    inImage ??
                     (vendor === "apple"
                       ? "brew reinstall llama.cpp   # Homebrew's build uses Metal"
                       : `rebuild llama.cpp for the GPU: AGENTS.md § Build llama.cpp (Linux), ${vendor === "nvidia" ? "NVIDIA" : vendor === "amd" ? "AMD" : "the GPU's vendor"}`),
@@ -661,7 +809,7 @@ export const runDoctor = (o: DoctorOptions) =>
             return withBuild(
               warn(
                 `${unstarted}; start not checked: smoke-config weights not downloaded`,
-                `hf download ${all.artifact} --include "*${all.quant}*.gguf"`,
+                downloadCommand(all),
               ),
             );
           const lines: string[] = [];
@@ -717,6 +865,51 @@ export const runDoctor = (o: DoctorOptions) =>
           );
         }),
       },
+      ...(platform === "darwin" ? (["mlx", "omlx"] as const) : []).map((runtime) => ({
+        id: runtime,
+        run: Effect.gen(function* () {
+          const v = yield* (o.runtimeVersion ?? defaultRuntimeVersion)(runtime);
+          if (v !== "unknown") {
+            versions[runtime] = v;
+            return pass(v);
+          }
+          const gated = (yield* canonicalHere).filter((c) => c.runtime === runtime).length;
+          return warn(
+            `${runtime === "mlx" ? `mlx_lm not found under ${resolveMlxPython()}` : "omlx not found"} (or its version is unreadable); ${gated} canonical configs need it, the llama.cpp ones run without it`,
+            runtime === "mlx"
+              ? `${installHint("mlx", platform)}\nthe mlx python is $VIRTUAL_ENV's, else ~/llm-env's, else python3 on PATH: activate the venv (source ~/llm-env/bin/activate) before doctor and contribute`
+              : installHint("omlx", platform),
+          );
+        }),
+      })),
+      ...(platform === "linux"
+        ? [
+            {
+              id: "volumes",
+              run: Effect.gen(function* () {
+                const container = (yield* probe).container;
+                if (container === undefined) return pass("not in a container");
+                const info = (yield* record("mountinfo", "cat", ["/proc/self/mountinfo"])).stdout;
+                // The HF cache mounts at its parent, as AGENTS.md § Appliance OS shows.
+                const dirs = [
+                  [
+                    path.resolve(o.home),
+                    path.resolve(o.home),
+                    "the machine key: a new one every run",
+                  ],
+                  [hfHubCache(), path.dirname(hfHubCache()), "weights: downloaded again every run"],
+                ] as const;
+                const lost = dirs.filter(([d]) => !onMount(info, d));
+                return lost.length === 0
+                  ? pass(`${dirs.map(([d]) => d).join(" and ")} are on mounted volumes`)
+                  : warn(
+                      `not on a mounted volume, so lost with the container: ${lost.map(([d, , why]) => `${d} (${why})`).join("; ")}`,
+                      `rerun the container with ${lost.map(([, m]) => `-v <persistent dir>/${path.basename(m)}:${m}`).join(" ")}   # AGENTS.md § Appliance OS`,
+                    );
+              }),
+            },
+          ]
+        : []),
       {
         id: "hf",
         run: Effect.gen(function* () {
@@ -741,33 +934,31 @@ export const runDoctor = (o: DoctorOptions) =>
         id: "disk",
         run: Effect.gen(function* () {
           const { states: s } = yield* states;
-          // The weights still to download: those not too large for this machine.
-          const missing = s.filter((x) => !x.downloaded && x.fits !== false);
-          const unsized = missing.filter((x) => x.weightsBytes === null).length;
-          const need =
-            missing.reduce((n, x) => n + (x.weightsBytes ?? 0), 0) + (unsized > 0 ? DISK_FLOOR : 0);
-          const dir = yield* existingAncestor(
-            path.join(os.homedir(), ".cache", "huggingface", "hub"),
-          );
+          const dir = yield* existingAncestor(hfHubCache());
           const fsStat = yield* Effect.promise(() => fsp.statfs(dir));
-          const free = fsStat.bavail * fsStat.bsize;
-          const detail = `${gb(free)} free at ${dir}; ${missing.length} configs' weights to download, ${gb(need)}${unsized > 0 ? ` (with ${gb(DISK_FLOOR)} for ${unsized} of unknown size)` : ""}`;
-          return missing.length === 0 || free >= need
-            ? pass(detail)
-            : warn(
-                `${detail}; not enough free`,
-                `free space under ${dir}, or check fewer configs: ./bench contribute doctor --config <id>`,
-              );
+          return diskCheck(s, fsStat.bavail * fsStat.bsize, dir);
         }),
       },
       {
         id: "fit",
         run: Effect.gen(function* () {
-          const { memory, states: s } = yield* states;
+          const { fit, states: s } = yield* states;
           const big = s.filter((x) => x.fits === false);
           const unknown = s.filter((x) => x.fits === null);
+          // Fits the memory but not the GPU pool: llama.cpp leaves the rest on the CPU.
+          const partly = s.filter(
+            (x) =>
+              x.fits === true &&
+              fit.gpuPool > 0 &&
+              (memoryBytesOf(x.weightsBytes) ?? 0) > fit.gpuPool,
+          );
           const detail = [
-            `${s.filter((x) => x.fits === true).length} of ${s.length} configs fit ${gb(memory)}`,
+            `${s.filter((x) => x.fits === true).length} of ${s.length} configs fit ${gb(fit.bytes)} (${fit.source})`,
+            ...(partly.length === 0
+              ? []
+              : [
+                  `partly on CPU (slow), beyond the ${gb(fit.gpuPool)} GPU pool: ${partly.map((x) => x.c.id).join(", ")}`,
+                ]),
             ...(big.length === 0 ? [] : [`too large: ${big.map((x) => x.c.id).join(", ")}`]),
             ...(unknown.length === 0
               ? []
@@ -801,13 +992,15 @@ export const runDoctor = (o: DoctorOptions) =>
             ...(missing.length === 0
               ? []
               : [
-                  `not downloaded: ${missing.map((x) => `${x.c.id}${x.weightsBytes === null ? "" : ` ${gb(x.weightsBytes)}`}`).join(", ")}`,
+                  `not downloaded: ${missing.map((x) => `${x.c.id}${x.incomplete ? ` (incomplete download: rerun ${x.downloadCommand})` : ""}${x.weightsBytes === null ? "" : ` ${gb(x.weightsBytes)}`}`).join(", ")}`,
                 ]),
             ...(skipped.length === 0
               ? []
               : [`too large here, not to download: ${skipped.map((x) => x.c.id).join(", ")}`]),
           ].join("; ");
-          const fix = missing.map((x) => x.downloadCommand).join("\n");
+          const fix = byDownload(missing)
+            .map((x) => x.downloadCommand)
+            .join("\n");
           return missing.length === 0
             ? pass(detail)
             : named
@@ -858,6 +1051,26 @@ export const runDoctor = (o: DoctorOptions) =>
           return pass(new Date(now).toISOString());
         }),
       },
+      {
+        id: "hostname",
+        run: Effect.gen(function* () {
+          const p = Option.getOrUndefined(yield* Effect.option(probe));
+          const problem = hostnameProblem(
+            os.hostname(),
+            [p?.os, p?.cpu, p?.gpu, ...(p?.gpus ?? []).map((g) => g.name)].filter(
+              (x) => x !== undefined,
+            ),
+          );
+          return problem === undefined
+            ? pass("not a common word")
+            : warn(
+                `${problem}; redaction would replace it wherever it appears, mangling the reports pack sends`,
+                platform === "darwin"
+                  ? "sudo scutil --set HostName <something-unique> && sudo scutil --set LocalHostName <something-unique>"
+                  : "sudo hostnamectl set-hostname <something-unique>",
+              );
+        }),
+      },
     ];
 
     const results: Check[] = [];
@@ -865,7 +1078,14 @@ export const runDoctor = (o: DoctorOptions) =>
       const r = yield* c.run.pipe(
         Effect.catchAllCause((cause) => {
           const e = Cause.squash(cause);
-          return Effect.succeed(failed(e instanceof Error ? e.message : String(e), SEND));
+          // A check's own expected error may name its fix; anything else is the owner's to see.
+          const fix = (e as { fix?: unknown } | null)?.fix;
+          return Effect.succeed(
+            failed(
+              e instanceof Error ? e.message : String(e),
+              typeof fix === "string" ? fix : SEND,
+            ),
+          );
         }),
       );
       const check: Check = { id: c.id, ...r };
@@ -974,7 +1194,7 @@ export const contributeDoctor = (
         })
       : Effect.sync(() =>
           console.log(
-            `doctor: ${n("pass")} pass, ${n("warn")} warn, ${n("fail")} fail.${where}${n("fail") === 0 ? "" : "\nRun each fix and rerun doctor. If a check still fails, rerun with --diagnostics and send the file it writes to the benchmark owner."}`,
+            `doctor: ${n("pass")} pass, ${n("warn")} warn, ${n("fail")} fail.${where}${n("fail") === 0 ? "" : `\nRun each fix and rerun doctor. If a check still fails, ${file === null ? "rerun with --diagnostics and send the file it writes" : "send the diagnostics file above"} to the benchmark owner.`}`,
           ),
         );
     return { ok, path: file, report };
@@ -1010,7 +1230,8 @@ export const doctorCommand = Command.make(
       handle: Option.getOrUndefined(o.handle),
       configs: o.config,
       noStart: o.noStart,
-      out: o.diagnostics ? path.join(o.store, "contributions") : undefined,
+      // Absolute: the contributor is told to send this exact file.
+      out: o.diagnostics ? path.resolve(o.store, "contributions") : undefined,
       json: o.json,
     }).pipe(
       Effect.flatMap(({ ok }) =>

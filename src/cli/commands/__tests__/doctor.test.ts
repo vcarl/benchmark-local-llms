@@ -1,6 +1,6 @@
-import { chmod, copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { NodeContext } from "@effect/platform-node";
@@ -12,6 +12,8 @@ import { DEVICES } from "../device-hints.js";
 import {
   benchPaths,
   contributeDoctor,
+  diskCheck,
+  hostnameProblem,
   localIdentity,
   nodeRunner,
   porcelainEntries,
@@ -230,7 +232,7 @@ it("reports every broken thing at once and still writes a redacted diagnostics f
     ]),
   );
   expect(files.get("raw/lscpu.txt")).toMatch(/user <user> on <host> at .* and <home>/);
-  expect(JSON.parse(files.get("doctor.json") ?? "").checks).toHaveLength(12);
+  expect(JSON.parse(files.get("doctor.json") ?? "").checks).toHaveLength(14);
   const all = [...files.values()].join("\n") + (await readFile(join(bench, "doctor.json"), "utf8"));
   for (const v of [home, real.home, real.hostname, real.username]) expect(all).not.toContain(v);
 });
@@ -257,6 +259,18 @@ it("fails missing weights of a config named with --config (all configs: a warnin
     fix: expect.stringContaining("hf download Qwen/Qwen2.5-0.5B-Instruct-GGUF"),
   });
   expect(await weights()).toMatchObject({ status: "warn" });
+  // An MLX config named on Linux: the platform's limit, not diagnostics to send.
+  const mlx = await weights(["qwen2.5-7b-mlx"]);
+  expect(mlx?.detail).toBe("qwen2.5-7b-mlx: mlx runs only on macOS");
+  expect(mlx?.fix).not.toMatch(/diagnostics/);
+});
+
+it("hostnameProblem: a common word, or a word of the probe's strings", () => {
+  expect(hostnameProblem("ubuntu", [])).toMatch(/common word/);
+  expect(hostnameProblem("TrueNAS.local", [])).toMatch(/common word/);
+  expect(hostnameProblem("rtx", ["NVIDIA GeForce RTX 4090"])).toMatch(/appears in/);
+  expect(hostnameProblem("carls-box-7", ["Ubuntu 24.04", "AMD Ryzen 9"])).toBeUndefined();
+  expect(hostnameProblem("ab", [])).toBeUndefined();
 });
 
 it("warns about a CPU-only llama-server build on a machine with a GPU, not on a CPU-only one", async () => {
@@ -319,7 +333,7 @@ it("without --diagnostics writes only <home>/doctor.json", async () => {
     }).pipe(Effect.provide(NodeContext.layer)),
   ).finally(() => spy.mockRestore());
   expect(r.path).toBeNull();
-  expect(JSON.parse(await readFile(join(bench, "doctor.json"), "utf8")).checks).toHaveLength(12);
+  expect(JSON.parse(await readFile(join(bench, "doctor.json"), "utf8")).checks).toHaveLength(14);
 });
 
 it("sizes configs on the hub before download: fit names the too-large ones, weights lists only the rest", async () => {
@@ -331,12 +345,48 @@ it("sizes configs on the hub before download: fit names the too-large ones, weig
     /^1 of \d+ configs fit .*; too large: .*qwen3\.5-9b-llamacpp/,
   );
   expect(check("weights")?.fix).toBe(
-    'hf download Qwen/Qwen2.5-0.5B-Instruct-GGUF --include "*Q4_K_M*.gguf"',
+    'hf download Qwen/Qwen2.5-0.5B-Instruct-GGUF --include "*[-.][Qq]4_[Kk]_[Mm].gguf" --include "*[-.][Qq]4_[Kk]_[Mm]-[0-9]*.gguf"',
   );
   expect(check("weights")?.detail).toContain("too large here, not to download: ");
   // Offline: the sizes stay unknown, and fit says why.
   const off = await doctorWith(() => undefined);
   expect(off("fit")?.detail).toContain("the Hugging Face size lookup failed: offline?");
+});
+
+it("disk counts each download once and fails when it does not fit", () => {
+  const s = (cmd: string, bytes: number | null) => ({
+    downloaded: false,
+    fits: true,
+    weightsBytes: bytes,
+    downloadCommand: cmd,
+  });
+  // mlx and omlx configs of one artifact share a download.
+  const states = [s("hf download o/a", 40 * 2 ** 30), s("hf download o/a", 40 * 2 ** 30)];
+  expect(diskCheck(states, 50 * 2 ** 30, "/hub")).toMatchObject({
+    status: "pass",
+    detail: "50.0 GB free at /hub; 1 downloads to make, 40.0 GB",
+  });
+  const r = diskCheck([...states, s("hf download o/b", 20 * 2 ** 30)], 50 * 2 ** 30, "/hub");
+  expect(r).toMatchObject({ status: "fail" });
+  expect(r.detail).toContain("60.0 GB needed, 50.0 GB free");
+  expect(r.status === "fail" && r.fix).toContain("HF_HUB_CACHE");
+});
+
+it("names a partly downloaded config an incomplete download", async () => {
+  process.env["HOME"] = join(dir, "home");
+  const snap = join(
+    dir,
+    "home/.cache/huggingface/hub/models--Qwen--Qwen2.5-0.5B-Instruct-GGUF/snapshots/s",
+  );
+  await mkdir(snap, { recursive: true });
+  await writeFile(join(snap, "qwen2.5-0.5b-instruct-q4_k_m-00002-of-00002.gguf"), "x");
+  const check = await doctorWith(() => undefined, { configs: ["smoke-config"] });
+  expect(check("weights")).toMatchObject({
+    status: "fail",
+    detail: expect.stringContaining(
+      "smoke-config (incomplete download: rerun hf download Qwen/Qwen2.5-0.5B-Instruct-GGUF --include",
+    ),
+  });
 });
 
 it("warns when llama-server sees fewer GPUs than the probe found", async () => {
@@ -375,4 +425,113 @@ it("in a container without /dev/dri, says to pass the GPU in, not to rebuild lla
   expect(check("llama-server")?.detail).toContain("a CPU-only build on a machine with a GPU");
   expect(check("llama-server")?.fix).toContain("--device /dev/dri");
   expect(check("llama-server")?.fix).not.toContain("AGENTS.md § Build llama.cpp");
+});
+
+it("macOS: a missing mlx runtime warns with the configs it gates; fit falls back to the wired limit", async () => {
+  process.env["HOME"] = join(dir, "home");
+  const check = await doctorWith(
+    (cmd, args) =>
+      cmd === "sysctl" && args[1] === "iogpu.wired_limit_mb" ? "12288\n" : llama("")(cmd, args),
+    {
+      platform: "darwin",
+      runtimeVersion: (r) => Effect.succeed(r === "omlx" ? "omlx 0.4.1" : "unknown"),
+    },
+  );
+  expect(check("omlx")).toMatchObject({ status: "pass", detail: "omlx 0.4.1" });
+  expect(check("mlx")).toMatchObject({
+    status: "warn",
+    detail: expect.stringMatching(/\d+ canonical configs need it/),
+    fix: expect.stringContaining("activate the venv (source ~/llm-env/bin/activate)"),
+  });
+  expect(check("fit")?.detail).toContain("fit 12.0 GB (sysctl iogpu.wired_limit_mb)");
+  // Linux has neither check.
+  const linux = await doctorWith(() => undefined);
+  expect(linux("mlx")).toBeUndefined();
+});
+
+it("marks configs that fit RAM but not the GPU pool as partly on CPU", async () => {
+  process.env["HOME"] = join(dir, "home");
+  const check = await doctorWith(
+    (cmd, args) => (cmd === "nvidia-smi" && args.length > 0 ? "NVIDIA T400, 4096\n" : undefined),
+    // Half of RAM: fits RAM, not the 4 GB card.
+    { hubSize: (c) => Effect.succeed(c.id === "smoke-config" ? 4e8 : os.totalmem() / 2) },
+  );
+  expect(check("fit")?.detail).toMatch(
+    /fit .* \(system RAM\); partly on CPU \(slow\), beyond the 4\.0 GB GPU pool: .*qwen3\.5-9b-llamacpp/,
+  );
+  expect(check("fit")?.detail).not.toMatch(/partly on CPU[^;]*smoke-config/);
+});
+
+it("in a container with the GPU passed in, a CPU-only build means rebuild the image; mounts are checked", async () => {
+  process.env["HOME"] = join(dir, "home");
+  const answers = (devices: string) => (cmd: string, args: ReadonlyArray<string>) =>
+    cmd === "sh" && args[1] === AMD_DRM
+      ? `0x1002 0x15bf ${2 ** 31} ${2 ** 35}\n`
+      : cmd === "sh" && args[1] === CONTAINER
+        ? "docker\n0::/\n"
+        : cmd === "sh" && args[1] === DEVICES
+          ? "pci 0x1002\nrender ok\nID=ubuntu\nID_LIKE=debian\n"
+          : cmd === "cat" && args[0] === "/proc/self/mountinfo"
+            ? `1 0 0:1 / / rw - overlay overlay rw\n2 1 8:1 /x ${join(dir, "bench")} rw - ext4 /dev/sda rw\n`
+            : llama(devices)(cmd, args);
+  const cpu = await doctorWith(answers("  (none)\n"));
+  expect(cpu("llama-server")?.fix).toContain("--build-arg GGML_VULKAN=ON");
+  expect(cpu("llama-server")?.fix).not.toContain("AGENTS.md § Build llama.cpp");
+  const hub = join(dir, "home", ".cache", "huggingface");
+  expect(cpu("volumes")).toMatchObject({
+    status: "warn",
+    detail: expect.stringContaining(`${hub}/hub (weights`),
+    fix: `rerun the container with -v <persistent dir>/huggingface:${hub}   # AGENTS.md § Appliance OS`,
+  });
+  const vulkan = await doctorWith(answers("ggml_vulkan: No devices found.\n"));
+  expect(vulkan("llama-server")?.fix).toContain("vulkaninfo --summary");
+});
+
+it("a driver older than llama.cpp's CUDA: update the driver, with the CUDA init error", async () => {
+  process.env["HOME"] = join(dir, "home");
+  const check = await doctorWith((cmd, args) =>
+    cmd === "nvidia-smi" && args.length > 0
+      ? "NVIDIA GeForce RTX 4090, 49140\n"
+      : cmd === "sh" && args[1] === DEVICES
+        ? "pci 0x10de\nnvidia-dev\ncc 8.9\nnvcc path 12.8\ndriver-cuda 12.4\n"
+        : llama("")(cmd, args)?.replace(
+            "Available devices:",
+            "ggml_cuda_init: failed to initialize CUDA: CUDA driver version is insufficient for CUDA runtime version\nAvailable devices:",
+          ),
+  );
+  expect(check("llama-server")?.detail).toContain(
+    "llama-server: ggml_cuda_init: failed to initialize CUDA",
+  );
+  expect(check("llama-server")?.fix).toContain("update the NVIDIA driver");
+  expect(check("llama-server")?.fix).not.toContain("AGENTS.md § Build llama.cpp");
+});
+
+it("git dubious ownership: the safe.directory fix, not a clone; a generic VM CPU warns", async () => {
+  process.env["HOME"] = join(dir, "home");
+  const run: Runner = (cmd) =>
+    Effect.succeed(
+      cmd === "git"
+        ? {
+            code: 128,
+            stdout: "",
+            stderr: `fatal: detected dubious ownership in repository at '${REPO}'\n`,
+          }
+        : cmd === "lscpu"
+          ? {
+              code: 0,
+              stdout: "Model name: QEMU Virtual CPU version 2.5+\nHypervisor vendor: KVM\n",
+              stderr: "",
+            }
+          : { code: null, stdout: "", stderr: "stubbed" },
+    );
+  const check = await doctorWith(() => undefined, { run });
+  expect(check("repo")).toMatchObject({
+    status: "fail",
+    fix: `git config --global --add safe.directory ${resolve(REPO)}`,
+  });
+  expect(check("probe")).toMatchObject({
+    status: "warn",
+    detail: expect.stringContaining("the VM shows a generic CPU (QEMU Virtual CPU version 2.5+)"),
+    fix: expect.stringContaining("set the VM's CPU type to `host`"),
+  });
 });

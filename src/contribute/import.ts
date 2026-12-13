@@ -167,7 +167,7 @@ export interface ImportOptions {
  * its digest recomputed as the run path does) and env; strict timestamps; no
  * control characters or host paths; every execution answered the release's
  * current prompt; every release item of the challenge held with samples
- * `0..n-1`.
+ * `0..n-1`; a known harness commit.
  */
 export const bundleProblems = (
   b: VerifiedBundle,
@@ -195,6 +195,7 @@ export const bundleProblems = (
   bind("contributor", h.run.contributor, ctx.contributor);
   bind("hardware", h.env.hardwareId, ctx.hardwareId);
   bind("release", h.release, ctx.release.file.release);
+  if (h.env.harnessGitSha === "unknown") problems.push("harness commit unknown");
 
   const c = ctx.configs.find((x) => x.id === h.configId);
   if (c === undefined) problems.push(`config ${h.configId} is not a canonical config`);

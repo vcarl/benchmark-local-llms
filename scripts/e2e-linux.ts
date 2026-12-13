@@ -37,10 +37,11 @@ import os from "node:os";
 import * as path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { readTarGz, writeTarGz } from "../src/contribute/tarball.js";
+import { hfHubCache } from "../src/llm/servers/resolve-mlx.js";
 
 const IMAGE = "bench-contributor:local";
 const MODEL = "models--Qwen--Qwen2.5-0.5B-Instruct-GGUF";
-const HF = path.join(os.homedir(), ".cache", "huggingface", "hub", MODEL);
+const HF = path.join(hfHubCache(), MODEL);
 const BAD = "qwen3.5-9b-llamacpp"; // canonical llama.cpp config whose weights are not mounted
 const HANDLE = "e2e-linux";
 const tmp = mkdtempSync(path.join(os.tmpdir(), "bench-e2e-linux-"));

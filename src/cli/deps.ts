@@ -70,7 +70,7 @@ export interface MakeRunDepsInput {
  *   3. Fallback to `python3` on PATH — if the user knows what they're doing,
  *      they can provide `mlx_lm` some other way.
  */
-const resolveMlxPython = (): string => {
+export const resolveMlxPython = (): string => {
   const virtualEnv = process.env["VIRTUAL_ENV"];
   if (virtualEnv !== undefined && virtualEnv.length > 0) {
     const candidate = joinPath(virtualEnv, "bin", "python3");

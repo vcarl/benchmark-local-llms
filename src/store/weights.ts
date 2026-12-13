@@ -18,9 +18,9 @@ import { createReadStream } from "node:fs";
 import * as fsp from "node:fs/promises";
 import path from "node:path";
 import { HttpClient, HttpClientResponse } from "@effect/platform";
-import { Duration, Effect, Option, Schema } from "effect";
+import { Duration, Effect, Schema } from "effect";
 import { FileIOError } from "../errors/index.js";
-import { resolveLlamacppGguf } from "../llm/servers/resolve-gguf.js";
+import { matchesGgufQuant, resolveLlamacppGguf } from "../llm/servers/resolve-gguf.js";
 import { resolveMlxModel } from "../llm/servers/resolve-mlx.js";
 import type { Runtime } from "../schema/enums.js";
 import type { WeightsSource } from "./bundle.js";
@@ -58,7 +58,11 @@ const hashFile = (file: string) =>
     catch: ioErr(file, "hash"),
   });
 
-/** The weight files the server loads for `model`; undefined when they cannot be located. */
+/**
+ * The weight files the server loads for `model`, complete; undefined when the
+ * config names no quant. Fails with the resolver's `ServerSpawnError` when
+ * they are absent (`incomplete` when only partly downloaded).
+ */
 export const weightsFiles = (model: {
   artifact: string;
   runtime: Runtime;
@@ -67,24 +71,22 @@ export const weightsFiles = (model: {
   Effect.gen(function* () {
     if (model.runtime === "llamacpp") {
       if (model.quant === undefined) return undefined;
-      const file = yield* Effect.option(resolveLlamacppGguf(model.artifact, model.quant));
-      if (Option.isNone(file)) return undefined;
+      const file = yield* resolveLlamacppGguf(model.artifact, model.quant);
       const siblings = yield* Effect.tryPromise({
-        try: () => fsp.readdir(path.dirname(file.value)),
-        catch: ioErr(file.value, "list"),
+        try: () => fsp.readdir(path.dirname(file)),
+        catch: ioErr(file, "list"),
       });
-      return ggufShards(file.value, siblings);
+      return ggufShards(file, siblings);
     }
-    const dir = yield* Effect.option(resolveMlxModel(model.artifact));
-    if (Option.isNone(dir)) return undefined;
+    const dir = yield* resolveMlxModel(model.artifact);
     const names = yield* Effect.tryPromise({
-      try: () => fsp.readdir(dir.value),
-      catch: ioErr(dir.value, "list"),
+      try: () => fsp.readdir(dir),
+      catch: ioErr(dir, "list"),
     });
     return names
       .filter((n) => n.endsWith(".safetensors"))
       .sort()
-      .map((n) => path.join(dir.value, n));
+      .map((n) => path.join(dir, n));
   });
 
 export const weightsDigest = (
@@ -92,7 +94,9 @@ export const weightsDigest = (
   model: { artifact: string; runtime: Runtime; quant?: string | undefined },
 ) =>
   Effect.gen(function* () {
-    const files = yield* weightsFiles(model);
+    const files = yield* weightsFiles(model).pipe(
+      Effect.catchTag("ServerSpawnError", () => Effect.succeed(undefined)),
+    );
     if (files === undefined || files.length === 0) return null;
 
     const cachePath = path.join(store, "weights.json");
@@ -172,7 +176,7 @@ const HubTree = Schema.Array(
 /**
  * Bytes `downloadCommand` would fetch for `model`, from the hub's file listing
  * of `main` (`GET /api/models/<repo>/tree/main?recursive=true`): llama.cpp, the
- * `*<quant>*.gguf` files; mlx/omlx, the `*.safetensors`. Null offline, on any
+ * `.gguf` files `matchesGgufQuant` accepts; mlx/omlx, the `*.safetensors`. Null offline, on any
  * failure, or when no file matches. ponytail: one page (the hub lists 1000
  * entries per page); follow the `Link` header if a repo outgrows it.
  */
@@ -190,7 +194,7 @@ export const hubWeightsBytes = (model: {
       (f) =>
         f.type === "file" &&
         (model.runtime === "llamacpp"
-          ? model.quant !== undefined && f.path.includes(model.quant) && f.path.endsWith(".gguf")
+          ? model.quant !== undefined && matchesGgufQuant(f.path, model.quant)
           : f.path.endsWith(".safetensors")),
     );
     return files.length === 0 ? null : files.reduce((n, f) => n + (f.lfs?.size ?? f.size), 0);

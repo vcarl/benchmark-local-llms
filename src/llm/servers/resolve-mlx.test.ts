@@ -1,8 +1,24 @@
 import * as fsp from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
+import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { findMlxSnapshot, findModelDir, isPathArtifact } from "./resolve-mlx.js";
+import {
+  findMlxSnapshot,
+  findModelDir,
+  hfHubCache,
+  isPathArtifact,
+  resolveMlxModel,
+} from "./resolve-mlx.js";
+
+describe("hfHubCache", () => {
+  it("is HF_HUB_CACHE, else $HF_HOME/hub, else $XDG_CACHE_HOME/huggingface/hub, else ~/.cache/huggingface/hub", () => {
+    expect(hfHubCache({ HF_HUB_CACHE: "/big/hub", HF_HOME: "/h" })).toBe("/big/hub");
+    expect(hfHubCache({ HF_HOME: "/h", XDG_CACHE_HOME: "/x" })).toBe("/h/hub");
+    expect(hfHubCache({ XDG_CACHE_HOME: "/x" })).toBe("/x/huggingface/hub");
+    expect(hfHubCache({})).toBe(path.join(os.homedir(), ".cache", "huggingface", "hub"));
+  });
+});
 
 const mkSnapshot = async (
   cacheRoot: string,
@@ -70,15 +86,43 @@ describe("findMlxSnapshot", () => {
     expect(findMlxSnapshot(cacheRoot, "mlx-community/Foo-4bit")).toBe(newer);
   });
 
+  const index = (n: number) =>
+    JSON.stringify({
+      weight_map: Object.fromEntries(
+        Array.from({ length: n }, (_, i) => [
+          `w${i}`,
+          `model-0000${i + 1}-of-0000${n}.safetensors`,
+        ]),
+      ),
+    });
+
   it("handles multi-shard safetensors", async () => {
     const dir = await mkSnapshot(cacheRoot, "mlx-community/Big-4bit", "sha", [
       "config.json",
       "model-00001-of-00003.safetensors",
       "model-00002-of-00003.safetensors",
       "model-00003-of-00003.safetensors",
-      "model.safetensors.index.json",
     ]);
+    await fsp.writeFile(path.join(dir, "model.safetensors.index.json"), index(3));
     expect(findMlxSnapshot(cacheRoot, "mlx-community/Big-4bit")).toBe(dir);
+  });
+
+  it("reports a snapshot missing an indexed shard as incomplete, never as found", async () => {
+    const dir = await mkSnapshot(cacheRoot, "mlx-community/Big-4bit", "sha", [
+      "config.json",
+      "model-00001-of-00003.safetensors",
+      "model-00003-of-00003.safetensors",
+    ]);
+    await fsp.writeFile(path.join(dir, "model.safetensors.index.json"), index(3));
+    expect(findMlxSnapshot(cacheRoot, "mlx-community/Big-4bit")).toEqual({
+      incomplete: dir,
+      missing: ["model-00002-of-00003.safetensors"],
+    });
+    const err = await Effect.runPromise(
+      Effect.flip(resolveMlxModel("mlx-community/Big-4bit", { cacheRoot })),
+    );
+    expect(err.incomplete).toBe(true);
+    expect(err.reason).toContain("Incomplete download");
   });
 });
 
