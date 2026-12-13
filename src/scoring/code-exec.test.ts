@@ -185,12 +185,12 @@ describe("scoreCodeExec — submission split across file blocks", () => {
       scoreCodeExec(output, test, { submission: "python" }).pipe(Effect.provide(NodeContext.layer)),
     );
 
-  it("joins one block per file as a format flaw", async () => {
+  it("joins one block per file with no flaw", async () => {
     const out = await score(
       "```python\n# file: a.py\nX = 1\n```\ntext\n```python\n\n# file: b.py\nY = 2\n```",
     );
-    expect(out).toMatchObject({ score: 0.75, nearMiss: "format-flaw" });
-    expect(out.details).toContain("files split across 2 ```python blocks");
+    expect(out.score).toBe(1.0);
+    expect(out.nearMiss).toBeUndefined();
   });
 
   it("leaves a single block unflawed", async () => {

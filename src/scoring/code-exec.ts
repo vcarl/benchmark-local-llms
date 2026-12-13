@@ -32,7 +32,7 @@ const escapeRegExp = (s: string): string => s.replace(/[\\^$.*+?()[\]{}|]/g, "\\
  * reading is a format flaw: the text after the tag on a ```<lang> fence line
  * (through the closing fence), else the first unlabeled fence, else the whole
  * trimmed output. Several ```<lang> blocks that each open with a `# file:`
- * line are joined in order (a format flaw). Bound as a Python string, never run.
+ * line are joined in order, with no flaw. Bound as a Python string, never run.
  */
 export const extractSubmission = (
   output: string,
@@ -44,12 +44,11 @@ export const extractSubmission = (
   ].map((m) => m[1] ?? "");
   const fenced = blocks[0];
   if (fenced !== undefined) {
-    // One block per file (each opening with `# file:`) is the files joined: a format flaw.
+    // One block per file (each opening with `# file:`) is the files joined: a harmless variation.
     if (blocks.length > 1 && blocks.every((b) => /^\s*# file:/.test(b)))
       return {
         text: blocks.map((b) => b.trim()).join("\n"),
-        formatFlaw: true,
-        detail: `files split across ${blocks.length} \`\`\`${lang} blocks`,
+        formatFlaw: false,
       };
     return { text: fenced.trim(), formatFlaw: false };
   }
