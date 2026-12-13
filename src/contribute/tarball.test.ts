@@ -10,9 +10,9 @@ const enc = (s: string) => Buffer.from(s, "utf8");
 const BUNDLE = enc('{"a":1}\n');
 const DIGEST = sha256Hex(BUNDLE);
 
-const left = (r: Either.Either<unknown, string>) => {
+const left = (r: Either.Either<unknown, string | ReadonlyArray<string>>) => {
   if (Either.isRight(r)) throw new Error("expected Left");
-  return r.left;
+  return typeof r.left === "string" ? r.left : r.left.join("\n");
 };
 
 /** A tar (not gzip'd) of one entry with header bytes patched by `patch`, checksum recomputed unless `keepSum`. */
@@ -180,6 +180,16 @@ describe("verifyContribution", () => {
     );
     const extra = `bundles/${"e".repeat(64)}.jsonl`;
     expect(left(verifyContribution(files({ [extra]: BUNDLE })))).toMatch(/not in the manifest/);
+  });
+
+  it("reports every problem, not just the first", () => {
+    const r = verifyContribution(
+      files({ "doctor.json": enc("null\n"), [`bundles/${DIGEST}.jsonl`]: enc('{"a":2}\n') }),
+    );
+    expect(Either.isLeft(r) && r.left).toEqual([
+      "doctor.json does not hash to its manifest digest",
+      `bundle ${DIGEST} does not hash to its name`,
+    ]);
   });
 
   it("refuses a manifest of another format or with extra fields", () => {

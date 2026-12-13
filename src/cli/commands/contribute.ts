@@ -17,22 +17,23 @@
 import { randomUUID } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
-import { Command, Options } from "@effect/cli";
+import { Args, Command, Options } from "@effect/cli";
 import { FileSystem } from "@effect/platform";
 import { NodeHttpClient } from "@effect/platform-node";
-import { Effect, Either, Option, Schema as S } from "effect";
+import { Console, Effect, Either, Option, Schema as S } from "effect";
 import { loadSelectedChallenges } from "../../config/challenges.js";
 import type { ResolvedConfiguration } from "../../config/configurations.js";
 import { stableStringify } from "../../config/hashing.js";
+import { formatReport, hostPathProblems, importTarball } from "../../contribute/import.js";
 import { loadMachineKey, machineKey, sign } from "../../contribute/machine-key.js";
 import { ContributionFailure, Handle, jsonEntry, writeTarGz } from "../../contribute/tarball.js";
 import { ContributeError } from "../../errors/index.js";
 import { ChatCompletionLive } from "../../llm/chat-completion.js";
 import { gpuPoolBytes, probeHardware, runtimeRunsHere } from "../../orchestration/hardware.js";
-import { defaultRunEnv } from "../../orchestration/run-loop.js";
+import { defaultRunEnv, gitSha } from "../../orchestration/run-loop.js";
 import { runMatrix } from "../../orchestration/run-matrix.js";
 import type { RunModelDeps } from "../../orchestration/run-model.js";
-import type { BundleHeader } from "../../store/bundle.js";
+import { loadRelease } from "../../release/release.js";
 import { bundlePath, readBundle, type VerifiedBundle } from "../../store/bundle.js";
 import { sha256Hex } from "../../store/digest.js";
 import { loadPresent } from "../../store/store-index.js";
@@ -87,20 +88,6 @@ const checkoutConfigs = Effect.mapError(
   canonicalConfigs(),
   (e) => new ContributeError({ reason: `configs.yaml: ${e.message}` }),
 );
-
-/** Host paths: absolute (`/…`, `C:\…`) or home-relative (`~/…`), in any piece between `=` and `,`. */
-const HOST_PATH = /^(\/|~\/|[A-Za-z]:[\\/])/;
-
-/** Host paths in a header's config artifact, chat template or server arguments (bare or after a flag's `=`). */
-export const hostPathProblems = (h: BundleHeader): string[] =>
-  [
-    h.config.artifact,
-    h.env.chatTemplate ?? "",
-    ...(h.env.extraArgs ?? []),
-    ...(h.env.serverFlags ?? []),
-  ]
-    .filter((x) => x.split(/[=,]/).some((piece) => HOST_PATH.test(piece)))
-    .map((p) => `host path ${p}`);
 
 /**
  * The canonical configs runnable on `platform` (no MLX or oMLX off macOS), each
@@ -788,8 +775,41 @@ const packCommand = Command.make(
     ),
 ).pipe(Command.withDescription("Write the signed tarball of every complete run, to send by hand"));
 
-/** `contribute`'s subcommands; `import` joins them for the owner. */
-export const contributeSubcommands = [doctorCommand, packCommand] as const;
+/**
+ * The owner's import of a contributor's tarball (`contribute/import.ts`) against
+ * this checkout's configs and draft. Fails (non-zero exit) only when the whole
+ * file is refused or on an infrastructure error; refused runs are in the report.
+ */
+const importCommand = Command.make(
+  "import",
+  {
+    file: Args.file({ name: "file.tar.gz", exists: "yes" }).pipe(
+      Args.withDescription("A contribution tarball (`./bench contribute pack`)"),
+    ),
+    store: storeOpt,
+  },
+  (o) =>
+    Effect.gen(function* () {
+      const release = yield* loadRelease(path.join(REPO, "releases", RELEASE));
+      const report = yield* importTarball(o.file, {
+        store: o.store,
+        release,
+        configs: yield* checkoutConfigs,
+        harnessGitSha: yield* gitSha,
+      });
+      for (const line of formatReport(report)) yield* Console.log(line);
+      yield* Console.log(`report: ${o.file}.import.json`);
+      if (report.fileProblems.length > 0) return yield* fail("the tarball was refused");
+      if (report.error !== null) return yield* fail("the import stopped on an error");
+    }).pipe(Effect.provide(makeLoggerLayer(false))),
+).pipe(
+  Command.withDescription(
+    "Owner: verify a contribution tarball, place accepted runs' bundles in the store and score them",
+  ),
+);
+
+/** `contribute`'s subcommands. */
+export const contributeSubcommands = [doctorCommand, packCommand, importCommand] as const;
 
 export const contributeCommand = Command.make(
   "contribute",

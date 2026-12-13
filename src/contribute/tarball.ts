@@ -200,11 +200,12 @@ const decodeJson = <A, I>(schema: S.Schema<A, I>, name: string, bytes: Uint8Arra
       }).pipe(Either.mapLeft((e) => `${name}: ${e.message.slice(0, 300)}`));
 
 /**
- * The checks an importer runs on a tarball's files before touching a database:
+ * The checks an importer runs on a tarball's files before touching a store:
  * the manifest decodes (format 1), its signature verifies by its `publicKey`
  * over `stableStringify(manifest)`, `failures.json` and `doctor.json` hash to
  * the manifest's digests and decode, every listed bundle is present once and
- * hashes to its name, and no other bundle is in the archive.
+ * hashes to its name, and no other bundle is in the archive. Left: every
+ * problem found.
  */
 export const verifyContribution = (
   files: ReadonlyMap<string, Uint8Array>,
@@ -215,52 +216,48 @@ export const verifyContribution = (
     failures: ReadonlyArray<ContributionFailure>;
     doctor: unknown;
   },
-  string
-> =>
-  Either.gen(function* () {
-    const manifest = yield* decodeJson(
-      ContributionManifest,
-      "manifest.json",
-      files.get("manifest.json"),
-    );
-    const { signature } = yield* decodeJson(
-      Signature,
-      "signature.json",
-      files.get("signature.json"),
-    );
-    if (!verifySignature(manifest.publicKey, stableStringify(manifest), signature))
-      return yield* Either.left(
-        "signature.json does not verify over the manifest by its publicKey",
-      );
-    const reports = new Map<string, Uint8Array>();
-    for (const [name, digest] of [
-      ["failures.json", manifest.failuresSha256],
-      ["doctor.json", manifest.doctorSha256],
-    ] as const) {
-      const bytes = files.get(name);
-      if (bytes === undefined) return yield* Either.left(`no ${name}`);
-      if (sha256Hex(bytes) !== digest)
-        return yield* Either.left(`${name} does not hash to its manifest digest`);
-      reports.set(name, bytes);
-    }
-    const failures = yield* decodeJson(
-      S.Array(ContributionFailure),
-      "failures.json",
-      reports.get("failures.json"),
-    );
-    const doctor = yield* decodeJson(S.Unknown, "doctor.json", reports.get("doctor.json"));
-    const bundles = new Map<string, Uint8Array>();
-    for (const run of manifest.runs)
-      for (const digest of run.bundles) {
-        if (bundles.has(digest)) return yield* Either.left(`bundle ${digest} is listed twice`);
-        const bytes = files.get(`bundles/${digest}.jsonl`);
-        if (bytes === undefined) return yield* Either.left(`bundle ${digest} is missing`);
-        if (sha256Hex(bytes) !== digest)
-          return yield* Either.left(`bundle ${digest} does not hash to its name`);
-        bundles.set(digest, bytes);
+  ReadonlyArray<string>
+> => {
+  const problems: string[] = [];
+  const got = <A>(e: Either.Either<A, string>) =>
+    Either.isLeft(e) ? void problems.push(e.left) : e.right;
+  const manifest = got(
+    decodeJson(ContributionManifest, "manifest.json", files.get("manifest.json")),
+  );
+  const signed = got(decodeJson(Signature, "signature.json", files.get("signature.json")));
+  if (
+    manifest !== undefined &&
+    signed !== undefined &&
+    !verifySignature(manifest.publicKey, stableStringify(manifest), signed.signature)
+  )
+    problems.push("signature.json does not verify over the manifest by its publicKey");
+  const report = <A, I>(schema: S.Schema<A, I>, name: string, digest: string | undefined) => {
+    const bytes = files.get(name);
+    if (bytes === undefined) return void problems.push(`no ${name}`);
+    if (digest !== undefined && sha256Hex(bytes) !== digest)
+      return void problems.push(`${name} does not hash to its manifest digest`);
+    return got(decodeJson(schema, name, bytes));
+  };
+  const failures = report(S.Array(ContributionFailure), "failures.json", manifest?.failuresSha256);
+  const doctor = report(S.Unknown, "doctor.json", manifest?.doctorSha256);
+  const bundles = new Map<string, Uint8Array>();
+  for (const run of manifest?.runs ?? [])
+    for (const digest of run.bundles) {
+      if (bundles.has(digest)) {
+        problems.push(`bundle ${digest} is listed twice`);
+        continue;
       }
+      const bytes = files.get(`bundles/${digest}.jsonl`);
+      if (bytes === undefined) problems.push(`bundle ${digest} is missing`);
+      else if (sha256Hex(bytes) !== digest)
+        problems.push(`bundle ${digest} does not hash to its name`);
+      bundles.set(digest, bytes ?? new Uint8Array());
+    }
+  if (manifest !== undefined)
     for (const name of files.keys())
       if (name.startsWith("bundles/") && !bundles.has(name.slice(8, -".jsonl".length)))
-        return yield* Either.left(`${name} is not in the manifest`);
-    return { manifest, bundles, failures, doctor };
-  });
+        problems.push(`${name} is not in the manifest`);
+  return problems.length > 0 || manifest === undefined || failures === undefined
+    ? Either.left(problems)
+    : Either.right({ manifest, bundles, failures, doctor });
+};
