@@ -1,0 +1,9 @@
+0.00.000.948 I srv  llama_server: initializing ...
+0.00.061.330 I ggml_vulkan: Found 1 Vulkan devices:
+0.00.061.402 I ggml_vulkan: 0 = AMD Radeon 8060S Graphics (RADV GFX1151) (radv) | uma: 1 | fp16: 1 | bf16: 0 | warp size: 64 | shared memory: 65536 | int dot: 1 | matrix cores: KHR_coopmat
+0.00.062.569 I cmn  common_param: common_params_print_info: build 13190 (e43fe3b) with GNU 13.3.0 for Linux x86_64
+0.00.062.574 I cmn  common_param: device_info:
+0.00.062.589 I cmn  common_param:   - Vulkan0 : AMD Radeon 8060S Graphics (RADV GFX1151) (113152 MiB, 112480 MiB free)
+0.00.062.601 I cmn  common_param:   - CPU     : AMD RYZEN AI MAX+ 395 w/ Radeon 8060S (31744 MiB, 29012 MiB free)
+0.00.063.836 I srv    load_model: loading model 'model.gguf'
+0.03.574.867 I srv  server_run_i: model loaded

@@ -30,12 +30,16 @@ import { SANDBOX_IMAGE } from "./sandbox.js";
 
 export const SCORING_RULES = 3;
 
+/** Code scorers: they run in the Docker sandbox, and their blob names its image as `runner`. */
+export const needsSandbox = (config: ScorerConfig): boolean =>
+  config.type === "code_exec" || config.type === "custom";
+
 /** Scorer blob bytes: `{ config, rules, runner? }`, `runner` only for code scorers. */
 export const scorerBlob = (config: ScorerConfig): string =>
   stableStringify({
     config,
     rules: SCORING_RULES,
-    ...(config.type === "code_exec" || config.type === "custom" ? { runner: SANDBOX_IMAGE } : {}),
+    ...(needsSandbox(config) ? { runner: SANDBOX_IMAGE } : {}),
   });
 
 /** Decodes scorer blob bytes (JSON) back to `{ config, rules, runner? }`. */

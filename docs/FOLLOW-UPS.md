@@ -14,6 +14,12 @@ Known open work, in no particular order. Each entry says what is missing and whe
 - **Requested sample count is not recorded.** A bundle header doesn't carry the sample count a run asked for, so the completeness check ([SCORING.md § Report rows](SCORING.md#report-rows)) can catch a gap (samples 1–2 without 0) but not a missing trailing sample. Record `samples` per item (it can differ per item via `--items`) in the header and check it.
 - **Converted rows after their reruns.** The 39 converted draft configs are being rerun with weights recorded. Each rerun is a new config version (`weights <hex>`), shown beside its converted row (`weights unknown`). Decide whether a converted bundle leaves `datasets/draft.yaml` once its rerun lands.
 
+## Contributions
+
+- **Dataset inclusion of imported bundles.** `./bench contribute import` places and scores bundles but never edits `datasets/` or any tracked file. Whether contributed runs join `draft` (or a dataset of their own) is the owner's decision, made with `./bench dataset add`; nothing yet records which bundles came from which tarball beyond the `<file>.import.json` reports.
+- **Weights identity is not verified.** Canonical configs on `main` carry no `weightsDigests`, so the import records a contributed bundle's `weightsDigest` without checking it. Start in `src/contribute/import.ts` (`bundleProblems`) once configs pin digests.
+- **Server-based submission.** Tarballs travel by hand. A submission server (accounts, signed uploads, re-scoring ingest) would replace that; nothing of it is on `main`.
+
 ## Code health
 
 - **Dead scenario code.** `src/game/**` and the `RunManifest`/`ExecutionResult` archive format are type-reachable but never run: `cli/deps.ts` still builds Admiral/GameSession factories into `RunModelDeps`. Start by removing `admiral`/`gameSession` from `RunModelDeps` and `deps.ts`, then delete in stages, with tsc as the gate.

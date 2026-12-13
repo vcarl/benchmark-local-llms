@@ -57,6 +57,8 @@ describe("llamacppServer", () => {
       "--reasoning-format",
       "auto",
       "--jinja",
+      "-lv",
+      "4",
     ]);
   });
 

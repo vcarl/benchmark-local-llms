@@ -16,6 +16,9 @@ export const formatCellLine = (
   if (cell.status === "ERROR") {
     return `${prefix} ${cell.challengeStem} → ERR (${cell.reason ?? "error"})`;
   }
+  if (cell.status === "PENDING") {
+    return `${prefix} ${cell.challengeStem} → PENDING (code items left unscored)`;
+  }
   const ver = cell.version !== undefined ? `@${cell.version}` : "";
   return `${prefix} ${cell.challengeStem}${ver} → ${(cell.score ?? 0).toFixed(2)} ${cell.status}`;
 };
@@ -24,6 +27,7 @@ const cellMark = (cell: MatrixCell | undefined): string => {
   if (cell === undefined) return "-";
   if (cell.status === "SKIPPED") return "SKIP";
   if (cell.status === "ERROR") return "ERR";
+  if (cell.status === "PENDING") return "PEND";
   const flag = cell.status === "PASS" ? "P" : "F";
   return `${(cell.score ?? 0).toFixed(2)}${flag}`;
 };

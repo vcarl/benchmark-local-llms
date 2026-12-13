@@ -44,7 +44,7 @@ export interface MakeRunDepsInput {
   readonly admiralDir?: string | undefined;
   /** Gameserver binary path; required when `scenarioCorpus` is non-empty. */
   readonly gameServerBinary?: string | undefined;
-  /** llama-server binary path; defaults to `llama-server` on PATH. */
+  /** llama-server binary path; defaults to `$BENCH_LLAMA_SERVER`, else `llama-server` on PATH. */
   readonly llamaServerBinary?: string | undefined;
   /** omlx binary path; defaults to `omlx` on PATH. */
   readonly omlxBinary?: string | undefined;
@@ -193,7 +193,8 @@ export const makeGameSessionFactory =
     });
 
 export const makeRunDeps = (input: MakeRunDepsInput): RunModelDeps => {
-  const llamaServerBin = input.llamaServerBinary ?? "llama-server";
+  const llamaServerBin =
+    input.llamaServerBinary ?? (process.env["BENCH_LLAMA_SERVER"] || "llama-server");
   const omlxBin = input.omlxBinary ?? "omlx";
   const mlxPythonBin = resolveMlxPython();
   const versionBin: Record<Runtime, string> = {
@@ -202,7 +203,7 @@ export const makeRunDeps = (input: MakeRunDepsInput): RunModelDeps => {
     omlx: omlxBin,
   };
   return {
-    llmServer: makeLlmServerFactory(input.llamaServerBinary, input.omlxBinary),
+    llmServer: makeLlmServerFactory(llamaServerBin, input.omlxBinary),
     admiral: makeAdmiralFactory(input.admiralDir),
     gameSession: makeGameSessionFactory(input.gameServerBinary),
     runtimeVersion: (runtime) => probeRuntimeVersion(runtime, versionBin[runtime]),

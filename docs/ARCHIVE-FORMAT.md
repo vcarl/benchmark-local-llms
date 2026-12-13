@@ -10,7 +10,12 @@ store/                                          --store, default `store`; gitign
   open/<runId>-<configId>-<challenge>.jsonl     bundles still being written
   scores/<bundleDigest>.jsonl                   score records, append-only
   weights.json                                  weights-digest cache (path + size + mtime)
+  contributions/<runId>.json                    `contribute`'s record of each run (config, handle, challenges)
+  contributions/failures.json                   `contribute`'s failed configs
+  contributions/*.tar.gz                        `contribute pack` tarballs and `doctor --diagnostics` files
 ```
+
+The bench home (`--home`, default `~/.bench`) holds `machine-key.pem`, the contributor's P-256 key (mode 0600, created on first use), and `doctor.json`, the latest `contribute doctor` report.
 
 ## Bundle (schemaVersion 4)
 
@@ -44,7 +49,7 @@ A bundle is one configuration executing one challenge's items on one machine in 
 | `chatTemplateDigest` | `string \| null` | SHA-256 of the vendored template file's bytes; `null` when no template is set. |
 | `systemPrompt` | `string` | The resolved system-prompt text, not its registry key. |
 
-`env` is recorded for audit and enters no config identity: `platform`, `runtimeVersion`, `nodeVersion`, `harnessGitSha`, `hardware` ([profile](#hardware-profile)), `hardwareId`, and optionally `ctxSize`, `extraArgs`, `serverFlags` (the harness's fixed llama-server flags), `chatTemplate` (the template's name) and `weightsSource`: `{ repo, revision, publishedAt }`, the Hugging Face revision the weights were loaded from and that revision's commit time on the Hub (ISO; null when the lookup failed), absent when the weights are not in the Hugging Face cache ([EVAL-TIMING.md § Weights date](./EVAL-TIMING.md#weights-date)).
+`env` is recorded for audit and enters no config identity: `platform`, `runtimeVersion`, `nodeVersion`, `harnessGitSha`, `hardware` ([profile](#hardware-profile)), `hardwareId`, and optionally `ctxSize`, `extraArgs`, `serverFlags` (the harness's fixed llama-server flags), `chatTemplate` (the template's name), `weightsSource` and `compute`. `weightsSource` is `{ repo, revision, publishedAt }`, the Hugging Face revision the weights were loaded from and that revision's commit time on the Hub (ISO; null when the lookup failed), absent when the weights are not in the Hugging Face cache ([EVAL-TIMING.md § Weights date](./EVAL-TIMING.md#weights-date)). `compute` (`src/llm/servers/compute.ts`) is read from the server's boot output and sits outside `hardwareId` and every config identity: `backend` (`metal`, `mlx`, `cuda`, `rocm`, `vulkan`, `sycl` or `cpu`), then optionally `backendVersion` (the llama.cpp build), `gpuLayers` (`offloaded` of `total`) and `flashAttn`. MLX runtimes record `{ backend: "mlx" }`; llama.cpp's `backend` is read from the devices its boot log shows, which the harness prints at `-lv 4`: the `device_info` device names (`CUDA0`, `ROCm0`, `Vulkan0`, `MTL0`, `CPU`) and static builds' `ggml_cuda_init: found N CUDA|ROCm devices` (N ≥ 1). A `load_backend: loaded <X> backend` line names a backend that may find no device, so it only reads `cpu`, and a Mesa llvmpipe/lavapipe Vulkan device is a CPU rasterizer and reads `cpu` too. A GPU backend outranks `cpu` (with two built in, the first seen is kept), and a boot naming none that offloads 0 layers records `cpu`. A boot that names no backend records no `compute`.
 
 ### Execution (lines 2+)
 
@@ -213,20 +218,56 @@ Converted bundles are selected like any v4 bundle ([SCORING.md § Report rows](.
 
 Bundles run before the weights digest existed record `weightsDigest: null`. Before the draft's first release, a one-time backfill (`scripts/oneoff/backfill-weights-2026-11.ts`) copied 895 such bundles of 39 configs into bundles whose header adds the `weightsDigest` of the files on disk, with `source: { file: "bundles/<digest>.jsonl", sha256: <digest> }` naming the original; executions, run id and timestamps are unchanged. The digest is inferred, not recorded at run time: a config qualified only when one null-weights bundle per draft challenge held every current item under its current config on this machine, and every weights file (symlink and target) was last modified before the earliest of those runs started. `datasets/sources/weights-backfill-2026-11.jsonl` is the ledger: per config the digest, each file's modification time, and each `from` → `to` bundle. The draft lists the copies in place of the originals. Every other bundle's `weightsDigest` is the one `run` recorded.
 
+## Contribution tarball
+
+`./bench contribute pack` writes the file a contributor sends the owner by hand ([CONTRIBUTING-RUNS.md](./CONTRIBUTING-RUNS.md)). Format 1 is a gzip'd POSIX ustar archive (`src/contribute/tarball.ts`) of regular files only, each written with mode `0644`, uid and gid `0`, mtime `0` and no user or group names:
+
+- `manifest.json`: `stableStringify({ format: 1, contributor, clientGitSha, release, publicKey, hardware, hardwareId, runs: [{ runId, configId, configDigest, bundles }], packedAt, failuresSha256, doctorSha256 })` and a newline. `contributor` is the runs' handle; `release` is `draft`; `publicKey` is the machine key's base64 SPKI DER; `clientGitSha`, `hardware` and `hardwareId` are the newest bundle's (by `run.startedAt`) `env.harnessGitSha`, `env.hardware` and `env.hardwareId`; each run lists its `configDigest` and its bundle digests, sorted. `failuresSha256` and `doctorSha256` are the SHA-256 hex of the `failures.json` and `doctor.json` bytes, so the signature covers them.
+- `signature.json`: `{ signature }`, the machine key's base64 DER ECDSA-SHA256 signature over `stableStringify(manifest)`.
+- `failures.json`: `stableStringify` of a list (maybe empty) and a newline, each entry `{ configId, runId?, reason, stderrTail?, at? }`. First the config failures `contribute` recorded (`at` its ISO time, `runId` when the run had started, `stderrTail` the server's last output lines), per config only the latest, dropped when a packed run of that config started after it; then each run pack left out, `{ configId, runId, reason }` (`configId` `unknown` for an unreadable record), unless a kept failure names that run. Reasons and tails have the absolute store and bench home paths, the home directory, hostname and user name redacted. A reader keeps fields it does not know.
+- `doctor.json`: `stableStringify` of `<home>/doctor.json` and a newline; `null` when doctor never ran or its report does not parse.
+- `bundles/<digest>.jsonl`: each listed bundle's raw bytes, one complete sealed bundle per selected challenge of each run.
+
+The default file is `<store>/contributions/<handle>-<YYYY-MM-DD>-<shortid>.tar.gz`, `shortid` the first 8 hex of `sha256(stableStringify(manifest))`. Pack leaves out (with the reason, in `failures.json`) a run that is not complete, one with a bundle that fails the verifying reader, one on another `hardwareId` than the newest bundle's, one whose header names a host path, and one whose bundle bytes hold this machine's home directory, absolute store or bench home path (as substrings), its hostname or the hostname's first DNS label (as a whole word, any case, 3 characters or more), or its user name as a home-directory path segment (`/home/<user>`, `/Users/<user>`, `C:\Users\<user>`). As a last guard it refuses to write the tarball when `failures.json` or `doctor.json` would still change under redaction.
+
+The reader (`readTarGz`) treats the archive as hostile. It refuses a compressed size over 512 MiB, a decompressed size over 2 GiB and more than 4096 entries (`READ_LIMITS`); an entry with a bad header checksum, without the `ustar\0` `00` magic, with a non-empty prefix field, with a typeflag other than `0` or NUL (links, directories, devices, pax and GNU headers), named anything but `manifest.json`, `signature.json`, `failures.json`, `doctor.json` or `bundles/<64 lowercase hex>.jsonl` (so no absolute or `..` path), named twice, or with data past the end; and any non-zero byte after the first zero block. Each refusal names the entry. `verifyContribution` then reports every file-level problem: the manifest decodes as format 1 with no extra field, its signature verifies by its `publicKey` (P-256), `failures.json` and `doctor.json` are present, hash to the manifest's digests and decode, every listed digest appears once and has a file that hashes to its name, and there is no other bundle file.
+
+The signature proves only that the holder of one key signed these bytes. Hardware is self-reported, and the key does not identify a person or a machine.
+
+### Import report
+
+`./bench contribute import` (`src/contribute/import.ts`; the checks are in [CONTRIBUTING-RUNS.md § Owner side](./CONTRIBUTING-RUNS.md#owner-side)) writes `<file>.import.json`, `stableStringify` and a newline:
+
+| Field | Meaning |
+|---|---|
+| `file` | The tarball path as given |
+| `error` | An infrastructure failure (IO, sandbox) that stopped placing or scoring; `null` otherwise |
+| `fileProblems` | Why the whole file was refused; empty when it passed the file-level checks |
+| `contributor`, `hardwareId` | From the manifest; `null` when it did not decode |
+| `key` | First 12 hex of the SHA-256 of the signing public key (SPKI DER) |
+| `runs` | `[{ runId, configId, bundles, state, reasons }]`; `state` is `accepted` (bundles placed in the store), `skipped` (every bundle already there) or `refused` (nothing placed; `reasons` lists every problem) |
+| `scoring` | `{ appended, present }`: score records appended and already present over the accepted and skipped runs' bundles, at eval version `null` |
+| `failures` | The contributor's `failures.json`, as packed |
+| `doctor` | `{ pass, warn, fail, failing: [{ id, detail }] }` over the packed doctor report's checks; `null` when doctor never ran |
+
 ## Hardware profile
 
 `env.hardware` describes the machine that ran a bundle or attempt; `env.hardwareId` is the digest of its canonical JSON with `os` left out, so an OS update keeps a machine's identity: 64-hex `digestOf` in bundles, the 12-hex `shortSha256` in schemaVersion 3 attempts.
 
-| Field | Type | Source (macOS / Linux) |
+| Field | Type | Source (macOS / Linux / Windows) |
 |---|---|---|
-| `cpu` | `string` | CPU model (`os.cpus()`), e.g. `Apple M5 Max` |
+| `cpu` | `string` | CPU model: `os.cpus()` on macOS and Windows, e.g. `Apple M5 Max`; on Linux `lscpu` `Model name` (run with `LC_ALL=C`); when lscpu names none (arm64 parts it does not know), each CPU's MIDR (`/sys/devices/system/cpu/cpu<N>/regs/identification/midr_el1`, else `/proc/cpuinfo` `CPU implementer` / `CPU part`) through the Linux kernel's part table, an unlisted part reading `<implementer> part 0x<part>` (`Apple part 0x000` in Docker Desktop's VM); else `/proc/cpuinfo` `model name`, else `os.cpus()`. Several core types are joined with ` + `, most cores first, then by name (`Cortex-A725 + Cortex-X925`) |
 | `cpuCores` | `number` | Logical CPU count |
-| `coreTypes` | `Record<string, number>?` | Physical cores per `hw.perflevelN.name` (`{ Super: 6, Performance: 12 }`); macOS only |
-| `gpu` | `string?` | `system_profiler SPDisplaysDataType` model / `nvidia-smi` name (`2× …` for several) |
-| `gpuCores` | `number?` | Apple GPU core count |
-| `gpuMemoryGb` | `number?` | Total NVIDIA GPU memory |
+| `coreTypes` | `Record<string, number>?` | Physical cores per core type: macOS `hw.perflevelN.name` (`{ Super: 6, Performance: 12 }`); Linux, when there are two or more: `lscpu` `Model name` sections (cores per socket or cluster × sockets or clusters), or one core per CPU by MIDR (`{ "Cortex-A725": 10, "Cortex-X925": 10 }`) |
+| `gpu` | `string?` | `system_profiler SPDisplaysDataType` model; macOS only |
+| `gpuCores` | `number?` | Apple GPU core count; macOS only |
+| `gpus` | `{ vendor, name, memoryGb, gttGb?, unified?, count }[]?` | NVIDIA: `nvidia-smi` (`name`, `memory.total`) on Linux and Windows; a card reporting no memory (`[N/A]`, GB10) is `unified: true` with `memoryGb` the system memory. AMD (Linux): `/sys/class/drm/card<N>/device` with `vendor` `0x1002`, `memoryGb` from `mem_info_vram_total` (the VRAM carve-out) and `gttGb` from `mem_info_gtt_total` (system memory the GPU maps); named by `amd-smi static --asic --json` `market_name`, else `rocm-smi --showproductname` `Card Series`, else `AMD GPU 1002:<device>`. Intel is not probed. Identical cards share one entry with a `count`; mixed cards are listed one by one, in first-seen order |
+| `gpuMemoryGb` | `number?` | Total NVIDIA GPU memory, with `gpu` its `nvidia-smi` name (`2× …` for several); not written by the probe (it records `gpus`), present on some Linux bundles |
+| `arch` | `string?` | `process.arch` (`arm64`, `x64`); Linux and Windows |
+| `virtualization` | `string?` | Linux in a VM: `systemd-detect-virt --vm` (`kvm`), else `lscpu` `Hypervisor vendor` (`KVM`); absent on bare metal |
+| `container` | `string?` | Linux in a container: `systemd-detect-virt --container`, else `docker` for `/.dockerenv`, `podman` for `/run/.containerenv`, else a runtime named in `/proc/1/cgroup` (`kubepods`, `containerd`, `lxc`, …); absent outside one. `memoryGb` is then the host's memory |
 | `memoryGb` | `number` | System (unified) RAM, rounded to whole GB |
-| `os` | `string` | `macOS <sw_vers>` / `/etc/os-release` `PRETTY_NAME`; falls back to kernel type and release |
+| `os` | `string` | `macOS <sw_vers>` / `/etc/os-release` `PRETTY_NAME` / `Windows <os.release()>`; falls back to kernel type and release |
 
 The profile is probed once per process; any probe that fails leaves its field absent and never fails the run. It holds no hostname, serial number, username, or email.
 
@@ -427,6 +468,9 @@ A legacy manifest's `legacy.archives.<basename>.attempts` maps each attempt file
 | v4 rows | `src/report/v4-rows.ts` |
 | Request timing capture (SSE) | `src/llm/chat-completion.ts` |
 | Hardware profile | `src/orchestration/hardware.ts`, `src/schema/run-manifest.ts` |
+| Machine key | `src/contribute/machine-key.ts` |
+| Contribution tarball: writer, hostile reader, verify | `src/contribute/tarball.ts` |
+| Contribution import | `src/contribute/import.ts` |
 | Legacy manifest + item schema | `src/schema/attempt.ts` |
 | Legacy content store, pinned reads | `src/legacy/content-store.ts`, `src/legacy/pinned.ts` |
 | Legacy freeze | `src/legacy/freeze.ts` |

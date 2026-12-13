@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+**Contributors' agents: read [AGENTS.md](AGENTS.md) instead; it is the whole job.**
+
 Local-LLM benchmark harness (TypeScript + Effect-TS). The `./bench` CLI (`src/`) runs configurations against challenges into a content-addressed store and builds content-addressed snapshots; `webapp/` is a static viewer that reads them.
 
 ## Invariants
@@ -28,6 +30,7 @@ npm run typecheck           # tsc --noEmit (src/ only)
 npm run lint                # biome + scripts/lint-strict.sh (src/ only)
 ./bench score --dataset alpha && ./bench score --dataset draft   # fresh checkout: store/ is gitignored
 ./bench report              # snapshots → webapp/public/snapshots/
+npm run e2e:linux           # contributor flow in a Linux container, owner import on the host (Docker)
 ```
 
 - `./bench report` refuses tracked changes under `src/`, `releases/`, `datasets/`, `configs.yaml`, `system-prompts.yaml` unless `--allow-dirty` (snapshot marked `harnessDirty`).
@@ -47,6 +50,7 @@ npm run lint                # biome + scripts/lint-strict.sh (src/ only)
 | `src/store/` | Bundles (open, seal, verifying reader), skip index, score log, digests |
 | `src/release/` | Release load, commit, verify; item-set digest |
 | `src/dataset/` | Dataset manifests |
+| `src/contribute/` | Machine key, contribution tarball (writer, hostile reader), owner import |
 | `src/report/` | Manifests → snapshots, v4 rows, detail files |
 | `src/legacy/` | Read-only schemaVersion 1–3 reader, freeze, convert, legacy rows |
 | `src/audit/`, `src/export/` | Item audit stats; EEE export |
@@ -55,6 +59,7 @@ npm run lint                # biome + scripts/lint-strict.sh (src/ only)
 | `releases/<release>/` | `challenges/`, `release.json`, `errata.yaml`, `blobs/`; `0` = alpha, `draft` = pre-release |
 | `datasets/` | Manifests (`alpha.yaml` legacy, `draft.yaml` v4); `sources/` holds conversion source records |
 | `store/` | Gitignored: `bundles/`, `open/`, `scores/` |
+| `docker/` | `contributor.Dockerfile`: the Linux contributor image `npm run e2e:linux` uses |
 | `webapp/` | Static viewer of `webapp/public/snapshots/`; `webapp/src/llms/` renders the agent-facing markdown |
 
 Docs (each owns its topic):
@@ -63,6 +68,7 @@ Docs (each owns its topic):
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): vocabulary, module layout, bundle lifecycle, report pipeline
 - [GUARANTEES.md](docs/GUARANTEES.md): promises the harness makes, each linking to its mechanism
 - [ARCHIVE-FORMAT.md](docs/ARCHIVE-FORMAT.md): on-disk formats: store, bundles, score log, releases, datasets, snapshots, legacy archives, freeze/convert
+- [CONTRIBUTING-RUNS.md](docs/CONTRIBUTING-RUNS.md): contributors' runs from forks, the signed tarball sent by hand, the owner's import
 - [SCORING.md](docs/SCORING.md): scorers, pass rate, run skip, row/cell selection, failure kinds, scorer digests
 - [ERRATA.md](docs/ERRATA.md): erratum fields, eval versions, coverage check, errata workflow, cutting a release
 - [EVAL-TIMING.md](docs/EVAL-TIMING.md): item freeze dates, weights publication dates recorded on the run, per-row timing labels

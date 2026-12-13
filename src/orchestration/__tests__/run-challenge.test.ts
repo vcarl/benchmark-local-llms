@@ -240,3 +240,38 @@ describe("runChallengeWithServer", () => {
     expect(await openFiles()).toBe(0);
   });
 });
+
+describe("skipSandboxScoring", () => {
+  const base = makeChallenge();
+  const p1 = base.items[0] as ResolvedItem;
+  const p2: ResolvedItem = {
+    ...p1,
+    itemId: "p2",
+    family: "p2",
+    scorer: { type: "code_exec", testCode: "assert True" },
+    prompt: { ...p1.prompt, name: "p2" },
+  };
+  const mixed = { ...base, items: [p1, p2] };
+
+  it("writes a sandbox item's execution but no local score, and reports it pending", async () => {
+    const out = await run(input({ challenge: mixed, skipSandboxScoring: true }));
+    expect(out).toMatchObject({ executed: 2, pending: 1 });
+    if (out.bundle === null) throw new Error("expected a bundle");
+    const b = await node(readBundle(bundlePath(store, out.bundle)));
+    expect(b.executions.map((e) => e.item)).toEqual([`${base.id}/p1`, `${base.id}/p2`]);
+    const scores = await node(readScores(store, out.bundle));
+    expect(scores.map((s) => s.execution)).toEqual([digestOf(b.executions[0])]);
+  });
+});
+
+describe("ownRunOnly", () => {
+  it("resumes only the run's own open file", async () => {
+    const other = bundleHeader(input({ runId: "run-b" }), "2026-01-01T00:00:00.000Z");
+    await node(createOpenBundle(store, other));
+    const out = await run(input({ ownRunOnly: true }));
+    if (out.bundle === null) throw new Error("expected a bundle");
+    const b = await node(readBundle(bundlePath(store, out.bundle)));
+    expect(b.header.run.id).toBe("run-a");
+    expect(await openFiles()).toBe(1);
+  });
+});

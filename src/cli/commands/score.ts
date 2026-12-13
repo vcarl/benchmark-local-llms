@@ -17,7 +17,7 @@ import { isLegacyManifest, readManifest } from "../../dataset/manifest.js";
 import { ConfigError } from "../../errors/index.js";
 import { LEGACY_SCORE_LOG } from "../../legacy/regrade.js";
 import { gitSha } from "../../orchestration/run-loop.js";
-import { loadRelease, scorerDigestAt } from "../../release/release.js";
+import { loadRelease, type Release, scorerDigestAt } from "../../release/release.js";
 import { legacyUngraded } from "../../report/index.js";
 import { isCurrent } from "../../report/v4-rows.js";
 import type { ScorerConfig } from "../../schema/scorer.js";
@@ -88,21 +88,21 @@ const scoreLegacy = (
     return { bundles: 0, appended: records.length, present: 0 };
   });
 
-export const scoreDataset = (args: {
-  readonly name: string;
-  readonly datasetsDir: string;
+/**
+ * Append the score records the current executions of `digests` (stored
+ * bundles of `release`) need at `evalVersion` and the score log lacks. Code
+ * scorers run in the Docker sandbox.
+ */
+export const scoreBundles = (args: {
+  readonly release: Release;
+  readonly evalVersion: string | null;
+  readonly digests: ReadonlyArray<string>;
   readonly store: string;
-  readonly releasesDir: string;
-  readonly legacyRoot?: string;
   readonly harnessGitSha: string;
 }) =>
   Effect.gen(function* () {
-    const file = path.join(args.datasetsDir, `${args.name}.yaml`);
-    const { manifest } = yield* readManifest(file);
+    const { release } = args;
     const fail = (p: string, message: string) => Effect.fail(new ConfigError({ path: p, message }));
-    if (isLegacyManifest(manifest))
-      return yield* scoreLegacy(file, { ...args, legacyRoot: args.legacyRoot ?? "." });
-    const release = yield* loadRelease(path.join(args.releasesDir, manifest.release));
     const configs = new Map<string, ScorerConfig>();
     const configOf = (digest: string) =>
       Effect.gen(function* () {
@@ -126,12 +126,12 @@ export const scoreDataset = (args: {
 
     let appended = 0;
     let present = 0;
-    for (const digest of manifest.bundles) {
+    for (const digest of args.digests) {
       const bundle = yield* readBundle(bundlePath(args.store, digest));
-      if (bundle.header.release !== manifest.release) {
+      if (bundle.header.release !== release.file.release) {
         return yield* fail(
           bundle.path,
-          `release ${bundle.header.release}, dataset ${manifest.release}`,
+          `release ${bundle.header.release}, dataset ${release.file.release}`,
         );
       }
       const have = new Set(
@@ -141,7 +141,7 @@ export const scoreDataset = (args: {
       );
       const todo = [];
       for (const e of bundle.executions) {
-        const scorer = scorerDigestAt(release, manifest.evalVersion, e.item);
+        const scorer = scorerDigestAt(release, args.evalVersion, e.item);
         if (scorer === undefined || !isCurrent(release, bundle, e)) continue;
         if (have.has(stableStringify([digestOf(e), scorer]))) present += 1;
         else todo.push({ e, scorer, config: yield* configOf(scorer) });
@@ -168,7 +168,31 @@ export const scoreDataset = (args: {
       yield* appendScores(args.store, digest, records);
       appended += records.length;
     }
-    return { bundles: manifest.bundles.length, appended, present };
+    return { appended, present };
+  });
+
+export const scoreDataset = (args: {
+  readonly name: string;
+  readonly datasetsDir: string;
+  readonly store: string;
+  readonly releasesDir: string;
+  readonly legacyRoot?: string;
+  readonly harnessGitSha: string;
+}) =>
+  Effect.gen(function* () {
+    const file = path.join(args.datasetsDir, `${args.name}.yaml`);
+    const { manifest } = yield* readManifest(file);
+    if (isLegacyManifest(manifest))
+      return yield* scoreLegacy(file, { ...args, legacyRoot: args.legacyRoot ?? "." });
+    const release = yield* loadRelease(path.join(args.releasesDir, manifest.release));
+    const r = yield* scoreBundles({
+      release,
+      evalVersion: manifest.evalVersion,
+      digests: manifest.bundles,
+      store: args.store,
+      harnessGitSha: args.harnessGitSha,
+    });
+    return { bundles: manifest.bundles.length, ...r };
   }) satisfies Effect.Effect<
     unknown,
     unknown,

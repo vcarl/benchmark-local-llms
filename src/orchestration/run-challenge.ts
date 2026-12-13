@@ -28,7 +28,7 @@ import { LLAMACPP_FIXED_FLAGS } from "../llm/servers/llamacpp.js";
 import type { ServerHandle } from "../llm/servers/supervisor.js";
 import { type AttemptAggregate, groupSamples, passFraction } from "../schema/attempt.js";
 import type { ModelConfig } from "../schema/model.js";
-import { scoreFields, scoreRecord } from "../scoring/rules.js";
+import { needsSandbox, scoreFields, scoreRecord } from "../scoring/rules.js";
 import {
   appendExecution,
   type BundleConfig,
@@ -54,6 +54,7 @@ export type RunEnv = Pick<
   | "harnessGitSha"
   | "hardware"
   | "hardwareId"
+  | "compute"
   | "weightsSource"
 >;
 
@@ -69,10 +70,18 @@ export interface RunChallengeInput {
   readonly weightsDigest: string | null;
   /** Each sealed bundle's held executions (`loadPresent`). */
   readonly present: ReadonlyArray<Held>;
+  /** Resume only an open file of this `runId`; otherwise any run's. */
+  readonly ownRunOnly?: boolean;
   /** Execute the whole cell, even when a sealed bundle already holds it. */
   readonly noSkip?: boolean;
   /** Samples per item, `0..k-1`; default 1. */
   readonly samplesOf?: (item: ResolvedItem) => number;
+  /**
+   * Leave items whose scorer needs the sandbox (`needsSandbox`) unscored: their
+   * executions are written, their score records are not. `contribute` sets it;
+   * the owner scores those items at import.
+   */
+  readonly skipSandboxScoring?: boolean;
 }
 
 export interface ChallengeOutcome {
@@ -80,6 +89,8 @@ export interface ChallengeOutcome {
   readonly bundle: string | null;
   readonly executed: number;
   readonly skipped: number;
+  /** Item × samples left unscored under `skipSandboxScoring`; `aggregate` covers the rest. */
+  readonly pending: number;
   readonly aggregate: AttemptAggregate;
 }
 
@@ -249,6 +260,9 @@ export const runChallengeWithServer = (
 > =>
   Effect.gen(function* () {
     const { store, challenge } = input;
+    const pendingItem = (item: ResolvedItem) =>
+      input.skipSandboxScoring === true && needsSandbox(item.scorer);
+    let pending = 0;
     const fresh = bundleHeader(input, iso(yield* Clock.currentTimeMillis));
     const plan = challenge.items.flatMap((item) => {
       const messagesDigest = digestOf(messagesOf(input, item));
@@ -276,6 +290,10 @@ export const runChallengeWithServer = (
       for (const p of plan) {
         const held = complete.get(p.key);
         if (held === undefined) continue; // unreachable: `complete` holds every key
+        if (pendingItem(p.item)) {
+          pending += 1;
+          continue;
+        }
         const f = yield* scoreFields(held, p.item.scorer);
         graded.push({ itemId: p.item.itemId, score: f.score });
       }
@@ -283,6 +301,7 @@ export const runChallengeWithServer = (
         bundle: null,
         executed: 0,
         skipped: plan.length,
+        pending,
         aggregate: aggregate(graded, challenge.passThreshold),
       };
     }
@@ -292,6 +311,7 @@ export const runChallengeWithServer = (
       hardwareId: fresh.env.hardwareId,
       release: fresh.release,
       challenge: fresh.challenge,
+      ...(input.ownRunOnly === true ? { runId: input.runId } : {}),
     });
     let openPath: string;
     // What the adopted open file already holds: a resumed run continues it.
@@ -319,6 +339,10 @@ export const runChallengeWithServer = (
       const held = input.noSkip === true ? undefined : resumed.get(key);
       if (held !== undefined) {
         skipped += 1;
+        if (pendingItem(item)) {
+          pending += 1;
+          continue;
+        }
         const f = yield* scoreFields(held, item.scorer);
         graded.push({ itemId: item.itemId, sample, score: f.score });
         continue;
@@ -326,6 +350,10 @@ export const runChallengeWithServer = (
       const e = yield* executeSample(input, item, sample, messagesDigest, server.peakRssKb);
       yield* appendExecution(openPath, e);
       executed += 1;
+      if (pendingItem(item)) {
+        pending += 1;
+        continue;
+      }
       const r = yield* scoreRecord(e, item.scorer, yield* stamp());
       records.set(r.execution, r);
       graded.push({ itemId: item.itemId, sample, score: r.score });
@@ -342,11 +370,15 @@ export const runChallengeWithServer = (
             (cause) => new FileIOError({ path: openPath, operation: "remove open bundle", cause }),
           ),
         );
-      return { bundle: null, executed, skipped, aggregate: agg };
+      return { bundle: null, executed, skipped, pending, aggregate: agg };
     }
     const digest = yield* sealBundle(store, openPath, iso(yield* Clock.currentTimeMillis));
     const sealed = yield* readBundle(bundlePath(store, digest));
-    const scorers = new Map(challenge.items.map((i) => [`${challenge.id}/${i.itemId}`, i.scorer]));
+    const scorers = new Map(
+      challenge.items.flatMap((i) =>
+        pendingItem(i) ? [] : [[`${challenge.id}/${i.itemId}` as string, i.scorer] as const],
+      ),
+    );
     const toAppend: ScoreRecord[] = [];
     for (const e of sealed.executions) {
       const r = records.get(digestOf(e));
@@ -355,5 +387,5 @@ export const runChallengeWithServer = (
       else if (scorer !== undefined) toAppend.push(yield* scoreRecord(e, scorer, yield* stamp()));
     }
     yield* appendScores(store, digest, toAppend);
-    return { bundle: digest, executed, skipped, aggregate: agg };
+    return { bundle: digest, executed, skipped, pending, aggregate: agg };
   });

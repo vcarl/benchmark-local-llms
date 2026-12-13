@@ -62,3 +62,21 @@ export class LegacyDigestMismatch extends Data.TaggedError("LegacyDigestMismatch
       : `${this.path} hashes to ${this.actual}, not its pinned ${this.expected}`;
   }
 }
+
+/** The machine key under `<home>` is missing, unreadable, too open, or not a P-256 key. */
+export class MachineKeyError extends Data.TaggedError("MachineKeyError")<{
+  readonly reason: string;
+}> {
+  override get message(): string {
+    return this.reason;
+  }
+}
+
+/** A contribution step refused or failed (`./bench contribute`): a bad handle, a config that cannot run here, nothing to pack. */
+export class ContributeError extends Data.TaggedError("ContributeError")<{
+  readonly reason: string;
+}> {
+  override get message(): string {
+    return this.reason;
+  }
+}

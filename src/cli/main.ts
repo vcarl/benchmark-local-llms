@@ -19,6 +19,7 @@ import { Command } from "@effect/cli";
 import { NodeContext, NodeRuntime } from "@effect/platform-node";
 import { Effect } from "effect";
 import { auditCommand } from "./commands/audit.js";
+import { contributeCommand } from "./commands/contribute.js";
 import { datasetCommand } from "./commands/dataset.js";
 import { exportEeeCommand } from "./commands/export-eee.js";
 import { legacyCommand } from "./commands/legacy.js";
@@ -44,6 +45,7 @@ const root = Command.make("llm-bench").pipe(
     releaseCommand,
     legacyCommand,
     datasetCommand,
+    contributeCommand,
   ]),
 );
 
