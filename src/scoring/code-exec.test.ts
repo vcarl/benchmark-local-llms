@@ -177,3 +177,30 @@ describe("scoreCodeExec — sandbox isolation", () => {
     expect(JSON.stringify(Exit.isFailure(exit) && exit.cause)).toContain("ScorerSpawnFailed");
   });
 });
+
+describe("scoreCodeExec — submission split across file blocks", () => {
+  const test = `import re\nassert re.findall(r'(?m)^# file: (\\S+)', SUBMISSION) == ["a.py", "b.py"]\n`;
+  const score = (output: string) =>
+    Effect.runPromise(
+      scoreCodeExec(output, test, { submission: "python" }).pipe(Effect.provide(NodeContext.layer)),
+    );
+
+  it("joins one block per file as a format flaw", async () => {
+    const out = await score(
+      "```python\n# file: a.py\nX = 1\n```\ntext\n```python\n\n# file: b.py\nY = 2\n```",
+    );
+    expect(out).toMatchObject({ score: 0.75, nearMiss: "format-flaw" });
+    expect(out.details).toContain("files split across 2 ```python blocks");
+  });
+
+  it("leaves a single block unflawed", async () => {
+    const out = await score("```python\n# file: a.py\nX = 1\n# file: b.py\nY = 2\n```");
+    expect(out.score).toBe(1.0);
+    expect(out.nearMiss).toBeUndefined();
+  });
+
+  it("keeps the first block when it is not a file block", async () => {
+    const out = await score("```python\nprint(1)\n```\n```python\n# file: a.py\n# file: b.py\n```");
+    expect(out.score).toBe(0.0);
+  });
+});

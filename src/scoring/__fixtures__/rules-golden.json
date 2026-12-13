@@ -1190,6 +1190,21 @@
           }
         ]
       }
+    },
+    {
+      "name": "code_exec submission split across file blocks",
+      "execution": {
+        "item": "golden/case",
+        "output": "```python\n# file: a.py\nX = 1\n```\n```python\n# file: b.py\nY = 2\n```\n",
+        "reasoning": null,
+        "error": null,
+        "stopReason": "stop"
+      },
+      "scorer": {
+        "type": "code_exec",
+        "submission": "python",
+        "testCode": "import re\nassert len(re.findall(r'(?m)^# file: ', SUBMISSION)) == 2\n"
+      }
     }
   ],
   "results": [
@@ -1715,10 +1730,18 @@
         "failed": [],
         "errored": []
       }
+    },
+    {
+      "score": 0.75,
+      "failureKind": "near_miss",
+      "details": "format flaw (files split across 2 ```python blocks): all tests passed",
+      "nearMiss": "format-flaw",
+      "breakdown": null
     }
   ],
   "history": {
     "2": "302fd38161231c4bba0d6be60e7cf2f008b77cddf203a16b2de8260df1f52e43",
-    "3": "af67fd0efacaab4fcce9467cb3df54f9d941e8a1590b0991851472d17077966b"
+    "3": "af67fd0efacaab4fcce9467cb3df54f9d941e8a1590b0991851472d17077966b",
+    "4": "f7397e71de8fa8248cbb275786ddf7d849ead1f211d155f3a3e95383d064bc26"
   }
 }
