@@ -14,11 +14,13 @@ Linux:
 - Node.js 26 (the version `docker/contributor.Dockerfile` uses), `git`, a C/C++ toolchain and `cmake` (Debian/Ubuntu: `sudo apt-get install -y build-essential cmake git curl`).
 - The Hugging Face CLI: `pipx install huggingface_hub` (provides `hf`; where pip may install packages, `pip install -U "huggingface_hub[cli]"` works too).
 - llama.cpp built for this machine's GPU backend ([Build llama.cpp (Linux)](#build-llamacpp-linux)). The harness never downloads or builds a runtime. Only llama.cpp configs run on Linux.
+- In a VM: fixed memory (ballooning off) and the CPU type `host` (Proxmox: CPU type `host`; libvirt: `<cpu mode='host-passthrough'/>`). The machine's identity in the results (`hardwareId`) includes its memory size and CPU name, so ballooning memory or an emulated CPU model makes one machine's runs look like several machines', and pack leaves out runs on other hardware than the newest.
 
 macOS:
 - Node.js 26, `git`, Homebrew, and `brew install llama.cpp`.
 - `hf` as above (`pipx install huggingface_hub`, after `brew install pipx`).
 - MLX configs need `mlx-lm` in a Python environment (`python3 -m venv ~/llm-env && ~/llm-env/bin/pip install mlx-lm`); oMLX configs need `brew install jundot/omlx/omlx`.
+- Run `contribute` under `caffeinate -i` (step 3 of [Contribute](#contribute)): a sleeping Mac pauses the run, and the pause lands in the recorded latencies.
 
 Both: the fork is up to date with the owner's `main` (the owner's import refuses a bundle whose prompts are not the owner's current draft), and the system clock is set automatically. Docker is not needed: code items are scored by the owner.
 
@@ -110,24 +112,40 @@ llama-server --version     # must print the build number you chose, not build 1
 
 ## Appliance OS (TrueNAS SCALE, Unraid): use the container
 
-Untested on real GPU hardware. An appliance OS has a read-only, managed root, so build and run the contributor image instead of installing anything on the host. On an AMD or Intel GPU, build the Vulkan variant ([docker/contributor.Dockerfile](docker/contributor.Dockerfile); it includes `hf`), from the repo root:
+Untested on real GPU hardware. An appliance OS has a read-only, managed root, so build and run the contributor image ([docker/contributor.Dockerfile](docker/contributor.Dockerfile): Ubuntu, Node, `git`, `hf` and llama.cpp) instead of installing anything on the host.
+
+**The repo on the NAS.** Clone the fork into a directory on a pool dataset (not the boot pool), for example `/mnt/<pool>/bench/repo`, and run every command below from that clone. Without `git` on the host, clone with the image's `git` once the image is there: `docker run --rm -v /mnt/<pool>/bench:/x -w /x bench-contributor:vulkan git clone <fork URL> repo`.
+
+**The image.** The build uses `--build-context`, which needs BuildKit (`docker buildx`). On an AMD or Intel GPU, build the Vulkan variant, from the repo root:
 
 ```sh
 docker build -f docker/contributor.Dockerfile --build-context repo=. --build-arg GGML_VULKAN=ON -t bench-contributor:vulkan docker
 ```
 
-Run every step of [Contribute](#contribute) inside it, with the GPU passed in (`--device /dev/dri`; NVIDIA: `--gpus all` and the NVIDIA Container Toolkit with a CUDA build) and two directories that outlive the container: the Hugging Face cache, so weights download once, and `~/.bench`, which holds the machine key (a key lost with the container makes each tarball come from a new machine):
+Where the NAS's Docker has no BuildKit (or no clone yet), build the image on another x86_64 machine with the same command and carry it over: `docker save bench-contributor:vulkan | gzip > bench-contributor.tar.gz` there, then `docker load < bench-contributor.tar.gz` on the NAS.
+
+**Running it.** Run every step of [Contribute](#contribute) inside the container, with the GPU passed in (`--device /dev/dri`; NVIDIA: `--gpus all` and the NVIDIA Container Toolkit with a CUDA build) and two directories on the pool that outlive `--rm`: the Hugging Face cache, so weights download once, and `~/.bench`, which holds the machine key (a key lost with the container makes each tarball come from a new machine). The clone belongs to another user than the container's root, so `git` refuses it unless `safe.directory` names its mount path, `/work`:
 
 ```sh
 docker run --rm -it --device /dev/dri \
   -v "$PWD:/work" -w /work \
-  -v <persistent dir>/huggingface:/root/.cache/huggingface \
-  -v <persistent dir>/bench:/root/.bench \
-  bench-contributor:vulkan \
-  sh -c 'ln -sfn /opt/bench/node_modules node_modules && ./bench contribute doctor --handle <handle>'
+  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/work \
+  -v /mnt/<pool>/bench/huggingface:/root/.cache/huggingface \
+  -v /mnt/<pool>/bench/dot-bench:/root/.bench \
+  bench-contributor:vulkan bash
 ```
 
-Doctor records that it runs in a container, fits configs against the container's memory limit, and when the GPU is not passed in says so rather than asking for a rebuild.
+Then, in the container's shell, the whole sequence:
+
+```sh
+ln -sfn /opt/bench/node_modules node_modules
+./bench contribute doctor --handle <handle>
+hf download …        # each line doctor's weights check prints
+./bench contribute --handle <handle>
+./bench contribute pack
+```
+
+`store/` is inside the clone, so the tarball lands on the host at `<clone>/store/contributions/<handle>-<YYYY-MM-DD>-<shortid>.tar.gz`, owned by root (the container's user): `sudo cp` it out or `sudo chown` it before sending. Doctor records that it runs in a container, fits configs against the container's memory limit, and when the GPU is not passed in says so rather than asking for a rebuild.
 
 ## Contribute
 
@@ -137,9 +155,9 @@ Doctor records that it runs in a container, fits configs against the container's
    ./bench contribute doctor --handle <handle>
    ```
 
-   It runs every check at once (Node, the checkout, the machine key, the hardware probe, missing GPU devices and drivers, `llama-server`, the GPUs it sees and whether it starts on the smoke-config weights, `hf`, disk space, fit, weights, the handle, the clock) and prints one line per check (`PASS`, `WARN` or `FAIL`), each problem with its exact `fix:` command. It writes its report to `~/.bench/doctor.json`. Run the fix commands that fix what they say (install a tool or driver, `chmod 600` the key, download weights), then run doctor again. The `devices` check prints one "missing X" line per GPU device or driver it finds missing, each with its install command; a driver install that needs `sudo` or a reboot is the human's to approve. If anything still fails, stop: rerun with `--diagnostics`, which writes a redacted `store/contributions/<handle>-diagnostics-<YYYY-MM-DD>.tar.gz`, and give the human its absolute path to send to the owner. Never edit configs, releases or the harness to make a check pass. `--config <id>` (repeatable) limits the disk, fit and weights checks to those configs.
+   It runs every check at once (Node, the checkout, the machine key, the hardware probe, missing GPU devices and drivers, `llama-server`, the GPUs it sees and whether it starts on the smoke-config weights, `hf`, disk space, fit, weights, the handle, the clock, whether the hostname is a common word) and prints one line per check (`PASS`, `WARN` or `FAIL`), each problem with its exact `fix:` command. It writes its report to `~/.bench/doctor.json`. Run the fix commands that fix what they say (install a tool or driver, `chmod 600` the key, download weights), then run doctor again. The `devices` check prints one "missing X" line per GPU device or driver it finds missing, each with its install command; a driver install that needs `sudo` or a reboot is the human's to approve. If anything still fails, stop: rerun with `--diagnostics`, which writes a redacted `store/contributions/<handle>-diagnostics-<YYYY-MM-DD>.tar.gz` and prints its absolute path, and give the human that path to send to the owner. Never edit configs, releases or the harness to make a check pass. `--config <id>` (repeatable) limits the disk, fit and weights checks to those configs.
 
-2. **Download weights.** For each config to run, download its weights into the Hugging Face cache with the exact `hf download …` line the doctor's `weights` check (or `contribute`) prints. Doctor sizes configs from Hugging Face first and lists only configs that fit this machine; offline it cannot size them, so it lists every config.
+2. **Download weights.** For each config to run, download its weights into the Hugging Face cache with the exact `hf download …` line the doctor's `weights` check (or `contribute`) prints. Doctor sizes configs from Hugging Face first and lists only configs that fit this machine; offline it cannot size them, so it lists every config. The cache is `HF_HUB_CACHE` when set, else `$HF_HOME/hub`, else `~/.cache/huggingface/hub`, the same rule `hf` follows. If doctor's `disk` check fails for lack of space, stop and ask the human which configs to run (then download only those and pass each as `--config <id>` in step 3), or for a larger disk to point `HF_HUB_CACHE` at (for both `hf` and `bench`). Never download more than the free space holds. A config doctor reports as "incomplete download" is missing files: rerun the `hf download` line it prints, which resumes; `contribute` never picks it until it is complete.
 
 3. **Run.** One command runs every chosen config:
 
@@ -147,11 +165,15 @@ Doctor records that it runs in a container, fits configs against the container's
    ./bench contribute --handle <handle> --config <config-id> --config <config-id>
    # or every canonical config that runs here, fits, and has its weights and runtime:
    ./bench contribute --handle <handle>
+   # on macOS, with the machine kept awake for the whole run:
+   caffeinate -i ./bench contribute --handle <handle>
    ```
 
    It runs `smoke-config` first, then each config in turn, against every challenge of the draft, and prints one line per cell as it finishes; it can take minutes to hours. Do not pass `--challenges` for a real contribution. Each run is recorded under a run id in `store/contributions/<runId>.json`. An interrupted run resumes on its own when you rerun the same command; a complete run is not rerun.
 
-   A config that fails (refused before it starts, or its server fails to start or dies) is recorded with its reason and the server's last output lines in `store/contributions/failures.json`, and the command goes on to the next config. At the end it lists the failed configs and exits non-zero. Do not retry a failed config or try to fix it: `pack` sends the failures to the owner with the complete runs. Low scores, failed items and timeouts are results, not failures.
+   Before it runs anything it checks the machine: when `smoke-config`'s runtime or weights are missing, or no config is ready to run here, it refuses with the reason, records nothing and exits non-zero. That is a step to fix (doctor names the fix), not a failed config. An error prints as one `error: …` line (under `--json`, an `{"event":"error","message":…}` line).
+
+   A config that fails (refused before it starts, or its server fails to start or dies) is recorded with its reason and the server's last output lines in `store/contributions/failures.json`, and the command goes on to the next config. At the end it lists the failed configs and exits non-zero. `failures.json` holds one entry per config, its latest failure. Do not retry a failed config or try to fix it: `pack` sends the failures to the owner with the complete runs, and packs them alone when every config failed. Low scores, failed items and timeouts are results, not failures.
 
 4. **Pack.**
 
