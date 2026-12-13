@@ -1,1 +1,0 @@
-{"constraints":[{"check":"regex","name":"equals 26.666667","pattern":"(?<![\\d.])26\\.6666670*(?!\\d)"}],"type":"constraint"}
