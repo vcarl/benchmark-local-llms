@@ -16,7 +16,7 @@
  * the sandbox. Rules 3 adds the `abstained` failure kind (exact_match
  * `abstain`), ranked before `no_answer`. Rules 4 reads a `code_exec` submission
  * answered as several ```<lang> blocks, each opening with `# file:`, as those
- * blocks joined (a format flaw). The `refusal` scorer's label rides on the
+ * blocks joined (a format flaw). Rules 5 accepts that join without a flaw. The `refusal` scorer's label rides on the
  * record (unversioned: a new scorer type, no existing result changes).
  */
 import type { CommandExecutor } from "@effect/platform";
@@ -30,7 +30,7 @@ import { scoreOrFold } from "./dispatch.js";
 import { classifyFailure, echoesTruncatedReasoning } from "./failure-kind.js";
 import { SANDBOX_IMAGE } from "./sandbox.js";
 
-export const SCORING_RULES = 4;
+export const SCORING_RULES = 5;
 
 /** Code scorers: they run in the Docker sandbox, and their blob names its image as `runner`. */
 export const needsSandbox = (config: ScorerConfig): boolean =>
