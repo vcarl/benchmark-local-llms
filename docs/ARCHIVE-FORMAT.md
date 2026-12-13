@@ -44,7 +44,7 @@ A bundle is one configuration executing one challenge's items on one machine in 
 | `chatTemplateDigest` | `string \| null` | SHA-256 of the vendored template file's bytes; `null` when no template is set. |
 | `systemPrompt` | `string` | The resolved system-prompt text, not its registry key. |
 
-`env` is recorded for audit and enters no config identity: `platform`, `runtimeVersion`, `nodeVersion`, `harnessGitSha`, `hardware` ([profile](#hardware-profile)), `hardwareId`, and optionally `ctxSize`, `extraArgs`, `serverFlags` (the harness's fixed llama-server flags), `chatTemplate` (the template's name) and `weightsSource`: `{ repo, revision, publishedAt }`, the Hugging Face revision the weights were loaded from and that revision's commit time on the Hub (ISO; null when the lookup failed), absent when the weights are not in the Hugging Face cache ([EVAL-TIMING.md § Weights date](./EVAL-TIMING.md#weights-date)).
+`env` is recorded for audit and enters no config identity: `platform`, `runtimeVersion`, `nodeVersion`, `harnessGitSha`, `hardware` ([profile](#hardware-profile)), `hardwareId`, and optionally `ctxSize`, `extraArgs`, `serverFlags` (the harness's fixed llama-server flags), `chatTemplate` (the template's name), `weightsSource` and `compute`. `weightsSource` is `{ repo, revision, publishedAt }`, the Hugging Face revision the weights were loaded from and that revision's commit time on the Hub (ISO; null when the lookup failed), absent when the weights are not in the Hugging Face cache ([EVAL-TIMING.md § Weights date](./EVAL-TIMING.md#weights-date)). `compute` (`src/llm/servers/compute.ts`) is read from the server's boot output and sits outside `hardwareId` and every config identity: `backend` (`metal`, `mlx`, `cuda`, `rocm`, `vulkan`, `sycl` or `cpu`), then optionally `backendVersion` (the llama.cpp build), `driverVersion`, `gpuLayers` (`offloaded` of `total`), `tensorSplit` and `flashAttn`. MLX runtimes record `{ backend: "mlx" }`; llama.cpp's `backend` is read from the devices its boot log shows, which the harness prints at `-lv 4`: the `device_info` device names (`CUDA0`, `ROCm0`, `Vulkan0`, `MTL0`, `CPU`) and static builds' `ggml_cuda_init: found N CUDA|ROCm devices` (N ≥ 1). A `load_backend: loaded <X> backend` line names a backend that may find no device, so it only reads `cpu`, and a Mesa llvmpipe/lavapipe Vulkan device is a CPU rasterizer and reads `cpu` too. A GPU backend outranks `cpu` (with two built in, the first seen is kept), and a boot naming none that offloads 0 layers records `cpu`. A boot that names no backend records no `compute`.
 
 ### Execution (lines 2+)
 
@@ -217,16 +217,18 @@ Bundles run before the weights digest existed record `weightsDigest: null`. Befo
 
 `env.hardware` describes the machine that ran a bundle or attempt; `env.hardwareId` is the digest of its canonical JSON with `os` left out, so an OS update keeps a machine's identity: 64-hex `digestOf` in bundles, the 12-hex `shortSha256` in schemaVersion 3 attempts.
 
-| Field | Type | Source (macOS / Linux) |
+| Field | Type | Source (macOS / Linux / Windows) |
 |---|---|---|
-| `cpu` | `string` | CPU model (`os.cpus()`), e.g. `Apple M5 Max` |
+| `cpu` | `string` | CPU model: `os.cpus()` on macOS and Windows, e.g. `Apple M5 Max`; on Linux `lscpu` `Model name` (run with `LC_ALL=C`); when lscpu names none (arm64 parts it does not know), each CPU's MIDR (`/sys/devices/system/cpu/cpu<N>/regs/identification/midr_el1`, else `/proc/cpuinfo` `CPU implementer` / `CPU part`) through the Linux kernel's part table, an unlisted part reading `<implementer> part 0x<part>` (`Apple part 0x000` in Docker Desktop's VM); else `/proc/cpuinfo` `model name`, else `os.cpus()`. Several core types are joined with ` + `, most cores first, then by name (`Cortex-A725 + Cortex-X925`) |
 | `cpuCores` | `number` | Logical CPU count |
-| `coreTypes` | `Record<string, number>?` | Physical cores per `hw.perflevelN.name` (`{ Super: 6, Performance: 12 }`); macOS only |
-| `gpu` | `string?` | `system_profiler SPDisplaysDataType` model / `nvidia-smi` name (`2× …` for several) |
-| `gpuCores` | `number?` | Apple GPU core count |
-| `gpuMemoryGb` | `number?` | Total NVIDIA GPU memory |
+| `coreTypes` | `Record<string, number>?` | Physical cores per core type: macOS `hw.perflevelN.name` (`{ Super: 6, Performance: 12 }`); Linux, when there are two or more: `lscpu` `Model name` sections (cores per socket or cluster × sockets or clusters), or one core per CPU by MIDR (`{ "Cortex-A725": 10, "Cortex-X925": 10 }`) |
+| `gpu` | `string?` | `system_profiler SPDisplaysDataType` model; macOS only |
+| `gpuCores` | `number?` | Apple GPU core count; macOS only |
+| `gpus` | `{ vendor, name, memoryGb, gttGb?, unified?, count }[]?` | NVIDIA: `nvidia-smi` (`name`, `memory.total`) on Linux and Windows; a card reporting no memory (`[N/A]`, GB10) is `unified: true` with `memoryGb` the system memory. AMD (Linux): `/sys/class/drm/card<N>/device` with `vendor` `0x1002`, `memoryGb` from `mem_info_vram_total` (the VRAM carve-out) and `gttGb` from `mem_info_gtt_total` (system memory the GPU maps); named by `amd-smi static --asic --json` `market_name`, else `rocm-smi --showproductname` `Card Series`, else `AMD GPU 1002:<device>`. Intel is not probed. Identical cards share one entry with a `count`; mixed cards are listed one by one, in first-seen order |
+| `gpuMemoryGb` | `number?` | Total NVIDIA GPU memory, with `gpu` its `nvidia-smi` name (`2× …` for several); not written by the probe (it records `gpus`), present on some Linux bundles |
+| `arch` | `string?` | `process.arch` (`arm64`, `x64`); Linux and Windows |
 | `memoryGb` | `number` | System (unified) RAM, rounded to whole GB |
-| `os` | `string` | `macOS <sw_vers>` / `/etc/os-release` `PRETTY_NAME`; falls back to kernel type and release |
+| `os` | `string` | `macOS <sw_vers>` / `/etc/os-release` `PRETTY_NAME` / `Windows <os.release()>`; falls back to kernel type and release |
 
 The profile is probed once per process; any probe that fails leaves its field absent and never fails the run. It holds no hostname, serial number, username, or email.
 

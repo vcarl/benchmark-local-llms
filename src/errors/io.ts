@@ -62,3 +62,12 @@ export class LegacyDigestMismatch extends Data.TaggedError("LegacyDigestMismatch
       : `${this.path} hashes to ${this.actual}, not its pinned ${this.expected}`;
   }
 }
+
+/** The machine key under `<home>` is missing, unreadable, too open, or not a P-256 key. */
+export class MachineKeyError extends Data.TaggedError("MachineKeyError")<{
+  readonly reason: string;
+}> {
+  override get message(): string {
+    return this.reason;
+  }
+}

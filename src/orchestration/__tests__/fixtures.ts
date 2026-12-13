@@ -209,6 +209,7 @@ export const fakeServerHandle = (port = 18080): Effect.Effect<ServerHandle> =>
       monitor,
       peakRssKb: Effect.succeed(0),
       sampleNow: Effect.void,
+      compute: Effect.succeed(undefined),
     };
   });
 

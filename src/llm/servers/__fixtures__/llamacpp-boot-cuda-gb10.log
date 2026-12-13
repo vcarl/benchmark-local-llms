@@ -1,0 +1,11 @@
+0.00.000.996 I srv  llama_server: initializing ...
+0.00.180.211 I ggml_cuda_init: found 1 CUDA devices (Total VRAM: 124546 MiB):
+0.00.180.230 I   Device 0: NVIDIA GB10, compute capability 12.1, VMM: yes, VRAM: 124546 MiB
+0.00.181.569 I cmn  common_param: common_params_print_info: build 13190 (e43fe3b) with GNU 13.3.0 for Linux aarch64
+0.00.181.573 I cmn  common_param: common_params_print_info: verbosity = 4 (adjust with the `-lv N` CLI arg)
+0.00.181.574 I cmn  common_param: device_info:
+0.00.181.589 I cmn  common_param:   - CUDA0   : NVIDIA GB10 (124546 MiB, 119873 MiB free)
+0.00.181.601 I cmn  common_param:   - CPU     : CPU (124546 MiB, 119873 MiB free)
+0.00.181.631 I cmn  common_param: system_info: n_threads = 20 (n_threads_batch = 20) / 20 | CUDA : ARCHS = 1210 | CPU : NEON = 1 | ARM_FMA = 1 | OPENMP = 1 | REPACK = 1 |
+0.00.227.836 I srv    load_model: loading model 'model.gguf'
+0.02.574.867 I srv  server_run_i: model loaded

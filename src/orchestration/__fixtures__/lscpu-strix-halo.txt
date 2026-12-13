@@ -1,0 +1,30 @@
+Architecture:                x86_64
+  CPU op-mode(s):            32-bit, 64-bit
+  Address sizes:             48 bits physical, 48 bits virtual
+  Byte Order:                Little Endian
+CPU(s):                      32
+  On-line CPU(s) list:       0-31
+Vendor ID:                   AuthenticAMD
+  Model name:                AMD RYZEN AI MAX+ 395 w/ Radeon 8060S
+    CPU family:              26
+    Model:                   112
+    Thread(s) per core:      2
+    Core(s) per socket:      16
+    Socket(s):               1
+    Stepping:                0
+    Frequency boost:         enabled
+    CPU(s) scaling MHz:      54%
+    CPU max MHz:             5187.0000
+    CPU min MHz:             625.0000
+    BogoMIPS:                5988.80
+    Flags:                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good amd_lbr_v2 nopl nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 sse4_1 sse4_2 movbe popcnt aes xsave avx f16c rdrand avx2 avx512f avx512dq avx512bw avx512vl avx512_bf16 avx512vnni
+Virtualization features:
+  Virtualization:            AMD-V
+Caches (sum of all):
+  L1d:                       768 KiB (16 instances)
+  L1i:                       512 KiB (16 instances)
+  L2:                        16 MiB (16 instances)
+  L3:                        64 MiB (2 instances)
+NUMA:
+  NUMA node(s):              1
+  NUMA node0 CPU(s):         0-31

@@ -54,6 +54,7 @@ export type RunEnv = Pick<
   | "harnessGitSha"
   | "hardware"
   | "hardwareId"
+  | "compute"
   | "weightsSource"
 >;
 

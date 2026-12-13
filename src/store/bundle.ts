@@ -15,6 +15,7 @@ import { FileSystem } from "@effect/platform";
 import { Effect, Either, Schema } from "effect";
 import { stableStringify } from "../config/hashing.js";
 import { type BundleCheck, BundleConflict, BundleInvalid, FileIOError } from "../errors/index.js";
+import { Compute } from "../llm/servers/compute.js";
 import { ItemTimingFields } from "../schema/attempt.js";
 import { Runtime } from "../schema/enums.js";
 import { HardwareProfile } from "../schema/run-manifest.js";
@@ -79,6 +80,7 @@ export const BundleEnv = Schema.Struct({
   extraArgs: Schema.optional(Schema.Array(Schema.String)),
   serverFlags: Schema.optional(Schema.Array(Schema.String)),
   chatTemplate: Schema.optional(Schema.String),
+  compute: Schema.optional(Compute),
   /** Absent when the weights are not in the Hugging Face cache (a local path, or no weights located). */
   weightsSource: Schema.optional(WeightsSource),
 });

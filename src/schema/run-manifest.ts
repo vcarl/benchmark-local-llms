@@ -14,7 +14,24 @@ export const HardwareProfile = Schema.Struct({
   coreTypes: Schema.optional(Schema.Record({ key: Schema.String, value: Schema.Number })),
   gpu: Schema.optional(Schema.String),
   gpuCores: Schema.optional(Schema.Number),
+  /** Summed NVIDIA VRAM on some Linux bundles; the probe records `gpus` instead. */
   gpuMemoryGb: Schema.optional(Schema.Number),
+  /** GPUs off macOS; identical cards grouped with a `count`, mixed cards listed one by one. */
+  gpus: Schema.optional(
+    Schema.Array(
+      Schema.Struct({
+        vendor: Schema.Literal("nvidia", "amd", "intel"),
+        name: Schema.String,
+        memoryGb: Schema.Number,
+        /** amdgpu GTT: system memory the GPU maps beyond its VRAM carve-out. */
+        gttGb: Schema.optional(Schema.Number),
+        /** No dedicated memory (GB10): `memoryGb` is the system's unified pool. */
+        unified: Schema.optional(Schema.Literal(true)),
+        count: Schema.Number,
+      }),
+    ),
+  ),
+  arch: Schema.optional(Schema.String),
   memoryGb: Schema.Number,
   os: Schema.String,
 });

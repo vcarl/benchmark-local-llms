@@ -90,10 +90,12 @@ export const runMatrix = (
             runtimeVersion = yield* input.deps.runtimeVersion(config.runtime);
             versions.set(config.runtime, runtimeVersion);
           }
+          const compute = yield* server.compute;
           const source = yield* weightsSource(config);
           const env = {
             ...input.env,
             runtimeVersion,
+            ...(compute === undefined ? {} : { compute }),
             ...(source === null ? {} : { weightsSource: source }),
           };
           const rowCells: MatrixCell[] = [];

@@ -13,7 +13,7 @@
  *   - start_mlx_server / stop_mlx_server (identical shape)
  */
 import { Command, type CommandExecutor, HttpClient, HttpClientRequest } from "@effect/platform";
-import { Clock, Deferred, Duration, Effect, Exit, Fiber, Stream } from "effect";
+import { Clock, Deferred, Duration, Effect, Exit, Fiber, Ref, Stream } from "effect";
 import { deregisterSubprocess, registerSubprocess } from "../../cli/subprocess-registry.js";
 import {
   type HealthCheckTimeout,
@@ -22,6 +22,7 @@ import {
   type TemplateVerificationError,
 } from "../../errors/index.js";
 import type { Runtime } from "../../schema/enums.js";
+import { type Compute, computeOf, foldBootLine } from "./compute.js";
 import { waitForHealthy } from "./health.js";
 import { trackPeakRss } from "./peak-rss.js";
 import { type ProcessHealthMonitor, watchProcess } from "./process-health.js";
@@ -88,6 +89,8 @@ export interface ServerHandle {
    * shorter than the 30s poll interval records only the pre-load footprint.
    */
   readonly sampleNow: Effect.Effect<void, never, CommandExecutor.CommandExecutor>;
+  /** What the server's boot output says it runs on; `undefined` when it named nothing. */
+  readonly compute: Effect.Effect<Compute | undefined>;
 }
 
 export interface SuperviseParams {
@@ -221,19 +224,24 @@ export const superviseServer = (
     const logTail: string[] = [];
     const fatal = yield* Deferred.make<never, ModelLoadError>();
     const fatalOutput = params.warmup?.fatalOutput;
+    const boot = yield* Ref.make<Partial<Compute>>({});
     const onLine = (line: string): Effect.Effect<void> =>
       Effect.suspend(() => {
         logTail.push(line);
         if (logTail.length > LOG_TAIL_LINES) logTail.shift();
+        const fold = Ref.update(boot, (acc) => foldBootLine(acc, line));
         return fatalOutput?.test(line) === true
-          ? Deferred.fail(
-              fatal,
-              new ModelLoadError({
-                runtime: params.runtime,
-                reason: `server reported a fatal error while loading the model: ${line}`,
-              }),
-            ).pipe(Effect.asVoid)
-          : Effect.void;
+          ? Effect.zipRight(
+              fold,
+              Deferred.fail(
+                fatal,
+                new ModelLoadError({
+                  runtime: params.runtime,
+                  reason: `server reported a fatal error while loading the model: ${line}`,
+                }),
+              ).pipe(Effect.asVoid),
+            )
+          : fold;
       });
     yield* Effect.forkScoped(forwardSubprocessStream(proc.stderr, params.runtime, onLine));
     yield* Effect.forkScoped(forwardSubprocessStream(proc.stdout, params.runtime, onLine));
@@ -411,5 +419,6 @@ export const superviseServer = (
       monitor,
       peakRssKb,
       sampleNow,
+      compute: Effect.map(Ref.get(boot), (acc) => computeOf(params.runtime, acc)),
     };
   });

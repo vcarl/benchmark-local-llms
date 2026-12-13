@@ -1,0 +1,10 @@
+0.00.000.951 I srv  llama_server: initializing ...
+0.00.002.398 I load_backend: loaded RPC backend from /opt/llama.cpp/lib/libggml-rpc.so
+0.00.214.507 I load_backend: loaded ROCm backend from /opt/llama.cpp/lib/libggml-hip.so
+0.00.230.118 I load_backend: loaded CPU backend from /opt/llama.cpp/lib/libggml-cpu-zen4.so
+0.00.230.126 I cmn  common_param: common_params_print_info: build 13190 (e43fe3b) with GNU 13.3.0 for Linux x86_64
+0.00.230.128 I cmn  common_param: device_info:
+0.00.230.140 I cmn  common_param:   - ROCm0   : AMD Radeon 8060S Graphics (113152 MiB, 112480 MiB free)
+0.00.230.152 I cmn  common_param:   - CPU     : AMD RYZEN AI MAX+ 395 w/ Radeon 8060S (31744 MiB, 29012 MiB free)
+0.00.231.002 I srv    load_model: loading model 'model.gguf'
+0.03.101.554 I srv  server_run_i: model loaded
