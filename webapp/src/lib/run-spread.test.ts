@@ -57,6 +57,15 @@ describe("challengeBoxes", () => {
   });
 });
 
+describe("challengeBoxes by score", () => {
+  it("plots mean raw score, omitting cells without a score sum", () => {
+    const a = { ...cell(4, 1), scoreSum: 2 };
+    const rs = [row("a", "mlx", { x: a }), row("b", "mlx", { x: cell(4, 4) })].map((r) => scopeRow(r, scope));
+    expect(challengeBoxes(rs, scope, "score")[0]?.values).toEqual([0.5]);
+    expect(challengeBoxes(rs, scope, "pass")[0]?.values).toEqual([0.25, 1]);
+  });
+});
+
 describe("failureProfiles", () => {
   it("averages kinds per runtime and counts failures with no kind as untagged", () => {
     const [mlx, omlx] = failureProfiles(runs);

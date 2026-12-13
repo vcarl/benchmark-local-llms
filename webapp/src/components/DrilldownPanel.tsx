@@ -326,21 +326,23 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
                   : STATUS[c.status]}
               </span>
               {!side && (
+                <>
                 <span
                   className={styles.challengeScore}
                   data-band={sum === undefined ? undefined : scoreBand(n === 0 ? 0 : sum / n)}
                   title={`Mean item score, partial credit included · pass rate ${pct(n === 0 ? 0 : y / n, 0)}`}
                 >
                   {sum === undefined ? "—" : pct(n === 0 ? 0 : sum / n, 0)}
-                  {c.abstention && (
-                    <span
-                      className={styles.closedBook}
-                      title="Knows it: real items answered correctly. Makes it up: fabricated items given an answer instead of UNKNOWN."
-                    >
-                      {` · knows ${rate(c.abstention.knowsIt)} · makes up ${rate(c.abstention.makesItUp)}`}
-                    </span>
-                  )}
                 </span>
+                {c.abstention && (
+                  <span
+                    className={styles.closedBook}
+                    title="Knows it: real items answered correctly. Makes it up: fabricated items given an answer instead of UNKNOWN."
+                  >
+                    {`knows ${rate(c.abstention.knowsIt)} · makes up ${rate(c.abstention.makesItUp)}`}
+                  </span>
+                )}
+                </>
               )}
             </button>
             {open && c.labels !== undefined && <RefusalPanel rates={row.refusalRates} />}

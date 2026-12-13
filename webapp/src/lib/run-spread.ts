@@ -2,7 +2,7 @@
 // score distributions and failure-kind profiles. Complete rows only — a partial
 // run's missing challenges would read as failures.
 
-import type { Scope, ScopedRow } from "./model";
+import { cellScoreSum, type Scope, type ScopedRow } from "./model";
 import type { Cell } from "./rows";
 
 export interface Box {
@@ -49,15 +49,25 @@ const scopedCounts = (c: Cell, scope: Scope): [number, number] =>
 
 export const completeRuns = (rows: ScopedRow[]): ScopedRow[] => rows.filter((r) => r.complete);
 
-/** Pass rate per challenge across runs; challenges with no items in scope are dropped. */
-export const challengeBoxes = (runs: ScopedRow[], scope: Scope): Box[] => {
+/** True when any run's cell carries a score sum in scope (draft/v4); alpha has none. */
+export const hasScoreSums = (runs: ScopedRow[], scope: Scope): boolean =>
+  runs.some((r) => Object.values(r.row.cells).some((c) => c.side !== true && cellScoreSum(c, scope) !== undefined));
+
+/**
+ * Per-challenge mean raw score (`by: "score"`, cells without a score sum are omitted) or pass rate
+ * across runs; challenges with no items in scope are dropped.
+ */
+export const challengeBoxes = (runs: ScopedRow[], scope: Scope, by: "score" | "pass" = "pass"): Box[] => {
   const ids = scope.challenges.length > 0 ? scope.challenges : [...new Set(runs.flatMap((r) => Object.keys(r.row.cells)))].sort();
   return ids.flatMap((id) => {
     const values = runs.flatMap((r) => {
       const c = r.row.cells[id];
       if (c === undefined || c.side === true) return [];
       const [n, y] = scopedCounts(c, scope);
-      return n === 0 ? [] : [y / n];
+      if (n === 0) return [];
+      if (by === "pass") return [y / n];
+      const sum = cellScoreSum(c, scope);
+      return sum === undefined ? [] : [sum / n];
     });
     if (values.length === 0) return [];
     const s = [...values].sort((a, b) => a - b);
