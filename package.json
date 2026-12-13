@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "tsx scripts/e2e-llm-parse.ts",
+    "e2e:linux": "tsx scripts/e2e-linux.ts",
     "prepare": "husky"
   },
   "devDependencies": {

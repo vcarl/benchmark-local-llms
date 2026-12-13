@@ -10,7 +10,12 @@ store/                                          --store, default `store`; gitign
   open/<runId>-<configId>-<challenge>.jsonl     bundles still being written
   scores/<bundleDigest>.jsonl                   score records, append-only
   weights.json                                  weights-digest cache (path + size + mtime)
+  contributions/<runId>.json                    `contribute`'s record of each run (config, handle, challenges)
+  contributions/failures.json                   `contribute`'s failed configs
+  contributions/*.tar.gz                        `contribute pack` tarballs and `doctor --diagnostics` files
 ```
+
+The bench home (`--home`, default `~/.bench`) holds `machine-key.pem`, the contributor's P-256 key (mode 0600, created on first use), and `doctor.json`, the latest `contribute doctor` report.
 
 ## Bundle (schemaVersion 4)
 
@@ -212,6 +217,38 @@ Converted bundles are selected like any v4 bundle ([SCORING.md § Report rows](.
 ### Inferred weights digests (draft, 2026-11)
 
 Bundles run before the weights digest existed record `weightsDigest: null`. Before the draft's first release, a one-time backfill (`scripts/oneoff/backfill-weights-2026-11.ts`) copied 895 such bundles of 39 configs into bundles whose header adds the `weightsDigest` of the files on disk, with `source: { file: "bundles/<digest>.jsonl", sha256: <digest> }` naming the original; executions, run id and timestamps are unchanged. The digest is inferred, not recorded at run time: a config qualified only when one null-weights bundle per draft challenge held every current item under its current config on this machine, and every weights file (symlink and target) was last modified before the earliest of those runs started. `datasets/sources/weights-backfill-2026-11.jsonl` is the ledger: per config the digest, each file's modification time, and each `from` → `to` bundle. The draft lists the copies in place of the originals. Every other bundle's `weightsDigest` is the one `run` recorded.
+
+## Contribution tarball
+
+`./bench contribute pack` writes the file a contributor sends the owner by hand ([CONTRIBUTING-RUNS.md](./CONTRIBUTING-RUNS.md)). Format 1 is a gzip'd POSIX ustar archive (`src/contribute/tarball.ts`) of regular files only, each written with mode `0644`, uid and gid `0`, mtime `0` and no user or group names:
+
+- `manifest.json`: `stableStringify({ format: 1, contributor, clientGitSha, release, publicKey, hardware, hardwareId, runs: [{ runId, configId, configDigest, bundles }], packedAt, failuresSha256, doctorSha256 })` and a newline. `contributor` is the runs' handle; `release` is `draft`; `publicKey` is the machine key's base64 SPKI DER; `clientGitSha`, `hardware` and `hardwareId` are the newest bundle's (by `run.startedAt`) `env.harnessGitSha`, `env.hardware` and `env.hardwareId`; each run lists its `configDigest` and its bundle digests, sorted. `failuresSha256` and `doctorSha256` are the SHA-256 hex of the `failures.json` and `doctor.json` bytes, so the signature covers them.
+- `signature.json`: `{ signature }`, the machine key's base64 DER ECDSA-SHA256 signature over `stableStringify(manifest)`.
+- `failures.json`: `stableStringify` of a list (maybe empty) and a newline, each entry `{ configId, runId?, reason, stderrTail?, at? }`. First the config failures `contribute` recorded (`at` its ISO time, `runId` when the run had started, `stderrTail` the server's last output lines), per config only the latest, dropped when a packed run of that config started after it; then each run pack left out, `{ configId, runId, reason }` (`configId` `unknown` for an unreadable record), unless a kept failure names that run. Reasons and tails have the absolute store and bench home paths, the home directory, hostname and user name redacted. A reader keeps fields it does not know.
+- `doctor.json`: `stableStringify` of `<home>/doctor.json` and a newline; `null` when doctor never ran or its report does not parse.
+- `bundles/<digest>.jsonl`: each listed bundle's raw bytes, one complete sealed bundle per selected challenge of each run.
+
+The default file is `<store>/contributions/<handle>-<YYYY-MM-DD>-<shortid>.tar.gz`, `shortid` the first 8 hex of `sha256(stableStringify(manifest))`. Pack leaves out (with the reason, in `failures.json`) a run that is not complete, one with a bundle that fails the verifying reader, one on another `hardwareId` than the newest bundle's, one whose header names a host path, and one whose bundle bytes hold this machine's home directory, absolute store or bench home path (as substrings), its hostname or the hostname's first DNS label (as a whole word, any case, 3 characters or more), or its user name as a home-directory path segment (`/home/<user>`, `/Users/<user>`, `C:\Users\<user>`). As a last guard it refuses to write the tarball when `failures.json` or `doctor.json` would still change under redaction.
+
+The reader (`readTarGz`) treats the archive as hostile. It refuses a compressed size over 512 MiB, a decompressed size over 2 GiB and more than 4096 entries (`READ_LIMITS`); an entry with a bad header checksum, without the `ustar\0` `00` magic, with a non-empty prefix field, with a typeflag other than `0` or NUL (links, directories, devices, pax and GNU headers), named anything but `manifest.json`, `signature.json`, `failures.json`, `doctor.json` or `bundles/<64 lowercase hex>.jsonl` (so no absolute or `..` path), named twice, or with data past the end; and any non-zero byte after the first zero block. Each refusal names the entry. `verifyContribution` then reports every file-level problem: the manifest decodes as format 1 with no extra field, its signature verifies by its `publicKey` (P-256), `failures.json` and `doctor.json` are present, hash to the manifest's digests and decode, every listed digest appears once and has a file that hashes to its name, and there is no other bundle file.
+
+The signature proves only that the holder of one key signed these bytes. Hardware is self-reported, and the key does not identify a person or a machine.
+
+### Import report
+
+`./bench contribute import` (`src/contribute/import.ts`; the checks are in [CONTRIBUTING-RUNS.md § Owner side](./CONTRIBUTING-RUNS.md#owner-side)) writes `<file>.import.json`, `stableStringify` and a newline:
+
+| Field | Meaning |
+|---|---|
+| `file` | The tarball path as given |
+| `error` | An infrastructure failure (IO, sandbox) that stopped placing or scoring; `null` otherwise |
+| `fileProblems` | Why the whole file was refused; empty when it passed the file-level checks |
+| `contributor`, `hardwareId` | From the manifest; `null` when it did not decode |
+| `key` | First 12 hex of the SHA-256 of the signing public key (SPKI DER) |
+| `runs` | `[{ runId, configId, bundles, state, reasons }]`; `state` is `accepted` (bundles placed in the store), `skipped` (every bundle already there) or `refused` (nothing placed; `reasons` lists every problem) |
+| `scoring` | `{ appended, present }`: score records appended and already present over the accepted and skipped runs' bundles, at eval version `null` |
+| `failures` | The contributor's `failures.json`, as packed |
+| `doctor` | `{ pass, warn, fail, failing: [{ id, detail }] }` over the packed doctor report's checks; `null` when doctor never ran |
 
 ## Hardware profile
 
@@ -429,6 +466,9 @@ A legacy manifest's `legacy.archives.<basename>.attempts` maps each attempt file
 | v4 rows | `src/report/v4-rows.ts` |
 | Request timing capture (SSE) | `src/llm/chat-completion.ts` |
 | Hardware profile | `src/orchestration/hardware.ts`, `src/schema/run-manifest.ts` |
+| Machine key | `src/contribute/machine-key.ts` |
+| Contribution tarball: writer, hostile reader, verify | `src/contribute/tarball.ts` |
+| Contribution import | `src/contribute/import.ts` |
 | Legacy manifest + item schema | `src/schema/attempt.ts` |
 | Legacy content store, pinned reads | `src/legacy/content-store.ts`, `src/legacy/pinned.ts` |
 | Legacy freeze | `src/legacy/freeze.ts` |

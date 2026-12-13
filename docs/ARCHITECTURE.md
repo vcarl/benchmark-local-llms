@@ -37,8 +37,10 @@ A row has a pass rate, never a score.
 
 ```
 src/cli/                 process boundary — argv, exit codes, console, subprocess safety net
-  main.ts                wires subcommands (run, verify, score, release, legacy, dataset, report, audit, export-eee, list-models, list-prompts)
+  main.ts                wires subcommands (run, verify, score, release, legacy, dataset, report, audit, export-eee, contribute, list-models, list-prompts)
   commands/run.ts        sweep matched configurations × challenges → one bundle per cell
+  commands/contribute.ts contribute (canonical configs × draft, failures recorded), pack, import
+  commands/doctor.ts     contribute doctor: every contributor check at once, each with its fix
   commands/report.ts     dataset manifests → snapshots, the snapshot index and detail files
   commands/verify.ts     verify sealed bundle files
   commands/list.ts       read-only challenge-item / model sanity checks
@@ -54,7 +56,8 @@ src/orchestration/
 src/llm/
   chat-completion.ts     OpenAI-compatible HTTP client for both runtimes (port per runtime)
   servers/supervisor.ts  generic server supervisor: health gate, SIGTERM→SIGKILL finalizer, peak-RSS sampling
-  servers/*              runtime-specific spawners (llamacpp, mlx, omlx), artifact + runtime-version resolution
+  servers/*              runtime-specific spawners (llamacpp, mlx, omlx), artifact + runtime-version resolution;
+                         compute.ts reads llama-server's compute backend from its boot log
 
 src/scoring/
   dispatch.ts            scoreByConfig: dispatch a scorer config to its scorer by type
@@ -92,6 +95,11 @@ src/legacy/              the schemaVersion 1-3 attempt reader (the only code tha
   rows.ts                selection: rows per config × machine over the challenge set; cell and row math shared with v4 rows
   write-details.ts       emit per-attempt drilldown JSON
   reconstruct.ts         rebuild an attempt from .jsonl + content store
+
+src/contribute/          contributions handed over by hand (docs/CONTRIBUTING-RUNS.md)
+  machine-key.ts         P-256 software key at <home>/machine-key.pem: create, load, sign, verify
+  tarball.ts             contribution tarball: writer, hostile reader, verifyContribution
+  import.ts              owner import: per-run checks against the canonical configs and draft, place, score
 
 src/errors/              typed Data.TaggedError classes, re-exported from index.ts
 ```
