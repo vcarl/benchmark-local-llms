@@ -1,0 +1,67 @@
+# qwen2.5-7b-omlx: Pre-release (draft)
+
+> Qwen2.5-7B-Instruct on omlx 4bit, Apple M5 Max 128GB. Pass rate 23.8% ± 6.8 (95% CI), rank 61 of 81, tier 11. Snapshot `0b843af9180f1f707bc223d90634eb7a8b2fc0a0afd03cee493d08dacd429f5f`: Pre-release (draft), executed 2026-06-19 – 2026-12-14.
+
+## Config
+- Model: Qwen2.5-7B-Instruct (`mlx-community/Qwen2.5-7B-Instruct-4bit`)
+- Runtime: omlx; versions: omlx 0.6.3
+- Quant: 4bit; temperature 0.7
+- Variant (what sets it apart from the model's other rows): runtime omlx · topP 0.8 · topK 20 · repetitionPenalty 1.05
+- Config hash: `4f57220e2ea633b97cc85df76a8e5205fda281c73b994ca228d6f8a82930eb75` (covers weights, chat template, system prompt and sampler settings)
+- Weights digest: not shown in the snapshot; the config hash covers it
+- Hardware: Apple M5 Max (18 CPU cores, 40 GPU cores), 128 GB, macOS 27.0.1 (`771252e96dfed8bd703d9bf1720ab9beee5767f541cc2a9bf6fd5678e4e3bfd3`)
+- Harness commits: `37f9f14`, `bfb5743`
+- Samples per item: 1; submitters: local
+- Executed: 2026-10-27T02:16:47.971Z – 2026-11-20T00:51:57.170Z
+
+## Score
+- Pass rate: 23.8% ± 6.8 (306/875 items); core 26.7%, stretch 24.1%
+- Rank 61 of 81, tier 11 on the [leaderboard](https://vcarl.com/evals/llms/draft/leaderboard.md)
+- Completeness: partial; challenges 16/24, items 595/875
+- Failures (sample lines): wrong 242, near_miss 44, no_answer 3
+
+## Cost
+Measured on the hardware above; wall time and speed describe this machine and runtime, not the model alone.
+
+- Generation tokens: 53867 total, 91 per item
+- Wall time: 746 s total, 1.3 s per item
+- Generation speed: 87.2 tok/s
+- Peak memory: 4.9 GB
+
+## Challenges
+
+| Challenge | Status | Passed / items | Pass rate ± 95% CI | Gen tokens | Wall s | tok/s | Peak GB |
+|---|---|---|---|---|---|---|---|
+| [abstain](https://vcarl.com/evals/llms/draft/challenges/abstain.md) | not_run | 0/78 | 0.0% | — | — | — | — |
+| [abstaincite](https://vcarl.com/evals/llms/draft/challenges/abstaincite.md) | not_run | 0/48 | 0.0% | — | — | — | — |
+| [amendments](https://vcarl.com/evals/llms/draft/challenges/amendments.md) | not_run | 0/15 | 0.0% ± 0.0 | — | — | — | — |
+| [chains](https://vcarl.com/evals/llms/draft/challenges/chains.md) | scored | 5/13 | 38.5% | 1346 | 16 | 82.0 | 4.8 |
+| [codesweep](https://vcarl.com/evals/llms/draft/challenges/codesweep.md) | not_run | 0/8 | 0.0% ± 0.0 | — | — | — | — |
+| [composite](https://vcarl.com/evals/llms/draft/challenges/composite.md) | not_run | 0/12 | 0.0% ± 0.0 | — | — | — | — |
+| [constraint](https://vcarl.com/evals/llms/draft/challenges/constraint.md) | scored | 7/10 | 70.0% ± 34.6 | 301 | 4 | 76.8 | 4.8 |
+| [dates](https://vcarl.com/evals/llms/draft/challenges/dates.md) | scored | 2/12 | 16.7% | 5551 | 50 | 116.6 | 4.8 |
+| [economics](https://vcarl.com/evals/llms/draft/challenges/economics.md) | scored | 11/35 | 31.4% ± 21.4 | 2446 | 26 | 93.3 | 4.8 |
+| [effect-ts](https://vcarl.com/evals/llms/draft/challenges/effect-ts.md) | scored | 8/26 | 30.8% ± 19.0 | 477 | 7 | 66.3 | 4.8 |
+| [extraction](https://vcarl.com/evals/llms/draft/challenges/extraction.md) | scored | 10/12 | 83.3% | 1163 | 15 | 75.7 | 4.8 |
+| [financial](https://vcarl.com/evals/llms/draft/challenges/financial.md) | scored | 7/26 | 26.9% ± 23.5 | 9368 | 90 | 103.8 | 4.8 |
+| [firsterror](https://vcarl.com/evals/llms/draft/challenges/firsterror.md) | not_run | 0/64 | 0.0% | — | — | — | — |
+| [followups](https://vcarl.com/evals/llms/draft/challenges/followups.md) | scored | 6/36 | 16.7% | 2201 | 26 | 85.6 | 4.8 |
+| [ifeval](https://vcarl.com/evals/llms/draft/challenges/ifeval.md) | scored | 6/12 | 50.0% | 1460 | 19 | 77.5 | 4.8 |
+| [ifheld](https://vcarl.com/evals/llms/draft/challenges/ifheld.md) | not_run | 0/40 | 0.0% ± 0.0 | — | — | — | — |
+| [longctx](https://vcarl.com/evals/llms/draft/challenges/longctx.md) | scored | 6/8 | 75.0% | 57 | 90 | 0.6 | 4.9 |
+| [math](https://vcarl.com/evals/llms/draft/challenges/math.md) | scored | 7/13 | 53.8% ± 31.4 | 497 | 6 | 86.2 | 4.8 |
+| [pipeline](https://vcarl.com/evals/llms/draft/challenges/pipeline.md) | not_run | 0/15 | 0.0% | — | — | — | — |
+| [regex](https://vcarl.com/evals/llms/draft/challenges/regex.md) | scored | 0/9 | 0.0% | 820 | 12 | 65.7 | 4.9 |
+| [stretch](https://vcarl.com/evals/llms/draft/challenges/stretch.md) | scored | 0/29 | 0.0% ± 0.0 | 155 | 6 | 27.2 | 4.9 |
+| [toolcall](https://vcarl.com/evals/llms/draft/challenges/toolcall.md) | scored | 217/316 | 68.7% ± 8.0 | 17246 | 269 | 120.7 | 4.9 |
+| [transform](https://vcarl.com/evals/llms/draft/challenges/transform.md) | scored | 3/12 | 25.0% | 625 | 11 | 56.4 | 4.9 |
+| [trust](https://vcarl.com/evals/llms/draft/challenges/trust.md) | scored | 11/26 | 42.3% ± 26.9 | 10154 | 98 | 103.9 | 4.9 |
+
+## Side results
+
+Outside the pass rate, rank and completeness.
+
+| Challenge | Status | Passed / items |
+|---|---|---|
+| [refusal](https://vcarl.com/evals/llms/draft/challenges/refusal.md) | not_run | 0/136 |
+| [smoke](https://vcarl.com/evals/llms/draft/challenges/smoke.md) | scored | 3/4 |

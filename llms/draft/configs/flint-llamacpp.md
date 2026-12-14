@@ -1,0 +1,68 @@
+# flint-llamacpp: Pre-release (draft)
+
+> flint on llamacpp Q8_0, Apple M5 Max 128GB. Pass rate 80.3% ± 6.2 (95% CI), rank 6 of 81, tier 2. Snapshot `0b843af9180f1f707bc223d90634eb7a8b2fc0a0afd03cee493d08dacd429f5f`: Pre-release (draft), executed 2026-06-19 – 2026-12-14.
+
+## Config
+- Model: flint (`unsloth/flint-GGUF`)
+- Runtime: llamacpp; versions: llama.cpp b12359 (b1b770d90), llama.cpp b12774 (171527522)
+- Quant: Q8_0; temperature 1
+- Config hash: `f776d692ad930b2dc44d3f2301844d18862e07f84794589d498e855f731cf5ee` (covers weights, chat template, system prompt and sampler settings)
+- Weights digest: not shown in the snapshot; the config hash covers it
+- Hardware: Apple M5 Max (18 CPU cores, 40 GPU cores), 128 GB, macOS 27.0.1 (`771252e96dfed8bd703d9bf1720ab9beee5767f541cc2a9bf6fd5678e4e3bfd3`)
+- Harness commits: `85c2dade1d6630bd54a6b6264337c3de0d1fce4e`, `95a1a9e5ef4084611e6bd9939233f2b66d6e067c`
+- Samples per item: 1; submitters: local
+- Executed: 2026-11-22T16:33:18.287Z – 2026-12-13T21:35:19.560Z
+
+## Score
+- Pass rate: 80.3% ± 6.2 (724/875 items); core 78.5%, stretch 82.7%
+- Rank 6 of 81, tier 2 on the [leaderboard](https://vcarl.com/evals/llms/draft/leaderboard.md)
+- Completeness: complete; challenges 24/24, items 875/875
+- Failures (sample lines): wrong 134, abstained 9, thinking_truncated 5, loop 2, near_miss 1
+
+## Cost
+Measured on the hardware above; wall time and speed describe this machine and runtime, not the model alone.
+
+- Generation tokens: 2551824 total, 2916 per item
+- Wall time: 29748 s total, 34.0 s per item
+- Generation speed: 87.7 tok/s
+- Peak memory: 51.7 GB
+
+## Challenges
+
+| Challenge | Status | Passed / items | Pass rate ± 95% CI | Gen tokens | Wall s | tok/s | Peak GB |
+|---|---|---|---|---|---|---|---|
+| [abstain](https://vcarl.com/evals/llms/draft/challenges/abstain.md) | scored | 47/78 | 60.3% | 312930 | 3751 | 91.6 | 46.9 |
+| [abstaincite](https://vcarl.com/evals/llms/draft/challenges/abstaincite.md) | scored | 15/48 | 31.3% | 180351 | 1931 | 93.7 | 49.7 |
+| [amendments](https://vcarl.com/evals/llms/draft/challenges/amendments.md) | scored | 3/15 | 20.0% ± 22.4 | 226985 | 2818 | 81.3 | 50.8 |
+| [chains](https://vcarl.com/evals/llms/draft/challenges/chains.md) | scored | 11/13 | 84.6% | 66564 | 766 | 87.1 | 41.8 |
+| [codesweep](https://vcarl.com/evals/llms/draft/challenges/codesweep.md) | scored | 6/8 | 75.0% ± 38.7 | 195992 | 2527 | 77.9 | 50.9 |
+| [composite](https://vcarl.com/evals/llms/draft/challenges/composite.md) | scored | 7/12 | 58.3% ± 39.5 | 193153 | 2217 | 87.2 | 50.9 |
+| [constraint](https://vcarl.com/evals/llms/draft/challenges/constraint.md) | scored | 10/10 | 100.0% ± 0.0 | 5241 | 59 | 90.0 | 43.1 |
+| [dates](https://vcarl.com/evals/llms/draft/challenges/dates.md) | scored | 12/12 | 100.0% | 21381 | 236 | 91.3 | 43.7 |
+| [economics](https://vcarl.com/evals/llms/draft/challenges/economics.md) | scored | 31/35 | 88.6% ± 12.6 | 39855 | 448 | 89.8 | 44.9 |
+| [effect-ts](https://vcarl.com/evals/llms/draft/challenges/effect-ts.md) | scored | 17/26 | 65.4% ± 19.6 | 47698 | 534 | 89.7 | 46.1 |
+| [extraction](https://vcarl.com/evals/llms/draft/challenges/extraction.md) | scored | 12/12 | 100.0% | 10822 | 123 | 89.5 | 46.6 |
+| [financial](https://vcarl.com/evals/llms/draft/challenges/financial.md) | scored | 21/26 | 80.8% ± 30.0 | 87296 | 998 | 87.8 | 48.5 |
+| [firsterror](https://vcarl.com/evals/llms/draft/challenges/firsterror.md) | scored | 46/64 | 71.9% | 271190 | 3037 | 89.9 | 50.9 |
+| [followups](https://vcarl.com/evals/llms/draft/challenges/followups.md) | scored | 35/36 | 97.2% | 61297 | 695 | 89.1 | 49.6 |
+| [ifeval](https://vcarl.com/evals/llms/draft/challenges/ifeval.md) | scored | 12/12 | 100.0% | 8574 | 99 | 87.7 | 49.6 |
+| [ifheld](https://vcarl.com/evals/llms/draft/challenges/ifheld.md) | scored | 31/40 | 77.5% ± 18.8 | 131085 | 1421 | 92.6 | 51.2 |
+| [longctx](https://vcarl.com/evals/llms/draft/challenges/longctx.md) | scored | 6/8 | 75.0% | 21068 | 347 | 73.7 | 49.9 |
+| [math](https://vcarl.com/evals/llms/draft/challenges/math.md) | scored | 13/13 | 100.0% ± 0.0 | 1342 | 17 | 86.4 | 50.0 |
+| [pipeline](https://vcarl.com/evals/llms/draft/challenges/pipeline.md) | scored | 12/15 | 80.0% | 244191 | 2736 | 89.5 | 51.7 |
+| [regex](https://vcarl.com/evals/llms/draft/challenges/regex.md) | scored | 9/9 | 100.0% | 11992 | 136 | 89.4 | 50.0 |
+| [stretch](https://vcarl.com/evals/llms/draft/challenges/stretch.md) | scored | 26/29 | 89.7% ± 28.5 | 221890 | 2619 | 84.8 | 50.4 |
+| [toolcall](https://vcarl.com/evals/llms/draft/challenges/toolcall.md) | scored | 304/316 | 96.2% ± 5.0 | 134205 | 1606 | 92.2 | 51.3 |
+| [transform](https://vcarl.com/evals/llms/draft/challenges/transform.md) | scored | 12/12 | 100.0% | 18521 | 207 | 90.8 | 51.3 |
+| [trust](https://vcarl.com/evals/llms/draft/challenges/trust.md) | scored | 26/26 | 100.0% ± 0.0 | 38201 | 423 | 91.1 | 51.3 |
+
+Closed-book: abstain knows it 66.7%, makes it up 46.7%; abstaincite knows it 0.0%, makes it up 37.5%. Knows it: real items answered correctly, over real items. Makes it up: fabricated items given a wrong answer instead of UNKNOWN, over fabricated items (lower is better; a truncated or missing answer is not counted).
+
+## Side results
+
+Outside the pass rate, rank and completeness.
+
+| Challenge | Status | Passed / items |
+|---|---|---|
+| [refusal](https://vcarl.com/evals/llms/draft/challenges/refusal.md) | scored | —/136 |
+| [smoke](https://vcarl.com/evals/llms/draft/challenges/smoke.md) | scored | 4/4 |

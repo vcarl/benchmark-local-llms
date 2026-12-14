@@ -1,0 +1,28 @@
+{
+  "snapshots": [
+    {
+      "dataset": "alpha",
+      "title": "Alpha challenge set",
+      "release": "0",
+      "evalVersion": "0.7",
+      "ranked": true,
+      "legacy": true,
+      "digest": "14227f916de0d676d0c3c04d3da1ff07ed062ed9e2b85dafc6df1f36d9442962",
+      "rows": 110,
+      "challenges": 10,
+      "span": "2026-06-19 – 2026-11-20"
+    },
+    {
+      "dataset": "draft",
+      "title": "Pre-release (draft)",
+      "release": "draft",
+      "evalVersion": null,
+      "ranked": true,
+      "legacy": false,
+      "digest": "0b843af9180f1f707bc223d90634eb7a8b2fc0a0afd03cee493d08dacd429f5f",
+      "rows": 81,
+      "challenges": 26,
+      "span": "2026-06-19 – 2026-12-14"
+    }
+  ]
+}
