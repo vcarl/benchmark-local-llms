@@ -11,6 +11,7 @@
     "@base-ui/react": "^1.6.0",
     "@tanstack/react-router": "^1",
     "@vcarl/sashay": "1.2.0",
+    "posthog-js": "^1.460.0",
     "react": "^19",
     "react-dom": "^19"
   },

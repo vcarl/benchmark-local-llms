@@ -76,3 +76,7 @@ It reads `<site-dir>/snapshots/` and writes next to it:
 Every number comes from the webapp's own model, the same `scopeRow`, `sortRows`, `groupRows` and `stats.ts` the page uses. Tiers come from the score sort with grouping `none`, one tier per config. The pages omit the efficiency score: it is relative to the pool on one machine. A row's weights digest appears only when it distinguishes the row from the model's other rows (the variant label); the config hash always covers it.
 
 There is no `llms-full.txt`. The pages total about 1.2 MB, all of it served through Netlify, so `llms.txt` links pages for an agent to fetch one at a time instead.
+
+## Analytics
+
+Production builds send events to PostHog (US cloud, project 238537); dev builds send nothing. `webapp/src/report-entry.tsx` initializes it in cookieless mode (no cookies or storage, so no consent banner; the project's cookieless setting must stay on or events are dropped), registers `site: "evals"` on every event to separate this site from others in the project, and sends `$pageview` with a `route` property on each route change, because PostHog sees hash routes as one page. The "Evals site" dashboard filters on `site = evals`. `llms.txt` and other non-JS fetches are not tracked.
