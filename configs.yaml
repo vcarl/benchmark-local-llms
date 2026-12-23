@@ -1943,3 +1943,20 @@
   systemPrompt: default
   maxTokens: 32768
   ctxSize: 65536
+
+# NemoChonk-Nano-95B-A7B-Preview ("Mistral 5 Nano"; Mistral, 95.2B total / 6.7B
+# active MoE, mistral-5-ecosystem open-weight licence). Card sampling:
+# temperature 1.0, top_p 1.0, min_p 0.005; reasoning effort defaults to high in
+# the template, so no chatTemplateKwargs. Official ggml-org MXFP4 GGUF. The
+# nemochonk arch landed in llama.cpp after release 1.2.0 (PR #35028), so the
+# queue runs this config on the official b13665 build, not Homebrew's.
+- id: nemochonk-nano-95b-a7b-llamacpp
+  artifact: ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF
+  runtime: llamacpp
+  quant: MXFP4
+  temperature: 1.0
+  topP: 1.0
+  minP: 0.005
+  systemPrompt: default
+  maxTokens: 32768
+  ctxSize: 65536
