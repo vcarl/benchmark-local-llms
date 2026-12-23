@@ -1925,3 +1925,21 @@
   minP: 0.0
   systemPrompt: default
   maxTokens: 32768
+
+# Muse Glimmer 1.5 30B (Meta, Apache-2.0, multimodal). Card
+# (huggingface.co/meta-models/Muse-Glimmer-1.5-30B) best practices: temperature
+# 1.0, top_p 0.95, top_k 64. Reasoning effort defaults to xhigh in the template,
+# so no chatTemplateKwargs. Official INT4-Q4_K GGUF (the repo also ships an
+# mmproj and a dflash draft file, neither needed; the draft file also matches
+# quant Q4_K, so download only the main file). Stock llama.cpp 1.1.0 knows the
+# muse-glimmer arch; oMLX 0.8.5 bundles mlx_lm muse_glimmer as well.
+- id: muse-glimmer-1.5-30b-llamacpp
+  artifact: meta-models/Muse-Glimmer-1.5-30B-GGUF
+  runtime: llamacpp
+  quant: Q4_K
+  temperature: 1.0
+  topP: 0.95
+  topK: 64
+  systemPrompt: default
+  maxTokens: 32768
+  ctxSize: 65536
