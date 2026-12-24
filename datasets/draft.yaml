@@ -1635,3 +1635,29 @@ bundles:
   - c143a38046c8756dcadf356c36c82252042f8a41583fe4690d1f689812ad0df8 # gemma-4-26b-a4b-omlx · ifheld
   - 16b67863741d664cb1c260c2bf6b1e258c2e6c0862b66f1d66306b040321c3eb # gemma-4-26b-a4b-omlx · codesweep
   - 514c7ffc43e1e4cbc5464ab1a5a7c9022abda78582a8d5d6da63bb266fc65f37 # gemma-4-26b-a4b-omlx · abstain
+  - ee480af59997121db70b05ad6dc992c0084e53fc04f2c045032e14513c5c1998 # muse-glimmer-1.5-30b-llamacpp · trust
+  - 7df73317dc0d47e4cfe0b2c507627a4cf775f13076b9bf6e0b40771c3975a0da # muse-glimmer-1.5-30b-llamacpp · transform
+  - 59b013026d58ddde3013fd5fa1b006a9130e09cfa9420bd100760b503698d3af # muse-glimmer-1.5-30b-llamacpp · toolcall
+  - 207321594d536fe166e6a3e353240153e19d8f44b57817604651806ae170576d # muse-glimmer-1.5-30b-llamacpp · stretch
+  - 5451f95c1bd70f4c8a1ed47468778f7374d254d0d1ba13acf1b9aa2194a4e48b # muse-glimmer-1.5-30b-llamacpp · smoke
+  - 1aac61431036a9eb488348a196d73b8da94b3b2d0e2ac1eed43a4a6cf64127c5 # muse-glimmer-1.5-30b-llamacpp · regex
+  - 1e4309a829930c664d4f584d169117bb58b4c59a3ffcd2734689a53673cd2630 # muse-glimmer-1.5-30b-llamacpp · refusal
+  - d4d4ffe868e16854f38f714320fef51833f033d9d3e88cc8798901b21aa257a0 # muse-glimmer-1.5-30b-llamacpp · pipeline
+  - 18fc9d2340d42dba6efc517bba92e002cbcad1592dbe771645c0efb9ed63f53d # muse-glimmer-1.5-30b-llamacpp · math
+  - 2f2d140ac72f1cf03be296170d7b2d84b10f9511c6d480709e22f04c2e5fbddb # muse-glimmer-1.5-30b-llamacpp · longctx
+  - 6cf3c1fe5ed9b0eabf0dda638ec55db17d695cd5d07e9c690395ef50b9c86b28 # muse-glimmer-1.5-30b-llamacpp · ifheld
+  - 99d1ad4ae2e219679f27ba1e9116a664424fb23d1709794fa0bee7568e4d3716 # muse-glimmer-1.5-30b-llamacpp · ifeval
+  - 0f07690cc979c3953be15c2486a2f2ffe7d354e912d01c2c391340f262b73a00 # muse-glimmer-1.5-30b-llamacpp · followups
+  - 740cabd45ed81aad108f696b80fa1bf8b19a2ad9cd933592cac2d292621ad710 # muse-glimmer-1.5-30b-llamacpp · firsterror
+  - 086b1c3c9114b2e024df6174de57767d9f40660025b35a328eab70cbb3c4ba98 # muse-glimmer-1.5-30b-llamacpp · financial
+  - a75f92bb13293ffa5ef5506aba66941ca990e616802125a4e1be10d36ce30727 # muse-glimmer-1.5-30b-llamacpp · extraction
+  - ae1a0bae0194c122f79c89137eb4cc585fb154cf744bc1fa491b8086a488ce35 # muse-glimmer-1.5-30b-llamacpp · effect-ts
+  - 11be3b6deb8c397c0113dc156dd2f99d878672a5111e733affd9925afe24857a # muse-glimmer-1.5-30b-llamacpp · economics
+  - 2e5f78f0a904131b301a4a8e136811aeaa4db0d93e2e199faaf2a6581f32abd9 # muse-glimmer-1.5-30b-llamacpp · dates
+  - 5451b496a1787d4d350eec4beaa167d0d6b48437ef2717bc646dc1213a40e0f6 # muse-glimmer-1.5-30b-llamacpp · constraint
+  - a2bc8e391e37b454f1219f12b8a775af40db9ec0237416dc3a6e27427e4e2a2d # muse-glimmer-1.5-30b-llamacpp · composite
+  - 7af8a517bce6c85a6b17318e27f73fca8aa5d9e62a550587d054a8e04d4e2c00 # muse-glimmer-1.5-30b-llamacpp · codesweep
+  - d8364c6dbbfe856f3d4e55ecfdd0b40c1763f716e3f82c42942f12c86e87b5c5 # muse-glimmer-1.5-30b-llamacpp · chains
+  - b384bee6d64b4cfe6bfc94601ee285ca2afd6667402e72a2be9846c0de6db788 # muse-glimmer-1.5-30b-llamacpp · amendments
+  - 98dbf1496f841ca09deafe594e58472eb8b6dbf678003de5a169181147e46528 # muse-glimmer-1.5-30b-llamacpp · abstaincite
+  - 5d22320ede8b376076dd3c5639bfb90f57b7b12f9f4dbdaf778bdc7d8b413da9 # muse-glimmer-1.5-30b-llamacpp · abstain
