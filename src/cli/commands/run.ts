@@ -2,8 +2,8 @@
  * `run` subcommand — sweep matched configurations against matched challenges.
  *
  * Selects configurations (by id glob) and challenges (by file-stem glob) and
- * runs the full cross product via `runMatrix`: one model boot per configuration,
- * reused across that configuration's challenges. Each config × challenge (cell)
+ * runs the full cross product via `runMatrix`: one model boot per executed
+ * configuration × challenge. Each config × challenge (cell)
  * runs whole (every item × sample 0..k-1) into one v4 bundle in `--store`,
  * with its score records. A cell is skipped only when one sealed bundle already
  * holds all of it at the current prompts; `--no-skip` runs it anyway.
