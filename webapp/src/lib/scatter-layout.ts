@@ -67,11 +67,12 @@ export const fitXDomain = (xs: number[]): AxisDomain => {
 
 // A point is on the frontier when no other point has y ≥ AND x ≤ with at least
 // one strict (higher pass rate for fewer-or-equal tokens). Exact duplicates
-// don't dominate each other, so both stay. Returned sorted by x ascending.
+// don't dominate each other, so both stay. Incomplete points neither join nor
+// dominate: their rate covers only some of the suites. Returned sorted by x ascending.
 // ponytail: O(n²) — fine for the ~30–100 displayed configs.
 export const paretoFrontier = (points: ScatterPoint[]): ScatterPoint[] =>
   points
-    .filter((p) => !points.some((q) => q !== p && q.y >= p.y && q.x <= p.x && (q.y > p.y || q.x < p.x)))
+    .filter((p) => p.complete && !points.some((q) => q !== p && q.complete && q.y >= p.y && q.x <= p.x && (q.y > p.y || q.x < p.x)))
     .sort((a, b) => a.x - b.x);
 
 // ─── Labels ──────────────────────────────────────────────────────────────────

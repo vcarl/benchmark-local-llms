@@ -125,7 +125,11 @@ describe("renderLlms", () => {
     expect(config).not.toContain("Possible ranks");
     // A suite that never ran has no rate; 0.0% would read as a result.
     expect(config).toMatch(/challenges\/c2\.md\) \| not_run \| — \| — \|/);
-    expect(got.get("llms/draft/challenges/c2.md")).toMatch(/^\| — \| \[p\]\(\S+\) \| p \| not_run \| — \| — \|$/m);
+    expect(got.get("llms/draft/challenges/c2.md")).toMatch(/^\| \[p\]\(\S+\) \| p \| not_run \| — \| — \|$/m);
+    // Sorted by pass rate, without a rank column.
+    const page = out.get("llms/draft/challenges/c1.md") ?? "";
+    expect(page).toContain("\n| Config | Model | Status |");
+    expect(page.split("\n").filter((l) => l.startsWith("| [")).map((l) => /\d\/6/.exec(l)?.[0])).toEqual(["6/6", "5/6", "3/6"]);
   });
 
   it("publishes no possible ranks for an unranked dataset", () => {

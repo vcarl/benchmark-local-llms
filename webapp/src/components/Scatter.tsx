@@ -439,7 +439,7 @@ export function Scatter({ points, hovered, onHover, selected, onTap, viewport, o
             );
           })()}
 
-          {/* Pareto frontier — configs no other config beats on both pass rate and tokens */}
+          {/* Pareto frontier — complete configs no other complete config beats on both pass rate and tokens */}
           {frontier.length > 1 && (
             <polyline
               className={styles.scatterFrontier}
@@ -570,8 +570,9 @@ export function Scatter({ points, hovered, onHover, selected, onTap, viewport, o
             {tip.dot.quant ?? "—"} · {tip.dot.runtime} · t{tip.dot.temperature} · {tip.dot.generation_tps.toFixed(0)} tok/s · {formatWallTime(tip.dot.wall_time_sec)}
           </div>
           <div>
-            Pass: <strong>{(tip.dot.y * 100).toFixed(0)}%</strong>
-            {tip.dot.yCI !== null && <> ± {(tip.dot.yCI * 100).toFixed(0)}</>} · Tokens: <strong>{Math.round(tip.dot.x).toLocaleString()}</strong> · Mem: <strong>{tip.dot.peak_memory_gb.toFixed(1)} GB</strong>
+            {tip.dot.complete ? "Pass" : "Partial pass"}: <strong>{(tip.dot.y * 100).toFixed(0)}%</strong>
+            {tip.dot.yCI !== null && <> ± {(tip.dot.yCI * 100).toFixed(0)}</>}
+            {!tip.dot.complete && ` · ${tip.dot.suites[0]} of ${tip.dot.suites[1]} suites`} · Tokens: <strong>{Math.round(tip.dot.x).toLocaleString()}</strong> · Mem: <strong>{tip.dot.peak_memory_gb.toFixed(1)} GB</strong>
           </div>
         </div>
       )}

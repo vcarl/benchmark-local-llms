@@ -126,6 +126,8 @@ function Shell({ index }: { index: IndexEntry[] }) {
                 peak_memory_gb: r.cost.peakMemoryGb,
                 generation_tps: r.cost.genTps,
                 wall_time_sec: r.cost.wallSec,
+                complete: r.complete,
+                suites: r.challenges,
               },
             ];
       }),

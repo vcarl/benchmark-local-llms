@@ -18,6 +18,10 @@ export interface ScatterPoint {
   peak_memory_gb: number;
   generation_tps: number;
   wall_time_sec: number;
+  /** False: `y` covers only the suites the row ran, so it stays off the frontier. */
+  complete: boolean;
+  /** [scored, total] suites in scope. */
+  suites: [number, number];
 }
 
 // ─── Scatter visual-encoding helpers ─────────────────────────────────────────

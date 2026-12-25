@@ -114,6 +114,12 @@ describe("scopeRow", () => {
     expect(scopeRow(r, { items: "core", challenges: [] })).toMatchObject({ passed: 9, items: 9, challenges: [2, 2] });
   });
 
+  it("a row with no items in scope is not complete and has no rate", () => {
+    const r = scopeRow(row("a", { c1: cell({ items: 10, passed: 6 }) }), { items: "stretch", challenges: [] });
+    expect(r).toMatchObject({ complete: false, challenges: [0, 0], running: null, se: null, ci: null });
+    expect(shownRate(r)).toBeNull();
+  });
+
   it("the CI comes from the selected cells' family clusters (null below 5)", () => {
     const cells = Object.fromEntries([1, 2, 3, 4, 5].map((i) => [`c${i}`, cell({ items: 10 + i, passed: i })]));
     expect(scopeRow(row("a", cells), ALL).se).not.toBeNull();

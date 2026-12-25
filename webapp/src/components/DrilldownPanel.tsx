@@ -281,8 +281,9 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
       {[...cells, ...sides].map(([id, c], idx) => {
         const side = c.side === true;
         const [n, y] = counts(c, scope);
-        const sum = cellScoreSum(c, scope);
         const scored = c.status === "scored";
+        // A suite that never ran has no result; its zeros would read as one.
+        const sum = scored ? cellScoreSum(c, scope) : undefined;
         const open = openCell === id;
         const errata = changed.get(id);
         return (
@@ -333,7 +334,7 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
                 <span
                   className={styles.challengeScore}
                   data-band={sum === undefined ? undefined : scoreBand(n === 0 ? 0 : sum / n)}
-                  title={`Mean item score, partial credit included · pass rate ${pct(n === 0 ? 0 : y / n, 0)}`}
+                  title={scored ? `Mean item score, partial credit included · pass rate ${pct(n === 0 ? 0 : y / n, 0)}` : undefined}
                 >
                   {sum === undefined ? "—" : pct(n === 0 ? 0 : sum / n, 0)}
                 </span>

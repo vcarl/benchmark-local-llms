@@ -28,6 +28,7 @@ export interface ScopedRow {
   running: number | null;
   /** [scored, total] challenges with items in scope. */
   challenges: [number, number];
+  /** Every one of them scored; false when no challenge has items in scope. */
   complete: boolean;
   /** Null for an incomplete row: the zeros for missing suites are not observations. */
   se: number | null;
@@ -35,8 +36,8 @@ export interface ScopedRow {
   ci: number | null;
   /**
    * Family clusters of every in-scope cell, a missing cell's items counting 0
-   * passed (the `se` of `score`). Each item enters at its cell's factor
-   * w/items (1 without a weight), so Σy / Σn is `score`.
+   * passed. Each item enters at its cell's factor w/items (1 without a weight),
+   * so Σy / Σn is `score`. A complete row's `se` comes from these.
    */
   clusters: Map<string, Cluster>;
   /**
@@ -164,7 +165,8 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
   const score = den === 0 ? 0 : num / den;
   const tokens = costs.reduce((s, c) => s + c.tokens, 0);
   const tokensPerItem = costItems === 0 ? null : tokens / costItems;
-  const se = scored === total ? passRateSE(clusters) : null;
+  const complete = total > 0 && scored === total;
+  const se = complete ? passRateSE(clusters) : null;
   // Total tokens over total decode time; a cell with no measured speed (0) drops out.
   const timed = costs.filter((c) => c.genTps > 0);
   const decodeSec = timed.reduce((s, c) => s + c.tokens / c.genTps, 0);
@@ -175,7 +177,7 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
     score,
     running: wScoredItems === 0 ? null : wScoredPassed / wScoredItems,
     challenges: [scored, total],
-    complete: scored === total,
+    complete,
     se,
     ci: se === null ? null : ci95(se, clusters.size),
     clusters,

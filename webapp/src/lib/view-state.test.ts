@@ -156,7 +156,7 @@ describe("zoomed view", () => {
   });
 
   it("filters before grouping: a model keeps only its in-view rows, one with none disappears", () => {
-    const g = groupRows(applyView(rows, vp), "model", "score");
+    const g = groupRows(applyView(rows, vp), "model");
     expect(g.map((x) => [x.key, x.rows.map((r) => r.row.rowId)])).toEqual([
       ["m", ["m-in"]],
       ["o", ["o-edge"]],

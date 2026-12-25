@@ -309,11 +309,10 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
                 }),
               )
             : table(
-                ["#", "Config", "Model", "Status", "Passed / items", "Pass rate ± 95% CI", ...(closed ? ["Knows it", "Makes it up"] : [])],
-                rows.map((s, i) => {
+                ["Config", "Model", "Status", "Passed / items", "Pass rate ± 95% CI", ...(closed ? ["Knows it", "Makes it up"] : [])],
+                rows.map((s) => {
                   const cell = s.row.cells[c.id] as Cell;
                   return [
-                    s.complete ? String(i + 1) : "—",
                     configLink(s.row),
                     s.row.modelName,
                     cell.status,

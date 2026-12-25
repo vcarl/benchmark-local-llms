@@ -110,7 +110,7 @@
   .glyph { display: none; }
   .modelHead { grid-column: auto; }
 }
-@container (max-width: 340px) {
+@container (max-width: 420px) {
   .head, .row { grid-template-columns: 50px minmax(0, 1fr) 76px; }
   .wins { display: none; }
 }
