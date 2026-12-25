@@ -1960,3 +1960,24 @@
   systemPrompt: default
   maxTokens: 32768
   ctxSize: 65536
+
+# Nemotron-Labs-Dory2.0-4B (NVIDIA, 4.1B looped hybrid GDP/attention, OpenMDW-1.1).
+# Inactive until a supported runtime loads the dory2 arch: llama.cpp support is
+# the open draft PR ggml-org/llama.cpp#32766 (checked 2026-12-25), and there is
+# no oMLX or mlx_lm support. Card sampling: temperature 1.0, top_p 0.95, top_k 0
+# and min_p 0 (both off; llama-server defaults to 40 and 0.05 when unset).
+# Reasoning is on by default, so no chatTemplateKwargs. Official BF16 GGUF, the
+# only quant. Runs the GGUF's default of 4 loops; the loop count is not part of
+# the config digest, so runs at another count would share this identity.
+- id: nemotron-labs-dory2.0-4b-llamacpp
+  artifact: nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF
+  runtime: llamacpp
+  quant: BF16
+  temperature: 1.0
+  topP: 0.95
+  topK: 0
+  minP: 0.0
+  systemPrompt: default
+  maxTokens: 32768
+  ctxSize: 65536
+  active: false
