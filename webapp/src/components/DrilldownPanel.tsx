@@ -1,26 +1,26 @@
 import { useState } from "react";
 import styles from "./DrilldownPanel.module.css";
-import { formatDiff, variantLine } from "./ModelList";
 import { changedCellTitle } from "../lib/errata";
 import { RefusalPanel } from "./RefusalPanel";
 import { RunSpread } from "./RunSpread";
 import { scoreBand } from "../lib/constants";
 import { describeScorer } from "../lib/describe-scorer";
 import { formatCount, formatItemTiming, formatWallTime } from "../lib/format";
-import { cellScoreSum, meanScore, type Scope, type ScopedRow, type Tier } from "../lib/model";
+import { cellScoreSum, meanScore, type Scope, type ScopedRow, scopeRow, shownRate, type Standing } from "../lib/model";
+import { rankText } from "../lib/ranking-list";
 import type { Cell, CellStatus, RowsDataset } from "../lib/rows";
 import { useAttemptDetail } from "../lib/use-attempt-detail";
 import { frozenSpan, LABEL_HELP, rowWeights, TIMING_LABELS, TIMING_NOTE, timingTotals } from "../lib/timing";
 import type { Timing, WeightsSource } from "../lib/timing";
+import { variantLine } from "../lib/variant-line";
 
 interface Props {
   r: ScopedRow;
-  /** Every listed run of the same model, `r` included. */
+  /** Every row of the same model that passes the filters. */
   runs: ScopedRow[];
   dataset: RowsDataset;
   scope: Scope;
-  /** The row's list position when it leads an entry; its tier under the score sort. */
-  rank: { position: number; tier: Tier | undefined } | undefined;
+  standing: Standing;
   /** Cells an erratum changed since `<release>.0` (lib/errata changedCells). */
   changed: Map<string, string[]>;
   attemptId: string | undefined;
@@ -29,9 +29,9 @@ interface Props {
 
 const STATUS: Record<CellStatus, string> = {
   scored: "scored",
-  stale_hash: "stale hash — counts as 0",
-  interrupted: "interrupted — counts as 0",
-  not_run: "not run — counts as 0",
+  stale_hash: "stale hash",
+  interrupted: "interrupted",
+  not_run: "not run",
 };
 
 const pct = (f: number, d = 1) => `${(f * 100).toFixed(d)}%`;
@@ -133,8 +133,7 @@ function TimingSection({ timing, rowId, ids }: { timing: Timing; rowId: string; 
 const counts = (c: Cell, scope: Scope): [number, number] =>
   scope.items === "all" ? [c.items, c.passed] : (c.scopes[scope.items] ?? [0, 0]);
 
-export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attemptId, onSelectAttempt }: Props) {
-  const t = rank?.tier;
+export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, attemptId, onSelectAttempt }: Props) {
   const { row } = r;
   // A shared URL with an attempt opens that attempt's challenge.
   const [openCell, setOpenCell] = useState<string | null>(
@@ -154,9 +153,11 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
     return c?.side === true ? [[id, c] as const] : [];
   });
 
-  const scopeSplit = ["core", "stretch"].flatMap((s) => {
-    const [n, y] = cells.reduce(([n, y], [, c]) => [n + (c.scopes[s]?.[0] ?? 0), y + (c.scopes[s]?.[1] ?? 0)], [0, 0]);
-    return n === 0 ? [] : [`${s} ${pct(y / n, 0)}`];
+  const models = standing.models.get(row.rowId);
+  const configs = standing.configs.get(row.rowId);
+  const scopeSplit = (["core", "stretch"] as const).flatMap((items) => {
+    const s = shownRate(scopeRow(row, { items, challenges: scope.challenges }));
+    return s === null ? [] : [`${items} ${pct(s, 0)}`];
   });
   const failures = Object.entries(
     cells.reduce<Record<string, number>>((acc, [, c]) => {
@@ -165,8 +166,9 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
     }, {}),
   ).sort(([, a], [, b]) => b - a);
   const nearMiss = cells.reduce((s, [, c]) => s + c.nearMissCredit, 0);
+  // Like the pass rate shown: over the suites that ran, never zeros for missing ones.
   const mean = meanScore(
-    cells.map(([, c]) => c),
+    cells.flatMap(([, c]) => (c.status === "scored" ? [c] : [])),
     scope,
   );
   const spanDays =
@@ -184,18 +186,25 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
       <div className={styles.title}>{row.modelName}</div>
       <RunSpread rows={runs} scope={scope} />
       <div className={styles.summaryPanel}>
-        <div className={styles.subtitle}>Selected run · {variantLine(row, dataset)}</div>
+        <div className={styles.subtitle}>Selected config · {variantLine(row, dataset)}</div>
 
         <div className={styles.debugGroup}>
-          <Stat
-            label="Pass rate"
-            value={
-              <span style={{ color: "var(--band)" }} data-band={scoreBand(r.score)}>
-                {pct(r.score)}
-                {r.ci !== null && ` ± ${(r.ci * 100).toFixed(1)}`}
-              </span>
-            }
-          />
+          {r.complete ? (
+            <Stat
+              label="Pass rate"
+              value={
+                <span style={{ color: "var(--band)" }} data-band={scoreBand(r.score)}>
+                  {pct(r.score)}
+                  {r.ci !== null && ` ± ${(r.ci * 100).toFixed(1)}`}
+                </span>
+              }
+            />
+          ) : (
+            <Stat
+              label="Partial pass rate"
+              value={`${r.running === null ? "—" : pct(r.running)} · ${r.challenges[0]} of ${r.challenges[1]} suites`}
+            />
+          )}
           <Stat
             label="Mean score"
             value={
@@ -208,20 +217,14 @@ export function DrilldownPanel({ r, runs, dataset, scope, rank, changed, attempt
               )
             }
           />
-          {!r.complete && (
-            <Stat
-              label="Partial pass rate"
-              value={`${r.running === null ? "—" : pct(r.running)} · ${r.challenges[0]}/${r.challenges[1]}`}
-            />
+          {models !== undefined && (
+            <>
+              <Stat label="Possible ranks" value={`${rankText(models)} of ${models.field} models`} />
+              <Stat label="Against other models" value={`Clearly beats ${models.wins} · clearly loses to ${models.losses}`} />
+            </>
           )}
-          {rank !== undefined && (
-            <Stat label="Rank" value={`#${rank.position}${t === undefined ? "" : ` · tier ${t.n}`}`} />
-          )}
-          {t?.vsAbove != null && rank !== undefined && (
-            <Stat label={`vs #${rank.position - 1}`} value={`${formatDiff(t.vsAbove)} paired 95% CI`} />
-          )}
-          {t?.vsHead != null && rank !== undefined && t.ref !== rank.position - 1 && (
-            <Stat label={`vs #${t.ref}`} value={`${formatDiff(t.vsHead)} paired 95% CI`} />
+          {configs !== undefined && configs.field > 1 && (
+            <Stat label="Within this model" value={`${rankText(configs)} of ${configs.field} configs`} />
           )}
           {r.efficiency !== null && r.tokensPerItem !== null && (
             <Stat label="Efficiency" value={`${(r.efficiency * 100).toFixed(0)} · ${r.tokensPerItem.toFixed(0)} tokens/item`} />

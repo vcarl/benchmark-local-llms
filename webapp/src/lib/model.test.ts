@@ -231,6 +231,7 @@ describe("standing", () => {
   it("ranks one row per model, and a model's configs among themselves", () => {
     const s = standing([fam("a1", [10, 10, 10, 10, 9], "a"), fam("a2", [2, 3, 1, 2, 3], "a"), fam("b1", [9, 10, 9, 10, 9], "b")], true);
     expect([...s.models.keys()].sort()).toEqual(["a1", "b1"]);
+    expect(s.leaders.get("a")).toBe("a1");
     expect(s.models.get("a1")).toMatchObject({ lo: 1, hi: 2, field: 2 });
     expect(s.configs.get("a1")).toMatchObject({ lo: 1, hi: 1, field: 2 });
     expect(s.configs.get("a2")).toMatchObject({ lo: 2, hi: 2, field: 2 });

@@ -267,6 +267,8 @@ export interface Standing {
   readonly models: Map<string, RankRange>;
   /** Every complete row: its range among its model's complete configs. */
   readonly configs: Map<string, RankRange>;
+  /** modelKey → its representative's configId. */
+  readonly leaders: Map<string, string>;
 }
 
 const entry = (r: ScopedRow) => ({ id: r.row.rowId, score: r.score, clusters: r.paired });
@@ -280,14 +282,17 @@ const entry = (r: ScopedRow) => ({ id: r.row.rowId, score: r.score, clusters: r.
 export const standing = (rows: readonly ScopedRow[], ranked: boolean): Standing => {
   const models = new Map<string, RankRange>();
   const configs = new Map<string, RankRange>();
-  if (!ranked) return { models, configs };
+  const leaders = new Map<string, string>();
+  if (!ranked) return { models, configs, leaders };
   const byModel = new Map<string, ScopedRow[]>();
   for (const r of rows) if (r.complete) byModel.set(r.row.modelKey, [...(byModel.get(r.row.modelKey) ?? []), r]);
   const reps: ScopedRow[] = [];
-  for (const own of byModel.values()) {
-    reps.push([...own].sort(byScore)[0] as ScopedRow);
+  for (const [key, own] of byModel) {
+    const rep = [...own].sort(byScore)[0] as ScopedRow;
+    reps.push(rep);
+    leaders.set(key, rep.row.configId);
     for (const [id, range] of rankRanges(own.map(entry))) configs.set(id, range);
   }
   for (const [id, range] of rankRanges(reps.map(entry))) models.set(id, range);
-  return { models, configs };
+  return { models, configs, leaders };
 };

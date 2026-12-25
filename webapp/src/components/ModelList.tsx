@@ -1,24 +1,27 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./ModelList.module.css";
+import { RankBar } from "./RankBar";
 import { ScatterGlyph } from "./ScatterGlyph";
 import { modelFamily } from "../lib/artifact";
 import { scoreBand } from "../lib/constants";
 import type { TpsDomain } from "../lib/encoding";
 import { formatWallTime } from "../lib/format";
-import type { Group, ScopedRow } from "../lib/model";
+import { type Group, type ScopedRow, shownRate, type SortKey, type Standing } from "../lib/model";
+import { COST_COLUMNS, type CostColumn, costPriority, missingLabel, rankCell } from "../lib/ranking-list";
 import type { Row, RowsDataset } from "../lib/rows";
 import { variantLine, variantTitle } from "../lib/variant-line";
-import type { PairedDiff } from "../../../src/stats/clusters";
 
 interface Props {
   groups: Group[];
-  /** Rows with half or fewer of their challenges run, behind the expando at the bottom. */
-  sparse: Group[];
-  showSparse: boolean;
-  onToggleSparse: () => void;
+  /** Models without a complete row, behind the expando at the bottom. */
+  missing: Group[];
+  showMissing: boolean;
+  onToggleMissing: () => void;
+  /** Groups are models; false: one group per config. */
+  grouped: boolean;
+  sort: SortKey;
   dataset: RowsDataset;
-  /** False: no rank numbers. */
-  ranked: boolean;
+  standing: Standing;
   tpsDomain: TpsDomain;
   hovered: string | null;
   /** The highlighted row (URL `sel`). */
@@ -27,32 +30,19 @@ interface Props {
   onSelect: (rowId: string) => void;
 }
 
-const pct = (f: number, digits = 0) => `${(f * 100).toFixed(digits)}%`;
-
-export { variantLine };
+const pct = (f: number) => `${(f * 100).toFixed(1)}%`;
+const points = (f: number) => (f * 100).toFixed(1);
 
 const scoreTitle = (r: ScopedRow): string => {
-  if (r.complete)
-    return r.ci === null ? pct(r.score, 1) : `${pct(r.score, 1)} ± ${(r.ci * 100).toFixed(1)} (95% CI)`;
+  if (r.complete) return r.ci === null ? pct(r.score) : `${pct(r.score)} ± ${points(r.ci)} (95% CI)`;
   const [done, total] = r.challenges;
-  if (r.normalized)
-    return `† Partial pass rate ${pct(r.running ?? 0, 1)} over the ${done} of ${total} challenges run; ranked against the others on those ${done} challenges only.`;
-  return `Ranked at ${pct(r.score, 1)}. Partial pass rate ${r.running === null ? "—" : pct(r.running, 1)} over the ${done} of ${total} challenges run; missing challenges count as fails.`;
+  return `Partial pass rate ${r.running === null ? "—" : pct(r.running)} over the ${done} of ${total} suites run. Not ranked until every suite is run.`;
 };
 
 const effTitle = (r: ScopedRow): string =>
   r.efficiency === null || r.tokensPerItem === null
     ? "No cost data in scope"
-    : `Efficiency ${(r.efficiency * 100).toFixed(0)}: pass rate ${pct(r.score, 1)}, ${r.tokensPerItem.toFixed(0)} tokens and ${(r.wallPerItem ?? 0).toFixed(1)} s per item, relative to the other rows in the set`;
-
-const signedPts = (d: number) => `${d >= 0 ? "+" : "−"}${Math.abs(d * 100).toFixed(1)}`;
-
-/**
- * A tier comparison (`other − this`, as `Tier` stores it) read from this
- * entry's side: `−6.4 pts [−11.6, −1.2]`, percentage points with the 95% CI.
- */
-export const formatDiff = (p: PairedDiff): string =>
-  `${signedPts(-p.diff)} pts [${signedPts(-p.hi)}, ${signedPts(-p.lo)}]`;
+    : `Efficiency ${(r.efficiency * 100).toFixed(0)}: pass rate ${pct(r.score)}${r.complete ? "" : " counting missing suites as fails"}, ${r.tokensPerItem.toFixed(0)} tokens and ${(r.wallPerItem ?? 0).toFixed(1)} s per item, relative to the other rows in the set`;
 
 const mixedTitle = (row: Row): string => {
   const p = row.provenance;
@@ -60,16 +50,38 @@ const mixedTitle = (row: Row): string => {
   return `Mixed evidence · runtime ${p.runtimeVersions.join(", ")} · sha ${p.gitShas.join(", ")} · executed ${span}`;
 };
 
+const COST: Record<CostColumn, { head: string; headTitle?: string; value: (r: ScopedRow) => string; title?: (r: ScopedRow) => string }> = {
+  efficiency: {
+    head: "eff",
+    headTitle: "Pass rate balanced against tokens, wall time, speed and memory",
+    value: (r) => (r.efficiency === null ? "—" : (r.efficiency * 100).toFixed(0)),
+    title: effTitle,
+  },
+  tokens: { head: "tok", value: (r) => (r.cost === null ? "—" : `${(r.cost.tokens / 1000).toFixed(0)}k`) },
+  speed: { head: "tok/s", value: (r) => (r.cost === null ? "—" : r.cost.genTps.toFixed(0)) },
+  memory: { head: "GB", value: (r) => (r.cost === null ? "—" : r.cost.peakMemoryGb.toFixed(1)) },
+  wall: { head: "wall", value: (r) => (r.cost === null ? "—" : formatWallTime(r.cost.wallSec)) },
+};
+
+/** One cell per cost column; `data-cost` is its priority, by which a narrow pane hides it. */
+const costCells = (sort: SortKey, cell: (c: (typeof COST)[CostColumn]) => { text: string; title?: string }) =>
+  COST_COLUMNS.map((k) => {
+    const { text, title } = cell(COST[k]);
+    return (
+      <span key={k} className={styles.stat} data-cost={costPriority(sort).indexOf(k)} title={title}>
+        {text}
+      </span>
+    );
+  });
+
 function ListRow({
   r,
-  rank,
   title,
   sub,
   props,
   toggle,
 }: {
   r: ScopedRow;
-  rank: string;
   title: string;
   sub: boolean;
   props: Props;
@@ -77,6 +89,8 @@ function ListRow({
 }) {
   const { row } = r;
   const c = r.cost;
+  const rate = shownRate(r);
+  const { text, title: rankTitle, range } = rankCell(r, sub, props.standing);
   return (
     <div className={styles.rowWrap}>
       <button
@@ -87,6 +101,10 @@ function ListRow({
         onMouseEnter={() => props.onHover(row.rowId)}
         onMouseLeave={() => props.onHover(null)}
       >
+        <span className={styles.rank} title={rankTitle}>
+          <span className={styles.range}>{text}</span>
+          {range !== undefined && <RankBar range={range} />}
+        </span>
         <span className={styles.glyph} aria-hidden="true">
           {c !== null && (
             <ScatterGlyph
@@ -96,7 +114,6 @@ function ListRow({
             />
           )}
         </span>
-        <span className={styles.rank}>{rank}</span>
         <span className={styles.model}>
           <span className={styles.name} title={sub ? variantTitle(row, props.dataset) : undefined}>
             {title}
@@ -113,26 +130,24 @@ function ListRow({
           )}
         </span>
         <span className={styles.score} title={scoreTitle(r)}>
-          {r.complete ? (
-            <span className={styles.pct} data-band={scoreBand(r.score)}>
-              {pct(r.score)}
+          <span className={styles.rate}>
+            <span
+              className={r.complete ? styles.pct : `${styles.pct} ${styles.partial}`}
+              data-band={r.complete ? scoreBand(r.score) : undefined}
+            >
+              {rate === null ? "—" : points(rate)}
             </span>
-          ) : (
-            <>
-              <span className={r.normalized ? styles.pct : `${styles.pct} ${styles.partial}`}>{r.running === null ? "—" : pct(r.running)}</span>
-              <span className={styles.done}>
-                {r.challenges[0]}/{r.challenges[1]}
-              </span>
-            </>
+            {r.ci !== null && <span className={styles.margin}>±{points(r.ci)}</span>}
+          </span>
+          {!r.complete && (
+            <span className={styles.done}>
+              {r.challenges[0]} of {r.challenges[1]} suites
+            </span>
           )}
         </span>
-        <span className={styles.stat} title={effTitle(r)}>
-          {r.efficiency === null ? "—" : (r.efficiency * 100).toFixed(0)}
-        </span>
-        <span className={styles.stat}>{c === null ? "—" : `${(c.tokens / 1000).toFixed(0)}k`}</span>
-        <span className={styles.stat}>{c === null ? "—" : c.genTps.toFixed(0)}</span>
-        <span className={styles.stat}>{c === null ? "—" : `${c.peakMemoryGb.toFixed(1)}`}</span>
-        <span className={styles.stat}>{c === null ? "—" : formatWallTime(c.wallSec)}</span>
+        <span className={styles.wins}>{range?.wins}</span>
+        <span className={styles.wins}>{range?.losses}</span>
+        {costCells(props.sort, (k) => ({ text: k.value(r), title: k.title?.(r) }))}
       </button>
       {toggle}
     </div>
@@ -156,64 +171,63 @@ export function ModelList(props: Props) {
       return n;
     });
 
-  const renderGroup = (g: Group, i: number) => {
-        const [lead, ...rest] = g.rows;
-        if (lead === undefined) return null;
-        const expanded = open.has(g.key);
-        const t = g.tier;
-        return (
-          <div key={g.key} className={styles.group}>
-            {t !== undefined && t.start && i > 0 && (
-              <div
-                className={styles.tierRule}
-                title={t.vsHead === null ? undefined : `#${i + 1} vs #${t.ref}: ${formatDiff(t.vsHead)}, paired 95% CI`}
+  const renderGroup = (g: Group) => {
+    const [lead, ...rest] = g.rows;
+    if (lead === undefined) return null;
+    const expanded = open.has(g.key);
+    return (
+      <div key={g.key} className={styles.group}>
+        <ListRow
+          r={lead}
+          title={g.name}
+          sub={false}
+          props={props}
+          toggle={
+            rest.length > 0 && (
+              <button
+                type="button"
+                className={styles.more}
+                onClick={() => flip(g.key)}
+                aria-expanded={expanded}
+                aria-label={`${rest.length} more config${rest.length === 1 ? "" : "s"} of ${g.name}`}
               >
-                Tier {t.n} · below #{t.ref} at 95%
-              </div>
-            )}
-            <ListRow
-              r={lead}
-              rank={props.ranked ? `${i + 1}${lead.normalized ? "†" : ""}` : ""}
-              title={g.name}
-              sub={false}
-              props={props}
-              toggle={
-                rest.length > 0 && (
-                  <button type="button" className={styles.more} onClick={() => flip(g.key)} aria-expanded={expanded}>
-                    {expanded ? "−" : `+${rest.length}`}
-                  </button>
-                )
-              }
-            />
-            {expanded &&
-              rest.map((r) => (
-                <ListRow key={r.row.rowId} r={r} rank="" title={variantLine(r.row, props.dataset)} sub props={props} />
-              ))}
-          </div>
-        );
-      };
+                {expanded ? "−" : `+${rest.length}`}
+              </button>
+            )
+          }
+        />
+        {expanded &&
+          rest.map((r) => <ListRow key={r.row.rowId} r={r} title={variantLine(r.row, props.dataset)} sub props={props} />)}
+      </div>
+    );
+  };
 
   return (
     <div className={styles.list} ref={ref}>
       <div className={styles.head}>
-        <span />
-        <span className={styles.rank}>#</span>
-        <span>Model</span>
-        <span className={styles.score}>Pass rate</span>
-        <span className={styles.stat} title="Pass rate per token cost; see docs/SCORING.md">eff</span>
-        <span className={styles.stat}>tok</span>
-        <span className={styles.stat}>tok/s</span>
-        <span className={styles.stat}>GB</span>
-        <span className={styles.stat}>wall</span>
+        <span title="Every rank the results allow: below the models that clearly beat this one, above those it clearly beats. The mark is where the pass rate alone puts it.">
+          Possible ranks
+        </span>
+        <span className={styles.modelHead}>Model</span>
+        <span className={styles.score} title="Pass rate in percent, with its 95% margin">
+          Pass rate
+        </span>
+        <span className={styles.wins} title="How many of the others this one clearly beats: other models, or the model's other configs in an expanded row">
+          Beats
+        </span>
+        <span className={styles.wins} title="How many of the others clearly beat this one: other models, or the model's other configs in an expanded row">
+          Loses to
+        </span>
+        {costCells(props.sort, (k) => ({ text: k.head, title: k.headTitle }))}
       </div>
-      {props.groups.length + props.sparse.length === 0 && <div className={styles.empty}>No rows match the current filters.</div>}
-      {props.groups.map((g, i) => renderGroup(g, i))}
-      {props.sparse.length > 0 && (
-        <button type="button" className={styles.sparseToggle} onClick={props.onToggleSparse} aria-expanded={props.showSparse}>
-          {props.showSparse ? "Hide" : "Show"} {props.sparse.length} with half or fewer of the challenges run
+      {props.groups.length + props.missing.length === 0 && <div className={styles.empty}>No rows match the current filters.</div>}
+      {props.groups.map(renderGroup)}
+      {props.missing.length > 0 && (
+        <button type="button" className={styles.missingToggle} onClick={props.onToggleMissing} aria-expanded={props.showMissing}>
+          {missingLabel(props.missing.length, props.grouped, props.showMissing)}
         </button>
       )}
-      {props.showSparse && props.sparse.map((g, i) => renderGroup(g, props.groups.length + i))}
+      {props.showMissing && props.missing.map(renderGroup)}
     </div>
   );
 }

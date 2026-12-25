@@ -27,8 +27,8 @@
 .challengeKey { font-family: ui-monospace, SFMono-Regular, monospace; white-space: nowrap; flex: none; }
 .challengeScore { flex: none; white-space: nowrap; margin-left: auto; font-variant-numeric: tabular-nums; color: var(--band, var(--text-primary)); font-weight: 600; }
 .challengeCoverage { flex: 1 1 0; color: var(--text-muted); font-size: var(--fz-11); min-width: 0; overflow-wrap: anywhere; }
-/* Cells that count as 0 (stale, interrupted, not run). Listed so the source of
-   the score penalty is visible; not clickable. */
+/* Cells without a counted run (stale, interrupted, not run): why the row has
+   no rank; not clickable. */
 .challengeRowMissing { cursor: default; opacity: 0.6; }
 .challengeRowMissing:hover { background: transparent; }
 .challengeRowMissing .challengeCoverage { font-style: italic; }
