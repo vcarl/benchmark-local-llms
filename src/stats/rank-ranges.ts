@@ -9,11 +9,11 @@ import { type Cluster, pairedDiff } from "./clusters.js";
 // clearly above it; its worst is the field size minus the configs clearly
 // below it. Pairs with fewer than 5 shared families are never clearly different.
 
-export interface RankEntry {
+export type RankEntry = {
   readonly id: string;
   readonly score: number;
   readonly clusters: Map<string, Cluster>;
-}
+};
 
 export interface RankRange {
   readonly lo: number; // clear losses + 1
