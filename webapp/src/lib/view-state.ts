@@ -2,7 +2,7 @@
 // and its URL form. A default is omitted from the URL; a preset is a full
 // setting of the controls, and the active preset is derived, never stored.
 import { modelFamily } from "./artifact";
-import type { GroupBy, ItemScope, Scope, ScopedRow, SortKey } from "./model";
+import { type GroupBy, type ItemScope, type Scope, type ScopedRow, type SortKey, shownRate } from "./model";
 import { formatViewport, inView, parseViewport, type Viewport } from "./viewport";
 
 export const FACETS = ["runtime", "quant", "family", "hw", "sub"] as const;
@@ -205,11 +205,11 @@ export const facetCounts = (rows: ScopedRow[], f: Filters, facet: Facet): Map<st
 
 /**
  * The scatter's zoom as one more row filter, after the facet filters: rows whose
- * point (tokens, adjusted score) is inside `vp`. A row without a point is out.
+ * point (tokens, shown rate) is inside `vp`. A row without a point is out.
  * No view = every row.
  */
 export const applyView = (rows: ScopedRow[], vp: Viewport | undefined): ScopedRow[] =>
-  vp === undefined ? rows : rows.filter((r) => r.cost !== null && inView(vp, r.cost.tokens, r.score));
+  vp === undefined ? rows : rows.filter((r) => r.cost !== null && shownRate(r) !== null && inView(vp, r.cost.tokens, shownRate(r) as number));
 
 /** Active row filters, for the collapsed summary. */
 export const activeFilterCount = (f: Filters): number =>
