@@ -155,7 +155,7 @@ legacy:
       blobs: { "<kind>/<key>.<ext>": <sha256 of its bytes> }
 ```
 
-`bundles` entries are 64-hex digests with a `# configId · challenge` comment; `./bench dataset add <name> <bundle…>` appends digests (skipping listed ones) with their comments. `rowsDigest` (optional) pins an archival dataset's rows: the SHA-256 of the snapshot's `rows`, and `./bench report` fails when a build's rows differ (alpha carries one). `ranked: false` shows a dataset without rank numbers or tiers (`./bench legacy freeze --unranked`); the first archive under `legacy.archives` is the dataset's own, later ones are reused. `./bench legacy freeze` writes legacy manifests ([below](#freezing-a-legacy-dataset)).
+`bundles` entries are 64-hex digests with a `# configId · challenge` comment; `./bench dataset add <name> <bundle…>` appends digests (skipping listed ones) with their comments. `rowsDigest` (optional) pins an archival dataset's rows: the SHA-256 of the snapshot's `rows`, and `./bench report` fails when a build's rows differ (alpha carries one). `ranked: false` shows a dataset without possible ranks (`./bench legacy freeze --unranked`); the first archive under `legacy.archives` is the dataset's own, later ones are reused. `./bench legacy freeze` writes legacy manifests ([below](#freezing-a-legacy-dataset)).
 
 ## Snapshots
 
