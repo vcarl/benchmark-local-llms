@@ -12,7 +12,7 @@ import { familyColor } from "../lib/colors";
 import { issueTemplateUrl } from "../lib/constants";
 import { computeTpsDomain, type ScatterPoint } from "../lib/encoding";
 import { changedCells, errataOnRelease } from "../lib/errata";
-import { groupRows, scopeRow, sortRows, withEfficiency } from "../lib/model";
+import { groupRows, scopeRow, shownRate, sortRows, splitGroups, standing, withEfficiency } from "../lib/model";
 import { defaultEntry, entryFor, type IndexEntry, useIndex, useSnapshot } from "../lib/snapshots";
 import { applyFilters, applyView, funnel, inScope, parseView, toSearch, type ViewState } from "../lib/view-state";
 import { fitXDomain, fitYDomain } from "../lib/scatter-layout";
@@ -90,8 +90,8 @@ function Shell({ index }: { index: IndexEntry[] }) {
 
   // Ephemeral cross-component hover keyed on rowId: one scatter point ⇄ one list row.
   const [hovered, setHovered] = useState<string | null>(null);
-  // Rows with half or fewer of their challenges run sit behind the list's bottom expando; closed, the scatter drops them too.
-  const [showSparse, setShowSparse] = useState(false);
+  // Models without a complete config sit behind the list's bottom expando; closed, the scatter drops every incomplete row.
+  const [showMissing, setShowMissing] = useState(false);
 
   const entry = entryFor(index, view.set);
   const snapshot = useSnapshot(entry);
@@ -101,11 +101,15 @@ function Shell({ index }: { index: IndexEntry[] }) {
   const scoped = useMemo(() => (dataset?.rows ?? []).map((r) => scopeRow(r, view.scope)), [dataset, scopeKey]);
   const scopedIn = useMemo(() => withEfficiency(scoped.filter(inScope)), [scoped]);
   const visible = useMemo(() => sortRows(applyFilters(scopedIn, view.filters), view.sort), [scopedIn, view.filters, view.sort]);
-  const plotted = useMemo(() => (showSparse ? visible : visible.filter((r) => !r.sparse)), [visible, showSparse]);
+  const ranked = dataset?.dataset.ranked ?? true;
+  // Ranks are fixed by the scope alone: neither a filter nor the zoom moves them.
+  const ranks = useMemo(() => standing(scopedIn, ranked), [scopedIn, ranked]);
+  const plotted = useMemo(() => (showMissing ? visible : visible.filter((r) => r.complete)), [visible, showMissing]);
   const points = useMemo<ScatterPoint[]>(
     () =>
-      plotted.flatMap((r) =>
-        r.cost === null
+      plotted.flatMap((r) => {
+        const y = shownRate(r);
+        return r.cost === null || y === null
           ? []
           : [
               {
@@ -117,14 +121,16 @@ function Shell({ index }: { index: IndexEntry[] }) {
                 quant: r.row.quant,
                 temperature: r.row.temperature,
                 x: r.cost.tokens,
-                y: r.score,
+                y,
                 yCI: r.ci,
                 peak_memory_gb: r.cost.peakMemoryGb,
                 generation_tps: r.cost.genTps,
                 wall_time_sec: r.cost.wallSec,
+                complete: r.complete,
+                suites: r.challenges,
               },
-            ],
-      ),
+            ];
+      }),
     [plotted],
   );
   // The zoom filters the list: clamped into the extent the scatter fits to the
@@ -144,12 +150,7 @@ function Shell({ index }: { index: IndexEntry[] }) {
     () => funnel(dataset?.rows.length ?? 0, scoped, visible, vp === undefined ? undefined : listed),
     [dataset, scoped, visible, vp, listed],
   );
-  const ranked = dataset?.dataset.ranked ?? true;
-  const groups = useMemo(
-    () => groupRows(listed.filter((r) => !r.sparse), view.group, view.sort, ranked),
-    [listed, view.group, view.sort, ranked],
-  );
-  const sparseGroups = useMemo(() => groupRows(listed.filter((r) => r.sparse), view.group, view.sort, false), [listed, view.group, view.sort]);
+  const groups = useMemo(() => splitGroups(groupRows(listed, view.group)), [listed, view.group]);
   const tpsDomain = useMemo(() => computeTpsDomain(points), [points]);
   const legendFamilies = useMemo(
     () => [...new Set(points.map((p) => p.family))].map((name) => ({ name, color: familyColor(name) })),
@@ -170,10 +171,6 @@ function Shell({ index }: { index: IndexEntry[] }) {
     revealDetails.current = true;
   };
   const tap = (rowId: string | undefined) => (rowId === undefined ? setView({ ...view, sel: undefined }) : select(rowId));
-  const selectedIndex =
-    selected === undefined || !ranked
-      ? -1
-      : groups.findIndex((g) => g.rows[0]?.row.rowId === selected.row.rowId);
   const ds = dataset.dataset;
   const items = dataset.challengeSet.reduce((s, c) => s + c.items, 0);
 
@@ -283,12 +280,14 @@ function Shell({ index }: { index: IndexEntry[] }) {
               <PresetChips view={view} defaultSet={DEFAULT_SET} datasets={index} onChange={setView} />
               <div className={styles.listScroll}>
                 <ModelList
-                  groups={groups}
-                  sparse={sparseGroups}
-                  showSparse={showSparse}
-                  onToggleSparse={() => setShowSparse((v) => !v)}
+                  groups={groups.ranked}
+                  missing={groups.unranked}
+                  showMissing={showMissing}
+                  onToggleMissing={() => setShowMissing((v) => !v)}
+                  grouped={view.group === "model"}
+                  sort={view.sort}
                   dataset={dataset}
-                  ranked={ranked}
+                  standing={ranks}
                   tpsDomain={tpsDomain}
                   hovered={hovered}
                   selected={view.sel}
@@ -315,7 +314,7 @@ function Shell({ index }: { index: IndexEntry[] }) {
                     runs={visible.filter((v) => v.row.modelKey === selected.row.modelKey)}
                     dataset={dataset}
                     scope={view.scope}
-                    rank={selectedIndex < 0 ? undefined : { position: selectedIndex + 1, tier: groups[selectedIndex]?.tier }}
+                    standing={ranks}
                     changed={changedCells(selected.row, dataset)}
                     attemptId={view.attempt}
                     onSelectAttempt={(a) => setView({ ...view, attempt: a })}

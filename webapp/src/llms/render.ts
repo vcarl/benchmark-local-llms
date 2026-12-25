@@ -1,12 +1,13 @@
 // The agent-facing markdown (llms.txt and the pages it links), rendered from
 // the published snapshots alone so anyone can rebuild it byte for byte from
 // `snapshots/`. Every number comes from the webapp's own model (scopeRow,
-// sortRows, groupRows, stats.ts), so the markdown and the page agree.
+// sortRows, groupRows, standing), so the markdown and the page agree.
 // Layout and contents: docs/DEPLOY.md § llms.txt.
 import { REPO_URL } from "../lib/constants";
 import { CREDITS } from "../lib/credits";
 import { formatCount } from "../lib/format";
-import { groupRows, type Scope, type ScopedRow, scopeRow, sortRows } from "../lib/model";
+import { groupRows, type Scope, type ScopedRow, scopeRate, scopeRow, shownRate, sortRows, splitGroups, type Standing, standing } from "../lib/model";
+import { rankText } from "../lib/ranking-list";
 import { type Cell, hardwareLabel, type Row, type RowsDataset } from "../lib/rows";
 import { type IndexEntry, releaseHeading } from "../lib/snapshots";
 import { inScope } from "../lib/view-state";
@@ -15,12 +16,14 @@ const ALL: Scope = { items: "all", challenges: [] };
 const DOCS = `${REPO_URL}/blob/main/docs`;
 
 const pct = (f: number) => `${(f * 100).toFixed(1)}%`;
-/** `98.2% ± 1.7` (the 95% CI half-width in points), or the bare rate without an interval. */
-const rateCI = (s: ScopedRow) => (s.ci === null ? pct(s.score) : `${pct(s.score)} ± ${(s.ci * 100).toFixed(1)}`);
-const scopeRate = (row: Row, items: "core" | "stretch") => {
-  const s = scopeRow(row, { items, challenges: [] });
-  return s.items === 0 ? "—" : pct(s.score);
-};
+const rateText = (f: number | null) => (f === null ? "—" : pct(f));
+/** `98.2% ± 1.7` (the 95% CI half-width in points); an incomplete row's rate on what it ran has no interval. */
+const rateCI = (s: ScopedRow) => `${rateText(shownRate(s))}${s.ci === null ? "" : ` ± ${(s.ci * 100).toFixed(1)}`}`;
+const itemRate = (row: Row, items: "core" | "stretch") => rateText(scopeRate(row, { items, challenges: [] }));
+const RANGES_NOTE =
+  "Possible ranks are the positions the data allows. Every pair of models is compared on the same items, corrected for the number of pairs at 5%. A model's best possible rank is one more than the number that clearly beat it; its worst leaves out the ones it clearly beats. The width reflects how varied the items are and how close the rivals are, not consistency between runs.";
+/** Passed / items of a headline cell; a suite that never ran has no count to show. */
+const passedItems = (c: Cell) => (c.status === "scored" ? `${formatCount(c.passed)}/${c.items}` : "—");
 /** A side cell's columns. */
 const SIDE_COLUMNS = ["Status", "Passed / items"];
 const sideColumns = (c: Cell) => [
@@ -38,26 +41,26 @@ const table = (head: string[], rows: string[][]) =>
   [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
 const page = (...blocks: (string | false)[]) => `${blocks.filter((b) => b !== false).join("\n\n")}\n`;
 
-interface Ranked {
-  s: ScopedRow;
-  rank: number;
-  tier: number | null;
-  key: string;
+interface Board {
+  /** Each ranked model's best complete config, in score order. */
+  leads: ScopedRow[];
+  /** The ranked models' other complete configs, model by model. */
+  others: ScopedRow[];
+  /** Every row with missing suites, whatever its model. */
+  incomplete: ScopedRow[];
+  ranks: Standing;
 }
 
-/** Every in-scope row ranked by pass rate, one tier per config (the webapp's score sort, grouping `none`). */
-const rank = (ds: RowsDataset): Ranked[] => {
-  const sorted = sortRows(ds.rows.map((r) => scopeRow(r, ALL)).filter(inScope), "score");
-  // As on the page: rows with half or fewer of their challenges run go last, untiered.
-  const groups = [
-    ...groupRows(sorted.filter((s) => !s.sparse), "none", "score", ds.dataset.ranked),
-    ...groupRows(sorted.filter((s) => s.sparse), "none", "score", false),
-  ];
-  const keys = pageKeys(ds.rows);
-  return groups.map((g, i) => {
-    const s = g.rows[0] as ScopedRow;
-    return { s, rank: i + 1, tier: g.tier?.n ?? null, key: keys.get(s.row.rowId) as string };
-  });
+/** The page's score-sorted list over every item, grouped by model. */
+const board = (ds: RowsDataset): Board => {
+  const rows = sortRows(ds.rows.map((r) => scopeRow(r, ALL)).filter(inScope), "score");
+  const complete = splitGroups(groupRows(rows, "model")).ranked.map((g) => g.rows.filter((s) => s.complete));
+  return {
+    leads: complete.flatMap((g) => g.slice(0, 1)),
+    others: complete.flatMap((g) => g.slice(1)),
+    incomplete: rows.filter((s) => !s.complete),
+    ranks: standing(rows, ds.dataset.ranked),
+  };
 };
 
 /** A row's page name: its configId, with the config hash (then the machine) added where that repeats. */
@@ -112,7 +115,10 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
 
   for (const { entry, ds } of datasets) {
     const dir = `llms/${ds.dataset.label}`;
-    const ranked = rank(ds);
+    const { leads, others, incomplete, ranks } = board(ds);
+    const listed = [...leads, ...others, ...incomplete];
+    const keys = pageKeys(ds.rows);
+    const keyOf = (s: ScopedRow) => keys.get(s.row.rowId) as string;
     const release = ds.dataset.release;
     const cite = `Snapshot \`${entry.digest}\`: ${ds.dataset.title}${ds.dataset.version === null ? "" : `, eval version ${ds.dataset.version}`}, executed ${entry.span ?? "on unknown dates"}.`;
     const links = {
@@ -125,35 +131,74 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
     };
     const yaml = (id: string) => `${REPO_URL}/blob/main/releases/${release}/challenges/${id}.yaml`;
     const hasErrata = ds.dataset.errata.length > 0;
+    const stack = (s: ScopedRow) => [
+      `[${s.row.configId}](${links.config(keyOf(s))})${s.row.variantLabel === "" ? "" : ` (${s.row.variantLabel})`}`,
+      s.row.modelName,
+      s.row.runtime,
+      s.row.quant ?? "—",
+      rateCI(s),
+      itemRate(s.row, "core"),
+      itemRate(s.row, "stretch"),
+    ];
+    const STACK_COLUMNS = ["Config", "Model", "Runtime", "Quant"];
+    const RANK_COLUMNS = ["Possible ranks", "Beats", "Loses to", ...STACK_COLUMNS, "Pass rate ± 95% CI", "Core", "Stretch"];
 
     out.set(
       `${dir}/leaderboard.md`,
       page(
         `# Leaderboard: ${ds.dataset.title}`,
-        `> ${cite} ${ranked.length} configs over ${ds.challengeSet.length} challenges (${ds.challengeSet.reduce((n, c) => n + c.items, 0)} items).`,
-        `Ranked by pass rate: the weighted mean of the per-challenge pass rates over every headline challenge of the set (each challenge file's weight; on the alpha set, items passed over every item), a missing or failed item counting as a fail. ± is the 95% interval half-width in points (clustered by item family); a config whose paired interval against its tier's head excludes 0 starts a new tier, so configs within a tier are not resolved from each other. † marks a config that ran more than half but not all challenges: its pass rate is over only the challenges it ran, and it is placed directly below the lowest config that beat it on those challenges. Configs that ran half or fewer of the challenges are listed last, without a tier. Core and stretch are the pass rates over each item scope. Each config is one model on one stack (runtime, quant, chat template, sampler settings) on one machine. Method: [methodology](${links.methodology}). Interactive view: ${siteUrl}`,
+        `> ${cite} ${listed.length} configs of ${new Set(listed.map((s) => s.row.modelKey)).size} models over ${ds.challengeSet.length} challenges (${ds.challengeSet.reduce((n, c) => n + c.items, 0)} items).`,
+        `One row per model: its best config among those that ran every suite. ${RANGES_NOTE} Beats and Loses to count the other models this one clearly beats and clearly loses to. Rows are in order of pass rate: the weighted mean of the per-challenge pass rates over every headline challenge of the set (each challenge file's weight; on the alpha set, items passed over every item), a failed item counting as a fail. ± is the 95% interval half-width in points (clustered by item family). Core and stretch are the pass rates over each item scope. Each config is one model on one stack (runtime, quant, chat template, sampler settings) on one machine. Method: [methodology](${links.methodology}). Interactive view: ${siteUrl}`,
         table(
-          ["Rank", "Tier", "Config", "Model", "Runtime", "Quant", "Pass rate ± 95% CI", "Core", "Stretch", "Challenges run"],
-          ranked.map(({ s, rank, tier, key }) => [
-            `${rank}${s.normalized ? "†" : ""}`,
-            tier === null ? "—" : String(tier),
-            `[${s.row.configId}](${links.config(key)})${s.row.variantLabel === "" ? "" : ` (${s.row.variantLabel})`}`,
-            s.row.modelName,
-            s.row.runtime,
-            s.row.quant ?? "—",
-            s.normalized ? `${pct(s.running ?? 0)} on those run` : rateCI(s),
-            scopeRate(s.row, "core"),
-            scopeRate(s.row, "stretch"),
-            `${s.challenges[0]}/${s.challenges[1]}${s.complete ? "" : " (partial)"}`,
-          ]),
+          RANK_COLUMNS,
+          leads.flatMap((s) => {
+            const range = ranks.models.get(s.row.rowId);
+            return range === undefined ? [] : [[rankText(range), String(range.wins), String(range.losses), ...stack(s)]];
+          }),
         ),
+        others.length > 0 &&
+          [
+            "## Other configs",
+            "The ranked models' other configs that ran every suite. Possible ranks, Beats and Loses to are among the same model's configs, the one in the table above included.",
+            table(
+              RANK_COLUMNS,
+              others.flatMap((s) => {
+                const range = ranks.configs.get(s.row.rowId);
+                return range === undefined ? [] : [[`${rankText(range)} of ${range.field}`, String(range.wins), String(range.losses), ...stack(s)]];
+              }),
+            ),
+          ].join("\n\n"),
+        incomplete.length > 0 &&
+          [
+            "## Not ranked: missing suites",
+            "Configs that have not run every suite. The partial pass rate, core and stretch cover only the suites run, so they do not compare with the rates above.",
+            table(
+              [...STACK_COLUMNS, "Partial pass rate", "Core", "Stretch", "Suites run"],
+              incomplete.map((s) => [...stack(s), `${s.challenges[0]} of ${s.challenges[1]}`]),
+            ),
+          ].join("\n\n"),
         `Challenges: ${ds.challengeSet.map((c) => `[${c.id}](${links.challenge(c.id)})`).join(", ")}.`,
         `Release notes: ${links.release}${hasErrata ? ` · Errata: ${links.errata}` : ""}`,
       ),
     );
 
-    for (const { s, rank: r, tier, key } of ranked) {
+    for (const s of listed) {
       const row = s.row;
+      const model = ranks.models.get(row.rowId);
+      const own = ranks.configs.get(row.rowId);
+      const lead = leads.find((l) => l.row.modelKey === row.modelKey);
+      const rate = s.complete
+        ? `Pass rate ${rateCI(s)}${s.ci === null ? "" : " (95% CI)"}`
+        : `Partial pass rate ${rateCI(s)} over the ${s.challenges[0]} of ${s.challenges[1]} suites run; not ranked until every suite is run`;
+      const standings = [
+        ...(model === undefined
+          ? []
+          : [`Possible ranks ${rankText(model)} of ${model.field} models; clearly beats ${model.wins}, clearly loses to ${model.losses}`]),
+        ...(own === undefined || own.field === 1 ? [] : [`Possible ranks ${rankText(own)} of ${own.field} configs of this model`]),
+        ...(s.complete && model === undefined && lead !== undefined
+          ? [`This model is ranked by [${lead.row.configId}](${links.config(keyOf(lead))})`]
+          : []),
+      ];
       const hw = ds.hardware[row.hardwareId];
       const weights = row.variant.weights;
       const p = row.provenance;
@@ -164,10 +209,10 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
       const cells = all.filter((x) => x.cell.side !== true);
       const sides = all.filter((x) => x.cell.side === true);
       out.set(
-        `${dir}/configs/${key}.md`,
+        `${dir}/configs/${keyOf(s)}.md`,
         page(
           `# ${row.configId}: ${ds.dataset.title}`,
-          `> ${row.modelName} on ${row.runtime}${row.quant === null ? "" : ` ${row.quant}`}, ${hardwareLabel(ds, row.hardwareId)}. Pass rate ${rateCI(s)} (95% CI), rank ${r} of ${ranked.length}${tier === null ? "" : `, tier ${tier}`}. ${cite}`,
+          `> ${row.modelName} on ${row.runtime}${row.quant === null ? "" : ` ${row.quant}`}, ${hardwareLabel(ds, row.hardwareId)}. ${[rate, ...standings].join(". ")}. ${cite}`,
           [
             "## Config",
             `- Model: ${row.modelName} (\`${row.artifact}\`)`,
@@ -183,8 +228,10 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
           ].join("\n"),
           [
             "## Score",
-            `- Pass rate: ${rateCI(s)} (${formatCount(s.passed)}/${s.items} items); core ${scopeRate(row, "core")}, stretch ${scopeRate(row, "stretch")}`,
-            `- Rank ${r} of ${ranked.length}${tier === null ? "" : `, tier ${tier}`} on the [leaderboard](${links.leaderboard})`,
+            `- ${rate}`,
+            `- Items passed: ${formatCount(s.passed)}/${row.completeness.items[0]} of the items run; core ${itemRate(row, "core")}, stretch ${itemRate(row, "stretch")}`,
+            ...standings.map((t) => `- ${t}`),
+            `- Leaderboard: ${links.leaderboard}`,
             `- Completeness: ${row.completeness.state}; challenges ${row.completeness.challenges.join("/")}, items ${row.completeness.items.join("/")}`,
             `- Failures (sample lines): ${sumFailures(cells.map((x) => x.cell))}`,
           ].join("\n"),
@@ -205,7 +252,7 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
             cells.map(({ c, cell, cs }) => [
               `[${c.id}](${links.challenge(c.id)})`,
               cell.status,
-              `${formatCount(cell.passed)}/${cell.items}`,
+              passedItems(cell),
               rateCI(cs),
               cell.cost === null ? "—" : cell.cost.tokens.toFixed(0),
               cell.cost === null ? "—" : cell.cost.wallSec.toFixed(0),
@@ -239,13 +286,12 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
         ds.rows.map((r) => scopeRow(r, { items: "all", challenges: [c.id] })).filter((s) => s.items > 0),
         "score",
       );
-      const keys = new Map(ranked.map((x) => [x.s.row.rowId, x.key]));
       const families = new Set(ds.rows.flatMap((r) => Object.keys(r.cells[c.id]?.families ?? {})));
       const side = ds.rows.some((r) => r.cells[c.id]?.side === true);
       const closed = ds.rows.some((r) => r.cells[c.id]?.abstention !== undefined);
       const configLink = (r: Row) => {
-        const key = keys.get(r.rowId);
-        return key === undefined ? r.configId : `[${r.configId}](${links.config(key)})`;
+        const s = listed.find((x) => x.row.rowId === r.rowId);
+        return s === undefined ? r.configId : `[${r.configId}](${links.config(keyOf(s))})`;
       };
       const scopes = Object.entries(c.scopes).map(([k, n]) => `${k} ${n}`);
       out.set(
@@ -263,15 +309,14 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
                 }),
               )
             : table(
-                ["#", "Config", "Model", "Status", "Passed / items", "Pass rate ± 95% CI", ...(closed ? ["Knows it", "Makes it up"] : [])],
-                rows.map((s, i) => {
+                ["Config", "Model", "Status", "Passed / items", "Pass rate ± 95% CI", ...(closed ? ["Knows it", "Makes it up"] : [])],
+                rows.map((s) => {
                   const cell = s.row.cells[c.id] as Cell;
                   return [
-                    String(i + 1),
                     configLink(s.row),
                     s.row.modelName,
                     cell.status,
-                    `${formatCount(cell.passed)}/${cell.items}`,
+                    passedItems(cell),
                     rateCI(s),
                     ...(closed ? closedBook(cell) : []),
                   ];
@@ -335,12 +380,14 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
     "llms/methodology.md",
     page(
       "# Methodology",
-      "> How the pass rates, intervals and tiers on these pages are computed. The repository docs are authoritative; this page summarizes them.",
+      "> How the pass rates, intervals and ranks on these pages are computed. The repository docs are authoritative; this page summarizes them.",
       `- **Items and scorers.** Each challenge is a set of items with a deterministic scorer: exact match on a marked answer, constraint checks, JSON or tool-call matching, or code run against tests in a sandbox. There is no LLM judge. Items and prompts are public. [SCORING.md](${DOCS}/SCORING.md)`,
       `- **Pass rule.** An item passes only at a score of exactly 1. Partial credit (including the 0.75 for a correct answer in the wrong format) is recorded for diagnosis but counts as a fail. Errors, timeouts and malformed output are failures and are never filtered out. A resampled item counts once, at the share of its samples that passed. [§ Per-execution score vs pass rate](${DOCS}/SCORING.md#per-execution-score-vs-pass-rate)`,
-      `- **Coverage adjustment.** A config's pass rate is the weighted mean of its per-challenge pass rates, Σ w·passed/items over Σ w across every headline challenge of the dataset's set (weights from the challenge files, default 1; the alpha set keeps its item-weighted rate, passed items over every item). A challenge it did not run, or ran only incompletely, keeps its weight with 0 passed, so running fewer challenges never raises a score. Only complete runs count; the newest complete run of each config × challenge is used and runs are never pooled. [§ The pass-rate formula](${DOCS}/SCORING.md#the-pass-rate-formula), [§ Report rows](${DOCS}/SCORING.md#report-rows)`,
-      `- **Intervals.** Items sharing a scenario are correlated, so the sampling unit is the item family. The 95% interval is the cluster-robust (CR1) standard error of the pass rate over families (each item scaled by its challenge's weight over its item count), times the Student-t critical value with (families − 1) degrees of freedom; none is given below 5 families. [§ Uncertainty and statistical ties](${DOCS}/SCORING.md#uncertainty-and-statistical-ties)`,
-      `- **Tiers.** Sorted by pass rate, a tier runs from its head until a config whose paired 95% interval against the head (over the families both scored) excludes 0; that config starts the next tier. Configs in one tier are not statistically resolved from each other.`,
+      `- **Pass rate.** A config's pass rate is the weighted mean of its per-challenge pass rates, Σ w·passed/items over Σ w across every headline challenge of the dataset's set (weights from the challenge files, default 1; the alpha set keeps its item-weighted rate, passed items over every item). Only complete runs count; the newest complete run of each config × challenge is used and runs are never pooled. [§ The pass-rate formula](${DOCS}/SCORING.md#the-pass-rate-formula), [§ Report rows](${DOCS}/SCORING.md#report-rows)`,
+      `- **Missing suites.** A config that has not run every challenge has no interval and no rank. These pages show its partial pass rate, the same mean over only the challenges it ran, in a list of its own. A snapshot's \`passRate\` field counts each missing challenge as 0.`,
+      `- **Intervals.** Items sharing a scenario are correlated, so the sampling unit is the item family. The 95% interval is the cluster-robust (CR1) standard error of the pass rate over families (each item scaled by its challenge's weight over its item count), times the Student-t critical value with (families − 1) degrees of freedom; none is given below 5 families or for a config with missing suites. [§ Uncertainty and statistical ties](${DOCS}/SCORING.md#uncertainty-and-statistical-ties)`,
+      datasets.length > 0 &&
+        `- **Possible ranks.** ${RANGES_NOTE} A model is ranked by its best config that ran every suite; its other such configs are ranked among themselves the same way. [§ Ranges of possible ranks](${DOCS}/SCORING.md#ranges-of-possible-ranks)`,
       `- **Scope.** Items are core (short, practical work) or stretch (solver-backed multi-step reasoning); the core and stretch columns are the pass rate over each. [§ Scope](${DOCS}/SCORING.md#scope)`,
       `- **What a row is.** A row is one config (model weights, runtime, quant, chat template, system prompt, sampler settings) on one machine. Results describe a model on that stack, not the model in the abstract. Cost figures (tokens, wall time, speed, memory) come from that one machine and do not transfer to other hardware; the webapp's efficiency score is notional for the same reason and is not reproduced here.`,
       `- **Releases and errata.** A release is a frozen item set; the draft (pre-release) may still change. Released items change only through published errata that state the scores they changed. [ERRATA-PROCESS.md](${DOCS}/ERRATA-PROCESS.md), [ARCHITECTURE.md § Vocabulary](${DOCS}/ARCHITECTURE.md#vocabulary)`,
@@ -360,12 +407,13 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
   const machines = [...new Set(datasets.flatMap(({ ds }) => Object.keys(ds.hardware).map((id) => hardwareLabel(ds, id))))];
   const llms = page(
     "# Local LLM benchmark",
-    `> Local language models benchmarked on one workstation (${machines.join("; ")}) on bounded, checkable text work: code, math and finance, logic, extraction, instruction constraints, tool calls. Every item has a deterministic scorer; there is no LLM judge. Each result describes a model on a stack (runtime, quant, chat template, sampler settings) on that machine, with a 95% interval.`,
+    `> Local language models benchmarked on one workstation (${machines.join("; ")}) on bounded, checkable text work: code, math and finance, logic, extraction, instruction constraints, tool calls. Every item has a deterministic scorer; there is no LLM judge. Each result describes a model on a stack (runtime, quant, chat template, sampler settings) on that machine; one that ran every suite has a 95% interval.`,
     [
       "Notes:",
       "",
       "- Pages are markdown and quote snapshot digests; cite a digest with any number you reuse.",
-      "- Pass rates count a missing or failed item as a fail (coverage adjustment). Configs within one tier are not statistically resolved from each other; prefer tiers over single-rank differences.",
+      "- A failed item counts as a fail. A config that has not run every suite is not ranked, and its partial pass rate covers only the suites it ran.",
+      ...(datasets.length === 0 ? [] : [`- ${RANGES_NOTE} Quote the range, not a single rank.`]),
       "- The pre-release (draft) set is newest and largest but may still change; the alpha challenge set is archival.",
       `- The same data, interactive, needs JavaScript: ${siteUrl}`,
     ].join("\n"),
@@ -374,13 +422,13 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
       return [
         `## ${ds.dataset.title}`,
         "",
-        `- [Leaderboard](${url(`${dir}/leaderboard.md`)}): ${entry.rows} configs ranked by pass rate with 95% intervals and tiers; links to each config's page`,
+        `- [Leaderboard](${url(`${dir}/leaderboard.md`)}): ${entry.rows} configs with pass rates and 95% intervals, and the possible ranks of each model; links to each config's page`,
         `- [Release notes](${url(`${dir}/release.md`)}): release facts, challenge list, snapshot digests`,
         ...(ds.dataset.errata.length === 0 ? [] : [`- [Errata](${url(`${dir}/errata.md`)}): ${ds.dataset.errata.length} errata with the scores each changed`]),
         ...ds.challengeSet.map((c) => `- [Challenge ${c.id}](${url(`${dir}/challenges/${c.id}.md`)}): ${c.items} items, per-config results`),
       ].join("\n");
     }),
-    ["## Methodology", "", `- [Methodology](${url("llms/methodology.md")}): pass rule, coverage adjustment, intervals, tiers`].join("\n"),
+    ["## Methodology", "", `- [Methodology](${url("llms/methodology.md")}): pass rule, pass rate, intervals${datasets.length === 0 ? "" : ", possible ranks"}`].join("\n"),
     ["## Item sources", "", `- [Item sources](${url("llms/sources.md")}): datasets the suites draw on, with licences`].join("\n"),
   );
   out.set("llms.txt", llms);

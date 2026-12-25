@@ -78,9 +78,7 @@ const legacyHardware = Options.text("legacy-hardware").pipe(
   Options.optional,
 );
 const unranked = Options.boolean("unranked").pipe(
-  Options.withDescription(
-    "Show the dataset without rank numbers or tiers (manifest `ranked: false`)",
-  ),
+  Options.withDescription("Show the dataset without possible ranks (manifest `ranked: false`)"),
   Options.withDefault(false),
 );
 const datasetsDir = Options.directory("datasets-dir").pipe(

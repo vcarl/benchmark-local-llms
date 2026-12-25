@@ -1,7 +1,8 @@
 // Scope → per-row score, ranking and grouping. Every number is summed from the
 // row's cells (src/legacy/rows.ts); the report already chose the evidence.
 import type { Cell, CellCost, Row } from "./rows";
-import { ci95, type Cluster, pairedDiff, passRateSE, type PairedDiff } from "./stats";
+import { ci95, type Cluster, passRateSE, type RatedCell, weightedClusters } from "../../../src/stats/clusters";
+import { type RankRange, rankRanges } from "../../../src/stats/rank-ranges";
 
 export type ItemScope = "all" | "core" | "stretch";
 export type SortKey = "score" | "efficiency" | "speed" | "memory" | "recent";
@@ -27,23 +28,16 @@ export interface ScopedRow {
   running: number | null;
   /** [scored, total] challenges with items in scope. */
   challenges: [number, number];
+  /** Every one of them scored; false when no challenge has items in scope. */
   complete: boolean;
-  /**
-   * Incomplete with more than half its challenges scored: ranked against the
-   * others on its own scored challenges only (see sortRows), marked † in the list.
-   */
-  normalized: boolean;
-  /** At most half its challenges scored: listed after the rest, behind an expando, and off the scatter until opened. */
-  sparse: boolean;
-  /** Per in-scope challenge: [Σ a·n, Σ a·y, scored]; sortRows rescores other rows over a normalized row's challenges. */
-  parts: Map<string, [number, number, boolean]>;
+  /** Null for an incomplete row: the zeros for missing suites are not observations. */
   se: number | null;
   /** 95% CI half-width of `score`: t with (families − 1) df times `se`. */
   ci: number | null;
   /**
    * Family clusters of every in-scope cell, a missing cell's items counting 0
-   * passed (the `se` of `score`). Each item enters at its cell's factor
-   * w/items (1 without a weight), so Σy / Σn is `score`.
+   * passed. Each item enters at its cell's factor w/items (1 without a weight),
+   * so Σy / Σn is `score`. A complete row's `se` comes from these.
    */
   clusters: Map<string, Cluster>;
   /**
@@ -130,19 +124,16 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
   const ids = scope.challenges.length === 0 ? Object.keys(row.cells) : scope.challenges;
   let passed = 0;
   let items = 0;
-  // Weighted sums: each item counts a = weight / in-scope items of its cell (1 without a weight).
-  let wPassed = 0;
-  let wItems = 0;
+  // Each item counts a = weight / in-scope items of its cell (1 without a weight).
+  const rated: RatedCell[] = [];
   let wScoredPassed = 0;
   let wScoredItems = 0;
   let scored = 0;
   let total = 0;
-  const clusters = new Map<string, Cluster>();
   const scoredFams = new Map<string, Cluster & { ch: string[] }>();
   const costs: CellCost[] = [];
   let costItems = 0;
   let executedTo: string | null = null;
-  const parts = new Map<string, [number, number, boolean]>();
   for (const id of ids) {
     const c = row.cells[id];
     // Side cells (harness, observed) never move a headline figure.
@@ -153,15 +144,8 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
     items += n;
     passed += y;
     const a = c.weight === undefined ? 1 : c.weight / n;
-    wItems += a * n;
-    wPassed += a * y;
-    parts.set(id, [a * n, a * y, c.status === "scored"]);
     const fams = scope.items === "all" ? c.families : (c.scopeFamilies[scope.items] ?? {});
-    if (a > 0)
-      for (const [f, [fn, fy]] of Object.entries(fams)) {
-        const k = clusters.get(f);
-        clusters.set(f, { n: (k?.n ?? 0) + a * fn, y: (k?.y ?? 0) + a * fy });
-      }
+    rated.push({ weight: c.weight, items: n, passed: y, families: fams });
     if (c.status !== "scored") continue;
     if (a > 0)
       for (const [f, [fn, fy]] of Object.entries(fams)) {
@@ -177,10 +161,12 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
     }
     if (c.executedTo !== null && (executedTo === null || c.executedTo > executedTo)) executedTo = c.executedTo;
   }
-  const score = wItems === 0 ? 0 : wPassed / wItems;
+  const { num, den, clusters } = weightedClusters(rated);
+  const score = den === 0 ? 0 : num / den;
   const tokens = costs.reduce((s, c) => s + c.tokens, 0);
   const tokensPerItem = costItems === 0 ? null : tokens / costItems;
-  const se = passRateSE(clusters);
+  const complete = total > 0 && scored === total;
+  const se = complete ? passRateSE(clusters) : null;
   // Total tokens over total decode time; a cell with no measured speed (0) drops out.
   const timed = costs.filter((c) => c.genTps > 0);
   const decodeSec = timed.reduce((s, c) => s + c.tokens / c.genTps, 0);
@@ -191,10 +177,7 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
     score,
     running: wScoredItems === 0 ? null : wScoredPassed / wScoredItems,
     challenges: [scored, total],
-    complete: scored === total,
-    normalized: scored < total && scored * 2 > total,
-    sparse: scored * 2 <= total,
-    parts,
+    complete,
     se,
     ci: se === null ? null : ci95(se, clusters.size),
     clusters,
@@ -231,49 +214,22 @@ const sortValue = (r: ScopedRow, key: SortKey): number | null => {
   }
 };
 
-// `r`'s weighted pass rate over the challenges `on` scored (a challenge `r` missed counts 0); null when they share none.
-const scoreOn = (r: ScopedRow, on: ScopedRow): number | null => {
-  let w = 0;
-  let wy = 0;
-  for (const [id, [wn, , scored]] of on.parts) {
-    if (!scored || wn === 0) continue;
-    const p = r.parts.get(id);
-    if (p === undefined) continue;
-    w += p[0];
-    wy += p[2] ? p[1] : 0;
-  }
-  return w === 0 ? null : wy / w;
+/** The rate a reader sees: `score` for a complete row, `running` otherwise. */
+export const shownRate = (r: ScopedRow): number | null => (r.complete ? r.score : r.running);
+
+/** `shownRate` of a row in `scope`; null also when the scope has no items there (`scopeRow` scores that 0). */
+export const scopeRate = (row: Row, scope: Scope): number | null => {
+  const s = scopeRow(row, scope);
+  return s.items === 0 ? null : shownRate(s);
 };
 
-/**
- * Score order. Rows not `normalized` rank by `score` (missing challenges count
- * 0). Each normalized row goes directly below the lowest of those rows that
- * beats its partial pass rate on its own scored challenges; normalized rows
- * landing in the same gap order by partial pass rate.
- */
-const rankByScore = (rows: ScopedRow[]): ScopedRow[] => {
-  const base = sortBy(rows.filter((r) => !r.normalized), "score");
-  const slot = new Map<ScopedRow, number>();
-  for (const p of rows.filter((r) => r.normalized)) {
-    let at = 0;
-    base.forEach((q, i) => {
-      if ((scoreOn(q, p) ?? -1) > (p.running ?? 0)) at = i + 1;
-    });
-    slot.set(p, at);
-  }
-  const inserted = [...slot.keys()].sort(
-    (a, b) => (slot.get(a) as number) - (slot.get(b) as number) || (b.running ?? 0) - (a.running ?? 0) || a.row.rowId.localeCompare(b.row.rowId),
-  );
-  const out: ScopedRow[] = [];
-  let j = 0;
-  for (let i = 0; i <= base.length; i++) {
-    while (j < inserted.length && slot.get(inserted[j] as ScopedRow) === i) out.push(inserted[j++] as ScopedRow);
-    if (i < base.length) out.push(base[i] as ScopedRow);
-  }
-  return out;
-};
+/** Score order: complete rows by score, then incomplete rows by the rate on what they ran. */
+const byScore = (a: ScopedRow, b: ScopedRow): number =>
+  Number(b.complete) - Number(a.complete) ||
+  (shownRate(b) ?? -1) - (shownRate(a) ?? -1) ||
+  a.row.rowId.localeCompare(b.row.rowId);
 
-export const sortRows = (rows: ScopedRow[], key: SortKey): ScopedRow[] => (key === "score" ? rankByScore(rows) : sortBy(rows, key));
+export const sortRows = (rows: ScopedRow[], key: SortKey): ScopedRow[] => (key === "score" ? [...rows].sort(byScore) : sortBy(rows, key));
 
 const sortBy = (rows: ScopedRow[], key: SortKey): ScopedRow[] =>
   [...rows].sort((a, b) => {
@@ -287,40 +243,14 @@ const sortBy = (rows: ScopedRow[], key: SortKey): ScopedRow[] =>
     return b.score - a.score || a.row.rowId.localeCompare(b.row.rowId);
   });
 
-/**
- * Score-sort tiers. A tier runs from its first entry (the head) until an entry
- * is significantly below the head: the paired 95% CI on head − entry excludes
- * 0. That entry heads the next tier. Within a tier no entry is resolved from
- * its head; across a boundary the data says the head above is better.
- */
-export interface Tier {
-  /** 1-based tier number. */
-  n: number;
-  start: boolean;
-  /** 1-based list position of the tier's head. */
-  head: number;
-  /** Paired difference (entry above − this entry); null for the first entry or below 5 shared families. */
-  vsAbove: PairedDiff | null;
-  /** Paired difference (entry at `ref` − this entry): the head this entry was tested against. */
-  vsHead: PairedDiff | null;
-  /** 1-based position of that head: this tier's, or the previous tier's when this entry starts a tier. */
-  ref: number;
-}
-
 export interface Group {
   key: string;
   name: string;
   rows: ScopedRow[];
-  /** Score sort only. */
-  tier?: Tier;
 }
 
-/**
- * Groups in the order of their first (best) row; a group is named by its shortest
- * model name.
- * An unranked dataset (`ranked` false) gets no tiers.
- */
-export const groupRows = (sorted: ScopedRow[], by: GroupBy, sort: SortKey, ranked = true): Group[] => {
+/** Groups in the order of their first row; a group is named by its shortest model name. */
+export const groupRows = (sorted: ScopedRow[], by: GroupBy): Group[] => {
   const groups = new Map<string, Group>();
   for (const r of sorted) {
     const key = by === "model" ? r.row.modelKey : r.row.rowId;
@@ -331,28 +261,46 @@ export const groupRows = (sorted: ScopedRow[], by: GroupBy, sort: SortKey, ranke
       if (r.row.modelName.length < g.name.length) g.name = r.row.modelName;
     }
   }
-  const out = [...groups.values()];
-  if (sort !== "score" || !ranked) return out;
-  const tiered = out;
-  const lead = (i: number) => (tiered[i] as Group).rows[0] as ScopedRow;
-  let head = 0;
-  let n = 1;
-  tiered.forEach((g, i) => {
-    const ref = head + 1;
-    const vsHead = i === head ? null : pairedDiff(lead(head).paired, lead(i).paired);
-    const start = i === 0 || (vsHead !== null && vsHead.lo > 0);
-    if (start && i > 0) {
-      n++;
-      head = i;
-    }
-    g.tier = {
-      n,
-      start,
-      head: head + 1,
-      vsAbove: i === 0 ? null : pairedDiff(lead(i - 1).paired, lead(i).paired),
-      vsHead,
-      ref,
-    };
-  });
-  return out;
+  return [...groups.values()];
+};
+
+/** Groups with a complete row, then the rest. */
+export const splitGroups = (groups: Group[]): { ranked: Group[]; unranked: Group[] } => ({
+  ranked: groups.filter((g) => g.rows.some((r) => r.complete)),
+  unranked: groups.filter((g) => !g.rows.some((r) => r.complete)),
+});
+
+export interface Standing {
+  /** One entry per model's representative rowId: its range among models. */
+  readonly models: Map<string, RankRange>;
+  /** Every complete row: its range among its model's complete configs. */
+  readonly configs: Map<string, RankRange>;
+  /** modelKey → its representative's configId. */
+  readonly leaders: Map<string, string>;
+}
+
+const entry = (r: ScopedRow) => ({ id: r.row.rowId, score: r.score, clusters: r.paired });
+
+/**
+ * Ranges of possible ranks over `rows` (scope applied, row filters not). Only
+ * complete rows are ranked. The model field holds each model's best complete
+ * row (tie: lower rowId); each model's complete configs form a second field.
+ * An unranked dataset has none.
+ */
+export const standing = (rows: readonly ScopedRow[], ranked: boolean): Standing => {
+  const models = new Map<string, RankRange>();
+  const configs = new Map<string, RankRange>();
+  const leaders = new Map<string, string>();
+  if (!ranked) return { models, configs, leaders };
+  const byModel = new Map<string, ScopedRow[]>();
+  for (const r of rows) if (r.complete) byModel.set(r.row.modelKey, [...(byModel.get(r.row.modelKey) ?? []), r]);
+  const reps: ScopedRow[] = [];
+  for (const [key, own] of byModel) {
+    const rep = [...own].sort(byScore)[0] as ScopedRow;
+    reps.push(rep);
+    leaders.set(key, rep.row.configId);
+    for (const [id, range] of rankRanges(own.map(entry))) configs.set(id, range);
+  }
+  for (const [id, range] of rankRanges(reps.map(entry))) models.set(id, range);
+  return { models, configs, leaders };
 };

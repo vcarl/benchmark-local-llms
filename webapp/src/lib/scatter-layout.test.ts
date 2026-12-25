@@ -6,7 +6,7 @@ import type { ScatterPoint } from "./encoding";
 const pt = (o: Partial<ScatterPoint>): ScatterPoint => ({
   id: "h", model: "m", artifact: "org/Model-7B-4bit", family: "Qwen", runtime: "omlx", quant: "4bit",
   temperature: 0, x: 1000, y: 0.5, yCI: null, peak_memory_gb: 4,
-  generation_tps: 50, wall_time_sec: 60, ...o,
+  generation_tps: 50, wall_time_sec: 60, complete: true, suites: [1, 1], ...o,
 });
 
 describe("fitYDomain", () => {
@@ -64,6 +64,12 @@ describe("paretoFrontier", () => {
     const d = pt({ id: "d", x: 400, y: 0.9 });
     const e = pt({ id: "e", x: 200, y: 0.6 }); // dominated by b (equal x)
     expect(paretoFrontier([d, c, b, a, e]).map((p) => p.id)).toEqual(["a", "b", "d"]);
+  });
+  it("leaves out an incomplete point, which removes no complete one", () => {
+    const partial = pt({ id: "p", x: 50, y: 0.99, complete: false });
+    const a = pt({ id: "a", x: 100, y: 0.5 });
+    const b = pt({ id: "b", x: 200, y: 0.8 });
+    expect(paretoFrontier([partial, a, b]).map((p) => p.id)).toEqual(["a", "b"]);
   });
   it("keeps exact duplicates and handles 0/1 points", () => {
     expect(paretoFrontier([])).toEqual([]);

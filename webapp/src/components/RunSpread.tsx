@@ -29,7 +29,7 @@ function ChallengeBoxes({ runs, scope, by, title }: { runs: ScopedRow[]; scope: 
   const colW = (BW - PAD.l - PAD.r) / Math.max(1, boxes.length);
   const y = (v: number) => PAD.t + (1 - v) * plotH;
   return (
-    <svg viewBox={`0 0 ${BW} ${BH}`} className={styles.chart} role="img" aria-label={`${title} across runs`}>
+    <svg viewBox={`0 0 ${BW} ${BH}`} className={styles.chart} role="img" aria-label={`${title} across configs`}>
       {[0, 0.25, 0.5, 0.75, 1].map((t) => (
         <g key={t}>
           <line x1={PAD.l} x2={BW - PAD.r} y1={y(t)} y2={y(t)} className={styles.grid} />
@@ -51,7 +51,7 @@ function ChallengeBoxes({ runs, scope, by, title }: { runs: ScopedRow[]; scope: 
             <rect x={cx - half} width={half * 2} y={y(b.q3)} height={Math.max(2, y(b.q1) - y(b.q3))} className={styles.box} />
             <line x1={cx - half} x2={cx + half} y1={y(b.median)} y2={y(b.median)} className={styles.median} />
             {b.values.map((v, j) => {
-              // Ties fan out sideways so every run stays visible.
+              // Ties fan out sideways so every config stays visible.
               const n = seen.get(v) ?? 0;
               seen.set(v, n + 1);
               const dx = (n % 2 === 1 ? 1 : -1) * Math.ceil(n / 2) * 4;
@@ -87,7 +87,7 @@ function FailureRadar({ runs }: { runs: ScopedRow[] }) {
   const zero = FAILURE_AXES.map((_, i) => profiles.every((p) => p.mean[i] === 0));
   return (
     <>
-      <svg viewBox={`0 0 ${RW} ${RH}`} className={styles.chart} role="img" aria-label="Mean failures per run by failure kind, per runtime">
+      <svg viewBox={`0 0 ${RW} ${RH}`} className={styles.chart} role="img" aria-label="Mean failures per config by failure kind, per runtime">
         {[0.25, 0.5, 0.75, 1].map((f) => (
           <g key={f}>
             <polygon points={ring(max * f)} className={styles.grid} fill="none" />
@@ -129,7 +129,7 @@ function FailureRadar({ runs }: { runs: ScopedRow[] }) {
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Mean per run</th>
+            <th>Mean per config</th>
             {profiles.map((p) => (
               <th key={p.runtime} style={{ color: runtimeColor(p.runtime) }}>
                 {p.runtime} <span className={styles.runs}>×{p.runs}</span>
@@ -154,19 +154,19 @@ function FailureRadar({ runs }: { runs: ScopedRow[] }) {
   );
 }
 
-/** A model's spread across its complete runs: per-challenge box plots, then failure kinds by runtime. */
+/** A model's spread across its complete configs: per-challenge box plots, then failure kinds by runtime. */
 export function RunSpread({ rows, scope }: { rows: ScopedRow[]; scope: Scope }) {
   const runs = rows.filter((r) => r.complete);
   const partial = rows.length - runs.length;
   const runtimes = [...new Set(runs.map((r) => r.row.runtime))].sort();
   const by = hasScoreSums(runs, scope) ? "score" : "pass";
   const title = by === "score" ? "Mean score per challenge" : "Pass rate per challenge";
-  if (runs.length === 0) return <div className={styles.empty}>No complete runs to compare.</div>;
+  if (runs.length === 0) return <div className={styles.empty}>No complete configs to compare.</div>;
   return (
     <div className={styles.spread}>
       <div className={styles.caption}>
-        {runs.length} complete run{runs.length === 1 ? "" : "s"}
-        {partial > 0 && ` · ${partial} partial excluded`}
+        {runs.length} config{runs.length === 1 ? "" : "s"} of this model
+        {partial > 0 && ` · ${partial} with missing suites excluded`}
       </div>
       <div className={styles.charts}>
       <section className={styles.section}>
@@ -178,7 +178,7 @@ export function RunSpread({ rows, scope }: { rows: ScopedRow[]; scope: Scope }) 
         <h3 className={styles.heading}>Failure reasons</h3>
         <Legend runtimes={runtimes} swatch="line" />
         <FailureRadar runs={runs} />
-        <p className={styles.note}>Failed samples per run. “untagged” = failures archived before failure kinds were recorded.</p>
+        <p className={styles.note}>Failed samples per config. “untagged” = failures archived before failure kinds were recorded.</p>
       </section>
       </div>
     </div>

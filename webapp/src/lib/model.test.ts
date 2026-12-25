@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { groupRows, meanScore, scopeRow, sortRows, withEfficiency } from "./model";
+import { groupRows, meanScore, scopeRate, scopeRow, shownRate, sortRows, splitGroups, standing, withEfficiency } from "./model";
 import type { RowsDataset } from "./rows";
 import type { Cell, Row } from "./rows";
-import { tCrit } from "./stats";
+import { tCrit } from "../../../src/stats/student-t";
 
 const cell = (o: Partial<Cell> & { items: number; passed: number }): Cell => ({
   status: "scored",
@@ -88,29 +88,13 @@ describe("scopeRow", () => {
     expect(r.se).toBeCloseTo(0.21076059969060734, 12);
   });
 
-  it("an incomplete row shows its partial pass rate but ranks by the coverage-adjusted one", () => {
+  it("an incomplete row shows its partial pass rate but scores by the coverage-adjusted one", () => {
     // Complete: 70/100. Incomplete: 45/50 run (90%), the other 50 items missing → 45%.
     const complete = scopeRow(row("a", { c1: cell({ items: 50, passed: 35 }), c2: cell({ items: 50, passed: 35 }) }), ALL);
     const partial = scopeRow(row("b", { c1: cell({ items: 50, passed: 45 }), c2: missing(50) }), ALL);
     expect(complete).toMatchObject({ score: 0.7, running: 0.7, complete: true, challenges: [2, 2] });
-    expect(partial).toMatchObject({ score: 0.45, running: 0.9, complete: false, challenges: [1, 2], sparse: true, normalized: false });
+    expect(partial).toMatchObject({ score: 0.45, running: 0.9, complete: false, challenges: [1, 2], se: null, ci: null });
     expect(sortRows([partial, complete], "score").map((r) => r.row.rowId)).toEqual(["a", "b"]);
-  });
-
-  it("a row with more than half its challenges run ranks head-to-head on those challenges (†)", () => {
-    const three = (id: string, a: number, b: number, c: Cell) =>
-      scopeRow(row(id, { c1: cell({ items: 10, passed: a }), c2: cell({ items: 10, passed: b }), c3: c }), ALL);
-    // A complete 87%-ish but 95% on c1+c2; P ran 2/3 at 90%; B complete, 80% on c1+c2.
-    const a = three("a", 10, 9, cell({ items: 10, passed: 7 }));
-    const b = three("b", 8, 8, cell({ items: 10, passed: 9 }));
-    const p = three("p", 9, 9, missing(10));
-    expect(p).toMatchObject({ normalized: true, running: 0.9, challenges: [2, 3] });
-    expect(a.normalized).toBe(false);
-    // By score P (60%) would trail B (83%); head-to-head on c1+c2 it sits between A (95%) and B (80%).
-    expect(sortRows([b, p, a], "score").map((r) => r.row.rowId)).toEqual(["a", "p", "b"]);
-    // Beats everyone on its challenges → first.
-    const top = three("t", 10, 10, missing(10));
-    expect(sortRows([b, top, a], "score").map((r) => r.row.rowId)).toEqual(["t", "a", "b"]);
   });
 
   it("a challenge subset recomputes score, completeness and cost from those cells", () => {
@@ -128,6 +112,12 @@ describe("scopeRow", () => {
     });
     expect(scopeRow(r, { items: "stretch", challenges: [] })).toMatchObject({ passed: 2, items: 6, challenges: [1, 1] });
     expect(scopeRow(r, { items: "core", challenges: [] })).toMatchObject({ passed: 9, items: 9, challenges: [2, 2] });
+  });
+
+  it("a row with no items in scope is not complete and has no rate", () => {
+    const r = scopeRow(row("a", { c1: cell({ items: 10, passed: 6 }) }), { items: "stretch", challenges: [] });
+    expect(r).toMatchObject({ complete: false, challenges: [0, 0], running: null, se: null, ci: null });
+    expect(shownRate(r)).toBeNull();
   });
 
   it("the CI comes from the selected cells' family clusters (null below 5)", () => {
@@ -155,25 +145,20 @@ describe("sortRows / groupRows", () => {
   });
 
   it("groups by modelKey in first-row order, named by the shortest model name", () => {
-    const g = groupRows(sortRows([c, b, a], "score"), "model", "score");
+    const g = groupRows(sortRows([c, b, a], "score"), "model");
     expect(g.map((x) => [x.name, x.rows.map((r) => r.row.rowId)])).toEqual([
       ["M", ["a1", "a2"]],
       ["b1", ["b1"]],
     ]);
-    expect(groupRows(sortRows([a, b, c], "score"), "none", "score")).toHaveLength(3);
+    expect(groupRows(sortRows([a, b, c], "score"), "none")).toHaveLength(3);
   });
 
   it("two config versions of one model are two rows in one group, ordered by score", () => {
     const old = { ...a, row: { ...a.row, rowId: "a0" } };
-    const g = groupRows(sortRows([old, b, c], "score"), "model", "score");
+    const g = groupRows(sortRows([old, b, c], "score"), "model");
     const m = g.find((x) => x.key === "m");
     expect(m?.rows.map((r) => r.row.rowId).sort()).toEqual(["a0", "a2"]);
     expect(m?.rows.map((r) => r.score)).toEqual([...(m?.rows.map((r) => r.score) ?? [])].sort((x, y) => y - x));
-    expect(g.every((x) => x.tier !== undefined)).toBe(true);
-  });
-
-  it("an unranked dataset gets no tiers", () => {
-    expect(groupRows(sortRows([a, b], "score"), "model", "score", false).map((x) => x.tier)).toEqual([undefined, undefined]);
   });
 });
 
@@ -242,56 +227,47 @@ describe("efficiency", () => {
   });
 });
 
-describe("tiers", () => {
+describe("standing", () => {
   // Five families of 10 items; each row passes `k[i]` of family i.
-  const fam = (id: string, k: number[]) =>
+  const fam = (id: string, k: number[], modelKey = id) =>
     scopeRow(
-      row(id, {
-        c: cell({
-          items: 50,
-          passed: k.reduce((s, x) => s + x, 0),
-          families: Object.fromEntries(k.map((x, i) => [`f${i}`, [10, x]])),
-        }),
-      }),
+      row(id, { c: cell({ items: 50, passed: k.reduce((s, x) => s + x, 0), families: Object.fromEntries(k.map((x, i) => [`f${i}`, [10, x]])) }) }, { modelKey }),
       ALL,
     );
-
-  it("a tier runs until an entry is significantly below the tier's first entry (paired 95% CI excludes 0)", () => {
-    const rows = [fam("a", [10, 10, 10, 10, 9]), fam("b", [10, 9, 10, 10, 9]), fam("c", [9, 10, 9, 10, 9]), fam("d", [2, 3, 1, 2, 3]), fam("e", [2, 2, 1, 3, 2])];
-    const g = groupRows(sortRows(rows, "score"), "none", "score");
-    expect(g.map((x) => x.tier?.n)).toEqual([1, 1, 1, 2, 2]);
-    expect(g.map((x) => x.tier?.start)).toEqual([true, false, false, true, false]);
-    expect(g[3]!.tier!.vsHead!.lo).toBeGreaterThan(0);
-    expect(g[3]!.tier).toMatchObject({ head: 4, ref: 1 });
-    expect(g[4]!.tier).toMatchObject({ head: 4, ref: 4 });
-    expect(g[1]!.tier!.vsAbove).not.toBeNull();
+  it("ranks one row per model, and a model's configs among themselves", () => {
+    const s = standing([fam("a1", [10, 10, 10, 10, 9], "a"), fam("a2", [2, 3, 1, 2, 3], "a"), fam("b1", [9, 10, 9, 10, 9], "b")], true);
+    expect([...s.models.keys()].sort()).toEqual(["a1", "b1"]);
+    expect(s.leaders.get("a")).toBe("a1");
+    expect(s.models.get("a1")).toMatchObject({ lo: 1, hi: 2, field: 2 });
+    expect(s.configs.get("a1")).toMatchObject({ lo: 1, hi: 1, field: 2 });
+    expect(s.configs.get("a2")).toMatchObject({ lo: 2, hi: 2, field: 2 });
   });
-
-  it("paired tests use only families both rows scored: a missing challenge is not a deficit", () => {
-    const f = (k: number[], fam = "f") => Object.fromEntries(k.map((x, i): [string, [number, number]] => [`${fam}${i}`, [10, x]]));
-    const c = cell({ items: 50, passed: 49, families: f([10, 10, 10, 10, 9]) });
-    const a = scopeRow(row("a", { c, c2: cell({ items: 50, passed: 50, families: f([10, 10, 10, 10, 10], "g") }) }), ALL);
-    const b = scopeRow(row("b", { c, c2: { ...missing(50), families: f([0, 0, 0, 0, 0], "g") } }), ALL);
-    const g = groupRows(sortRows([a, b], "score"), "none", "score");
-    expect(g.map((x) => x.key)).toEqual(["a", "b"]);
-    expect(g[1]!.tier).toMatchObject({ n: 1, start: false });
-    expect(g[1]!.tier!.vsHead!.diff).toBe(0);
+  it("leaves out incomplete rows, even when their partial rate is higher", () => {
+    const part = scopeRow(row("p", { c: cell({ items: 10, passed: 10 }), d: missing(10) }, { modelKey: "a" }), ALL);
+    const full = scopeRow(row("f", { c: cell({ items: 10, passed: 5 }), d: cell({ items: 10, passed: 5 }) }, { modelKey: "a" }), ALL);
+    const s = standing([part, full], true);
+    expect([...s.models.keys()]).toEqual(["f"]);
+    expect(s.configs.has("p")).toBe(false);
   });
-
-  it("a family spanning challenges pairs only when both rows scored the same challenges in it", () => {
-    const f = (k: number[]) => Object.fromEntries(k.map((x, i): [string, [number, number]] => [`f${i}`, [10, x]]));
-    const c = cell({ items: 50, passed: 50, families: f([10, 10, 10, 10, 10]) });
-    // Family x: 2 items in c1 and 2 different items in c2. a scored only c1, b only c2.
-    const a = scopeRow(row("a", { c, c1: cell({ items: 2, passed: 2, families: { x: [2, 2] } }), c2: { ...missing(2), families: { x: [2, 0] } } }), ALL);
-    const b = scopeRow(row("b", { c, c1: { ...missing(2), families: { x: [2, 0] } }, c2: cell({ items: 2, passed: 0, families: { x: [2, 0] } }) }), ALL);
-    const g = groupRows(sortRows([a, b], "score"), "none", "score");
-    expect(g[1]!.tier!.vsHead!.diff).toBe(0);
+  it("is empty for an unranked dataset", () => {
+    const s = standing([fam("a", [9, 9, 9, 9, 9], "a")], false);
+    expect(s.models.size + s.configs.size).toBe(0);
   });
-
-  it("only the score sort has tiers", () => {
-    const rows = [fam("a", [10, 10, 10, 10, 9]), fam("d", [2, 3, 1, 2, 3])];
-    expect(groupRows(sortRows(withEfficiency(rows), "efficiency"), "none", "efficiency").every((x) => x.tier === undefined)).toBe(true);
+  it("a model's representative is its best complete row, ties to the lower rowId", () => {
+    const s = standing([fam("z", [9, 9, 9, 9, 9], "a"), fam("y", [9, 9, 9, 9, 9], "a")], true);
+    expect([...s.models.keys()]).toEqual(["y"]);
   });
+});
+
+it("score order: complete rows by score, then incomplete rows by the rate on what they ran", () => {
+  const full = scopeRow(row("full", { c: cell({ items: 10, passed: 5 }), d: cell({ items: 10, passed: 5 }) }), ALL);
+  const hi = scopeRow(row("hi", { c: cell({ items: 10, passed: 10 }), d: missing(10) }), ALL);
+  const lo = scopeRow(row("lo", { c: cell({ items: 10, passed: 6 }), d: missing(10) }), ALL);
+  expect(sortRows([lo, hi, full], "score").map((r) => r.row.rowId)).toEqual(["full", "hi", "lo"]);
+  expect(shownRate(hi)).toBe(1);
+  expect(hi).toMatchObject({ se: null, ci: null });
+  const g = splitGroups(groupRows(sortRows([lo, hi, full], "score"), "model"));
+  expect([g.ranked.map((x) => x.key), g.unranked.map((x) => x.key)]).toEqual([["full"], ["hi", "lo"]]);
 });
 
 describe("side cells", () => {
@@ -309,7 +285,7 @@ describe("side cells", () => {
     expect(withSide.cost).toEqual(base.cost);
   });
 
-  it("never move a weighted row's score, SE, completeness, sparse/† state or head-to-head rank", () => {
+  it("never move a weighted row's score, SE, completeness or score order", () => {
     const ids = ["c1", "c2", "c3", "c4", "c5", "c6"];
     // The first `run` of six challenges scored (weights 1–6, own families), the rest missing.
     const weighted = (rid: string, run: number, passed: number, extra: Record<string, Cell> = {}) =>
@@ -330,11 +306,9 @@ describe("side cells", () => {
     const s = (o: Partial<Cell>) => side({ weight: 50, families: { c1: [10, o.passed ?? 0] }, ...o });
     const scoredSides = { s1: s({ passed: 10 }), s2: s({ passed: 10 }), s3: s({ passed: 10 }) };
     const unrunSides = Object.fromEntries(Object.keys(scoredSides).map((k) => [k, s({ status: "not_run", cost: null })]));
-    // 6 of 6 complete, 4 of 6 normalized (†), 3 of 6 hidden.
-    for (const [run, state] of [[6, "complete"], [4, "normalized"], [3, "sparse"]] as const) {
+    for (const run of [6, 4, 3]) {
       const { row: _, ...want } = weighted("r", run, 8);
-      expect(want.se).not.toBeNull();
-      expect(want[state]).toBe(true);
+      expect(want.se === null).toBe(run !== 6);
       for (const extra of [scoredSides, unrunSides]) {
         const { row: _, ...got } = weighted("r", run, 8, extra);
         expect(got).toEqual(want);
@@ -342,9 +316,9 @@ describe("side cells", () => {
     }
     const order = (full: Record<string, Cell>, part: Record<string, Cell>) =>
       sortRows([weighted("a", 6, 9, full), weighted("b", 6, 7, full), weighted("p", 4, 8, part)], "score").map((r) => r.row.rowId);
-    expect(order({}, {})).toEqual(["a", "p", "b"]);
-    expect(order(unrunSides, scoredSides)).toEqual(["a", "p", "b"]);
-    expect(order(scoredSides, unrunSides)).toEqual(["a", "p", "b"]);
+    expect(order({}, {})).toEqual(["a", "b", "p"]);
+    expect(order(unrunSides, scoredSides)).toEqual(["a", "b", "p"]);
+    expect(order(scoredSides, unrunSides)).toEqual(["a", "b", "p"]);
   });
 });
 
@@ -358,5 +332,27 @@ describe("meanScore", () => {
     expect(meanScore([a], core)).toBeCloseTo(0.8);
     const split = cell({ items: 10, passed: 5, scoreSum: 8, scopes: { core: [6, 3], stretch: [4, 2] } });
     expect(meanScore([split], core)).toBeNull();
+  });
+});
+
+describe("scopeRate", () => {
+  const core = cell({ items: 13, passed: 13 });
+  const both = cell({
+    items: 4,
+    passed: 1,
+    scopes: { core: [2, 1], stretch: [2, 0] },
+    scopeFamilies: { core: { f: [2, 1] }, stretch: { f: [2, 0] } },
+  });
+  it("is null when the challenges have no items in the scope, not 0", () => {
+    const r = row("r", { math: core, mixed: both });
+    expect(scopeRate(r, { items: "core", challenges: ["math"] })).toBe(1);
+    expect(scopeRate(r, { items: "stretch", challenges: ["math"] })).toBeNull();
+  });
+  it("keeps a real 0", () => {
+    expect(scopeRate(row("r", { mixed: both }), { items: "stretch", challenges: [] })).toBe(0);
+  });
+  it("is the rate on the suites run for an incomplete row, null when none ran", () => {
+    expect(scopeRate(row("r", { math: core, gone: missing(5) }), { items: "core", challenges: [] })).toBe(1);
+    expect(scopeRate(row("r", { gone: missing(5) }), { items: "core", challenges: [] })).toBeNull();
   });
 });

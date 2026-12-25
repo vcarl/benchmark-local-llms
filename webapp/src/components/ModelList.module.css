@@ -1,16 +1,19 @@
-/* Model list. One grid track set for header and rows; the list keeps a
-   minimum width so that when its lane narrows (filter column open, phone) the
-   result-stat columns move off screen and the lane scrolls horizontally,
-   while glyph, rank, name and score stay visible. */
+/* Model list. Header and rows share one track set; cost columns sit in auto
+   columns after it, so hiding one needs no other track list. The container
+   queries at the end follow the pane's width. */
 .list {
-  --cols: 34px 28px minmax(160px, 1fr) 64px repeat(5, 52px);
-  min-width: 616px;
+  --toggle: 28px;
+  --cols: 124px 34px minmax(0, 1fr) 76px 34px 34px;
+  container-type: inline-size;
+  min-width: 260px;
   font-size: var(--fz-13);
 }
 .head,
 .row {
   display: grid;
   grid-template-columns: var(--cols);
+  grid-auto-flow: column;
+  grid-auto-columns: 52px;
   gap: var(--space-4);
   align-items: center;
 }
@@ -18,7 +21,8 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: var(--space-4) var(--space-6);
+  align-items: end;
+  padding: var(--space-4) var(--space-6) var(--space-4) var(--toggle);
   background: var(--surface);
   border-bottom: 1px solid var(--border-default);
   color: var(--text-faint);
@@ -31,7 +35,7 @@
 .rowWrap { position: relative; }
 .row {
   width: 100%;
-  padding: var(--space-4) var(--space-6);
+  padding: var(--space-4) var(--space-6) var(--space-4) var(--toggle);
   border: none;
   background: transparent;
   color: var(--text-primary);
@@ -46,22 +50,15 @@
 .sel,
 .sel:hover { background: color-mix(in srgb, var(--accent-700) 55%, transparent); box-shadow: inset 3px 0 0 0 var(--accent-300); }
 
-/* Score-sort tier boundary: the entry below is significantly worse than the
-   tier head above (paired 95% CI). Sparing by construction. */
-.tierRule {
-  padding: var(--space-2) var(--space-6) var(--space-2) calc(var(--space-6) + 34px + 28px + 2 * var(--space-4));
-  border-top: 1px solid var(--border-strong);
-  color: var(--text-faint);
-  font-size: var(--fz-10);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
 .sub { padding-top: var(--space-2); padding-bottom: var(--space-2); font-size: var(--fz-12); }
 .sub .name { font-weight: 400; color: var(--text-secondary); font-size: var(--fz-11); }
 
 .glyph { display: flex; justify-content: center; line-height: 0; }
-.row .rank { align-self: start; padding-top: 1px; }
-.rank { text-align: right; color: var(--text-faint); font-size: var(--fz-12); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The range, then its bar. */
+.rank { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--space-4); align-items: center; }
+.range { text-align: right; font-size: var(--fz-12); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sub .range { color: var(--text-secondary); font-weight: 400; }
+.modelHead { grid-column: span 2; }
 .model { min-width: 0; display: flex; flex-direction: column; }
 .name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta { font-size: var(--fz-11); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -69,30 +66,51 @@
 
 .score { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
 .pct { font-size: var(--fz-15); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--band, var(--text-primary)); }
-/* Incomplete: the partial pass rate, muted — it is not what the row is ranked by. */
+/* Incomplete: the rate on the suites run, muted — the row has no rank. */
 .partial { color: var(--text-muted); font-weight: 500; }
-.done { font-size: var(--fz-10); color: var(--text-faint); font-variant-numeric: tabular-nums; }
-.stat { text-align: right; font-size: var(--fz-12); color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.head .stat, .head .score, .head .rank { color: var(--text-faint); font-size: var(--fz-10); }
+.rate { display: flex; align-items: baseline; gap: 3px; white-space: nowrap; }
+.margin { font-size: var(--fz-11); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.done { font-size: var(--fz-10); color: var(--text-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stat, .wins { text-align: right; font-size: var(--fz-12); color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.head .stat, .head .wins, .head .score { color: var(--text-faint); font-size: var(--fz-10); }
 .head .score { white-space: nowrap; }
+.head .wins { white-space: normal; letter-spacing: 0; }
 
-/* "+N" opens a model's other rows; sits under the rank number. */
+/* "+N" opens a model's other rows; it fills the gutter left of the rank. */
 .more {
   position: absolute;
-  bottom: var(--space-3);
-  left: calc(var(--space-6) + 34px + var(--space-4) - var(--space-4));
-  width: calc(28px + var(--space-4));
+  inset: 0 auto 0 0;
+  width: var(--toggle);
   padding: 0;
   border: none;
   background: transparent;
   color: var(--text-faint);
   font: inherit;
-  font-size: var(--fz-10);
-  text-align: right;
+  font-size: var(--fz-11);
+  text-align: center;
   cursor: pointer;
 }
 .more:hover { color: var(--text-primary); }
 
-/* Expando for rows with half or fewer of their challenges run. */
-.sparseToggle { display: block; width: 100%; margin-top: 8px; padding: 8px 12px; border: 0; border-top: 1px solid var(--border-subtle); background: none; color: var(--text-faint); font: inherit; font-size: var(--fz-12); text-align: left; cursor: pointer; }
-.sparseToggle:hover { color: inherit; }
+/* Expando for models without a complete config. */
+.missingToggle { display: block; width: 100%; margin-top: 8px; padding: 8px 12px; border: 0; border-top: 1px solid var(--border-subtle); background: none; color: var(--text-faint); font: inherit; font-size: var(--fz-12); text-align: left; cursor: pointer; }
+.missingToggle:hover { color: inherit; }
+
+/* Narrow pane: cost columns go first, least important first; then the bar moves
+   under its range and the glyph goes; then the clear wins. */
+@container (max-width: 832px) { .stat[data-cost="4"] { display: none; } }
+@container (max-width: 772px) { .stat[data-cost="3"] { display: none; } }
+@container (max-width: 712px) { .stat[data-cost="2"] { display: none; } }
+@container (max-width: 652px) { .stat[data-cost="1"] { display: none; } }
+@container (max-width: 592px) { .stat[data-cost="0"] { display: none; } }
+@container (max-width: 500px) {
+  .head, .row { grid-template-columns: 50px minmax(0, 1fr) 76px 34px 34px; }
+  .rank { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .range { text-align: left; }
+  .glyph { display: none; }
+  .modelHead { grid-column: auto; }
+}
+@container (max-width: 420px) {
+  .head, .row { grid-template-columns: 50px minmax(0, 1fr) 76px; }
+  .wins { display: none; }
+}
