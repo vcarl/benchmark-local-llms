@@ -54,6 +54,7 @@ npm run e2e:linux           # contributor flow in a Linux container, owner impor
 | `src/dataset/` | Dataset manifests |
 | `src/contribute/` | Machine key, contribution tarball (writer, hostile reader), owner import |
 | `src/report/` | Manifests → snapshots, v4 rows, detail files |
+| `src/stats/` | Cluster statistics and ranges of possible ranks, shared by the report and the webapp |
 | `src/legacy/` | Read-only schemaVersion 1–3 reader, freeze, convert, legacy rows |
 | `src/audit/`, `src/export/` | Item audit stats; EEE export |
 | `src/schema/`, `src/errors/` | Effect schemas; tagged errors |

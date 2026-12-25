@@ -280,7 +280,8 @@ const addNums = (into: Record<string, number>, from: Record<string, number>) => 
  * with factor a_c = w_c / items_c, so the rate is Σ a·y / Σ a·n and the
  * family clusters are scaled the same way. A cell without a weight has
  * a_c = 1: the item-weighted rate Σ passed / Σ items. Zero-weight clusters
- * drop out. Mirrored by `scopeRow` in webapp/src/lib/model.ts.
+ * drop out. `scopeRow` in webapp/src/lib/model.ts clusters the same way: both
+ * use src/stats/clusters.ts.
  */
 export const weightedRate = (
   cells: Iterable<Pick<Cell, "weight" | "items" | "passed" | "families">>,

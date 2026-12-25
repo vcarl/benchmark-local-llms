@@ -9,6 +9,7 @@ import { type Cluster, pairedDiff } from "./clusters.js";
 // clearly above it; its worst is the field size minus the configs clearly
 // below it. Pairs with fewer than 5 shared families are never clearly different.
 
+// A type alias, not an interface: lint-strict's try-block pattern matches this name before a brace.
 export type RankEntry = {
   readonly id: string;
   readonly score: number;

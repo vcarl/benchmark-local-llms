@@ -121,9 +121,11 @@ Pass rates close to each other do not settle an order, so a row is given the **p
 
 So in a field of 22, a row that clearly beats 9 and clearly loses to 1 has possible ranks 2–13. The width reflects how varied the items are and how close the rivals are. It says nothing about how much a config's results vary from run to run.
 
+A model with a slightly lower pass rate can have a better range than a rival, because its results vary less, or more, from family to family than the rival's: less variation makes its differences from other models easier to tell apart, more makes them harder, so it can clearly beat more models or clearly lose to fewer.
+
 There are two fields (`standing` in `webapp/src/lib/model.ts`), and only complete rows enter either:
 
-- **Models.** Each model is represented by its best complete config (a tie goes to the lower row id). The representatives are compared with each other.
+- **Models.** Each model is represented by its best complete config (a tie goes to the lower row id). The representatives are compared with each other. A model tried in more configs is represented by the best of them, which flatters it slightly; the correction does not cover that choice.
 - **Configs of one model.** All of a model's complete configs are compared with each other, corrected for that model's own pairs.
 
 Ranges depend on the dataset and the scoring scope alone. Row filters, the zoom, the sort and the grouping never change them; a different item scope or challenge subset does, and can also change which rows are complete.
@@ -131,7 +133,7 @@ Ranges depend on the dataset and the scoring scope alone. Row filters, the zoom,
 The webapp shows uncertainty and ranks in three places:
 
 - **List**: each row shows its rate with `± t·SE`. A model's representative shows its possible ranks among models, a bar marking them across the field with a mark where the pass rate alone puts it, and how many models it clearly beats and clearly loses to. Expanding a model shows its other complete configs with the same figures among that model's configs. A complete config that heads its model's group, or stands ungrouped, without being the representative shows `—` and names the representative on hover. An incomplete row shows `—`.
-- **Scatter**: hovering a row (in the plot or the list) draws a vertical whisker over `p ± t·SE`, clamped to the plotted range; the tooltip repeats it. An incomplete row is plotted at its partial pass rate, without a whisker.
+- **Scatter**: hovering a row (in the plot or the list) draws a vertical whisker over `p ± t·SE`, clamped to the plotted range; the tooltip repeats it. An incomplete row is plotted at its partial pass rate, without a whisker, and its tooltip gives the suites run. The best-tradeoff line (configs no other beats on both pass rate and tokens) is drawn from complete rows only: an incomplete row is never on it and never takes a complete one off it.
 - **Drilldown**: a complete row shows its pass rate `± t·SE`; a representative adds its possible ranks and its clear wins and losses among models; a config whose model has several complete configs adds its range among them. An incomplete row shows its partial pass rate and the suites run.
 
 The agent-facing leaderboard has one row per model with the same figures, and lists the models' other complete configs under "Other configs" ([DEPLOY.md § llms.txt](./DEPLOY.md#llmstxt)).

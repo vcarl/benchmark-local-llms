@@ -39,6 +39,17 @@ describe("rankRanges", () => {
     const crowd = ["p", "q", "r", "s"].map((id) => fam(id, [8, 8, 7, 7, 7]));
     expect(rankRanges([x, y, ...crowd]).get("x")?.wins).toBe(0);
   });
+  it("steps the correction down after each clear pair", () => {
+    // x–y (p ≈ 0.02) misses 5% / 3, but is clear once the two smaller p-values have cleared.
+    const r = rankRanges([
+      fam("x", [9, 9, 8, 9, 7]),
+      fam("y", [8, 7, 5, 5, 6]),
+      fam("z", [1, 0, 1, 0, 1]),
+    ]);
+    expect(r.get("x")).toMatchObject({ lo: 1, hi: 1 });
+    expect(r.get("y")).toMatchObject({ lo: 2, hi: 2 });
+    expect(r.get("z")).toMatchObject({ lo: 3, hi: 3 });
+  });
   it("shares a position between equal scores", () => {
     const r = rankRanges([
       fam("a", [9, 9, 9, 9, 9]),
