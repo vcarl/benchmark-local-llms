@@ -6,7 +6,7 @@ import { RunSpread } from "./RunSpread";
 import { scoreBand } from "../lib/constants";
 import { describeScorer } from "../lib/describe-scorer";
 import { formatCount, formatItemTiming, formatWallTime } from "../lib/format";
-import { cellScoreSum, meanScore, type Scope, type ScopedRow, scopeRow, shownRate, type Standing } from "../lib/model";
+import { cellScoreSum, meanScore, type Scope, type ScopedRow, scopeRate, type Standing } from "../lib/model";
 import { rankText } from "../lib/ranking-list";
 import type { Cell, CellStatus, RowsDataset } from "../lib/rows";
 import { useAttemptDetail } from "../lib/use-attempt-detail";
@@ -156,7 +156,7 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
   const models = standing.models.get(row.rowId);
   const configs = standing.configs.get(row.rowId);
   const scopeSplit = (["core", "stretch"] as const).flatMap((items) => {
-    const s = shownRate(scopeRow(row, { items, challenges: scope.challenges }));
+    const s = scopeRate(row, { items, challenges: scope.challenges });
     return s === null ? [] : [`${items} ${pct(s, 0)}`];
   });
   const failures = Object.entries(

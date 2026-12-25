@@ -215,6 +215,12 @@ const sortValue = (r: ScopedRow, key: SortKey): number | null => {
 /** The rate a reader sees: `score` for a complete row, `running` otherwise. */
 export const shownRate = (r: ScopedRow): number | null => (r.complete ? r.score : r.running);
 
+/** `shownRate` of a row in `scope`; null also when the scope has no items there (`scopeRow` scores that 0). */
+export const scopeRate = (row: Row, scope: Scope): number | null => {
+  const s = scopeRow(row, scope);
+  return s.items === 0 ? null : shownRate(s);
+};
+
 /** Score order: complete rows by score, then incomplete rows by the rate on what they ran. */
 const byScore = (a: ScopedRow, b: ScopedRow): number =>
   Number(b.complete) - Number(a.complete) ||

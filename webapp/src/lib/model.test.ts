@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupRows, meanScore, scopeRow, shownRate, sortRows, splitGroups, standing, withEfficiency } from "./model";
+import { groupRows, meanScore, scopeRate, scopeRow, shownRate, sortRows, splitGroups, standing, withEfficiency } from "./model";
 import type { RowsDataset } from "./rows";
 import type { Cell, Row } from "./rows";
 import { tCrit } from "../../../src/stats/clusters";
@@ -326,5 +326,27 @@ describe("meanScore", () => {
     expect(meanScore([a], core)).toBeCloseTo(0.8);
     const split = cell({ items: 10, passed: 5, scoreSum: 8, scopes: { core: [6, 3], stretch: [4, 2] } });
     expect(meanScore([split], core)).toBeNull();
+  });
+});
+
+describe("scopeRate", () => {
+  const core = cell({ items: 13, passed: 13 });
+  const both = cell({
+    items: 4,
+    passed: 1,
+    scopes: { core: [2, 1], stretch: [2, 0] },
+    scopeFamilies: { core: { f: [2, 1] }, stretch: { f: [2, 0] } },
+  });
+  it("is null when the challenges have no items in the scope, not 0", () => {
+    const r = row("r", { math: core, mixed: both });
+    expect(scopeRate(r, { items: "core", challenges: ["math"] })).toBe(1);
+    expect(scopeRate(r, { items: "stretch", challenges: ["math"] })).toBeNull();
+  });
+  it("keeps a real 0", () => {
+    expect(scopeRate(row("r", { mixed: both }), { items: "stretch", challenges: [] })).toBe(0);
+  });
+  it("is the rate on the suites run for an incomplete row, null when none ran", () => {
+    expect(scopeRate(row("r", { math: core, gone: missing(5) }), { items: "core", challenges: [] })).toBe(1);
+    expect(scopeRate(row("r", { gone: missing(5) }), { items: "core", challenges: [] })).toBeNull();
   });
 });
