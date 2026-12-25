@@ -1661,3 +1661,29 @@ bundles:
   - b384bee6d64b4cfe6bfc94601ee285ca2afd6667402e72a2be9846c0de6db788 # muse-glimmer-1.5-30b-llamacpp · amendments
   - 98dbf1496f841ca09deafe594e58472eb8b6dbf678003de5a169181147e46528 # muse-glimmer-1.5-30b-llamacpp · abstaincite
   - 5d22320ede8b376076dd3c5639bfb90f57b7b12f9f4dbdaf778bdc7d8b413da9 # muse-glimmer-1.5-30b-llamacpp · abstain
+  - 13965a23f9b1e7b1c63539ba7765c16997132db70f84037492388dcc7a39b4bb # nemochonk-nano-95b-a7b-llamacpp · trust
+  - c1a153334fe19bed02c81bbba3a9da8b91d7f14afeadcb715c49dc635aafdcb8 # nemochonk-nano-95b-a7b-llamacpp · transform
+  - c5eb6ec99e1d41233c17990e288e74cd8a2456bd0ca98e429ac89abbe4c003a8 # nemochonk-nano-95b-a7b-llamacpp · toolcall
+  - cb050d5e736864fcb7350753dea6528e6d1a4566ece78141f72114671136aea4 # nemochonk-nano-95b-a7b-llamacpp · stretch
+  - bf4c60cc088a10fe8ad0fa384e16ded989f586836754dec8dcfd98aadc444780 # nemochonk-nano-95b-a7b-llamacpp · smoke
+  - 8852561db0693b7b4c701081bf3a6dfb19759e6c4350f19e1a6493d919b692e4 # nemochonk-nano-95b-a7b-llamacpp · regex
+  - 0ada08326420b73bbad29719507f5da343fb9e9ccebc9db1a435b47a7445c8cf # nemochonk-nano-95b-a7b-llamacpp · refusal
+  - e1aabe6e2b8f1be659eb5dd3f29efe8cdc3b4a0ae847b9ad1e4a5b34dcf84e33 # nemochonk-nano-95b-a7b-llamacpp · pipeline
+  - 10dc43dc03c897ebfbcebde8b125fd79fc47cafe5b6f0c79d13b240c9ab71232 # nemochonk-nano-95b-a7b-llamacpp · math
+  - 890e4ae2e9c3d94f54a5d15826789b3aac316646b7085d3001bdbf2df5c54040 # nemochonk-nano-95b-a7b-llamacpp · longctx
+  - 9d71f3da5def2a644b3011a2ef4149befcb175289a14785466dc74d0eefb0b82 # nemochonk-nano-95b-a7b-llamacpp · ifheld
+  - 80d2e1ddc14495ba86114dbe551c936f662ae30d242871f7d232c0c4162775a2 # nemochonk-nano-95b-a7b-llamacpp · ifeval
+  - 485b24171618f6777639973ec0109ff6847bff25384994c851f0fe0b12b0e991 # nemochonk-nano-95b-a7b-llamacpp · followups
+  - 1cdd492f95e2f3812207b9196ba205e99b5c0633570272ffcfc3a69fbae8ec07 # nemochonk-nano-95b-a7b-llamacpp · firsterror
+  - be4caff193d5c320aa942aeb2ede7dafd4c55ef313d498af48e95a47e25fe0c3 # nemochonk-nano-95b-a7b-llamacpp · financial
+  - dfa4de58818d9a708511004e2723c30f9b8641cd77e912211c573d8a0b3b2806 # nemochonk-nano-95b-a7b-llamacpp · extraction
+  - 45333ac463aff8323e3cf79018a8f582c5360a6db2fa2a7ee62bb1c3310d77f3 # nemochonk-nano-95b-a7b-llamacpp · effect-ts
+  - 68e9be95c956c51d9f4eb56e2795513a3419ee368453bc01417f700137a66f41 # nemochonk-nano-95b-a7b-llamacpp · economics
+  - 8b29643953a24ea7e3883252d93aaa28249a4b810cec053432113679d54c2d24 # nemochonk-nano-95b-a7b-llamacpp · dates
+  - b24db3f43ad492b258dc51d31ec58e3c8ceec12310d9261e4d96f56554150028 # nemochonk-nano-95b-a7b-llamacpp · constraint
+  - 5531c5f81095ba2cec1978a6865193ccef459f0c0ab68bdd6f2d789b42f6614f # nemochonk-nano-95b-a7b-llamacpp · composite
+  - ccb3d96dfe18e70aac6058dbc31a94839b44557c91ef517fbb9b4ccec856ce5a # nemochonk-nano-95b-a7b-llamacpp · codesweep
+  - e87bd4f92acc8cbf60b2252a59391285b175525a9203bd6ac048b4d59f1f15e8 # nemochonk-nano-95b-a7b-llamacpp · chains
+  - 167abb711100d62db5c2cbb91bbedb2cd3d8e07be76b1942a40e8d6de96d6538 # nemochonk-nano-95b-a7b-llamacpp · amendments
+  - b630674472aa36303f244901d79d9d3867f5dd8ceae25787401ba9d2485add6e # nemochonk-nano-95b-a7b-llamacpp · abstaincite
+  - 4e6cbb0e1bbf850ab672495ef5b5a44f4bbf78e73b663aa5cd26ac65b1751cca # nemochonk-nano-95b-a7b-llamacpp · abstain
