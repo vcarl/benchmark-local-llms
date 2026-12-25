@@ -79,15 +79,15 @@ pass rate   =   ─────────────────────�
 
 So a challenge's size no longer sets its influence: a 240-item challenge and a 12-item one at weight 1 count alike, each item counting `w(c)/items(c)`. Within a challenge, a resampled item still counts at its pass fraction. Like `family`, `weight` is metadata: it enters no hash and no `release.json`, and changing it needs no erratum or re-score. A side challenge is out of the headline whatever its weight (`smoke` also declares 0).
 
-A challenge the row never ran, ran only at a stale content hash, or only interrupted, contributes a pass rate of 0 while its weight stays in the denominator. That is the coverage adjustment: a config cannot score higher by running fewer or easier challenges.
+This is the `passRate` a snapshot carries. A challenge the row never ran, ran only at a stale content hash, or only interrupted, contributes a pass rate of 0 to it while its weight stays in the denominator, so running fewer or easier challenges never raises `passRate`.
 
 **Alpha keeps its published rate.** The report puts each challenge's weight on its cells (`weight`) for v4 datasets only. Alpha's cells carry none, and a cell without a weight counts each item once (`w(c) = items(c)`), so alpha's pass rate stays item-weighted, Σ passed / Σ items, and its pinned `rowsDigest` holds.
 
-The webapp ranks by this pass rate, recomputed from the cells (`scopeRow` in `webapp/src/lib/model.ts`, mirroring `weightedRate` in `src/legacy/rows.ts`). An incomplete row also shows its **partial pass rate**, the same weighted mean over the challenges it ran, muted and with its completeness (`86% · 5/11`), so a higher displayed figure can sit below a lower one.
+The webapp recomputes the rate from the cells (`scopeRow` in `webapp/src/lib/model.ts`; the report's `weightedRate` in `src/legacy/rows.ts` sums with the same `weightedClusters` from `src/stats/clusters.ts`). For a row that ran every in-scope challenge it shows the formula's rate.
 
-**Ranking a mostly-complete row.** A row that scored more than half, but not all, of the in-scope challenges is ranked on its own challenges only, not by its pass rate (`sortRows` in `webapp/src/lib/model.ts`). Every other row ranks by pass rate as above; each mostly-complete row then goes directly below the lowest of those rows whose pass rate over the mostly-complete row's scored challenges beats its partial pass rate (rows landing in the same gap order by partial pass rate). Its rank carries `†` and its partial pass rate is shown unmuted. Example: A ran 25/25 at 87% and is first; B ran 20/25 at 95%, but A passed 98% of those 20, so B ranks `2†` below A. Its pass rate, interval and efficiency are unchanged, so a mostly-complete row still cannot raise its score by running fewer challenges; only its position is decided head-to-head.
+**Rows with missing suites.** A row that has not run every in-scope challenge is incomplete. The webapp shows its **partial pass rate**, the same weighted mean over only the challenges it ran, muted and with how many those are (`86.0`, `5 of 11 suites`). It has no margin and no rank: the zeros for missing suites are not observations, and a rate over some of the suites does not compare with a rate over all of them. For an incomplete row the webapp uses the rate that counts missing suites as 0 only in its [efficiency](#efficiency) and that figure's hover text.
 
-**Rows with half or fewer run.** A row that scored half or fewer of the in-scope challenges is listed after every other row, untiered, behind a "Show N with half or fewer of the challenges run" expando at the bottom of the list; while it is closed the scatter leaves those rows out too. Their rank numbers continue after the main list, and the agent-facing leaderboard lists them last the same way.
+Sorted by score, complete rows come first by pass rate, then incomplete rows by partial pass rate (`sortRows`). Under any sort, a model with at least one complete config among the listed rows stays in the main list with all its configs. Models with none sit below the list behind a "Show N models with missing suites" button (configs, when the list is not grouped by model). While that section is closed the scatter leaves out every incomplete row, including those of ranked models. The agent-facing leaderboard lists all incomplete rows in a section of their own, "Not ranked: missing suites".
 
 **Scope.** The webapp's scoring controls recompute every row from its cells: the dataset (chosen in the dataset column left of the scatter, which groups datasets under their release — the alpha challenge set (release 0), the pre-release draft, `YYYY.N` releases — and lists each one's title, execution dates, row and challenge counts, eval version, snapshot digest, and `alpha`/`legacy`/`unranked` tags), core or stretch items only, or a subset of challenges. The formula is the same over the selected cells and items: under core or stretch, a challenge's rate is its passed over its in-scope items, at its full weight; a challenge with no items in scope drops out. When the plotted points change, the scatter slides each point (matched across datasets by model, runtime and quant) and the axes to their new positions; points without a match fade in.
 
@@ -99,7 +99,7 @@ Items that share a scenario — one story, one set of numbers, one game — have
 
 `family` is metadata: it enters no hash, so changing it never re-identifies an item, needs no erratum, and needs no re-score. The report reads families from the dataset's release (`releases/<release>/challenges/`); each cell carries `families`, the `[items, passed]` count per family, and `scopeFamilies`, the same split by scope (detail items carry `family`). An archived item the current challenges do not name stands alone.
 
-`webapp/src/lib/stats.ts` treats each family `f` of the selected cells as a cluster. An item of challenge `c` enters at factor `a_c = w(c) / items(c)` (its in-scope items; `a_c = 1` on an alpha cell), so `n_f = Σ a_c` and `y_f = Σ a_c · pass` over the family's items (pass 0 in a non-scored cell). Then `Σ_f n_f = Σ_c w(c)` and `p = Σy / Σn` is exactly the weighted score. Its standard error is the cluster-robust (CR1) variance of that ratio:
+`src/stats/clusters.ts` treats each family `f` of the selected cells as a cluster. An item of challenge `c` enters at factor `a_c = w(c) / items(c)` (its in-scope items; `a_c = 1` on an alpha cell), so `n_f = Σ a_c` and `y_f = Σ a_c · pass` over the family's items (pass 0 in a non-scored cell). Then `Σ_f n_f = Σ_c w(c)` and `p = Σy / Σn` is exactly the weighted score. Its standard error is the cluster-robust (CR1) variance of that ratio:
 
 ```
 SE(p) = sqrt( F/(F−1) · Σ_f (y_f − p·n_f)² ) / Σ_f n_f        F = number of families
@@ -107,15 +107,34 @@ SE(p) = sqrt( F/(F−1) · Σ_f (y_f − p·n_f)² ) / Σ_f n_f        F = numbe
 
 Derivation: `p = Σ_f y_f / W` with `W = Σ w(c)` fixed by the set, so `Var(p) = Σ_f Var(y_f) / W²` for independent families; the CR1 estimate of `Var(y_f)` is the squared residual `(y_f − p·n_f)²` (each item's pass has mean `p` under the fit), with the `F/(F−1)` small-sample factor. Unweighted (`a_c = 1`), it is the usual ratio estimator. A family only in zero-weight challenges (`n_f = 0`) is no cluster.
 
-Two rows are compared **paired** over the families both rows **scored**: each family's clusters come from scored cells only and are keyed by the family and the challenges it was scored in, so a pair covers identical items (within one dataset a scored cell ran exactly the set's items). A family missing from either row, or scored in different challenges, drops out of the comparison rather than counting as a deficit; the headline `p` still counts missing items as fails. Then `d_f = y_A,f − y_B,f` (weighted as above), `D = Σd / Σn`, and `SE(D)` is the same formula applied to `d_f`. Pairing cancels the per-family difficulty both rows face, so the difference is far better resolved than two independent intervals would suggest.
+Two rows are compared **paired** over the families both rows ran: each family's clusters are keyed by the family and the challenges it was scored in, so a pair covers identical items (within one dataset a scored cell ran exactly the set's items). Then `d_f = y_A,f − y_B,f` (weighted as above), `D = Σd / Σn`, and `SE(D)` is the same formula applied to `d_f`. Pairing cancels the per-family difficulty both rows face, so the difference is far better resolved than two independent intervals would suggest.
 
-95% intervals use the Student-t critical value with `C − 1` degrees of freedom, `C` the number of clusters behind the estimate: `p ± t·SE(p)` and `D ± t·SE(D)`. With few clusters a normal 1.96 is far too narrow (t₄ = 2.776 at the 5-cluster minimum); `t` approaches 1.96 as `C` grows. Both estimators return nothing below 5 clusters, where a clustered variance is too unstable to show.
+Both use Student's t with `C − 1` degrees of freedom, `C` the number of clusters behind the estimate: a pass rate's 95% interval is `p ± t·SE(p)`, and a paired difference is tested on `D / SE(D)`. With few clusters a normal 1.96 is far too narrow (t₄ = 2.776 at the 5-cluster minimum); `t` approaches 1.96 as `C` grows. Both estimators return nothing below 5 clusters, where a clustered variance is too unstable to show. Only a complete row has an interval.
 
-The webapp surfaces these in three places:
+### Ranges of possible ranks
 
-- **List**: when sorted by score, the list is cut into **tiers**. A tier runs from its first entry (the head) until an entry whose paired 95% interval against the head excludes 0 — the head is significantly better — and that entry heads the next tier. A thin rule marks each boundary (`Tier 2 · below #1 at 95%`). Adjacent entries are almost never resolved from each other at this set's size (182 items, 10–20-point paired intervals), so marking every unresolved neighbour would mark nearly every rank; a boundary is drawn only where the data does separate entries. Hovering a score shows `± t·SE`.
-- **Scatter**: hovering a row (in the plot or the list) draws a vertical whisker over `p ± t·SE`, clamped to the plotted range; the tooltip repeats it.
-- **Drilldown**: the score carries `± t·SE`; an entry's rank shows its tier and the paired difference (this − other, with its 95% interval) against the entry above and against the head it was tested against.
+Pass rates close to each other do not settle an order, so a row is given the **possible ranks** the data allows instead of one rank (`rankRanges` in `src/stats/rank-ranges.ts`):
+
+1. Every pair of rows in the field gets the paired comparison above and its two-sided p-value. A pair that shares fewer than 5 families is not tested and is never clearly different.
+2. Holm's step-down correction at 5% over all tested pairs decides which are **clearly different**, holding the chance of even one false difference in the whole field to 5%.
+3. A row's best possible rank is 1 plus the number that clearly beat it; its worst is the field size minus the number it clearly beats.
+
+So in a field of 22, a row that clearly beats 9 and clearly loses to 1 has possible ranks 2–13. The width reflects how varied the items are and how close the rivals are. It says nothing about how much a config's results vary from run to run.
+
+There are two fields (`standing` in `webapp/src/lib/model.ts`), and only complete rows enter either:
+
+- **Models.** Each model is represented by its best complete config (a tie goes to the lower row id). The representatives are compared with each other.
+- **Configs of one model.** All of a model's complete configs are compared with each other, corrected for that model's own pairs.
+
+Ranges depend on the dataset and the scoring scope alone. Row filters, the zoom, the sort and the grouping never change them; a different item scope or challenge subset does, and can also change which rows are complete.
+
+The webapp shows uncertainty and ranks in three places:
+
+- **List**: each row shows its rate with `± t·SE`. A model's representative shows its possible ranks among models, a bar marking them across the field with a mark where the pass rate alone puts it, and how many models it clearly beats and clearly loses to. Expanding a model shows its other complete configs with the same figures among that model's configs. A complete config that heads its model's group, or stands ungrouped, without being the representative shows `—` and names the representative on hover. An incomplete row shows `—`.
+- **Scatter**: hovering a row (in the plot or the list) draws a vertical whisker over `p ± t·SE`, clamped to the plotted range; the tooltip repeats it. An incomplete row is plotted at its partial pass rate, without a whisker.
+- **Drilldown**: a complete row shows its pass rate `± t·SE`; a representative adds its possible ranks and its clear wins and losses among models; a config whose model has several complete configs adds its range among them. An incomplete row shows its partial pass rate and the suites run.
+
+The agent-facing leaderboard has one row per model with the same figures, and lists the models' other complete configs under "Other configs" ([DEPLOY.md § llms.txt](./DEPLOY.md#llmstxt)).
 
 ### Efficiency
 
@@ -125,7 +144,7 @@ Efficiency balances the pass rate against what the row spent earning it: tokens,
 E = S^1.70 · g_wall^0.50 · g_tps^0.60 · g_tokens^0.70 · g_mem^0.10
 ```
 
-- `S` is the pass rate above, under the current scope, so running fewer challenges never raises it.
+- `S` is the pass rate [above](#the-pass-rate-formula) under the current scope, with missing challenges counted as 0 (not the partial pass rate an incomplete row shows), so running fewer challenges never raises it.
 - Inputs, per row over its scored cells with cost: `wall` is wall seconds per item, `tps` the generation tokens per second (Σ tokens / Σ decode seconds over those cells, a cell's decode seconds being its tokens / its tok/s; a cell with no measured speed drops out), `tokens` the generation tokens per item, `mem` the peak memory in GB (maximum over those cells). Per-item figures divide by all items of those cells; cost is not split by core/stretch.
 - Each `g = ε + (1 − ε)·u` with `ε = 0.05`. `u` is the input's log-min–max position over the pool, `(ln x − ln min) / (ln max − ln min)`, and is flipped to `1 − u` for the lower-is-better inputs (wall, tokens, mem); `tps` is higher-is-better. The floor keeps a worst-in-pool input from zeroing the product. When every row in the pool has the same value of an input, that input can't discriminate and is neutral (`g = 1`).
 - The pool is the in-scope rows of the selected dataset (rows with a scored challenge under the current scope), before the row filters. Filtering never changes a row's efficiency; changing the scope or the dataset does, because min and max move.
@@ -152,7 +171,7 @@ Each item has one of four scopes:
 
 An item's scope is its YAML `scope`, else `harness` for `smoke`, `observed` for `refusal`, `stretch` for the `economics`, `financial`, `trust` and `chains` challenges and `core` for every other challenge. A non-headline scope must be the same for every item of a challenge (the loader rejects a mix). Like `family` it is metadata: it enters no hash, and the report reads it from the dataset's release (`releases/<release>/challenges/`). Each cell carries `scopes`, the `[items, passed]` count per scope.
 
-A challenge whose items are all non-headline is a **side challenge**: its cell carries `side: true`. A side challenge gets cells and detail files like any other, but it is left out of the pass rate, the CR1 standard error, families, efficiency inputs, `completeness`, head-to-head ranking and the half-run count, and EEE export refuses it ([EEE-EXPORT.md](./EEE-EXPORT.md)).
+A challenge whose items are all non-headline is a **side challenge**: its cell carries `side: true`. A side challenge gets cells and detail files like any other, but it is left out of the pass rate, the CR1 standard error, families, efficiency inputs, `completeness` and possible ranks, and EEE export refuses it ([EEE-EXPORT.md](./EEE-EXPORT.md)).
 
 The default score counts both headline scopes; the Items control scores one. The drilldown shows `core X% · stretch Y%` over the selected cells, and lists side challenges in their own section.
 
@@ -164,7 +183,7 @@ Each cell carries `failureKinds`, the count of its sample lines per `failureKind
 
 Constraint scorers produce arbitrary partial credit (`passed.length / total`); averaging those with `exact_match`'s `{0, 1}` outputs would reward "almost right" on a 4-constraint prompt the same as "fully right" on a 1-constraint one. The benchmark question is "did the model solve this?", not "how close did it get?". Partial credit stays in the archive and in `breakdown` for diagnosing why an item failed, but it never counts toward the pass rate.
 
-Ref: `src/legacy/rows.ts`, `webapp/src/lib/model.ts`, `webapp/src/lib/stats.ts`.
+Ref: `src/legacy/rows.ts`, `src/stats/clusters.ts`, `src/stats/rank-ranges.ts`, `webapp/src/lib/model.ts`.
 
 ## Report rows
 
@@ -191,7 +210,7 @@ Ref: `src/legacy/rows.ts`, `webapp/src/lib/model.ts`, `webapp/src/lib/stats.ts`.
 
 A cell carries its items, passed (pass fractions), `families`, `scopes` and `scopeFamilies` counts, its cost (item-mean generation tokens and wall time summed, peak memory, generation speed as Σ generated tokens / Σ decode seconds over its sample lines, where a line's decode seconds are its tokens / its tok/s and a line with no measured speed — an error or aborted stream, recorded as 0 tok/s — contributes nothing; scored cells only), near-miss credit, `scoreSum` (the sum over items of each item's mean raw score over its samples, partial credit included; v4 cells only, since alpha's rows are pinned by `rowsDigest`), failure kinds (per sample line), min/max samples per item, execution date range, runtime versions, git shas, executing attempts, and whether any executor was re-stamped. A non-`scored` cell counts 0 passed and a `scoreSum` of 0, and its items stay in every denominator.
 
-**Row figures.** `passRate` is the weighted mean [above](#the-pass-rate-formula), so a missing or stale challenge counts as failed. It, `passed`, `items`, `se`, `scopes`, families, efficiency inputs and `completeness` cover headline cells only: a [side challenge](#scope) never moves them. A cell counts an `aggregate: all` item once, passing in a sample when every turn passes ([Multi-turn items](#multi-turn-items)). `se` is the CR1 standard error over the row's families (`null` below 5); `scopes` gives the core/stretch split over the same denominator. `completeness` counts scored challenges and their items; `freshness` is the execution date range of the counted lines; `provenance` lists runtime versions, git shas, contributors (`submitters`), samples per item, and re-stamped cells, and sets `mixed` when the counted lines span more than one runtime version, more than one git sha (`unknown` counts), or more than 7 days. `variant` holds only the fields that differ among rows of the same `artifact` — runtime, quant, temperature, max tokens, system prompt, sampler knobs, template kwargs, chat template, weights digest (first 12 hex, `unknown` when unrecorded), machine — and `variantLabel` joins them (`t0.7 · topK 20`). The webapp shows each row's meta line as `runtime · quant · temp · <fields that differ among sibling configs>` (`omlx · 4bit · t0.7 · maxTokens 8192`), with the artifact and full line on hover (`VARIANT_FIELDS` in `src/legacy/rows.ts`, `webapp/src/lib/variant-line.ts`). `modelKey` groups the builds of one model: the artifact's last path segment, lower-cased, without an uploader's `org_` prefix or packaging tokens (`GGUF`, `MLX`, `4bit`, `MXFP4`, `Q4_K_M`…); a `configs.yaml` entry's `modelKey` overrides it for that artifact. `modelName` is the same name with case kept.
+**Row figures.** `passRate` is the weighted mean [above](#the-pass-rate-formula), so a missing or stale challenge counts as failed; the webapp shows an incomplete row's [partial pass rate](#the-pass-rate-formula) instead. It, `passed`, `items`, `se`, `scopes`, families, efficiency inputs and `completeness` cover headline cells only: a [side challenge](#scope) never moves them. A cell counts an `aggregate: all` item once, passing in a sample when every turn passes ([Multi-turn items](#multi-turn-items)). `se` is the CR1 standard error over the row's families (`null` below 5); `scopes` gives the core/stretch split over the same denominator. `completeness` counts scored challenges and their items; `freshness` is the execution date range of the counted lines; `provenance` lists runtime versions, git shas, contributors (`submitters`), samples per item, and re-stamped cells, and sets `mixed` when the counted lines span more than one runtime version, more than one git sha (`unknown` counts), or more than 7 days. `variant` holds only the fields that differ among rows of the same `artifact` — runtime, quant, temperature, max tokens, system prompt, sampler knobs, template kwargs, chat template, weights digest (first 12 hex, `unknown` when unrecorded), machine — and `variantLabel` joins them (`t0.7 · topK 20`). The webapp shows each row's meta line as `runtime · quant · temp · <fields that differ among sibling configs>` (`omlx · 4bit · t0.7 · maxTokens 8192`), with the artifact and full line on hover (`VARIANT_FIELDS` in `src/legacy/rows.ts`, `webapp/src/lib/variant-line.ts`). `modelKey` groups the builds of one model: the artifact's last path segment, lower-cased, without an uploader's `org_` prefix or packaging tokens (`GGUF`, `MLX`, `4bit`, `MXFP4`, `Q4_K_M`…); a `configs.yaml` entry's `modelKey` overrides it for that artifact. `modelName` is the same name with case kept.
 
 **Abstention.** A cell whose items have a scorer with `abstain` (`abstain`, `abstaincite`) carries `abstention` with two rates, because one score hides the difference between knowing and guessing. Each item counts as its fraction of samples, averaged over the items of its kind; a rate is `null` when the cell has no item of that kind.
 
@@ -206,9 +225,9 @@ Only `wrong`, an actual answer, is a fabrication. A truncated, looped, missing o
 
 **Reasoning settings.** `VARIANT_FIELDS` includes `thinking`, `reasoningEffort` and `reasoningBudget`, so a variant label reads `think off · effort high · budget 4096` ([CONFIG.md](./CONFIG.md#configsyaml)). `provenance.reasoningWhileOff` counts executions with a non-empty reasoning body in a `thinking: false` row: a nonzero count means the template ignored the switch. A legacy row takes each item's scope from the dataset's release record.
 
-**Config versions.** A configId whose config changed has one row per config hash. The webapp shows each in the model's group as a variant row whose variant names what differs (`maxTokens 8192` vs `maxTokens 32768`); every version is listed and ranked.
+**Config versions.** A configId whose config changed has one row per config hash. The webapp shows each in the model's group as a variant row whose variant names what differs (`maxTokens 8192` vs `maxTokens 32768`); every version is listed, and each complete one is ranked among the model's configs.
 
-**Ranked.** A dataset whose manifest sets `ranked: false` is listed without rank numbers or tiers.
+**Ranked.** A dataset whose manifest sets `ranked: false` has no possible ranks: its rows are listed with pass rates and margins only, and it gets no agent-facing pages.
 
 ## Item audit
 

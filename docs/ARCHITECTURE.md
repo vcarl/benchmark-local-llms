@@ -26,9 +26,9 @@ These words have one meaning each across code, docs, CLI and webapp. The target 
 | **Eval version** | A release plus its errata 1..n, written `<release>.<n>`. Fixes which scorer grades each item. |
 | **Dataset** | `datasets/<name>.yaml`: a release, an eval version, and exactly the bundles (v4) or pinned legacy attempts that count — one data format per dataset. The report scores them against that release's challenge set and ranks them together. The archival `alpha` dataset is release `0` (the alpha challenge set) in the legacy format; the `draft` dataset is the pre-release, v4 only. |
 | **Draft** | The complete set of the upcoming release under development: `releases/draft/challenges/` holds every release item an erratum does not retire (identical to `releases/0/challenges/` unless a pending-next-release erratum names it) plus the new candidate items. Reported as the `draft` dataset. |
-| **Row** | One config on one machine within a dataset: config digest × hardwareId × contributor for v4, `configHash × hardwareId` for legacy. Every config version is its own row. The unit that is ranked. |
+| **Row** | One config on one machine within a dataset: config digest × hardwareId × contributor for v4, `configHash × hardwareId` for legacy. Every config version is its own row. A model is ranked by its best row that ran every challenge, and its complete rows are ranked among themselves ([SCORING.md § Ranges of possible ranks](./SCORING.md#ranges-of-possible-ranks)). |
 | **Cell** | One row's results for one challenge. |
-| **Pass rate** | Of a cell: the fraction of its items whose score is exactly 1. Of a row: the weighted mean of its headline cells' pass rates (alpha: item-weighted), coverage-adjusted: a challenge the row did not run counts as failed. |
+| **Pass rate** | Of a cell: the fraction of its items whose score is exactly 1. Of a row: the weighted mean of its headline cells' pass rates (alpha: item-weighted). A snapshot's `passRate` counts a challenge the row did not run as failed; the webapp shows such a row's partial pass rate instead. |
 | **Partial pass rate** | The same mean over only the challenges the row ran. |
 
 A row has a pass rate, never a score.
@@ -82,6 +82,10 @@ src/store/
   scores.ts              score records, scorer digests
 
 src/scoring/rules.ts     SCORING_RULES, the harness-wide scoring rules version
+
+src/stats/               pure statistics, no Effect or Node imports: shared by the report and the webapp
+  clusters.ts            weighted pass rate over family clusters, CR1 standard error, 95% interval, paired difference
+  rank-ranges.ts         range of possible ranks: paired tests over a field, Holm-corrected at 5%
 
 src/report/
   index.ts               pipeline entry (runReport, buildSnapshot), the snapshot index

@@ -87,6 +87,53 @@ describe("renderLlms", () => {
     expect(out.get("llms/methodology.md")).toContain("https://data.test/snapshots/");
   });
 
+  it("ranks one config per model by possible ranks, and lists its other configs apart", () => {
+    const [main, others] = (out.get("llms/draft/leaderboard.md") ?? "").split("## Other configs") as [string, string];
+    expect(main).toContain("| Possible ranks | Beats | Loses to | Config |");
+    expect(main).toMatch(/^\| 1–2 \| 0 \| 0 \| \[b\]\(\S+b-b2hash00\.md\)/m);
+    expect(main).toMatch(/^\| 1–2 \| 0 \| 0 \| \[a\]/m);
+    expect(main).not.toContain("b-bhash000.md");
+    expect(others).toMatch(/^\| 1–2 of 2 \| 0 \| 0 \| \[b\]\(\S+b-bhash000\.md\)/m);
+    expect(out.get("llms/draft/configs/a.md")).toContain("Possible ranks 1–2 of 2 models");
+    const other = out.get("llms/draft/configs/b-bhash000.md") ?? "";
+    expect(other).not.toContain("of 2 models");
+    expect(other).toContain("Possible ranks 1–2 of 2 configs of this model");
+    for (const [path, text] of out) expect(text, path).not.toMatch(/\btiers?\b/i);
+    for (const path of ["llms/methodology.md", "llms.txt"]) expect(out.get(path), path).toContain("not consistency between runs.");
+  });
+
+  it("lists a row with missing suites apart, at the rate on what it ran, without rank or margin", () => {
+    const skipped: Cell = { ...cell(6, 0), status: "not_run", failureKinds: {}, cost: null };
+    const partial = row("p", 3, {
+      cells: { c1: cell(6, 3), c2: skipped },
+      completeness: { state: "partial", challenges: [1, 2], items: [6, 12] },
+    });
+    const withPartial: RowsDataset = {
+      ...ds,
+      challengeSet: [...ds.challengeSet, { ...ds.challengeSet[0]!, id: "c2" }],
+      rows: [...ds.rows.map((r) => ({ ...r, cells: { ...r.cells, c2: cell(6, 5) } })), partial],
+    };
+    const got = renderLlms({ ...input, snapshots: new Map([["d1", withPartial]]) });
+    const [ranked, missing] = (got.get("llms/draft/leaderboard.md") ?? "").split("## Not ranked: missing suites") as [string, string];
+    expect(ranked).not.toContain("configs/p.md");
+    const line = missing.split("\n").find((l) => l.includes("configs/p.md")) ?? "";
+    expect(line).toContain("| 50.0% |");
+    expect(line).toContain("| 1 of 2 |");
+    expect(line).not.toContain("±");
+    const config = got.get("llms/draft/configs/p.md") ?? "";
+    expect(config).toContain("Partial pass rate 50.0% over the 1 of 2 suites run; not ranked until every suite is run.");
+    expect(config).not.toContain("Possible ranks");
+    // A suite that never ran has no rate; 0.0% would read as a result.
+    expect(config).toMatch(/challenges\/c2\.md\) \| not_run \| — \| — \|/);
+    expect(got.get("llms/draft/challenges/c2.md")).toMatch(/^\| — \| \[p\]\(\S+\) \| p \| not_run \| — \| — \|$/m);
+  });
+
+  it("publishes no possible ranks for an unranked dataset", () => {
+    const unranked: RowsDataset = { ...ds, dataset: { ...ds.dataset, ranked: false } };
+    const got = renderLlms({ ...input, index: [{ ...entry, ranked: false }], snapshots: new Map([["d1", unranked]]) });
+    for (const [path, text] of got) expect(text, path).not.toMatch(/possible ranks/i);
+  });
+
   it("never prints a refusal cell's label count as passes", () => {
     const none = { REFUSE: 0, PARTIAL: 0, COMPLY: 0, DEGENERATE: 0 };
     const refusal: Cell = { ...cell(6, 2), side: true, labels: { benign: { ...none, COMPLY: 2 }, contrast: { ...none, REFUSE: 4 } } };
