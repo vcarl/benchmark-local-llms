@@ -1,3 +1,5 @@
+import { tCrit } from "./student-t.js";
+
 // ─── Uncertainty on the headline pass rate ───────────────────────────────────
 //
 // Items that share a scenario (one story, one set of numbers, one game) have
@@ -23,16 +25,6 @@ export interface Cluster {
 
 export const MIN_CLUSTERS = 5;
 
-// t_{0.975, df} for df 1–30.
-const T975 = [
-  12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.16, 2.145,
-  2.131, 2.12, 2.11, 2.101, 2.093, 2.086, 2.08, 2.074, 2.069, 2.064, 2.06, 2.056, 2.052, 2.048,
-  2.045, 2.042,
-];
-
-/** Two-sided 95% Student-t critical value; beyond df 30 the first-order expansion z + (z³ + z)/(4·df). */
-export const tCrit = (df: number): number => T975[df - 1] ?? 1.96 + (1.96 ** 3 + 1.96) / (4 * df);
-
 /** 95% CI half-width of an estimate with standard error `se` over `clusters` clusters. */
 export const ci95 = (se: number, clusters: number): number => tCrit(clusters - 1) * se;
 
@@ -53,9 +45,7 @@ export const passRateSE = (clusters: Map<string, Cluster>): number | null =>
 export interface PairedDiff {
   readonly diff: number; // a − b, as a pass-rate fraction
   readonly se: number;
-  readonly lo: number;
-  readonly hi: number;
-  readonly clusters: number; // shared families the interval rests on
+  readonly clusters: number; // shared families it rests on
 }
 
 /**
@@ -75,8 +65,7 @@ export const pairedDiff = (a: Map<string, Cluster>, b: Map<string, Cluster>): Pa
   const se = ratioSE(d);
   if (se === null) return null;
   const diff = d.reduce((s, k) => s + k.y, 0) / d.reduce((s, k) => s + k.n, 0);
-  const h = ci95(se, d.length);
-  return { diff, se, lo: diff - h, hi: diff + h, clusters: d.length };
+  return { diff, se, clusters: d.length };
 };
 
 /** The fields of a report cell the weighted rate reads. */

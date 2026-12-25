@@ -1,4 +1,5 @@
 import { type Cluster, pairedDiff } from "./clusters.js";
+import { tTwoSidedP } from "./student-t.js";
 
 // ─── Range of possible ranks ─────────────────────────────────────────────────
 //
@@ -27,64 +28,6 @@ export interface RankRange {
 
 const EPS = 1e-12;
 const ALPHA = 0.05;
-
-const lgamma = (x: number): number => {
-  const c = [
-    76.18009172947146, -86.50532032941678, 24.01409824083091, -1.231739572450155,
-    0.1208650973866179e-2, -0.5395239384953e-5,
-  ];
-  let y = x;
-  let s = 1.000000000190015;
-  for (const k of c) s += k / ++y;
-  const t = x + 5.5;
-  return (x + 0.5) * Math.log(t) - t + Math.log((2.5066282746310007 * s) / x);
-};
-
-// Continued fraction for the incomplete beta function (modified Lentz).
-const betacf = (a: number, b: number, x: number): number => {
-  const tiny = 1e-300;
-  let c = 1;
-  let d = 1 - ((a + b) * x) / (a + 1);
-  if (Math.abs(d) < tiny) d = tiny;
-  d = 1 / d;
-  let h = d;
-  for (let m = 1; m <= 500; m++) {
-    const m2 = 2 * m;
-    let aa = (m * (b - m) * x) / ((a + m2 - 1) * (a + m2));
-    d = 1 + aa * d;
-    if (Math.abs(d) < tiny) d = tiny;
-    c = 1 + aa / c;
-    if (Math.abs(c) < tiny) c = tiny;
-    d = 1 / d;
-    h *= d * c;
-    aa = (-(a + m) * (a + b + m) * x) / ((a + m2) * (a + m2 + 1));
-    d = 1 + aa * d;
-    if (Math.abs(d) < tiny) d = tiny;
-    c = 1 + aa / c;
-    if (Math.abs(c) < tiny) c = tiny;
-    d = 1 / d;
-    const del = d * c;
-    h *= del;
-    if (Math.abs(del - 1) < 3e-16) break;
-  }
-  return h;
-};
-
-// Regularized incomplete beta I_x(a, b).
-const ibeta = (a: number, b: number, x: number): number => {
-  if (x <= 0) return 0;
-  if (x >= 1) return 1;
-  const bt = Math.exp(
-    lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x),
-  );
-  return x < (a + 1) / (a + b + 2)
-    ? (bt * betacf(a, b, x)) / a
-    : 1 - (bt * betacf(b, a, 1 - x)) / b;
-};
-
-/** Two-sided p-value of Student's t with `df` degrees of freedom. */
-export const tTwoSidedP = (t: number, df: number): number =>
-  t === 0 ? 1 : ibeta(df / 2, 0.5, df / (df + t * t));
 
 export const rankRanges = (entries: readonly RankEntry[]): Map<string, RankRange> => {
   // Testable pairs: p-value, and the index of the winner (diff > 0 means i wins).

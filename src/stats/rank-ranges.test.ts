@@ -1,19 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { type RankEntry, rankRanges, tTwoSidedP } from "./rank-ranges.js";
+import { type RankEntry, rankRanges } from "./rank-ranges.js";
 
 const fam = (id: string, k: number[]): RankEntry => ({
   id,
   score: k.reduce((s, x) => s + x, 0) / (10 * k.length),
   clusters: new Map(k.map((y, i) => [`f${i}`, { n: 10, y }])),
-});
-
-describe("tTwoSidedP", () => {
-  it("matches Student's t", () => {
-    expect(tTwoSidedP(2.776, 4)).toBeCloseTo(0.05, 4);
-    expect(tTwoSidedP(-2.042, 30)).toBeCloseTo(0.05, 4);
-    expect(tTwoSidedP(3.5, 197)).toBeCloseTo(0.000575, 5);
-    expect(tTwoSidedP(0, 10)).toBe(1);
-  });
 });
 
 describe("rankRanges", () => {
