@@ -25,8 +25,9 @@ export const MIN_CLUSTERS = 5;
 
 // t_{0.975, df} for df 1–30.
 const T975 = [
-  12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.16, 2.145, 2.131,
-  2.12, 2.11, 2.101, 2.093, 2.086, 2.08, 2.074, 2.069, 2.064, 2.06, 2.056, 2.052, 2.048, 2.045, 2.042,
+  12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.16, 2.145,
+  2.131, 2.12, 2.11, 2.101, 2.093, 2.086, 2.08, 2.074, 2.069, 2.064, 2.06, 2.056, 2.052, 2.048,
+  2.045, 2.042,
 ];
 
 /** Two-sided 95% Student-t critical value; beyond df 30 the first-order expansion z + (z³ + z)/(4·df). */
@@ -54,6 +55,7 @@ export interface PairedDiff {
   readonly se: number;
   readonly lo: number;
   readonly hi: number;
+  readonly clusters: number; // shared families the interval rests on
 }
 
 /**
@@ -63,10 +65,7 @@ export interface PairedDiff {
  * the per-family difficulty both configs face, so the SE is far tighter than
  * combining two independent SEs. Null below MIN_CLUSTERS shared families.
  */
-export const pairedDiff = (
-  a: Map<string, Cluster>,
-  b: Map<string, Cluster>,
-): PairedDiff | null => {
+export const pairedDiff = (a: Map<string, Cluster>, b: Map<string, Cluster>): PairedDiff | null => {
   const d: Cluster[] = [];
   for (const [id, ca] of a) {
     const cb = b.get(id);
@@ -77,6 +76,39 @@ export const pairedDiff = (
   if (se === null) return null;
   const diff = d.reduce((s, k) => s + k.y, 0) / d.reduce((s, k) => s + k.n, 0);
   const h = ci95(se, d.length);
-  return { diff, se, lo: diff - h, hi: diff + h };
+  return { diff, se, lo: diff - h, hi: diff + h, clusters: d.length };
 };
 
+/** The fields of a report cell the weighted rate reads. */
+export interface RatedCell {
+  readonly weight?: number | undefined;
+  readonly items: number;
+  readonly passed: number;
+  readonly families: Readonly<Record<string, readonly [number, number]>>;
+}
+
+/**
+ * Weighted sums and family clusters over `cells` (docs/SCORING.md § The pass-rate
+ * formula). Each item of cell c counts with factor a_c = weight / items (1
+ * without a weight), so num / den is the weighted pass rate and the clusters
+ * are scaled the same way. Zero-item cells and zero-weight families drop out.
+ */
+export const weightedClusters = (
+  cells: Iterable<RatedCell>,
+): { num: number; den: number; clusters: Map<string, Cluster> } => {
+  let num = 0;
+  let den = 0;
+  const clusters = new Map<string, Cluster>();
+  for (const c of cells) {
+    if (c.items === 0) continue;
+    const a = c.weight === undefined ? 1 : c.weight / c.items;
+    num += a * c.passed;
+    den += a * c.items;
+    if (a > 0)
+      for (const [f, [n, y]] of Object.entries(c.families)) {
+        const k = clusters.get(f);
+        clusters.set(f, { n: (k?.n ?? 0) + a * n, y: (k?.y ?? 0) + a * y });
+      }
+  }
+  return { num, den, clusters };
+};

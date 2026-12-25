@@ -1,7 +1,7 @@
 // Scope → per-row score, ranking and grouping. Every number is summed from the
 // row's cells (src/legacy/rows.ts); the report already chose the evidence.
 import type { Cell, CellCost, Row } from "./rows";
-import { ci95, type Cluster, pairedDiff, passRateSE, type PairedDiff } from "./stats";
+import { ci95, type Cluster, pairedDiff, passRateSE, type PairedDiff, type RatedCell, weightedClusters } from "../../../src/stats/clusters";
 
 export type ItemScope = "all" | "core" | "stretch";
 export type SortKey = "score" | "efficiency" | "speed" | "memory" | "recent";
@@ -130,14 +130,12 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
   const ids = scope.challenges.length === 0 ? Object.keys(row.cells) : scope.challenges;
   let passed = 0;
   let items = 0;
-  // Weighted sums: each item counts a = weight / in-scope items of its cell (1 without a weight).
-  let wPassed = 0;
-  let wItems = 0;
+  // Each item counts a = weight / in-scope items of its cell (1 without a weight).
+  const rated: RatedCell[] = [];
   let wScoredPassed = 0;
   let wScoredItems = 0;
   let scored = 0;
   let total = 0;
-  const clusters = new Map<string, Cluster>();
   const scoredFams = new Map<string, Cluster & { ch: string[] }>();
   const costs: CellCost[] = [];
   let costItems = 0;
@@ -153,15 +151,9 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
     items += n;
     passed += y;
     const a = c.weight === undefined ? 1 : c.weight / n;
-    wItems += a * n;
-    wPassed += a * y;
     parts.set(id, [a * n, a * y, c.status === "scored"]);
     const fams = scope.items === "all" ? c.families : (c.scopeFamilies[scope.items] ?? {});
-    if (a > 0)
-      for (const [f, [fn, fy]] of Object.entries(fams)) {
-        const k = clusters.get(f);
-        clusters.set(f, { n: (k?.n ?? 0) + a * fn, y: (k?.y ?? 0) + a * fy });
-      }
+    rated.push({ weight: c.weight, items: n, passed: y, families: fams });
     if (c.status !== "scored") continue;
     if (a > 0)
       for (const [f, [fn, fy]] of Object.entries(fams)) {
@@ -177,7 +169,8 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
     }
     if (c.executedTo !== null && (executedTo === null || c.executedTo > executedTo)) executedTo = c.executedTo;
   }
-  const score = wItems === 0 ? 0 : wPassed / wItems;
+  const { num, den, clusters } = weightedClusters(rated);
+  const score = den === 0 ? 0 : num / den;
   const tokens = costs.reduce((s, c) => s + c.tokens, 0);
   const tokensPerItem = costItems === 0 ? null : tokens / costItems;
   const se = passRateSE(clusters);

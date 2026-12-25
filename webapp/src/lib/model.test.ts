@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { groupRows, meanScore, scopeRow, sortRows, withEfficiency } from "./model";
 import type { RowsDataset } from "./rows";
 import type { Cell, Row } from "./rows";
-import { tCrit } from "./stats";
+import { tCrit } from "../../../src/stats/clusters";
 
 const cell = (o: Partial<Cell> & { items: number; passed: number }): Cell => ({
   status: "scored",

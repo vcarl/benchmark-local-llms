@@ -8,7 +8,7 @@ import { formatWallTime } from "../lib/format";
 import type { Group, ScopedRow } from "../lib/model";
 import type { Row, RowsDataset } from "../lib/rows";
 import { variantLine, variantTitle } from "../lib/variant-line";
-import type { PairedDiff } from "../lib/stats";
+import type { PairedDiff } from "../../../src/stats/clusters";
 
 interface Props {
   groups: Group[];

@@ -14,6 +14,7 @@ import type { Scope } from "../schema/challenge.js";
 import type { HardwareProfile } from "../schema/run-manifest.js";
 import { REFUSAL_CLASSIFIER } from "../scoring/refusal.js";
 import type { RefusalValidation } from "../scoring/refusal-validation.js";
+import { passRateSE, weightedClusters } from "../stats/clusters.js";
 import { currentItems, type LoadedAttempt } from "./load-attempts.js";
 
 /** The slice of a resolved challenge the rows need (a `ResolvedChallenge` satisfies it). */
@@ -223,7 +224,6 @@ export interface RowsDataset {
 
 /** Execution span beyond which a row's evidence counts as mixed. */
 export const MIXED_SPAN_DAYS = 7;
-const MIN_CLUSTERS = 5;
 
 /** The fields of one counted execution the cell statistics read. */
 export interface CountedLine {
@@ -274,16 +274,6 @@ const addNums = (into: Record<string, number>, from: Record<string, number>) => 
   for (const [k, n] of Object.entries(from)) into[k] = (into[k] ?? 0) + n;
 };
 
-/** CR1 standard error of Σy / Σn over clusters (docs/SCORING.md § Uncertainty). */
-const ratioSE = (clusters: ReadonlyArray<readonly [number, number]>): number | null => {
-  const n = clusters.reduce((s, [k]) => s + k, 0);
-  if (clusters.length < MIN_CLUSTERS || n === 0) return null;
-  const r = clusters.reduce((s, [, y]) => s + y, 0) / n;
-  const ss = clusters.reduce((s, [k, y]) => s + (y - r * k) ** 2, 0);
-  const c = clusters.length;
-  return Math.sqrt((c / (c - 1)) * ss) / n;
-};
-
 /**
  * Headline pass rate and its SE over the row's headline cells, side cells left out by the caller (docs/SCORING.md § The pass-rate
  * formula): Σ_c w_c·passed_c/items_c / Σ_c w_c. Each item of cell c counts
@@ -295,20 +285,8 @@ const ratioSE = (clusters: ReadonlyArray<readonly [number, number]>): number | n
 export const weightedRate = (
   cells: Iterable<Pick<Cell, "weight" | "items" | "passed" | "families">>,
 ): { passRate: number; se: number | null } => {
-  let num = 0;
-  let den = 0;
-  const families: Counts = {};
-  for (const c of cells) {
-    if (c.items === 0) continue;
-    const a = c.weight === undefined ? 1 : c.weight / c.items;
-    num += a * c.passed;
-    den += a * c.items;
-    for (const [f, [n, y]] of Object.entries(c.families)) bump(families, f, a * n, a * y);
-  }
-  return {
-    passRate: den === 0 ? 0 : num / den,
-    se: ratioSE(Object.values(families).filter(([n]) => n > 0)),
-  };
+  const { num, den, clusters } = weightedClusters(cells);
+  return { passRate: den === 0 ? 0 : num / den, se: passRateSE(clusters) };
 };
 
 /**
