@@ -177,8 +177,17 @@ describe("model groups of configs.yaml", () => {
           "mlx-community/Mistral-Small-4-119B-2603-4bit",
           "unsloth/Mistral-Small-4-119B-2603-GGUF",
         ],
+        "muse-glimmer-1.5-30b": [
+          "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+        ],
+        "nemochonk-nano-95b-a7b-preview": [
+          "ggml-org/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+        ],
         "nvidia-nemotron-3.5-lightning-30b-a3b": [
           "mlx-community/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-4bit",
+        ],
+        "nvidia-nemotron-labs-dory2.0-4b": [
+          "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF",
         ],
         "phi-4": [
           "mlx-community/phi-4-4bit",
