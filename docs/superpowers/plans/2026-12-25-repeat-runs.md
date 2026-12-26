@@ -21,6 +21,7 @@
 - Setup: runtime version, context size, server flags, extra arguments and compute backend. Logging flags (`-lv N`) are ignored. A field one side didn't record matches anything.
 - Runs disagree at 1%, corrected for the number of pairs compared.
 - Confirmed: every headline suite, at least 3 eligible runs of each, no harness errors, and runs that agree.
+- The branch includes `suite-memory` (#45) and `list-scroll` (#46), so it merges after them.
 - Never write to `/Users/vcarl/workspace/testbench/llms/store` or touch the running eval queue. Task 6 is Carl's to start.
 
 ## Review Focus
@@ -197,7 +198,7 @@ Labels, exactly: `1 run`; `3 runs, agree`; `2 runs, disagree`; `1–2 runs, agre
 
 - [ ] **Step 1: Write the failing tests** for `evidence`: each label; confirmed only with every headline suite, 3 runs of each, agreement and no harness errors; scope changes which items count; null for alpha and for older snapshots.
 - [ ] **Step 2: Run them.** `npx vitest run webapp/src/lib` → FAIL.
-- [ ] **Step 3: Implement.** The list has no room for an Evidence column at laptop width, so the label ends the grey line under the model name: `llamacpp · Q4_K_M · t1 · 2 runs, agree`. `disagree` uses the app's warning colour and the words, never colour alone. A confirmed row says `3 runs, confirmed`.
+- [ ] **Step 3: Implement.** The table scrolls sideways, so the label gets its own `Evidence` column, after `Loses to` and before the cost columns. Widen the list's `min-width` to fit it. `disagree` uses the app's warning colour and the words, never colour alone. A confirmed row says `3 runs, confirmed`.
 - [ ] **Step 4: Drilldown.** Add an Evidence section: each run's date, runtime version and rate over the suites it holds; the suites with the most changed items (`abstain: 60 → 66 of 78, 8 changed`); runs on another setup, labelled `not counted: different setup`. When runs disagree, say: `These runs differ by more than chance explains: 21.4% and 28.7% on the same 15 suites.` Harness errors read `4 answers failed with a server error`.
 - [ ] **Step 5: Verify.** `npm test && npm --prefix webapp run build` → pass. Check the page at 1280 px and 390 px, with the draft and with alpha.
 - [ ] **Step 6: Commit.** `feat(webapp): show a config's runs and whether they agree`
