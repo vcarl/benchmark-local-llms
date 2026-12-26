@@ -111,12 +111,12 @@ describe("averageCells", () => {
     expect(of({ genTps: 0 }, { genTps: 0 })?.genTps).toBe(0);
   });
 
-  it("sums what counts executions: failure kinds and reasoning bodies", () => {
+  it("averages failure kinds, an absent kind counting 0, and sums reasoning bodies", () => {
     const avg = averageCells([
       cell(6, { failureKinds: { wrong: 3 }, reasoningBodies: 2 }),
       cell(8, { failureKinds: { wrong: 1, loop: 1 } }),
     ]);
-    expect(avg.failureKinds).toEqual({ wrong: 4, loop: 1 });
+    expect(avg.failureKinds).toEqual({ wrong: 2, loop: 0.5 });
     expect(avg.reasoningBodies).toBe(2);
     expect(averageCells([cell(6), cell(8)])).not.toHaveProperty("reasoningBodies");
   });

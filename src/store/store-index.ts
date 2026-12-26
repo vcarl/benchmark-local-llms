@@ -11,7 +11,7 @@ import path from "node:path";
 import { FileSystem } from "@effect/platform";
 import { Effect } from "effect";
 import { stableStringify } from "../config/hashing.js";
-import { FileIOError } from "../errors/index.js";
+import { FileIOError, isContextOverflow } from "../errors/index.js";
 import {
   type BundleHeader,
   type Execution,
@@ -51,14 +51,21 @@ const MODEL_OUTCOME_ERRORS: ReadonlySet<string> = new Set([
  */
 const isTimeoutError = (error: string): boolean => error.includes(',"timeoutSec":');
 
-/** Whether an `error` is the harness's or server's fault: not a token limit, not a timeout. */
+/**
+ * Whether an `error` is the harness's or server's fault: not a token limit (a
+ * context overflow recorded as the raw request error included), not a timeout.
+ * Run skip is stricter ({@link heldOf}): it retries both of those.
+ */
 export const isHarnessError = (error: string | null): boolean =>
-  error !== null && !MODEL_OUTCOME_ERRORS.has(error) && !isTimeoutError(error);
+  error !== null &&
+  !MODEL_OUTCOME_ERRORS.has(error) &&
+  !isContextOverflow(error) &&
+  !isTimeoutError(error);
 
 /**
  * A bundle's held executions, keyed by {@link executionKey}: every execution
- * except a harness failure (any other `error`, a timeout included), which a
- * rerun retries.
+ * except those with any other `error` (a timeout and a raw context overflow
+ * included), which a rerun retries.
  */
 export const heldOf = (header: BundleHeader, executions: ReadonlyArray<Execution>): Held => {
   const present = new Map<string, Execution>();

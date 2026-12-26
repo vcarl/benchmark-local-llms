@@ -186,7 +186,7 @@ describe("v4 rows", () => {
         items: 4,
         passed: 1.5,
         scopes: { core: [4, 1.5] },
-        failureKinds: { no_answer: 5 },
+        failureKinds: { no_answer: 2.5 },
         sourceAttempts: [one, two].sort(),
         variation: { core: { variance: 0.5, changed: 1 } },
       });

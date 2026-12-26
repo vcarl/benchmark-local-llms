@@ -2,7 +2,12 @@ import * as fsp from "node:fs/promises";
 import { NodeContext } from "@effect/platform-node";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { LlmEmptyResponse, LlmMalformedResponse, LlmTimeoutError } from "../../errors/index.js";
+import {
+  LlmEmptyResponse,
+  LlmMalformedResponse,
+  LlmRequestError,
+  LlmTimeoutError,
+} from "../../errors/index.js";
 import { stringifyLlmError } from "../../orchestration/run-prompt.js";
 import { appendExecution, createOpenBundle, sealBundle } from "../bundle.js";
 import { digestOf } from "../digest.js";
@@ -103,8 +108,41 @@ describe("isHarnessError", () => {
       expect(isHarnessError(e)).toBe(true);
   });
 
-  it("leaves run skip retrying a timeout", () => {
-    expect(heldOf(h, [execution("slow", 0, { error: timeout, output: "" })]).size).toBe(0);
+  /** A failed request as recorded before `context_exceeded`: serialized, cut at 200 characters. */
+  const recorded = (cause: string, model = "phi-4-4bit") =>
+    JSON.stringify(new LlmRequestError({ model, promptName: "longctx_count_32k", cause })).slice(
+      0,
+      200,
+    );
+  const llamacpp =
+    'HTTP 400: {"error":{"code":400,"message":"request (25734 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error"}}';
+  const overflows = [
+    recorded(llamacpp),
+    // A long model name cuts the message itself: "... exceeds the available c".
+    recorded(llamacpp, "bartowski/nvidia_Llama-3.1-Nemotron-Nano-8B-v1-GGUF"),
+    recorded(
+      'HTTP 400: {"error":{"message":"Prompt too long: 25720 tokens exceeds max context window of 16384 tokens","type":"invalid_request_error"}}',
+    ),
+  ];
+
+  it("leaves out a context overflow recorded as the raw request error", () => {
+    expect(overflows.map(isHarnessError)).toEqual([false, false, false]);
+  });
+
+  it("takes any other failed request, and an overflow text that is not an HTTP 400", () => {
+    for (const cause of [
+      'HTTP 400: {"error":{"message":"invalid temperature"}}',
+      'HTTP 500: {"error":{"message":"internal error"}}',
+      llamacpp.replace("HTTP 400", "HTTP 500"),
+    ])
+      expect(isHarnessError(recorded(cause))).toBe(true);
+    const body = llamacpp;
+    expect(isHarnessError(stringifyLlmError(new LlmMalformedResponse({ ...at, body })))).toBe(true);
+  });
+
+  it("leaves run skip retrying a timeout and a raw context overflow", () => {
+    for (const error of [timeout, ...overflows])
+      expect(heldOf(h, [execution("slow", 0, { error, output: "" })]).size).toBe(0);
   });
 });
 
