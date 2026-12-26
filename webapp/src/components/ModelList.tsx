@@ -6,8 +6,8 @@ import { modelFamily } from "../lib/artifact";
 import { scoreBand } from "../lib/constants";
 import type { TpsDomain } from "../lib/encoding";
 import { formatWallTime } from "../lib/format";
-import { type Group, type ScopedRow, shownRate, type SortKey, type Standing } from "../lib/model";
-import { COST_COLUMNS, type CostColumn, costPriority, missingLabel, rankCell } from "../lib/ranking-list";
+import { type Group, type ScopedRow, shownRate, type Standing } from "../lib/model";
+import { COST_COLUMNS, type CostColumn, missingLabel, rankCell } from "../lib/ranking-list";
 import type { Row, RowsDataset } from "../lib/rows";
 import { variantLine, variantTitle } from "../lib/variant-line";
 
@@ -19,7 +19,6 @@ interface Props {
   onToggleMissing: () => void;
   /** Groups are models; false: one group per config. */
   grouped: boolean;
-  sort: SortKey;
   dataset: RowsDataset;
   standing: Standing;
   tpsDomain: TpsDomain;
@@ -63,12 +62,12 @@ const COST: Record<CostColumn, { head: string; headTitle?: string; value: (r: Sc
   wall: { head: "wall", value: (r) => (r.cost === null ? "—" : formatWallTime(r.cost.wallSec)) },
 };
 
-/** One cell per cost column; `data-cost` is its priority, by which a narrow pane hides it. */
-const costCells = (sort: SortKey, cell: (c: (typeof COST)[CostColumn]) => { text: string; title?: string }) =>
+/** One cell per cost column. */
+const costCells = (cell: (c: (typeof COST)[CostColumn]) => { text: string; title?: string }) =>
   COST_COLUMNS.map((k) => {
     const { text, title } = cell(COST[k]);
     return (
-      <span key={k} className={styles.stat} data-cost={costPriority(sort).indexOf(k)} title={title}>
+      <span key={k} className={styles.stat} title={title}>
         {text}
       </span>
     );
@@ -147,7 +146,7 @@ function ListRow({
         </span>
         <span className={styles.wins}>{range?.wins}</span>
         <span className={styles.wins}>{range?.losses}</span>
-        {costCells(props.sort, (k) => ({ text: k.value(r), title: k.title?.(r) }))}
+        {costCells((k) => ({ text: k.value(r), title: k.title?.(r) }))}
       </button>
       {toggle}
     </div>
@@ -208,6 +207,7 @@ export function ModelList(props: Props) {
         <span title="Every rank the results allow: below the models that clearly beat this one, above those it clearly beats. The mark is where the pass rate alone puts it.">
           Possible ranks
         </span>
+        <span />
         <span className={styles.modelHead}>Model</span>
         <span className={styles.score} title="Pass rate in percent, with its 95% margin">
           Pass rate
@@ -218,7 +218,7 @@ export function ModelList(props: Props) {
         <span className={styles.wins} title="How many of the others clearly beat this one: other models, or the model's other configs in an expanded row">
           Loses to
         </span>
-        {costCells(props.sort, (k) => ({ text: k.head, title: k.headTitle }))}
+        {costCells((k) => ({ text: k.head, title: k.headTitle }))}
       </div>
       {props.groups.length + props.missing.length === 0 && <div className={styles.empty}>No rows match the current filters.</div>}
       {props.groups.map(renderGroup)}
