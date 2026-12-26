@@ -454,9 +454,11 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
     ),
   );
 
-  // By id: two machines can share a label.
+  // By profile: two machines can share a label, and alpha shortens the id of a machine the draft names in full.
   const machineLabels = new Map<string, string>();
-  for (const { ds } of datasets) for (const id of Object.keys(ds.hardware)) if (!machineLabels.has(id)) machineLabels.set(id, hardwareLabel(ds, id));
+  for (const { ds } of datasets)
+    for (const [id, p] of Object.entries(ds.hardware))
+      machineLabels.set(JSON.stringify([p.cpu, p.cpuCores, p.gpu, p.gpuCores, p.gpuMemoryGb, p.memoryGb, p.os]), hardwareLabel(ds, id));
   const machines = [...machineLabels.values()];
   const llms = page(
     "# Local LLM benchmark",

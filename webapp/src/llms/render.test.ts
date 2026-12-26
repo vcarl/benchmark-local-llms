@@ -296,13 +296,26 @@ describe("renderLlms", () => {
       expect(pages.get("llms.txt")).toContain("benchmarked on 2 machines (Mac 128GB; Ryzen 64GB)");
     });
 
-    it("counts machines by id when two share a CPU and memory", () => {
+    it("counts two machines that share a CPU and memory", () => {
       const profile = (gpuCores: number) => ({ cpu: "Mac", cpuCores: 8, gpuCores, memoryGb: 128, os: "Test 1" });
       const pages = renderLlms({
         ...input,
         snapshots: new Map([["d1", { ...ds, hardware: { hw: profile(32), box: profile(40) }, rows: [row("a", 5)] }]]),
       });
       expect(pages.get("llms.txt")).toContain("benchmarked on 2 machines (Mac 128GB, 32 GPU cores; Mac 128GB, 40 GPU cores)");
+    });
+
+    it("counts one machine once when two datasets name it by different ids", () => {
+      const mac = { cpu: "Mac", cpuCores: 8, memoryGb: 128, os: "Test 1" };
+      const pages = renderLlms({
+        ...input,
+        index: [entry, { ...entry, dataset: "alpha", digest: "d2" }],
+        snapshots: new Map([
+          ["d1", { ...ds, hardware: { abcdef: mac } }],
+          ["d2", { ...ds, dataset: { ...ds.dataset, label: "alpha" }, hardware: { abc: mac } }],
+        ]),
+      });
+      expect(pages.get("llms.txt")).toContain("benchmarked on one workstation (Mac 128GB)");
     });
 
     it("has no runs section without recorded runs", () => {

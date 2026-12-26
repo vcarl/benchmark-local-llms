@@ -177,6 +177,7 @@ export interface RowsDataset {
 
 /** What tells two machines of one CPU and memory apart, in the order tried. */
 const TELLS: ReadonlyArray<(p: HardwareProfile) => string | undefined> = [
+  (p) => p.gpu,
   (p) => (p.gpuCores === undefined ? undefined : `${p.gpuCores} GPU cores`),
   (p) => `${p.cpuCores} CPU cores`,
   (p) => p.os,

@@ -21,4 +21,10 @@ describe("hardwareLabel", () => {
   it("is the id when the profile is unknown", () => {
     expect(hardwareLabel(ds({}), "x")).toBe("x");
   });
+
+  it("names the graphics card when that is what differs", () => {
+    const pc = (gpu: string) => ({ cpu: "Ryzen", cpuCores: 16, gpu, memoryGb: 64, os: "Linux" });
+    const ds = { hardware: { a: pc("RTX 4090"), b: pc("RX 7900") } } as unknown as RowsDataset;
+    expect([hardwareLabel(ds, "a"), hardwareLabel(ds, "b")]).toEqual(["Ryzen 64GB, RTX 4090", "Ryzen 64GB, RX 7900"]);
+  });
 });
