@@ -1,0 +1,44 @@
+# qwen3.5-122b-a10b-mlx: Alpha challenge set
+
+> Qwen3.5-122B-A10B on mlx 4bit, Apple M5 Max 128GB. Partial pass rate 100.0% over the 5 of 10 suites run; not ranked until every suite is run. Snapshot `b9a1f98c6930e584c08477d0b1fed301f83fd09688d743558190f276c83376aa`: Alpha challenge set, eval version 0.7, executed 2026-06-19 – 2026-11-20.
+
+## Config
+- Model: Qwen3.5-122B-A10B (`mlx-community/Qwen3.5-122B-A10B-4bit`)
+- Runtime: mlx; versions: unknown
+- Quant: 4bit; temperature 0.7
+- Config hash: `7542195ae0c0` (covers weights, chat template, system prompt and sampler settings)
+- Weights digest: not shown in the snapshot; the config hash covers it
+- Hardware: Apple M5 Max (18 CPU cores, 40 GPU cores), 128 GB, macOS 27.0.1 (`771252e96dfe`)
+- Harness commits: `unknown`
+- Samples per item: 1; submitters: local
+- Executed: 2026-08-16T19:51:06.763Z – 2026-08-16T21:25:47.060Z
+
+## Score
+- Partial pass rate 100.0% over the 5 of 10 suites run; not ranked until every suite is run
+- Items passed: 69/69 of the items run; core 100.0%, stretch 100.0%
+- Leaderboard: https://vcarl.com/evals/llms/alpha/leaderboard.md
+- Completeness: partial; challenges 5/10, items 69/169
+- Failures (sample lines): none
+
+## Cost
+Wall time, speed and memory measured on Apple M5 Max 128GB; they describe that machine and runtime, not the model alone.
+
+- Generation tokens: 73047 total, 1059 per item
+- Wall time: 1980 s total, 28.7 s per item
+- Generation speed: 36.9 tok/s
+- Peak memory: 32.2 GB
+
+## Challenges
+
+| Challenge | Status | Passed / items | Pass rate ± 95% CI | Gen tokens | Wall s | tok/s | Peak GB |
+|---|---|---|---|---|---|---|---|
+| [code](https://vcarl.com/evals/llms/alpha/challenges/code.md) | interrupted | — | — | — | — | — | — |
+| [constraint](https://vcarl.com/evals/llms/alpha/challenges/constraint.md) | interrupted | — | — | — | — | — | — |
+| [economics](https://vcarl.com/evals/llms/alpha/challenges/economics.md) | scored | 35/35 | 100.0% ± 0.0 | 51215 | 1427 | 35.9 | 32.2 |
+| [effect-ts](https://vcarl.com/evals/llms/alpha/challenges/effect-ts.md) | interrupted | — | — | — | — | — | — |
+| [factual](https://vcarl.com/evals/llms/alpha/challenges/factual.md) | scored | 7/7 | 100.0% ± 0.0 | 3298 | 86 | 38.4 | 32.2 |
+| [financial](https://vcarl.com/evals/llms/alpha/challenges/financial.md) | interrupted | — | — | — | — | — | — |
+| [logic](https://vcarl.com/evals/llms/alpha/challenges/logic.md) | scored | 10/10 | 100.0% ± 0.0 | 5803 | 147 | 39.6 | 32.2 |
+| [math](https://vcarl.com/evals/llms/alpha/challenges/math.md) | scored | 13/13 | 100.0% ± 0.0 | 8098 | 205 | 39.5 | 32.2 |
+| [smoke](https://vcarl.com/evals/llms/alpha/challenges/smoke.md) | scored | 4/4 | 100.0% | 4633 | 116 | 40.0 | 32.2 |
+| [trust](https://vcarl.com/evals/llms/alpha/challenges/trust.md) | interrupted | — | — | — | — | — | — |
