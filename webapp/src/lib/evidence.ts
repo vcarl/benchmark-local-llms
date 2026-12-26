@@ -90,11 +90,14 @@ const isConfirmed = (row: Row): boolean => {
   return a.runs[0] >= CONFIRMED_RUNS && a.agree && errorsIn(headline) === 0;
 };
 
+/** `2 runs`, or `1–2 runs` when suites differ. */
+const countLabel = ([min, max]: Agreement["runs"]): string => (max === 1 ? "1 run" : `${min === max ? max : `${min}–${max}`} runs`);
+
 /** Null when no headline suite in scope records its runs (alpha, older snapshots). */
 export const evidence = (r: ScopedRow, scope: Scope): Evidence | null => {
   const cells = cellsInScope(r.row, scope).filter(([, c]) => c.runs !== undefined);
   const a = agreementOf(cells, scope);
-  const [min, max] = a.runs;
+  const [, max] = a.runs;
   if (max === 0) return null;
   const confirmed = isConfirmed(r.row);
   const contributors = new Set(cells.flatMap(([, c]) => (weightOf(c) > 0 ? (c.runs ?? []) : [])).map((x) => x.contributor)).size;
@@ -104,11 +107,18 @@ export const evidence = (r: ScopedRow, scope: Scope): Evidence | null => {
     harnessErrors: errorsIn(cells),
     confirmed,
     label: [
-      max === 1 ? "1 run" : `${min === max ? max : `${min}–${max}`} runs`,
+      countLabel(a.runs),
       ...(contributors > 1 ? [`${contributors} contributors`] : []),
       ...(max === 1 ? [] : [verdict]),
     ].join(", "),
   };
+};
+
+/** The list's short form of `label`, under the score; null until a suite has a second run. */
+export const runLine = (ev: Evidence | null): { text: string; disagree: boolean; confirmed: boolean } | null => {
+  if (ev === null || ev.agreement.runs[1] < 2) return null;
+  const disagree = !ev.agreement.agree;
+  return { text: `${countLabel(ev.agreement.runs)}${disagree ? " disagree" : ""}`, disagree, confirmed: ev.confirmed && !disagree };
 };
 
 const pct = (f: number): string => `${(f * 100).toFixed(1)}%`;

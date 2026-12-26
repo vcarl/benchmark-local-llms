@@ -105,8 +105,9 @@
 .debugTallyNum { font-variant-numeric: tabular-nums; font-weight: 600; }
 
 /* ─── Evidence: the row's runs and whether they agree ─────────────────────── */
-.evidence { margin-bottom: var(--space-6); font-size: var(--fz-11); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.evidence h3, .evidence h4 { margin: var(--space-3) 0 var(--space-1); font-weight: 400; }
+.evidence { margin-top: var(--space-3); font-size: var(--fz-11); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.evidence h3, .evidence h4 { margin: 0 0 var(--space-1); font-weight: 400; }
+.evidence h4 { margin-top: var(--space-3); }
 .evidence p { margin: var(--space-2) 0; }
 .evidence .disagree { color: var(--warn-orange); }
 .evidence h3 span { text-transform: none; letter-spacing: 0; }

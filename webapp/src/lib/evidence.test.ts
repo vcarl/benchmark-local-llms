@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attemptsOf, changedSuites, disagreement, evidence, runPasses, runSource, serverErrors } from "./evidence";
+import { attemptsOf, changedSuites, disagreement, evidence, runLine, runPasses, runSource, serverErrors } from "./evidence";
 import { type Scope, scopeRow } from "./model";
 import type { Cell, CellRun, Row, RowsDataset } from "./rows";
 
@@ -144,6 +144,33 @@ describe("evidence", () => {
     expect(evidence(scoped({ a: { ...old, weight: undefined } }), ALL)).toBeNull();
     expect(evidence(scoped({ a: cell(runs("a", [3]), { side: true }), b: cell(runs("b", [3]), { weight: 0 }) }), ALL)).toBeNull();
     expect(evidence(scoped({ a: cell(runs("a", [3])) }), { items: "stretch", challenges: [] })).toBeNull();
+  });
+});
+
+describe("runLine", () => {
+  const line = (cells: Record<string, Cell>) => runLine(evidence(scoped(cells), ALL));
+  const steady = cell(runs("a", [60, 60]), { variation: QUIET });
+  const moved = cell(runs("a", [40, 60]), { variation: FLIPPED });
+  const once = cell(runs("b", [60]));
+
+  it("is absent until a suite has a second run", () => {
+    expect(line({ a: cell(undefined, { status: "scored" }) })).toBeNull();
+    expect(line({ a: once })).toBeNull();
+    expect(line({ a: cell(runs("a", [60], { contributor: "ann" })), b: cell(runs("b", [60], { contributor: "bob" })) })).toBeNull();
+  });
+
+  it("counts the runs, names a disagreement and marks a confirmed row", () => {
+    expect(line({ a: steady })).toEqual({ text: "2 runs", disagree: false, confirmed: false });
+    expect(line({ a: steady, b: once })).toEqual({ text: "1–2 runs", disagree: false, confirmed: false });
+    expect(line({ a: moved })).toEqual({ text: "2 runs disagree", disagree: true, confirmed: false });
+    expect(line({ a: moved, b: once })).toEqual({ text: "1–2 runs disagree", disagree: true, confirmed: false });
+    const three = cell([...runs("a", [60, 60]), ...runs("b", [60], { contributor: "bob" })], { variation: QUIET });
+    expect(line({ a: three })).toEqual({ text: "3 runs", disagree: false, confirmed: true });
+  });
+
+  it("does not mark runs in view that disagree, though the full set is confirmed", () => {
+    const ev = evidence(scoped({ a: cell(runs("a", [60, 60, 60]), { variation: QUIET }) }), ALL)!;
+    expect(runLine({ ...ev, agreement: { ...ev.agreement, agree: false } })).toEqual({ text: "3 runs disagree", disagree: true, confirmed: false });
   });
 });
 

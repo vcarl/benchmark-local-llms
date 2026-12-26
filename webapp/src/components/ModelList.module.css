@@ -3,9 +3,9 @@
    `min-width` scrolls sideways (the scroller is the list's parent) and the model
    name stays pinned at its left edge. */
 .list {
-  --toggle: 28px;
-  --cols: 124px 34px minmax(0, 1fr) 76px 34px 34px 216px;
-  min-width: 1124px;
+  --toggle: 44px;
+  --cols: 124px 34px minmax(0, 1fr) 88px 34px 34px;
+  min-width: 928px;
   font-size: var(--fz-13);
 }
 .head,
@@ -74,14 +74,14 @@
 .margin { font-size: var(--fz-11); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .done { font-size: var(--fz-10); color: var(--text-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stat, .wins { text-align: right; font-size: var(--fz-12); color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* Wide enough for `3–4 runs, 2 contributors, confirmed`. */
-.evidence { padding-left: var(--space-4); font-size: var(--fz-12); color: var(--text-secondary); white-space: nowrap; }
+/* The score column holds `1–2 runs disagree` on one line; longer counts wrap. */
+.runs { font-size: var(--fz-10); color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .disagree { color: var(--warn-orange); }
-.head .stat, .head .wins, .head .evidence, .head .score { color: var(--text-faint); font-size: var(--fz-10); }
+.head .stat, .head .wins, .head .score { color: var(--text-faint); font-size: var(--fz-10); }
 .head .score { white-space: nowrap; }
 .head .wins { white-space: normal; letter-spacing: 0; }
 
-/* "+N" opens a model's other rows; it fills the gutter left of the rank. */
+/* "+N configs" opens a model's other rows; it fills the gutter left of the rank, the count over the word. */
 .more {
   position: absolute;
   inset: 0 auto 0 0;
