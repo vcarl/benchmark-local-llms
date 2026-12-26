@@ -70,10 +70,9 @@ describe("agreement", () => {
   });
 
   it("names the far-off third pass", () => {
-    const r = agreement(Array.from({ length: 10 }, () => cell(1, 100, [50, 50, 80], 30)));
+    const r = agreement(Array.from({ length: 10 }, () => cell(1, 100, [52, 50, 60], 30)));
     expect(r.agree).toBe(false);
-    expect(r.widest?.a).toBeCloseTo(0.5, 6);
-    expect(r.widest?.b).toBeCloseTo(0.8, 6);
+    expect(r.widest).toEqual({ a: expect.closeTo(0.5, 6), b: expect.closeTo(0.6, 6), suites: 10 });
   });
 
   describe("three reruns of 24 suites, the second 2 points low, 8 other answers per suite changing", () => {

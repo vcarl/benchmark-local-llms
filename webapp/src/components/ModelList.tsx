@@ -5,7 +5,7 @@ import { ScatterGlyph } from "./ScatterGlyph";
 import { modelFamily } from "../lib/artifact";
 import { scoreBand } from "../lib/constants";
 import type { TpsDomain } from "../lib/encoding";
-import { CONFIRMED_RUNS, disagreement, evidence } from "../lib/evidence";
+import { CONFIRMED_RUNS, evidence, evidenceTitle } from "../lib/evidence";
 import { formatWallTime } from "../lib/format";
 import { type Group, type Scope, type ScopedRow, shownRate, type Standing } from "../lib/model";
 import { COST_COLUMNS, type CostColumn, missingLabel, rankCell } from "../lib/ranking-list";
@@ -151,7 +151,7 @@ function ListRow({
         <span className={styles.wins}>{range?.losses}</span>
         <span
           className={`${styles.evidence}${ev?.agreement.agree === false ? ` ${styles.disagree}` : ""}`}
-          title={ev === null ? "This set does not list separate runs" : (disagreement(ev.agreement) ?? undefined)}
+          title={ev === null ? "This set does not list separate runs" : evidenceTitle(ev)}
         >
           {ev === null ? "—" : ev.label}
         </span>

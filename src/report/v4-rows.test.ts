@@ -214,6 +214,27 @@ describe("v4 rows", () => {
       expect([summary.detailsWritten, summary.detailsPruned]).toEqual([2, 0]);
     });
 
+    it("weighs a 1-sample run and a 3-sample run the same", async () => {
+      const one = await runOn(1, { a: "4" });
+      // Item a passes in all 3 samples, item b in the first only.
+      const three = await seal(
+        "run-2",
+        [0, 1, 2].flatMap((sample) =>
+          ALL.map((i) => ({
+            ...exec(i, i === "a" ? "4" : i === "b" && sample === 0 ? "9" : "wrong", day(2)),
+            sample,
+          })),
+        ),
+        "local",
+        day(2),
+      );
+      const cell = await cellOf([one, three]);
+      expect(cell?.runs?.map((r) => r.passed)).toEqual([expect.closeTo(4 / 3, 6), 1]);
+      // Pooling the 4 samples of b would give 1 + 1/4.
+      expect(cell?.passed).toBeCloseTo((4 / 3 + 1) / 2, 6);
+      expect(cell?.samples).toEqual([1, 3]);
+    });
+
     it("lists a run on another runtime version without counting it", async () => {
       const older = await runOn(1, { a: "4", b: "9" }, { env: { runtimeVersion: "old" } });
       const newer = await runOn(3, { a: "4" });

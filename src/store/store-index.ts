@@ -47,7 +47,9 @@ const MODEL_OUTCOME_ERRORS: ReadonlySet<string> = new Set([
 /**
  * Whether an `error` is a request timeout, which the run records as the
  * serialized `LlmTimeoutError` (`stringifyLlmError`): only that error has a
- * `timeoutSec` field, and a quote inside another error's text is escaped.
+ * `timeoutSec` field, and a quote inside another error's text is escaped. A
+ * recorded error is cut at 200 characters, so very long model and prompt names
+ * push the field out and the timeout reads as a harness error.
  */
 const isTimeoutError = (error: string): boolean => error.includes(',"timeoutSec":');
 

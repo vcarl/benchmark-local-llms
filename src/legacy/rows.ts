@@ -114,7 +114,10 @@ export interface Cell {
   readonly scopes: Counts;
   /** `families` split by scope, so a scoped score has its own clusters. */
   readonly scopeFamilies: Record<string, Counts>;
-  /** Failed samples per kind, on one run's scale: averaged over a v4 cell's counted runs, so it can be fractional. */
+  /**
+   * Failed sample lines per kind. A v4 cell has the mean over its counted runs, so
+   * it can be fractional; a run with more samples per item has more lines to count.
+   */
   readonly failureKinds: Record<string, number>;
   /** Cost of one pass over the counted lines; null unless scored. */
   readonly cost: CellCost | null;

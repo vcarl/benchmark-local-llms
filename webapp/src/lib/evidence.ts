@@ -16,6 +16,8 @@ export interface Evidence {
    * CONFIRMED_RUNS counted runs, they agree, and none lost an answer to a server error.
    */
   confirmed: boolean;
+  /** A headline suite in view lists a run on another setup, which is not counted. */
+  otherSetup: boolean;
   /** `1 run`, `3 runs, agree`, `1–2 runs, disagree`, `3 runs, confirmed`. */
   label: string;
 }
@@ -77,6 +79,7 @@ export const evidence = (r: ScopedRow, scope: Scope): Evidence | null => {
     agreement: a,
     harnessErrors: errorsIn(cells),
     confirmed,
+    otherSetup: cells.some(([, c]) => weightOf(c) > 0 && c.runs?.some((x) => !x.counted)),
     label: max === 1 ? "1 run" : `${min === max ? max : `${min}–${max}`} runs, ${verdict}`,
   };
 };
@@ -88,6 +91,10 @@ export const disagreement = ({ agree, widest }: Agreement): string | null =>
   agree || widest === null
     ? null
     : `These runs differ by more than chance explains: ${pct(widest.a)} and ${pct(widest.b)} on the same ${widest.suites === 1 ? "suite" : `${widest.suites} suites`}.`;
+
+/** What an evidence label leaves out: why the runs disagree, and that some are not counted. */
+export const evidenceTitle = (ev: Evidence): string | undefined =>
+  [disagreement(ev.agreement), ev.otherSetup ? "Runs on another setup are not counted." : null].filter((s) => s !== null).join(" ") || undefined;
 
 /** The answers the counted runs lost to a server error, in words; null without any. */
 export const serverErrors = (n: number): string | null =>
@@ -130,8 +137,9 @@ const passesOf = (cells: SuiteCell[], scope: Scope, keep: (x: CellRun) => boolea
 
 /**
  * The row's runs in scope, oldest first. `suites` counts the headline suites a
- * full run holds. Runs on another setup are listed per runtime version, so no
- * rate mixes two versions.
+ * full run holds. Runs on another setup are grouped by runtime version only, the
+ * one setup field the snapshot records: no rate mixes two versions, but two
+ * setups on one version share a rate.
  */
 export const runPasses = (r: ScopedRow, scope: Scope): { suites: number; counted: RunPass[]; otherSetup: RunPass[] } => {
   const cells = cellsInScope(r.row, scope).filter(([, c]) => weightOf(c) > 0);
@@ -168,4 +176,4 @@ export const changedSuites = (r: ScopedRow, scope: Scope): ChangedSuite[] =>
 export const attemptsOf = (c: Cell): { id: string; label: string }[] =>
   c.runs === undefined
     ? c.sourceAttempts.map((id) => ({ id, label: id }))
-    : c.runs.filter(isCounted).map((x) => ({ id: x.bundle, label: `${x.startedAt.slice(0, 16).replace("T", " ")} UTC` }));
+    : c.runs.filter(isCounted).map((x) => ({ id: x.bundle, label: `${x.startedAt.slice(0, 19).replace("T", " ")} UTC` }));

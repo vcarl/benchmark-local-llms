@@ -70,9 +70,10 @@ export const frozenAt = (
 
 /**
  * The timing block of `rows` over the challenge set. A cell's items are
- * labelled against the weights date the bundles it counts (`sourceAttempts`)
- * agree on, else none; `weightsOf` maps a bundle digest to its header's
- * `env.weightsSource`.
+ * labelled against the weights date that every bundle it counts
+ * (`sourceAttempts`) records. The date is unknown when the bundles record
+ * different dates, and when only some of them record one. `weightsOf` maps a
+ * bundle digest to its header's `env.weightsSource`.
  */
 export const timingOf = (
   rows: ReadonlyArray<Row>,

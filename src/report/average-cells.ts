@@ -1,8 +1,8 @@
 /**
  * Combines one cell's comparable runs (src/report/cell-runs.ts): their mean, and
  * how much its items varied between them. Each run weighs the same, whatever its
- * sample count. Only `reasoningBodies`, a count of
- * executions that should not exist, is summed.
+ * sample count. Only `reasoningBodies`, a count of executions that should not
+ * exist, is summed.
  */
 import type { Cell, CellCost, ItemResults, RefusalLabelCounts } from "../legacy/rows.js";
 

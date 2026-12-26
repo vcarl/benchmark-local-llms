@@ -346,7 +346,7 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
               onClick={() => {
                 if (!scored) return;
                 setOpenCell(open ? null : id);
-                // Opening a challenge loads its first attempt's items straight away.
+                // Opening a challenge loads its newest counted run's items (its first attempt's when it lists no runs) straight away.
                 onSelectAttempt(open ? undefined : attempts[0]?.id);
               }}
               aria-expanded={scored ? open : undefined}

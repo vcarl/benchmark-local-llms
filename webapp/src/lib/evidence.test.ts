@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attemptsOf, changedSuites, disagreement, evidence, runPasses, serverErrors } from "./evidence";
+import { attemptsOf, changedSuites, disagreement, evidence, evidenceTitle, runPasses, serverErrors } from "./evidence";
 import { type Scope, scopeRow } from "./model";
 import type { Cell, CellRun, Row } from "./rows";
 
@@ -208,12 +208,41 @@ describe("disagreement", () => {
   });
 });
 
+describe("evidenceTitle", () => {
+  const LEFT_OUT = "Runs on another setup are not counted.";
+  const title = (cells: Record<string, Cell>, scope = ALL) => evidenceTitle(evidence(scoped(cells, scope), scope)!);
+  const old = runs("old", [10], { counted: false });
+
+  it("says that runs were left out, after the disagreement if there is one", () => {
+    const moved = runs("a", [40, 60]);
+    expect(title({ a: cell(runs("a", [60])) })).toBeUndefined();
+    expect(title({ a: cell([...runs("a", [60]), ...old]) })).toBe(LEFT_OUT);
+    expect(title({ a: cell(moved, { variation: FLIPPED }) })).toBe("These runs differ by more than chance explains: 40.0% and 60.0% on the same suite.");
+    expect(title({ a: cell([...moved, ...old], { variation: FLIPPED }) })).toBe(
+      `These runs differ by more than chance explains: 40.0% and 60.0% on the same suite. ${LEFT_OUT}`,
+    );
+  });
+
+  it("looks only at the headline suites in view", () => {
+    const cells = { a: cell(runs("a", [60])), b: cell([...runs("b", [60]), ...old]), w0: cell([...runs("w", [60]), ...old], { weight: 0 }) };
+    expect(title(cells, { items: "all", challenges: ["a", "w0"] })).toBeUndefined();
+    expect(title(cells)).toBe(LEFT_OUT);
+  });
+});
+
 describe("attemptsOf", () => {
   it("offers the counted runs newest first, labelled by when they started", () => {
-    const c = cell([...runs("z", [1]), ...runs("a", [1, 2]).slice(1), ...runs("old", [3], { counted: false })]);
+    const at = (id: string, startedAt: string, counted = true) => runs(id, [1], { startedAt, counted });
+    const c = cell([
+      ...at("b", "2026-12-02T10:30:41.000Z"),
+      ...at("c", "2026-12-02T10:30:05.000Z"),
+      ...at("old", "2026-12-01T12:00:00.000Z", false),
+      ...at("a", "2026-12-01T10:30:00.000Z"),
+    ]);
     expect(attemptsOf(c)).toEqual([
-      { id: "z-1", label: "2026-12-01 10:30 UTC" },
-      { id: "a-1", label: "2026-12-01 10:30 UTC" },
+      { id: "b-1", label: "2026-12-02 10:30:41 UTC" },
+      { id: "c-1", label: "2026-12-02 10:30:05 UTC" },
+      { id: "a-1", label: "2026-12-01 10:30:00 UTC" },
     ]);
   });
 
