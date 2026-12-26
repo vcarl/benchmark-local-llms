@@ -8,11 +8,11 @@
  *   the gold history give ({@link releaseMessagesDigest}, as `./bench verify`
  *   checks). Any other is stale: it needs no score record and never reaches
  *   a detail file.
- * - A cell (row × challenge) counts the executions of exactly one complete
- *   bundle, one run of the config on the challenge: the row's bundle of that
- *   challenge holding a current execution of every item, most recently
- *   started, a tie going to the lower bundle digest. Items are never pooled
- *   across bundles; with no complete bundle the cell is `not_run`.
+ * - A cell (row × challenge) is the mean of its comparable complete runs
+ *   ({@link eligibleRuns}, {@link averageCells}), each run weighing the same. A
+ *   run is one bundle holding a current execution of every item; items are never
+ *   pooled across bundles to complete one. `runs` lists every complete run, those
+ *   in another setup uncounted. With no complete bundle the cell is `not_run`.
  * - A missing score record fails the build (`./bench score` first); two
  *   records of one (execution, scorer) that disagree fail it naming the item.
  *
@@ -32,6 +32,7 @@ import {
   type Cell,
   type Counted,
   type Dataset,
+  itemResults,
   type RowSource,
 } from "../legacy/rows.js";
 import {
@@ -47,7 +48,9 @@ import { ScorerBlob } from "../scoring/rules.js";
 import { bundlePath, type Execution, readBundle, type VerifiedBundle } from "../store/bundle.js";
 import { digestOf } from "../store/digest.js";
 import { conflicts, readScores, type ScoreRecord } from "../store/scores.js";
-import { later } from "./cell-runs.js";
+import { isHarnessError } from "../store/store-index.js";
+import { averageCells, variationOf } from "./average-cells.js";
+import { eligibleRuns, later, newestFirst } from "./cell-runs.js";
 
 /** One execution of a listed bundle with its score record at the eval version. */
 export interface ScoredExecution {
@@ -172,8 +175,13 @@ export const v4RowsOf = (
     const cells: Record<string, Cell> = {};
     for (const ch of challenges) {
       const keys = ch.items.map((it) => `${ch.id}/${it.itemId}`);
-      // item → sample → execution, per bundle of this challenge
-      let chosen: { bundle: VerifiedBundle; items: Map<string, Map<string, Counted>> } | undefined;
+      const set = { items: ch.items.map(reportMeta) };
+      const cellOf = (byItemSample: ReadonlyArray<ReadonlyMap<string, Counted>>): Cell => ({
+        ...buildCell(set, byItemSample, "not_run"),
+        weight: ch.weight,
+      });
+      // Complete bundle → its executions by item (in `keys` order) and sample.
+      const complete = new Map<VerifiedBundle, ReadonlyArray<ReadonlyMap<string, Counted>>>();
       for (const b of bundles) {
         if (b.header.challenge !== ch.id) continue;
         const items = new Map<string, Map<string, Counted>>();
@@ -182,23 +190,45 @@ export const v4RowsOf = (
             x.execution.item,
             (items.get(x.execution.item) ?? new Map()).set(String(x.execution.sample), counted(x)),
           );
+        const byItemSample = keys.map((k) => items.get(k) ?? new Map<string, Counted>());
         // Complete: every item, each with samples 0..n-1 and no gap. The header
         // does not record the requested sample count (--items lets it differ
         // per item), so a missing trailing sample cannot be told apart.
-        const complete = keys.every((k) => {
-          const s = items.get(k);
-          return s !== undefined && [...s.keys()].every((n) => Number(n) < s.size);
-        });
-        if (!complete) continue;
-        if (chosen === undefined || later(b, chosen.bundle)) chosen = { bundle: b, items };
+        if (byItemSample.every((s) => s.size > 0 && [...s.keys()].every((n) => Number(n) < s.size)))
+          complete.set(b, byItemSample);
       }
+      if (complete.size === 0) {
+        cells[ch.id] = cellOf(keys.map(() => new Map()));
+        continue;
+      }
+      const eligible = eligibleRuns([...complete.keys()]);
+      const runs = [...eligible.counted, ...eligible.otherSetup].sort(newestFirst).map((bundle) => {
+        const byItemSample = complete.get(bundle) ?? [];
+        return {
+          bundle,
+          byItemSample,
+          cell: cellOf(byItemSample),
+          counted: eligible.counted.includes(bundle),
+        };
+      });
+      const averaged = runs.filter((r) => r.counted);
       cells[ch.id] = {
-        ...buildCell(
-          { items: ch.items.map(reportMeta) },
-          keys.map((k) => chosen?.items.get(k) ?? new Map()),
-          "not_run",
-        ),
-        weight: ch.weight,
+        ...averageCells(averaged.map((r) => r.cell)),
+        runs: runs.map(({ bundle, cell, counted }) => ({
+          bundle: bundle.digest,
+          startedAt: bundle.header.run.startedAt,
+          runtimeVersion: bundle.header.env.runtimeVersion,
+          gitSha: bundle.header.env.harnessGitSha,
+          counted,
+          passed: cell.passed,
+          scopes: cell.scopes,
+          harnessErrors: (scoredOf.get(bundle.digest) ?? []).filter((x) =>
+            isHarnessError(x.execution.error),
+          ).length,
+        })),
+        ...(averaged.length > 1
+          ? { variation: variationOf(averaged.map((r) => itemResults(set, r.byItemSample))) }
+          : {}),
       };
     }
     hardware[header.env.hardwareId] = header.env.hardware;

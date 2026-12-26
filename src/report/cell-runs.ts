@@ -10,7 +10,9 @@ export const later = (a: VerifiedBundle, b: VerifiedBundle) =>
   a.header.run.startedAt > b.header.run.startedAt ||
   (a.header.run.startedAt === b.header.run.startedAt && a.digest < b.digest);
 
-const order = (a: VerifiedBundle, b: VerifiedBundle) => (later(a, b) ? -1 : later(b, a) ? 1 : 0);
+/** Sort order: most recently started first, a tie to the lower digest. */
+export const newestFirst = (a: VerifiedBundle, b: VerifiedBundle) =>
+  later(a, b) ? -1 : later(b, a) ? 1 : 0;
 
 /** A field one side did not record matches anything. */
 const agree = <T>(a: T | undefined, b: T | undefined, eq: (x: T, y: T) => boolean = Object.is) =>
@@ -62,7 +64,7 @@ const keysOf = (b: VerifiedBundle) =>
 export const eligibleRuns = (complete: ReadonlyArray<VerifiedBundle>): EligibleRuns => {
   const seen = new Set<string>();
   const runs: VerifiedBundle[] = [];
-  for (const b of [...complete].sort(order)) {
+  for (const b of [...complete].sort(newestFirst)) {
     const keys = keysOf(b);
     if (keys.some((k) => seen.has(k))) continue; // a copy of a newer run
     for (const k of keys) seen.add(k);

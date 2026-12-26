@@ -45,8 +45,20 @@ const MODEL_OUTCOME_ERRORS: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * Whether an `error` is a request timeout, which the run records as the
+ * serialized `LlmTimeoutError` (`stringifyLlmError`): only that error has a
+ * `timeoutSec` field, and a quote inside another error's text is escaped.
+ */
+const isTimeoutError = (error: string): boolean => error.includes(',"timeoutSec":');
+
+/** Whether an `error` is the harness's or server's fault: not a token limit, not a timeout. */
+export const isHarnessError = (error: string | null): boolean =>
+  error !== null && !MODEL_OUTCOME_ERRORS.has(error) && !isTimeoutError(error);
+
+/**
  * A bundle's held executions, keyed by {@link executionKey}: every execution
- * except a harness failure (any other `error`), which a rerun retries.
+ * except a harness failure (any other `error`, a timeout included), which a
+ * rerun retries.
  */
 export const heldOf = (header: BundleHeader, executions: ReadonlyArray<Execution>): Held => {
   const present = new Map<string, Execution>();

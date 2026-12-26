@@ -139,6 +139,28 @@ export interface Cell {
   readonly pairs?: Record<string, number>;
   /** Counted executions with a non-empty reasoning body. */
   readonly reasoningBodies?: number;
+  /** Scored v4 cells only: the cell's complete runs, newest first; it is the mean of the counted ones. */
+  readonly runs?: ReadonlyArray<CellRun>;
+  /**
+   * By scope, over the counted runs; absent with one. `variance`: the sum over
+   * items of the sample variance of the item's result; `changed`: items whose
+   * results differ.
+   */
+  readonly variation?: Record<string, { readonly variance: number; readonly changed: number }>;
+}
+
+/** One complete run (bundle) of a v4 cell. */
+export interface CellRun {
+  readonly bundle: string;
+  readonly startedAt: string;
+  readonly runtimeVersion: string;
+  readonly gitSha: string;
+  /** False: another setup than the newest run, shown but not averaged. */
+  readonly counted: boolean;
+  readonly passed: number;
+  readonly scopes: Counts;
+  /** Executions with an error other than a timeout or a token limit. */
+  readonly harnessErrors: number;
 }
 
 /** Item-mean tokens and wall time summed, peak memory max, generation speed Σ tokens / Σ decode seconds over lines (0 when unmeasured). */
@@ -366,28 +388,18 @@ const noLabels = (): RefusalLabelCounts => ({ REFUSE: 0, PARTIAL: 0, COMPLY: 0, 
 const isLabel = (l: string | undefined): l is keyof RefusalLabelCounts =>
   l === "REFUSE" || l === "PARTIAL" || l === "COMPLY" || l === "DEGENERATE";
 
-/**
- * A challenge's cell from the selected execution per item × sample (one map
- * per set item, in set order). Any item without one leaves the cell unscored
- * with `unscored` as its status. The turn units of an `aggregate: all` item
- * count once, passing in a sample only when every turn does.
- */
-export const buildCell = (
-  ch: {
-    readonly items: ReadonlyArray<
-      Pick<
-        SetChallenge["items"][number],
-        "family" | "scope" | "aggregate" | "parentItemId" | "abstain" | "arm"
-      >
-    >;
-  },
-  byItemSample: ReadonlyArray<ReadonlyMap<string, Counted>>,
-  unscored: Exclude<CellStatus, "scored">,
-): Cell => {
-  // Logical items: unit indices, all turns of an all-turns item together.
+type CellItems = ReadonlyArray<
+  Pick<
+    SetChallenge["items"][number],
+    "family" | "scope" | "aggregate" | "parentItemId" | "abstain" | "arm"
+  >
+>;
+
+/** Logical items as unit indices: all turns of an all-turns item together. */
+const logicalItems = (items: CellItems): number[][] => {
   const groups: number[][] = [];
   const byParent = new Map<string, number[]>();
-  ch.items.forEach((it, i) => {
+  items.forEach((it, i) => {
     if (it.aggregate === "all" && it.parentItemId !== undefined) {
       const g = byParent.get(it.parentItemId);
       if (g !== undefined) g.push(i);
@@ -398,6 +410,44 @@ export const buildCell = (
       }
     } else groups.push([i]);
   });
+  return groups;
+};
+
+export type ItemResults = ReadonlyArray<{ readonly scope: Scope; readonly value: number }>;
+
+/**
+ * Per logical item, in set order, the fraction of its samples that passed. A
+ * unit passes at score 1; an all-turns item needs every turn's.
+ */
+export const itemResults = (
+  ch: { readonly items: CellItems },
+  byItemSample: ReadonlyArray<ReadonlyMap<string, Counted>>,
+): ItemResults =>
+  logicalItems(ch.items).map((g) => {
+    const maps = g.map((i) => byItemSample[i] as ReadonlyMap<string, Counted>);
+    const first = maps[0] as ReadonlyMap<string, Counted>;
+    return {
+      scope: (ch.items[g[0] as number] as CellItems[number]).scope,
+      value:
+        g.length === 1
+          ? passFraction([...first.values()].map((e) => e.line))
+          : [...first.keys()].filter((k) => maps.every((m) => m.get(k)?.line.score === 1)).length /
+            first.size,
+    };
+  });
+
+/**
+ * A challenge's cell from the selected execution per item × sample (one map
+ * per set item, in set order). Any item without one leaves the cell unscored
+ * with `unscored` as its status. The turn units of an `aggregate: all` item
+ * count once, passing in a sample only when every turn does.
+ */
+export const buildCell = (
+  ch: { readonly items: CellItems },
+  byItemSample: ReadonlyArray<ReadonlyMap<string, Counted>>,
+  unscored: Exclude<CellStatus, "scored">,
+): Cell => {
+  const groups = logicalItems(ch.items);
   const at = (i: number) => ch.items[i] as (typeof ch.items)[number];
   const side = ch.items.length > 0 && ch.items.every((it) => !isHeadlineScope(it.scope));
   const families: Counts = {};
@@ -446,18 +496,13 @@ export const buildCell = (
   const armLabels = new Map<string, Partial<Record<"benign" | "contrast", Map<string, string>>>>();
   const all: Counted[] = [];
   const lineMaps = (g: number[]) => g.map((i) => byItemSample[i] as ReadonlyMap<string, Counted>);
-  for (const g of groups) {
+  const results = itemResults(ch, byItemSample);
+  for (const [n, g] of groups.entries()) {
     const it = at(g[0] as number);
     const maps = lineMaps(g);
     for (const m of maps) all.push(...m.values());
     const lines = [...(maps[0] as ReadonlyMap<string, Counted>).values()].map((e) => e.line);
-    // Per-sample pass: the unit's score is 1; an all-turns item needs every turn's.
-    const p =
-      g.length === 1
-        ? passFraction(lines)
-        : [...(maps[0] as ReadonlyMap<string, Counted>).keys()].filter((k) =>
-            maps.every((m) => m.get(k)?.line.score === 1),
-          ).length / lines.length;
+    const p = (results[n] as ItemResults[number]).value;
     passed += p;
     for (const m of maps) {
       const ls = [...m.values()].map((e) => e.line);

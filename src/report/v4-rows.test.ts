@@ -6,10 +6,13 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { scoreDataset } from "../cli/commands/score.js";
 import { stableStringify } from "../config/hashing.js";
 import { writeManifest } from "../dataset/manifest.js";
+import { LlmTimeoutError } from "../errors/index.js";
+import type { Cell } from "../legacy/rows.js";
+import { stringifyLlmError } from "../orchestration/run-prompt.js";
 import { MESSAGES_DIGEST, makeDraftRelease } from "../release/__tests__/fixtures.js";
 import { commitRelease } from "../release/release.js";
 import { execution, header } from "../store/__tests__/fixtures.js";
-import type { Execution } from "../store/bundle.js";
+import type { BundleHeader, Execution } from "../store/bundle.js";
 import { appendExecution, createOpenBundle, sealBundle } from "../store/bundle.js";
 import { digestOf } from "../store/digest.js";
 import { appendScores, readScores } from "../store/scores.js";
@@ -52,12 +55,16 @@ const seal = (
   execs: ReadonlyArray<Execution>,
   contributor = "local",
   startedAt = header().run.startedAt,
+  env: Partial<BundleHeader["env"]> = {},
 ) =>
   run(
     Effect.gen(function* () {
       const open = yield* createOpenBundle(
         opts.store,
-        header({ run: { ...header().run, id: runId, contributor, startedAt } }),
+        header({
+          run: { ...header().run, id: runId, contributor, startedAt },
+          env: { ...header().env, ...env },
+        }),
       );
       for (const e of execs) yield* appendExecution(open, e);
       return yield* sealBundle(opts.store, open, "2026-01-01T00:01:00.000Z");
@@ -125,11 +132,11 @@ describe("v4 rows", () => {
     expect(Object.keys(snap.hardware)).toEqual([header().env.hardwareId]);
   });
 
-  it("a cell counts exactly one complete bundle: the most recent, a tie going to the lower digest", async () => {
+  it("copies of one run count once: the most recent, a tie going to the lower digest", async () => {
     const all = (outputs: Record<string, string>) =>
       ALL.map((i) => exec(i, outputs[i] ?? "wrong", "2026-01-01T00:00:01.000Z"));
     const day = (d: number) => `2026-01-0${d}T00:00:00.000Z`;
-    // Run 1 passes a and b; run 2 passes only b; a later, incomplete run 3 passes a.
+    // Every bundle shares an execution with the next, so all are copies of one run.
     const one = await seal("r1", all({ a: "4", b: "9" }), "local", day(1));
     const two = await seal("r2", all({ b: "9" }), "local", day(2));
     const three = await seal("r3", [exec("a", "4")], "local", day(3));
@@ -139,7 +146,7 @@ describe("v4 rows", () => {
     // Run 2's results only: no pooling of run 1's pass on a, run 3 is incomplete.
     expect(cell).toMatchObject({ status: "scored", passed: 1, scoreSum: 1, sourceAttempts: [two] });
 
-    // Two complete runs started together: the lower bundle digest counts.
+    // Two copies started together: the lower bundle digest counts.
     const tieA = await seal("r4", all({ a: "4" }), "local", day(4));
     const tieB = await seal("r5", all({ a: "4", b: "9" }), "local", day(4));
     await manifest([one, two, three, tieA, tieB]);
@@ -147,6 +154,136 @@ describe("v4 rows", () => {
     cell = (await snapshot()).rows[0]?.cells["math"];
     const lower = tieA < tieB ? tieA : tieB;
     expect(cell).toMatchObject({ passed: lower === tieA ? 1 : 2, sourceAttempts: [lower] });
+  });
+
+  describe("repeat runs", () => {
+    const day = (d: number) => `2026-01-0${d}T00:00:00.000Z`;
+    /** A complete run on day `d`, its executions its own. */
+    const runOn = (
+      d: number,
+      outputs: Record<string, string>,
+      over: { env?: Partial<BundleHeader["env"]>; exec?: Record<string, Partial<Execution>> } = {},
+    ) =>
+      seal(
+        `run-${d}`,
+        ALL.map((i) => ({ ...exec(i, outputs[i] ?? "wrong", day(d)), ...over.exec?.[i] })),
+        "local",
+        day(d),
+        over.env,
+      );
+    const cellOf = async (bundles: string[]) => {
+      await manifest(bundles);
+      await score();
+      return (await snapshot()).rows[0]?.cells["math"];
+    };
+
+    it("averages two complete runs and lists both, newest first", async () => {
+      const one = await runOn(1, { a: "4" });
+      const two = await runOn(2, { a: "4", b: "9" });
+      const cell = await cellOf([one, two]);
+      expect(cell).toMatchObject({
+        status: "scored",
+        items: 4,
+        passed: 1.5,
+        scopes: { core: [4, 1.5] },
+        failureKinds: { no_answer: 5 },
+        sourceAttempts: [one, two].sort(),
+        variation: { core: { variance: 0.5, changed: 1 } },
+      });
+      const common = { runtimeVersion: "test", gitSha: "0".repeat(40), harnessErrors: 0 };
+      expect(cell?.runs).toEqual([
+        {
+          ...common,
+          bundle: two,
+          startedAt: day(2),
+          counted: true,
+          passed: 2,
+          scopes: { core: [4, 2] },
+        },
+        {
+          ...common,
+          bundle: one,
+          startedAt: day(1),
+          counted: true,
+          passed: 1,
+          scopes: { core: [4, 1] },
+        },
+      ]);
+      // Every counted run keeps its detail file.
+      const summary = await run(runReport(opts));
+      expect([summary.detailsWritten, summary.detailsPruned]).toEqual([2, 0]);
+    });
+
+    it("lists a run on another runtime version without counting it", async () => {
+      const older = await runOn(1, { a: "4", b: "9" }, { env: { runtimeVersion: "old" } });
+      const newer = await runOn(3, { a: "4" });
+      const between = await runOn(2, { b: "9", a: "4" }, { env: { runtimeVersion: "old" } });
+      const cell = await cellOf([older, newer, between]);
+      expect(cell).toMatchObject({
+        passed: 1,
+        sourceAttempts: [newer],
+        runtimeVersions: ["test"],
+      });
+      expect(cell).not.toHaveProperty("variation");
+      expect(cell?.runs?.map((r) => [r.bundle, r.counted, r.passed, r.runtimeVersion])).toEqual([
+        [newer, true, 1, "test"],
+        [between, false, 2, "old"],
+        [older, false, 2, "old"],
+      ]);
+    });
+
+    it("counts an errored execution as failed, and as a harness error unless it is a limit", async () => {
+      const failed = (error: string) => ({ output: "", rawOutput: "", error });
+      const timeout = stringifyLlmError(
+        new LlmTimeoutError({ model: "org/model", promptName: "b", timeoutSec: 1200 }),
+      );
+      const good = await runOn(1, { a: "4", b: "9", "chain#1": "2", "chain#2": "4" });
+      const bad = await runOn(
+        2,
+        {},
+        {
+          exec: {
+            a: failed("HTTP 500"),
+            b: failed(timeout),
+            "chain#1": failed("thinking_truncated"),
+            "chain#2": failed("context_exceeded"),
+          },
+        },
+      );
+      const cell = await cellOf([good, bad]);
+      expect(cell?.passed).toBe(2);
+      expect(cell?.runs?.map((r) => [r.passed, r.harnessErrors])).toEqual([
+        [0, 1],
+        [4, 0],
+      ]);
+    });
+
+    it("changes nothing but `runs` in a cell with one complete run", async () => {
+      const one = await runOn(1, { a: "4", b: "9" });
+      const { runs, ...cell } = (await cellOf([one])) as Cell;
+      const families = { "math/a": [1, 1], "math/b": [1, 1], "math/chain": [2, 0] };
+      expect(cell).toEqual({
+        status: "scored",
+        weight: 1,
+        items: 4,
+        passed: 2,
+        nearMissCredit: 0,
+        scoreSum: 2,
+        families,
+        scopes: { core: [4, 2] },
+        scopeFamilies: { core: families },
+        failureKinds: { no_answer: 2 },
+        cost: { tokens: 8, wallSec: 2, peakMemoryGb: 1, genTps: 20 },
+        samples: [1, 1],
+        executedFrom: day(1),
+        executedTo: day(1),
+        runtimeVersions: ["test"],
+        gitShas: ["0".repeat(40)],
+        sourceAttempts: [one],
+        restamped: false,
+      });
+      expect(runs?.length).toBe(1);
+    });
   });
 
   it("a bundle missing a sample below its highest is incomplete: samples run 0..k-1", async () => {
@@ -176,10 +313,9 @@ describe("v4 rows", () => {
     const part = await seal("r1", [exec("a", "4")]);
     await manifest([part]);
     await score();
-    expect((await snapshot()).rows[0]?.cells["math"]).toMatchObject({
-      status: "not_run",
-      passed: 0,
-    });
+    const cell = (await snapshot()).rows[0]?.cells["math"];
+    expect(cell).toMatchObject({ status: "not_run", passed: 0 });
+    expect(cell).not.toHaveProperty("runs");
   });
 
   it("each config version of one configId is its own row", async () => {
