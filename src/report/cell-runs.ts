@@ -31,19 +31,25 @@ export const distinctRuns = (complete: ReadonlyArray<VerifiedBundle>): VerifiedB
 
 /**
  * The machine (`hardwareId`) a row's wall time, speed and memory come from:
- * its runs cover the most challenges, then are the most, then include the newest.
- * Undefined without runs.
+ * its runs cover the most headline challenges (side challenges never enter the
+ * headline cost), then the most challenges of any kind, then are the most, then
+ * include the newest. Undefined without runs.
  */
-export const costMachine = (runs: ReadonlyArray<VerifiedBundle>): string | undefined => {
+export const costMachine = (
+  runs: ReadonlyArray<VerifiedBundle>,
+  headline: ReadonlySet<string>,
+): string | undefined => {
   const byMachine = new Map<string, VerifiedBundle[]>();
   for (const b of [...runs].sort(newestFirst)) {
     const id = b.header.env.hardwareId;
     byMachine.set(id, [...(byMachine.get(id) ?? []), b]);
   }
-  const suites = (bs: ReadonlyArray<VerifiedBundle>) =>
-    new Set(bs.map((b) => b.header.challenge)).size;
+  const suites = (bs: ReadonlyArray<VerifiedBundle>, keep: (id: string) => boolean = () => true) =>
+    new Set(bs.map((b) => b.header.challenge).filter(keep)).size;
+  const inHeadline = (id: string) => headline.has(id);
   // The map holds the machine of the newest run first, and the sort is stable.
   return [...byMachine].sort(
-    ([, a], [, b]) => suites(b) - suites(a) || b.length - a.length,
+    ([, a], [, b]) =>
+      suites(b, inHeadline) - suites(a, inHeadline) || suites(b) - suites(a) || b.length - a.length,
   )[0]?.[0];
 };

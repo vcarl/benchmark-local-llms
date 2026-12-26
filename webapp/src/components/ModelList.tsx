@@ -42,7 +42,7 @@ const scoreTitle = (r: ScopedRow): string => {
 
 const effTitle = (r: ScopedRow): string =>
   r.efficiency === null || r.tokensPerItem === null
-    ? "Needs tokens, wall time, speed and memory for every suite in scope"
+    ? "Needs a wall time for every suite it ran, and a measured speed and memory"
     : `Efficiency ${(r.efficiency * 100).toFixed(0)}: pass rate ${pct(r.score)}${r.complete ? "" : " counting missing suites as fails"}, ${r.tokensPerItem.toFixed(0)} tokens and ${(r.wallPerItem ?? 0).toFixed(1)} s per item, relative to the other rows in the set`;
 
 const mixedTitle = (row: Row): string => {

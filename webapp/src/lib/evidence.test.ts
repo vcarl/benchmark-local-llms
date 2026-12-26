@@ -253,6 +253,14 @@ describe("attemptsOf", () => {
     ]);
   });
 
+  it("names the contributor on each run when the runs have several", () => {
+    const c = cell([
+      ...runs("b", [1], { startedAt: "2026-12-02T10:30:41.000Z", contributor: "bob" }),
+      ...runs("a", [1], { startedAt: "2026-12-01T10:30:00.000Z", contributor: "alice" }),
+    ]);
+    expect(attemptsOf(c).map((a) => a.label)).toEqual(["2026-12-02 10:30:41 UTC · bob", "2026-12-01 10:30:00 UTC · alice"]);
+  });
+
   it("keeps the source attempts of a cell without runs", () => {
     expect(attemptsOf(cell(undefined, { sourceAttempts: ["x", "y"] }))).toEqual([
       { id: "x", label: "x" },

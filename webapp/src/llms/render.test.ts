@@ -296,6 +296,15 @@ describe("renderLlms", () => {
       expect(pages.get("llms.txt")).toContain("benchmarked on 2 machines (Mac 128GB; Ryzen 64GB)");
     });
 
+    it("counts machines by id when two share a CPU and memory", () => {
+      const profile = (gpuCores: number) => ({ cpu: "Mac", cpuCores: 8, gpuCores, memoryGb: 128, os: "Test 1" });
+      const pages = renderLlms({
+        ...input,
+        snapshots: new Map([["d1", { ...ds, hardware: { hw: profile(32), box: profile(40) }, rows: [row("a", 5)] }]]),
+      });
+      expect(pages.get("llms.txt")).toContain("benchmarked on 2 machines (Mac 128GB, 32 GPU cores; Mac 128GB, 40 GPU cores)");
+    });
+
     it("has no runs section without recorded runs", () => {
       const page = out.get("llms/draft/configs/a.md") ?? "";
       expect(page).not.toMatch(/evidence|per run|averaged over/i);

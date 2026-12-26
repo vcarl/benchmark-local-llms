@@ -211,7 +211,10 @@ export const v4RowsOf = (
       };
     });
     const hardwareId =
-      costMachine(suites.flatMap(({ runs }) => runs.map((r) => r.bundle))) ?? header.env.hardwareId;
+      costMachine(
+        suites.flatMap(({ runs }) => runs.map((r) => r.bundle)),
+        new Set(suites.filter(({ unrun }) => unrun.side !== true).map(({ id }) => id)),
+      ) ?? header.env.hardwareId;
     const cells: Record<string, Cell> = {};
     for (const { id, set, unrun, runs } of suites) {
       if (runs.length === 0) {

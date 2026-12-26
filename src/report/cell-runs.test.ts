@@ -62,37 +62,62 @@ describe("costMachine", () => {
     return { ...b, header: { ...b.header, challenge } };
   };
 
+  const HEADLINE = new Set(["math", "code"]);
+
   it("is the machine whose runs cover the most suites, whatever their number or age", () => {
     expect(
-      costMachine([
-        on(LAPTOP, "math", "2026-01-01"),
-        on(LAPTOP, "code", "2026-01-01"),
-        on(SERVER, "math", "2026-02-01"),
-        on(SERVER, "math", "2026-02-02"),
-        on(SERVER, "math", "2026-02-03"),
-      ]),
+      costMachine(
+        [
+          on(LAPTOP, "math", "2026-01-01"),
+          on(LAPTOP, "code", "2026-01-01"),
+          on(SERVER, "math", "2026-02-01"),
+          on(SERVER, "math", "2026-02-02"),
+          on(SERVER, "math", "2026-02-03"),
+        ],
+        HEADLINE,
+      ),
+    ).toBe("laptop");
+  });
+  it("counts headline suites before side suites", () => {
+    expect(
+      costMachine(
+        [
+          on(LAPTOP, "math", "2026-01-01"),
+          on(LAPTOP, "code", "2026-01-01"),
+          on(SERVER, "math", "2026-02-01"),
+          on(SERVER, "smoke", "2026-02-01"),
+          on(SERVER, "observed", "2026-02-01"),
+        ],
+        HEADLINE,
+      ),
     ).toBe("laptop");
   });
   it("then the one with the most runs", () => {
     expect(
-      costMachine([
-        on(SERVER, "math", "2026-02-01"),
-        on(LAPTOP, "math", "2026-01-01"),
-        on(LAPTOP, "math", "2026-01-02"),
-      ]),
+      costMachine(
+        [
+          on(SERVER, "math", "2026-02-01"),
+          on(LAPTOP, "math", "2026-01-01"),
+          on(LAPTOP, "math", "2026-01-02"),
+        ],
+        HEADLINE,
+      ),
     ).toBe("laptop");
   });
   it("then the one with the newest run", () => {
     expect(
-      costMachine([
-        on(SERVER, "math", "2026-01-01"),
-        on(LAPTOP, "math", "2026-01-02"),
-        on(LAPTOP, "code", "2026-01-02"),
-        on(SERVER, "code", "2026-01-03"),
-      ]),
+      costMachine(
+        [
+          on(SERVER, "math", "2026-01-01"),
+          on(LAPTOP, "math", "2026-01-02"),
+          on(LAPTOP, "code", "2026-01-02"),
+          on(SERVER, "code", "2026-01-03"),
+        ],
+        HEADLINE,
+      ),
     ).toBe("server");
   });
   it("is undefined without runs", () => {
-    expect(costMachine([])).toBeUndefined();
+    expect(costMachine([], HEADLINE)).toBeUndefined();
   });
 });

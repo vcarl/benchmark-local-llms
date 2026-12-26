@@ -454,7 +454,10 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
     ),
   );
 
-  const machines = [...new Set(datasets.flatMap(({ ds }) => Object.keys(ds.hardware).map((id) => hardwareLabel(ds, id))))];
+  // By id: two machines can share a label.
+  const machineLabels = new Map<string, string>();
+  for (const { ds } of datasets) for (const id of Object.keys(ds.hardware)) if (!machineLabels.has(id)) machineLabels.set(id, hardwareLabel(ds, id));
+  const machines = [...machineLabels.values()];
   const llms = page(
     "# Local LLM benchmark",
     `> Local language models benchmarked on ${machines.length > 1 ? `${machines.length} machines` : "one workstation"} (${machines.join("; ")}) on bounded, checkable text work: code, math and finance, logic, extraction, instruction constraints, tool calls. Every item has a deterministic scorer; there is no LLM judge. Each result describes a model on a stack (runtime, quant, chat template, sampler settings); one that ran every suite has a 95% interval.`,

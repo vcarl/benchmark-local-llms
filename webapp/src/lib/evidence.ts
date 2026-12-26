@@ -190,8 +190,13 @@ export const changedSuites = (r: ScopedRow, scope: Scope): ChangedSuite[] =>
     .filter((s) => s.changed > 0)
     .sort((a, b) => b.changed - a.changed || a.id.localeCompare(b.id));
 
-/** The runs whose answers a cell can open, the one to open first leading: its runs, newest first. */
-export const attemptsOf = (c: Cell): { id: string; label: string }[] =>
-  c.runs === undefined
-    ? c.sourceAttempts.map((id) => ({ id, label: id }))
-    : c.runs.map((x) => ({ id: x.bundle, label: `${x.startedAt.slice(0, 19).replace("T", " ")} UTC` }));
+/** The runs whose answers a cell can open, the one to open first leading: its runs, newest first, each naming its contributor when the cell's runs have several. */
+export const attemptsOf = (c: Cell): { id: string; label: string }[] => {
+  if (c.runs === undefined) return c.sourceAttempts.map((id) => ({ id, label: id }));
+  // The contributor is named only where it tells runs apart.
+  const several = new Set(c.runs.map((x) => x.contributor)).size > 1;
+  return c.runs.map((x) => ({
+    id: x.bundle,
+    label: `${x.startedAt.slice(0, 19).replace("T", " ")} UTC${several && x.contributor !== undefined ? ` · ${x.contributor}` : ""}`,
+  }));
+};
