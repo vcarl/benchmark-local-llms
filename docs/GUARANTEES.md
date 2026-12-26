@@ -90,7 +90,7 @@ Ref: `src/orchestration/hardware.ts`, `src/orchestration/run-loop.ts`, `src/stor
 
 ## Report row selection
 
-A cell averages its comparable complete runs: the same config, machine, contributor, prompts and setup. Each run counts equally, and a failed answer stays a failure in its run. Incomplete runs never count. Rows from different contributors never merge. Mechanism: [SCORING.md § Report rows](./SCORING.md#report-rows), [§ Repeat runs](./SCORING.md#repeat-runs).
+Every accepted complete run counts, and none is weighed by who sent it: a row merges its config's runs from every contributor and machine, a copied run counts once, and a failed answer is never dropped. Cost figures are never averaged across machines. Mechanism: [SCORING.md § Report rows](./SCORING.md#report-rows), [§ Repeat runs](./SCORING.md#repeat-runs).
 
 Ref: `src/report/v4-rows.ts`, `src/report/cell-runs.ts`, `src/report/average-cells.ts`, `src/legacy/rows.ts`.
 

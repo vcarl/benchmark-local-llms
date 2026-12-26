@@ -226,7 +226,7 @@ describe("v4 rows", () => {
           scopes: { core: [4, 1] },
         },
       ]);
-      // Every counted run keeps its detail file.
+      // Every run keeps its detail file.
       const summary = await run(runReport(opts));
       expect([summary.detailsWritten, summary.detailsPruned]).toEqual([2, 0]);
     });

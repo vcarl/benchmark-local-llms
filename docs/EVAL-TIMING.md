@@ -30,7 +30,7 @@ The request carries only the public repo id and revision. The lookup never fails
 
 ## Labels
 
-Per item of a cell, by UTC day: the items are labelled against the `weightsSource.publishedAt` that all the cell's counted bundles record. When the bundles record different dates, or only some of them record one, the cell has no weights date.
+Per item of a cell, by UTC day: the items are labelled against the `weightsSource.publishedAt` that all the cell's bundles record. When the bundles record different dates, or only some of them record one, the cell has no weights date.
 
 | Label | Meaning |
 |---|---|
@@ -43,7 +43,7 @@ Per item of a cell, by UTC day: the items are labelled against the `weightsSourc
 A frozen release's snapshot carries a `timing` block beside `rows`, never in them, so it leaves an archival dataset's `rowsDigest` unchanged ([ARCHIVE-FORMAT.md § Snapshots](./ARCHIVE-FORMAT.md#snapshots)):
 
 - `timing.items["<challenge>/<item>"]`: the item's date, for items in a frozen release.
-- `timing.rows[rowId][challengeId]`: `{ weights, labels }` for each scored challenge of the row: the counted bundles' `weightsSource` (null when they record none, when only some record a date, or when the dates differ) and its items per label. The row's shares sum these.
+- `timing.rows[rowId][challengeId]`: `{ weights, labels }` for each scored challenge of the row: the cell's bundles' `weightsSource` (null when they record none, when only some record a date, or when the dates differ) and its items per label. The row's shares sum these.
 
 The webapp's drilldown shows each row's shares and, under "Evaluation timing", the weights' publication date with the revision it describes and each challenge's freeze date.
 
