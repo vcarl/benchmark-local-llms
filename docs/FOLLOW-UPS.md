@@ -20,6 +20,11 @@ Known open work, in no particular order. Each entry says what is missing and whe
 - **Weights identity is not verified.** Canonical configs on `main` carry no `weightsDigests`, so the import records a contributed bundle's `weightsDigest` without checking it. Start in `src/contribute/import.ts` (`bundleProblems`) once configs pin digests.
 - **Server-based submission.** Tarballs travel by hand. A submission server (accounts, signed uploads, re-scoring ingest) would replace that; nothing of it is on `main`.
 
+## Several machines
+
+- **Hardware filter that shows the chosen machine's figures.** The `Hardware` filter matches a row on any of its runs, but the row's wall time, speed and memory stay those of its own machine, and efficiency pools all machines ([SCORING.md § Efficiency](SCORING.md#efficiency)). Show each row's figures on the chosen machine from `runs[].cost`, and pool efficiency within it. Start in `webapp/src/lib/view-state.ts` and `scopeRow` in `webapp/src/lib/model.ts`.
+- **Configs that differ only in `ctxSize` or `extraArgs` merge.** Neither is in the config digest ([CONFIG.md](CONFIG.md)), so their runs land in one row and are averaged. No two entries in `configs.yaml` differ only there today. Comparing such settings needs them in the digest (`bundleConfig` in `src/orchestration/run-challenge.ts`) or in the row key (`src/report/v4-rows.ts`).
+
 ## Code health
 
 - **Dead scenario code.** `src/game/**` and the `RunManifest`/`ExecutionResult` archive format are type-reachable but never run: `cli/deps.ts` still builds Admiral/GameSession factories into `RunModelDeps`. Start by removing `admiral`/`gameSession` from `RunModelDeps` and `deps.ts`, then delete in stages, with tsc as the gate.
