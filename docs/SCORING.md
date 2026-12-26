@@ -265,7 +265,7 @@ Several runs of a config **agree** when their pass rates differ by no more than 
 3. A pair whose suites have fewer than 5 changed items is not tested: too little varied to estimate the noise.
 4. The runs **disagree** when any tested pair's p-value is below 1% divided by the number of tested pairs. Otherwise they agree.
 
-The webapp's Evidence column and drilldown (`webapp/src/lib/evidence.ts`) and the [agent-facing pages](./DEPLOY.md#llmstxt) show the result as a label:
+The webapp's drilldown (`webapp/src/lib/evidence.ts`) and the [agent-facing pages](./DEPLOY.md#llmstxt) show the result as a label:
 
 | Label | Meaning |
 |---|---|
@@ -277,9 +277,11 @@ The webapp's Evidence column and drilldown (`webapp/src/lib/evidence.ts`) and th
 | `1 run, 2 contributors` | Every suite was run once, by different contributors, so no two runs can be compared |
 | `—` | The snapshot lists no runs for the row (alpha) |
 
-A count such as `1–2 runs` is the fewest and most runs over the suites the row has run. The label judges the suites and items the page is filtered to; the agent-facing pages use the full set.
+A count such as `1–2 runs` is the fewest and most runs over the suites the row has run. The label and the run line judge the suites and items the page is filtered to; the agent-facing pages use the full set.
 
 A row is **confirmed** when every headline suite of the dataset's set has at least 3 runs, by anyone, those runs agree, and none of them has a server error. This is judged on the full set, whatever the page is filtered to. The label never changes a pass rate or a rank.
+
+The webapp's list shows a shorter **run line** under a row's pass rate, with the full label on hover: `2 runs` or `1–2 runs` when the runs agree, `2 runs disagree` when they do not, and `3 runs ✓` when the label says confirmed. A row where no suite has a second run, or whose snapshot lists no runs, has no run line.
 
 ## Item audit
 

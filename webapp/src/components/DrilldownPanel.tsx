@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import styles from "./DrilldownPanel.module.css";
 import { changedCellTitle } from "../lib/errata";
 import { RefusalPanel } from "./RefusalPanel";
@@ -49,6 +49,17 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
       <span className={styles.debugStatValue}>{value}</span>
     </div>
   );
+}
+
+/** Abbreviated hashes, each with the full one in its title. */
+function GitShas({ shas }: { shas: string[] }) {
+  if (shas.length === 0) return <>—</>;
+  return shas.map((sha, i) => (
+    <Fragment key={sha}>
+      {i > 0 && ", "}
+      <span title={sha}>{sha.slice(0, 7)}</span>
+    </Fragment>
+  ));
 }
 
 const labelClass = (l: (typeof TIMING_LABELS)[number]) => styles[`t_${l}`];
@@ -277,6 +288,7 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
           {scopeSplit.length > 0 && <Stat label="Scope" value={scopeSplit.join(" · ")} />}
           {nearMiss > 0 && <Stat label="Near-miss credit" value={formatCount(nearMiss)} />}
         </div>
+        <EvidenceSection r={r} scope={scope} dataset={dataset} />
         {failures.length > 0 && (
           <div className={styles.debugTally}>
             <span className={styles.debugStatLabel}>Failures</span>
@@ -315,7 +327,7 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
         <div className={styles.debugGroup}>
           <Stat label="Executed" value={<span className={styles.nowrap}>{span(row.freshness.executedFrom, row.freshness.executedTo)}</span>} />
           <Stat label="Runtime" value={list(p.runtimeVersions)} />
-          <Stat label="Git sha" value={list(p.gitShas)} />
+          <Stat label="Git sha" value={<GitShas shas={p.gitShas} />} />
           <Stat label="Samples / item" value={p.samples === null ? "—" : p.samples[0] === p.samples[1] ? String(p.samples[0]) : `${p.samples[0]}–${p.samples[1]}`} />
           {(p.reasoningWhileOff ?? 0) > 0 && (
             <Stat label="Reasoning while off" value={`${p.reasoningWhileOff} executions carry a reasoning body`} />
@@ -324,7 +336,6 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
           {mixedWhy.length > 0 && <Stat label="Mixed" value={mixedWhy.join(" · ")} />}
         </div>
       </div>
-      <EvidenceSection r={r} scope={scope} dataset={dataset} />
       {dataset.timing && (
         <TimingSection timing={dataset.timing} rowId={row.rowId} ids={cells.map(([id]) => id)} />
       )}

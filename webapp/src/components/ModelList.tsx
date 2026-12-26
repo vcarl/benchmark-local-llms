@@ -5,7 +5,7 @@ import { ScatterGlyph } from "./ScatterGlyph";
 import { modelFamily } from "../lib/artifact";
 import { scoreBand } from "../lib/constants";
 import type { TpsDomain } from "../lib/encoding";
-import { CONFIRMED_RUNS, disagreement, evidence } from "../lib/evidence";
+import { CONFIRMED_RUNS, disagreement, evidence, runLine } from "../lib/evidence";
 import { formatMeasured, formatWallTime } from "../lib/format";
 import { type Group, type Scope, type ScopedRow, shownRate, type Standing } from "../lib/model";
 import { COST_COLUMNS, type CostColumn, costSource, missingLabel, rankCell } from "../lib/ranking-list";
@@ -92,6 +92,7 @@ function ListRow({
   const c = r.cost;
   const rate = shownRate(r);
   const ev = evidence(r, props.scope);
+  const line = runLine(ev);
   const { text, title: rankTitle, range } = rankCell(r, sub, props.standing);
   return (
     <div className={styles.rowWrap}>
@@ -146,15 +147,25 @@ function ListRow({
               {r.challenges[0]} of {r.challenges[1]} suites
             </span>
           )}
+          {ev !== null && line !== null && (
+            <span
+              className={`${styles.runs}${line.disagree ? ` ${styles.disagree}` : ""}`}
+              title={[ev.label, disagreement(ev.agreement)].filter((t) => t !== null).join(". ")}
+            >
+              {line.text}
+              {line.confirmed && (
+                <>
+                  {" "}
+                  <span role="img" aria-label="confirmed">
+                    ✓
+                  </span>
+                </>
+              )}
+            </span>
+          )}
         </span>
         <span className={styles.wins}>{range?.wins}</span>
         <span className={styles.wins}>{range?.losses}</span>
-        <span
-          className={`${styles.evidence}${ev?.agreement.agree === false ? ` ${styles.disagree}` : ""}`}
-          title={ev === null ? "This set does not list separate runs" : (disagreement(ev.agreement) ?? undefined)}
-        >
-          {ev === null ? "—" : ev.label}
-        </span>
         {costCells((k) => ({
           text: k.value(r),
           title: [k.title?.(r), c === null || k === COST.tokens ? undefined : costSource(r, props.dataset)].filter((t) => t !== undefined).join(". ") || undefined,
@@ -202,7 +213,7 @@ export function ModelList(props: Props) {
                 aria-expanded={expanded}
                 aria-label={`${rest.length} more config${rest.length === 1 ? "" : "s"} of ${g.name}`}
               >
-                {expanded ? "−" : `+${rest.length}`}
+                {expanded ? "−" : `+${rest.length} config${rest.length === 1 ? "" : "s"}`}
               </button>
             )
           }
@@ -221,7 +232,10 @@ export function ModelList(props: Props) {
         </span>
         <span />
         <span className={styles.modelHead}>Model</span>
-        <span className={styles.score} title="Pass rate in percent, with its 95% margin">
+        <span
+          className={styles.score}
+          title={`Pass rate in percent, with its 95% margin. The line under it says how many times each suite was run; without one, each suite was run once, or the set does not list separate runs. Disagree: the runs differ by more than chance explains. ✓: at least ${CONFIRMED_RUNS} runs of every suite, which agree and have no server errors.`}
+        >
           Pass rate
         </span>
         <span className={styles.wins} title="How many of the others this one clearly beats: other models, or the model's other configs in an expanded row">
@@ -229,12 +243,6 @@ export function ModelList(props: Props) {
         </span>
         <span className={styles.wins} title="How many of the others clearly beat this one: other models, or the model's other configs in an expanded row">
           Loses to
-        </span>
-        <span
-          className={styles.evidence}
-          title={`How many times each suite was run, and whether the results agree. Disagree: the runs differ by more than chance explains. Confirmed: at least ${CONFIRMED_RUNS} runs of every suite, which agree and have no server errors.`}
-        >
-          Evidence
         </span>
         {costCells((k) => ({ text: k.head, title: k.headTitle }))}
       </div>
