@@ -1926,6 +1926,26 @@
   systemPrompt: default
   maxTokens: 32768
 
+# Hy4.1-flash (Tencent, 220B total incl. a 63.5B Engram lookup table / ~12B
+# active MoE, multimodal, Tencent Hy License). Card sampling: temperature 0.9,
+# top_p 1.0; generation_config.json has top_k -1 (off), and llama-server would
+# otherwise default to top_k 40 and min_p 0.05, so both are set to 0. Reasoning
+# effort defaults to high in the template, so no chatTemplateKwargs. bartowski's
+# IQ4_XS (115 GiB) because Tencent's own GGUFs (AngelSlim, Q4_K_M 157 GiB) need a
+# raised Metal memory limit on 128 GB. The queue runs it on llama.cpp b13665,
+# which has the hy_v4_flash arch.
+- id: hy4.1-flash-llamacpp
+  artifact: bartowski/Hy4.1-flash-GGUF
+  runtime: llamacpp
+  quant: IQ4_XS
+  temperature: 0.9
+  topP: 1.0
+  topK: 0
+  minP: 0.0
+  systemPrompt: default
+  maxTokens: 32768
+  ctxSize: 65536
+
 # Muse Glimmer 1.5 30B (Meta, Apache-2.0, multimodal). Card
 # (huggingface.co/meta-models/Muse-Glimmer-1.5-30B) best practices: temperature
 # 1.0, top_p 0.95, top_k 64. Reasoning effort defaults to xhigh in the template,
