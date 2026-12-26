@@ -88,6 +88,33 @@ describe("eligibleRuns", () => {
     expect(digests(r.counted)).toEqual(["c"]);
     expect(digests(r.otherSetup)).toEqual(["b", "a"]);
   });
+  it("treats an unknown runtime version as unrecorded, either way round", () => {
+    const newestUnknown = eligibleRuns([
+      bundle("a", "2026-01-01", { runtimeVersion: "b1" }),
+      bundle("b", "2026-02-01", { runtimeVersion: "unknown" }),
+    ]);
+    expect(digests(newestUnknown.counted)).toEqual(["b", "a"]);
+    const olderUnknown = eligibleRuns([
+      bundle("a", "2026-01-01", { runtimeVersion: "unknown" }),
+      bundle("b", "2026-02-01", { runtimeVersion: "b1" }),
+    ]);
+    expect(digests(olderUnknown.counted)).toEqual(["b", "a"]);
+  });
+  it("splits differing extra arguments", () => {
+    const r = eligibleRuns([
+      bundle("a", "2026-01-01", { extraArgs: ["--x"] }),
+      bundle("b", "2026-02-01", { extraArgs: ["--y"] }),
+    ]);
+    expect(digests(r.counted)).toEqual(["b"]);
+    expect(digests(r.otherSetup)).toEqual(["a"]);
+  });
+  it("drops the older of two bundles sharing only one of several executions", () => {
+    const r = eligibleRuns([
+      bundle("a", "2026-01-01", {}, [execution("a"), execution("b")]),
+      bundle("b", "2026-02-01", {}, [execution("a"), execution("c")]),
+    ]);
+    expect(digests(r.counted)).toEqual(["b"]);
+  });
   it("is empty for no bundles", () => {
     expect(eligibleRuns([])).toEqual({ counted: [], otherSetup: [] });
   });

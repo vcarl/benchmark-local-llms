@@ -16,6 +16,9 @@ const order = (a: VerifiedBundle, b: VerifiedBundle) => (later(a, b) ? -1 : late
 const agree = <T>(a: T | undefined, b: T | undefined, eq: (x: T, y: T) => boolean = Object.is) =>
   a === undefined || b === undefined || eq(a, b);
 
+/** "unknown" is what a failed runtime-version probe writes: unrecorded. */
+const known = (version: string) => (version === "unknown" ? undefined : version);
+
 const sameList = (a: ReadonlyArray<string>, b: ReadonlyArray<string>) =>
   a.length === b.length && a.every((x, i) => x === b[i]);
 
@@ -30,7 +33,7 @@ const withoutVerbosity = (flags: ReadonlyArray<string>) =>
  * is left out (it follows from the flags and the build).
  */
 export const sameSetup = (a: BundleEnv, b: BundleEnv): boolean =>
-  a.runtimeVersion === b.runtimeVersion &&
+  agree(known(a.runtimeVersion), known(b.runtimeVersion)) &&
   agree(a.ctxSize, b.ctxSize) &&
   agree(a.extraArgs, b.extraArgs, sameList) &&
   agree(a.serverFlags, b.serverFlags, (x, y) =>
