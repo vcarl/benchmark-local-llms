@@ -46,7 +46,7 @@ To run a real benchmark, add a configuration to `configs.yaml` (a model artifact
 - `python3 -m mlx_lm.server` (MLX runtime, mlx-lm) — `pip install mlx-lm` into a venv, default `~/llm-env`. Required for any configuration with `runtime: mlx`.
 - `omlx` (oMLX) — `brew tap jundot/omlx https://github.com/jundot/omlx && brew install jundot/omlx/omlx`, or `pip install -e .` from a source checkout. Required for any configuration with `runtime: omlx`. The harness runs `omlx serve` under a scratch `HOME`, so it boots from stock defaults and neither reads nor writes the `~/.omlx/settings.json` your desktop oMLX install owns.
 
-A configuration's `runtime` field selects which server the harness launches per configuration; you only need the runtime(s) your configurations use.
+A configuration's `runtime` field selects which server the harness launches (one per challenge it runs, so the model loads once per challenge); you only need the runtime(s) your configurations use.
 
 ## Where things live
 

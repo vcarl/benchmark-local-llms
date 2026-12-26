@@ -242,6 +242,62 @@ const executeSample = (
     };
   });
 
+/** The cell's item × samples, each with the key a held execution of it carries. */
+const planOf = (input: RunChallengeInput) => {
+  const configDigest = digestOf(bundleConfig(input.config, input.weightsDigest));
+  return input.challenge.items.flatMap((item) => {
+    const messagesDigest = digestOf(messagesOf(input, item));
+    return Array.from({ length: input.samplesOf?.(item) ?? 1 }, (_, sample) => ({
+      item,
+      sample,
+      messagesDigest,
+      key: executionKey({
+        configDigest,
+        hardwareId: input.env.hardwareId,
+        item: `${input.challenge.id}/${item.itemId}`,
+        messagesDigest,
+        sample,
+      }),
+    }));
+  });
+};
+
+const leavesPending = (input: RunChallengeInput, item: ResolvedItem) =>
+  input.skipSandboxScoring === true && needsSandbox(item.scorer);
+
+/**
+ * The outcome of a cell one sealed bundle already holds whole, scored for the
+ * console summary; undefined when the cell has to run. Needs no server.
+ */
+export const heldOutcome = (
+  input: RunChallengeInput,
+): Effect.Effect<ChallengeOutcome | undefined, never, CommandExecutor.CommandExecutor> =>
+  Effect.gen(function* () {
+    if (input.noSkip === true) return undefined;
+    const plan = planOf(input);
+    const complete = input.present.find((h) => plan.every((p) => h.has(p.key)));
+    if (complete === undefined) return undefined;
+    const graded: Array<{ itemId: string; score: number }> = [];
+    let pending = 0;
+    for (const p of plan) {
+      const held = complete.get(p.key);
+      if (held === undefined) continue; // unreachable: `complete` holds every key
+      if (leavesPending(input, p.item)) {
+        pending += 1;
+        continue;
+      }
+      const f = yield* scoreFields(held, p.item.scorer);
+      graded.push({ itemId: p.item.itemId, score: f.score });
+    }
+    return {
+      bundle: null,
+      executed: 0,
+      skipped: plan.length,
+      pending,
+      aggregate: aggregate(graded, input.challenge.passThreshold),
+    };
+  });
+
 /**
  * Run one config × challenge on a booted server and seal its bundle. Does not
  * acquire or release the server.
@@ -260,52 +316,12 @@ export const runChallengeWithServer = (
 > =>
   Effect.gen(function* () {
     const { store, challenge } = input;
-    const pendingItem = (item: ResolvedItem) =>
-      input.skipSandboxScoring === true && needsSandbox(item.scorer);
+    const held = yield* heldOutcome(input);
+    if (held !== undefined) return held;
+
     let pending = 0;
     const fresh = bundleHeader(input, iso(yield* Clock.currentTimeMillis));
-    const plan = challenge.items.flatMap((item) => {
-      const messagesDigest = digestOf(messagesOf(input, item));
-      return Array.from({ length: input.samplesOf?.(item) ?? 1 }, (_, sample) => ({
-        item,
-        sample,
-        messagesDigest,
-        key: executionKey({
-          configDigest: fresh.configDigest,
-          hardwareId: fresh.env.hardwareId,
-          item: `${challenge.id}/${item.itemId}`,
-          messagesDigest,
-          sample,
-        }),
-      }));
-    });
-
-    // The whole cell is skipped only when one sealed bundle already holds all of it.
-    const complete =
-      input.noSkip === true
-        ? undefined
-        : input.present.find((h) => plan.every((p) => h.has(p.key)));
-    if (complete !== undefined) {
-      const graded: Array<{ itemId: string; score: number }> = [];
-      for (const p of plan) {
-        const held = complete.get(p.key);
-        if (held === undefined) continue; // unreachable: `complete` holds every key
-        if (pendingItem(p.item)) {
-          pending += 1;
-          continue;
-        }
-        const f = yield* scoreFields(held, p.item.scorer);
-        graded.push({ itemId: p.item.itemId, score: f.score });
-      }
-      return {
-        bundle: null,
-        executed: 0,
-        skipped: plan.length,
-        pending,
-        aggregate: aggregate(graded, challenge.passThreshold),
-      };
-    }
-
+    const plan = planOf(input);
     const adopted = yield* findOpenBundle(store, {
       configDigest: fresh.configDigest,
       hardwareId: fresh.env.hardwareId,
@@ -339,7 +355,7 @@ export const runChallengeWithServer = (
       const held = input.noSkip === true ? undefined : resumed.get(key);
       if (held !== undefined) {
         skipped += 1;
-        if (pendingItem(item)) {
+        if (leavesPending(input, item)) {
           pending += 1;
           continue;
         }
@@ -350,7 +366,7 @@ export const runChallengeWithServer = (
       const e = yield* executeSample(input, item, sample, messagesDigest, server.peakRssKb);
       yield* appendExecution(openPath, e);
       executed += 1;
-      if (pendingItem(item)) {
+      if (leavesPending(input, item)) {
         pending += 1;
         continue;
       }
@@ -376,7 +392,9 @@ export const runChallengeWithServer = (
     const sealed = yield* readBundle(bundlePath(store, digest));
     const scorers = new Map(
       challenge.items.flatMap((i) =>
-        pendingItem(i) ? [] : [[`${challenge.id}/${i.itemId}` as string, i.scorer] as const],
+        leavesPending(input, i)
+          ? []
+          : [[`${challenge.id}/${i.itemId}` as string, i.scorer] as const],
       ),
     );
     const toAppend: ScoreRecord[] = [];

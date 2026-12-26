@@ -1,24 +1,30 @@
 /**
  * Matrix runner — the outer loop over a matched set of configurations and
- * challenges. Lifts server lifetime from per-challenge to per-configuration:
- * each model boots ONCE (inside an Effect.scoped that also tears it down) and
- * is reused across all of that configuration's challenges.
+ * challenges. Each executed challenge gets its own server, booted and torn down
+ * inside an Effect.scoped, so the server's peak memory is that challenge's
+ * alone. A challenge a sealed bundle already holds boots nothing (`heldOutcome`).
  *
- * Strictly sequential: one local model in memory at a time. Different runtimes
- * bind different fixed ports, so config-by-config iteration keeps exactly one
- * server up at a time. Failure isolation: a boot (or weights digest) failure
- * SKIPs the whole row; a per-cell store error marks that cell ERROR and the
- * row continues.
+ * Strictly sequential: a server is released before the next boots, so one local
+ * model is in memory at a time. Failure isolation: a boot failure SKIPs that
+ * cell and the rest of the row without another boot (a weights digest failure,
+ * the whole row); a per-cell store error marks that cell ERROR and the row
+ * continues.
  */
 import type { CommandExecutor, FileSystem, HttpClient, Path } from "@effect/platform";
-import { Effect } from "effect";
+import { Effect, Either } from "effect";
 import type { ResolvedChallenge, ResolvedItem } from "../config/challenges.js";
 import type { ResolvedConfiguration } from "../config/configurations.js";
 import type { ChatCompletion } from "../llm/chat-completion.js";
 import type { Runtime } from "../schema/enums.js";
 import type { Held } from "../store/store-index.js";
 import { weightsDigest, weightsSource } from "../store/weights.js";
-import { modelFromConfig, type RunEnv, runChallengeWithServer } from "./run-challenge.js";
+import {
+  heldOutcome,
+  modelFromConfig,
+  type RunChallengeInput,
+  type RunEnv,
+  runChallengeWithServer,
+} from "./run-challenge.js";
 import type { RunModelDeps } from "./run-model.js";
 
 /** `PENDING`: some items are left unscored (`skipSandboxScoring`); no score. */
@@ -100,80 +106,86 @@ export const runMatrix = (
       configIndex += 1;
       const here = configIndex;
 
-      const row = yield* Effect.scoped(
-        Effect.gen(function* () {
-          const weights = yield* weightsDigest(input.store, config);
-          const server = yield* input.deps.llmServer(modelFromConfig(config));
-          let runtimeVersion = versions.get(config.runtime);
-          if (runtimeVersion === undefined) {
-            runtimeVersion = yield* input.deps.runtimeVersion(config.runtime);
-            versions.set(config.runtime, runtimeVersion);
-          }
-          const compute = yield* server.compute;
-          const source = yield* weightsSource(config);
-          const env = {
-            ...input.env,
-            runtimeVersion,
-            ...(compute === undefined ? {} : { compute }),
-            ...(source === null ? {} : { weightsSource: source }),
+      const row: MatrixCell[] = [];
+      yield* Effect.gen(function* () {
+        const weights = yield* weightsDigest(input.store, config);
+        let runtimeVersion = versions.get(config.runtime);
+        if (runtimeVersion === undefined) {
+          runtimeVersion = yield* input.deps.runtimeVersion(config.runtime);
+          versions.set(config.runtime, runtimeVersion);
+        }
+        const source = yield* weightsSource(config);
+        const env = {
+          ...input.env,
+          runtimeVersion,
+          ...(source === null ? {} : { weightsSource: source }),
+        };
+        for (const ch of input.challenges) {
+          const cellInput: RunChallengeInput = {
+            config,
+            challenge: ch.resolved,
+            store: input.store,
+            release: input.release,
+            runId: input.runId,
+            contributor: input.contributor,
+            env,
+            weightsDigest: weights,
+            present: input.present,
+            ...(input.ownRunOnly === true ? { ownRunOnly: true } : {}),
+            ...(input.noSkip === undefined ? {} : { noSkip: input.noSkip }),
+            ...(input.skipSandboxScoring === true ? { skipSandboxScoring: true } : {}),
+            ...(input.samplesOf === undefined
+              ? {}
+              : {
+                  samplesOf: (item: ResolvedItem) => input.samplesOf?.(ch.resolved.id, item) ?? 1,
+                }),
           };
-          const rowCells: MatrixCell[] = [];
-          for (const ch of input.challenges) {
-            const result = yield* runChallengeWithServer(
-              {
-                config,
-                challenge: ch.resolved,
-                store: input.store,
-                release: input.release,
-                runId: input.runId,
-                contributor: input.contributor,
-                env,
-                weightsDigest: weights,
-                present: input.present,
-                ...(input.ownRunOnly === true ? { ownRunOnly: true } : {}),
-                ...(input.noSkip === undefined ? {} : { noSkip: input.noSkip }),
-                ...(input.skipSandboxScoring === true ? { skipSandboxScoring: true } : {}),
-                ...(input.samplesOf === undefined
-                  ? {}
-                  : {
-                      samplesOf: (item: ResolvedItem) =>
-                        input.samplesOf?.(ch.resolved.id, item) ?? 1,
-                    }),
-              },
-              server,
-            ).pipe(Effect.either);
+          const held = yield* heldOutcome(cellInput);
+          const result =
+            held !== undefined
+              ? Either.right(held)
+              : yield* Effect.scoped(
+                  Effect.gen(function* () {
+                    const server = yield* input.deps.llmServer(modelFromConfig(config));
+                    const compute = yield* server.compute;
+                    return yield* runChallengeWithServer(
+                      compute === undefined
+                        ? cellInput
+                        : { ...cellInput, env: { ...env, compute } },
+                      server,
+                    ).pipe(Effect.either);
+                  }),
+                );
 
-            const cell: MatrixCell =
-              result._tag === "Right"
-                ? {
-                    configId: config.id,
-                    challengeStem: ch.stem,
-                    challengeId: ch.resolved.id,
-                    version: ch.resolved.version,
-                    ...(result.right.pending > 0
-                      ? { status: "PENDING" as const }
-                      : {
-                          status: result.right.aggregate.passed ? "PASS" : "FAIL",
-                          score: result.right.aggregate.score,
-                        }),
-                  }
-                : {
-                    configId: config.id,
-                    challengeStem: ch.stem,
-                    challengeId: ch.resolved.id,
-                    status: "ERROR",
-                    reason: String(result.left),
-                  };
+          const cell: MatrixCell =
+            result._tag === "Right"
+              ? {
+                  configId: config.id,
+                  challengeStem: ch.stem,
+                  challengeId: ch.resolved.id,
+                  version: ch.resolved.version,
+                  ...(result.right.pending > 0
+                    ? { status: "PENDING" as const }
+                    : {
+                        status: result.right.aggregate.passed ? "PASS" : "FAIL",
+                        score: result.right.aggregate.score,
+                      }),
+                }
+              : {
+                  configId: config.id,
+                  challengeStem: ch.stem,
+                  challengeId: ch.resolved.id,
+                  status: "ERROR",
+                  reason: String(result.left),
+                };
 
-            if (input.onCell !== undefined) yield* input.onCell(cell, here, total);
-            rowCells.push(cell);
-          }
-          return rowCells;
-        }),
-      ).pipe(
+          if (input.onCell !== undefined) yield* input.onCell(cell, here, total);
+          row.push(cell);
+        }
+      }).pipe(
         Effect.catchAll((bootErr) =>
           Effect.gen(function* () {
-            const skipped = input.challenges.map(
+            const skipped = input.challenges.slice(row.length).map(
               (ch): MatrixCell => ({
                 configId: config.id,
                 challengeStem: ch.stem,
@@ -185,7 +197,7 @@ export const runMatrix = (
             if (input.onCell !== undefined) {
               for (const c of skipped) yield* input.onCell(c, here, total);
             }
-            return skipped;
+            row.push(...skipped);
           }),
         ),
       );
