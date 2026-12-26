@@ -1,5 +1,33 @@
-import { shortModelName } from "./artifact";
+import { modelFamily, shortModelName } from "./artifact";
 import type { ScatterPoint } from "./encoding";
+import { type ScopedRow, shownRate } from "./model";
+
+/** One point per row with a cost and a rate: total tokens against the rate shown. */
+export const scatterPoints = (rows: ScopedRow[]): ScatterPoint[] =>
+  rows.flatMap((r) => {
+    const y = shownRate(r);
+    return r.cost === null || y === null
+      ? []
+      : [
+          {
+            id: r.row.rowId,
+            model: r.row.modelKey,
+            artifact: r.row.artifact,
+            family: modelFamily(r.row.artifact),
+            runtime: r.row.runtime,
+            quant: r.row.quant,
+            temperature: r.row.temperature,
+            x: r.cost.tokens,
+            y,
+            yCI: r.ci,
+            peak_memory_gb: r.cost.peakMemoryGb,
+            generation_tps: r.cost.genTps,
+            wall_time_sec: r.cost.wallSec,
+            complete: r.complete,
+            suites: r.challenges,
+          },
+        ];
+  });
 
 // ─── Axis domains (fit to the displayed points) ──────────────────────────────
 

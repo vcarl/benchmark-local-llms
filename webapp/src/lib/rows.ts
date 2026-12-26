@@ -9,7 +9,9 @@ export type CellStatus = "scored" | "stale_hash" | "interrupted" | "not_run";
 
 export interface CellCost {
   tokens: number;
-  wallSec: number;
+  /** Null when not measured (no run on the row's machine). */
+  wallSec: number | null;
+  /** 0 when not measured, as is `genTps`. */
   peakMemoryGb: number;
   genTps: number;
 }
@@ -27,7 +29,6 @@ export interface Cell {
   scopes: Counts;
   scopeFamilies: Record<string, Counts>;
   failureKinds: Record<string, number>;
-  /** Null unless scored, or when no run is on the row's machine. */
   cost: CellCost | null;
   samples: [number, number] | null;
   executedFrom: string | null;
@@ -91,7 +92,7 @@ export interface Row {
   modelName: string;
   configHash: string;
   configId: string;
-  /** The machine the cost figures come from. */
+  /** The machine the wall time, speed and memory come from. */
   hardwareId: string;
   artifact: string;
   runtime: string;
@@ -180,7 +181,7 @@ export const hardwareLabel = (ds: RowsDataset, id: string): string => {
   return p === undefined ? id : `${p.cpu} ${p.memoryGb}GB`;
 };
 
-/** The machines a row ran on, the one its cost figures come from first. */
+/** The machines a row ran on, the one its wall time, speed and memory come from first. */
 export const machinesOf = (row: Row): string[] => [
   ...new Set([row.hardwareId, ...Object.values(row.cells).flatMap((c) => (c.runs ?? []).flatMap((x) => x.hardwareId ?? []))]),
 ];

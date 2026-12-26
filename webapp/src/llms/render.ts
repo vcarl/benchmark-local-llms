@@ -17,7 +17,7 @@ import {
   runSource,
   serverErrors,
 } from "../lib/evidence";
-import { formatCount } from "../lib/format";
+import { formatCount, formatMeasured } from "../lib/format";
 import { groupRows, type Scope, type ScopedRow, scopeRate, scopeRow, shownRate, sortRows, splitGroups, type Standing, standing } from "../lib/model";
 import { costSource, rankText } from "../lib/ranking-list";
 import { type Cell, hardwareLabel, machinesOf, type Row, type RowsDataset } from "../lib/rows";
@@ -267,7 +267,7 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
             ...(row.variantLabel === "" ? [] : [`- Variant (what sets it apart from the model's other rows): ${row.variantLabel}`]),
             `- Config hash: \`${row.configHash}\` (covers weights, chat template, system prompt and sampler settings)`,
             `- Weights digest: ${weights === undefined ? "not shown in the snapshot; the config hash covers it" : `\`${weights}\` (prefix)`}`,
-            `- Hardware${otherMachines.length === 0 ? "" : " behind the cost figures"}: ${hw === undefined ? row.hardwareId : `${hw.cpu} (${hw.cpuCores} CPU cores${hw.gpuCores === undefined ? "" : `, ${hw.gpuCores} GPU cores`}), ${hw.memoryGb} GB, ${hw.os}`} (\`${row.hardwareId}\`)`,
+            `- Hardware${otherMachines.length === 0 ? "" : " behind the wall time, speed and memory"}: ${hw === undefined ? row.hardwareId : `${hw.cpu} (${hw.cpuCores} CPU cores${hw.gpuCores === undefined ? "" : `, ${hw.gpuCores} GPU cores`}), ${hw.memoryGb} GB, ${hw.os}`} (\`${row.hardwareId}\`)`,
             ...(otherMachines.length === 0 ? [] : [`- Also run on: ${otherMachines.map((id) => `${hardwareLabel(ds, id)} (\`${id}\`)`).join(", ")}`]),
             `- Harness commits: ${p.gitShas.map((g) => `\`${g}\``).join(", ") || "not recorded"}`,
             `- Samples per item: ${p.samples === null ? "not recorded" : p.samples[0] === p.samples[1] ? p.samples[0] : `${p.samples[0]}–${p.samples[1]}`}${ev === null ? "" : " per run"}; submitters: ${p.submitters.join(", ")}`,
@@ -287,12 +287,12 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
             ? "## Cost\n\nNo cost recorded."
             : [
                 "## Cost",
-                `${costSource(s, ds)}; wall time and speed describe that machine and runtime, not the model alone.${ev === null ? "" : " Figures are for one run of the suites, averaged over the runs on that machine."}`,
+                `${costSource(s, ds)}; they describe that machine and runtime, not the model alone.${ev === null ? "" : " Figures are for one run of the suites: tokens averaged over all runs, the rest over the runs on that machine."}`,
                 "",
                 `- Generation tokens: ${s.cost.tokens.toFixed(0)} total, ${s.tokensPerItem?.toFixed(0) ?? "—"} per item`,
-                `- Wall time: ${s.cost.wallSec.toFixed(0)} s total, ${s.wallPerItem?.toFixed(1) ?? "—"} s per item`,
-                `- Generation speed: ${s.cost.genTps.toFixed(1)} tok/s`,
-                `- Peak memory: ${s.cost.peakMemoryGb.toFixed(1)} GB`,
+                `- Wall time: ${s.cost.wallSec === null ? "—" : `${s.cost.wallSec.toFixed(0)} s total, ${s.wallPerItem?.toFixed(1) ?? "—"} s per item`}`,
+                `- Generation speed: ${formatMeasured(s.cost.genTps, 1)} tok/s`,
+                `- Peak memory: ${formatMeasured(s.cost.peakMemoryGb, 1)} GB`,
               ].join("\n"),
           "## Challenges",
           table(
@@ -303,9 +303,9 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
               passedItems(cell),
               rateCI(cs),
               cell.cost === null ? "—" : cell.cost.tokens.toFixed(0),
-              cell.cost === null ? "—" : cell.cost.wallSec.toFixed(0),
-              cell.cost === null ? "—" : cell.cost.genTps.toFixed(1),
-              cell.cost === null ? "—" : cell.cost.peakMemoryGb.toFixed(1),
+              cell.cost?.wallSec?.toFixed(0) ?? "—",
+              cell.cost === null ? "—" : formatMeasured(cell.cost.genTps, 1),
+              cell.cost === null ? "—" : formatMeasured(cell.cost.peakMemoryGb, 1),
             ]),
           ),
           cells.some((x) => x.cell.abstention !== undefined) &&
@@ -439,7 +439,7 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
       datasets.length > 0 &&
         `- **Evidence.** How many times each suite was run and whether the results agree. \`1 run\`: nothing to compare yet. \`agree\`: no two runs differ by more than chance explains, or too few answers changed between them to test. \`disagree\`: two runs differ by more than chance explains. \`confirmed\`: at least ${CONFIRMED_RUNS} runs of every headline suite, which agree and have no server errors. A range such as \`1–2 runs\` means some suites were run more often than others, and the label counts the contributors when there are several. Runs on every machine and runtime version are compared, so a difference between those shows as disagreement. [§ Agreement between runs](${DOCS}/SCORING.md#agreement-between-runs)`,
       `- **Scope.** Items are core (short, practical work) or stretch (solver-backed multi-step reasoning); the core and stretch columns are the pass rate over each. [§ Scope](${DOCS}/SCORING.md#scope)`,
-      `- **What a row is.** A row is one config (model weights, runtime, quant, chat template, system prompt, sampler settings), whoever ran it and on whatever machine; on the alpha set, one config on one machine. Results describe a model on that stack, not the model in the abstract. Cost figures (tokens, wall time, speed, memory) come from one machine, which the config's page names, and do not transfer to other hardware; the webapp's efficiency score is notional for the same reason and is not reproduced here.`,
+      `- **What a row is.** A row is one config (model weights, runtime, quant, chat template, system prompt, sampler settings), whoever ran it and on whatever machine; on the alpha set, one config on one machine. Results describe a model on that stack, not the model in the abstract. Tokens are averaged over all the config's runs, like the score; wall time, speed and memory come from one machine, which the config's page names, and do not transfer to other hardware; the webapp's efficiency score is notional for the same reason and is not reproduced here.`,
       `- **Releases and errata.** A release is a frozen item set; the draft (pre-release) may still change. Released items change only through published errata that state the scores they changed. [ERRATA-PROCESS.md](${DOCS}/ERRATA-PROCESS.md), [ARCHITECTURE.md § Vocabulary](${DOCS}/ARCHITECTURE.md#vocabulary)`,
       `- **Provenance.** Every page cites the snapshot digest it was built from; the snapshots are published at ${dataOrigin}snapshots/ (\`index.json\` lists them) and these pages rebuild from them byte for byte. [ARCHIVE-FORMAT.md § Snapshots](${DOCS}/ARCHIVE-FORMAT.md#snapshots)`,
     ),

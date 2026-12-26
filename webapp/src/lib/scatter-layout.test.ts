@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { fitXDomain, fitYDomain, paretoFrontier, placeLabels, pointLabels } from "./scatter-layout";
+import { scopeRow } from "./model";
+import type { Cell, Row } from "./rows";
+import { fitXDomain, fitYDomain, paretoFrontier, placeLabels, pointLabels, scatterPoints } from "./scatter-layout";
 import { shortModelName } from "./artifact";
 import type { ScatterPoint } from "./encoding";
 
@@ -7,6 +9,27 @@ const pt = (o: Partial<ScatterPoint>): ScatterPoint => ({
   id: "h", model: "m", artifact: "org/Model-7B-4bit", family: "Qwen", runtime: "omlx", quant: "4bit",
   temperature: 0, x: 1000, y: 0.5, yCI: null, peak_memory_gb: 4,
   generation_tps: 50, wall_time_sec: 60, complete: true, suites: [1, 1], ...o,
+});
+
+describe("scatterPoints", () => {
+  const cell = (passed: number, tokens: number, wallSec: number | null): Cell =>
+    ({ status: "scored", weight: 1, items: 10, passed, families: {}, scopes: {}, scopeFamilies: {}, executedTo: null, cost: { tokens, wallSec, peakMemoryGb: 8, genTps: 20 } }) as unknown as Cell;
+  const row = (rowId: string, ...cells: Cell[]) =>
+    scopeRow({ rowId, modelKey: rowId, artifact: `org/${rowId}`, runtime: "mlx", quant: null, temperature: 0, cells: Object.fromEntries(cells.map((c, i) => [`c${i}`, c])) } as Row, { items: "all", challenges: [] });
+
+  it("places a row whose machine ran only some suites at its full tokens, off the best-tradeoff line", () => {
+    // On its machine's one suite alone, `partial` would be the cheapest at 100 tokens.
+    const points = scatterPoints([row("partial", cell(8, 100, 5), cell(8, 900, null)), row("rival", cell(9, 250, 5), cell(9, 250, 5))]);
+    expect(points.map((p) => [p.id, p.x, p.wall_time_sec])).toEqual([
+      ["partial", 1000, null],
+      ["rival", 500, 10],
+    ]);
+    expect(paretoFrontier(points).map((p) => p.id)).toEqual(["rival"]);
+  });
+
+  it("leaves out a row without cost", () => {
+    expect(scatterPoints([row("none", { ...cell(8, 1, 1), cost: null })])).toEqual([]);
+  });
 });
 
 describe("fitYDomain", () => {

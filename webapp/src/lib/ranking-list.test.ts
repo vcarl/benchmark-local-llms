@@ -51,7 +51,7 @@ it("missingLabel counts models, or configs when ungrouped", () => {
 
 it("costSource names the machine, and the suites it ran when others ran more", () => {
   const ds = { hardware: { hw: { cpu: "Apple M5 Max", memoryGb: 128 } } } as unknown as RowsDataset;
-  const r = (costSuites: number) => ({ row: { hardwareId: "hw" }, challenges: [15, 24], costSuites }) as ScopedRow;
-  expect(costSource(r(15), ds)).toBe("Measured on Apple M5 Max 128GB");
-  expect(costSource(r(3), ds)).toBe("Measured on Apple M5 Max 128GB, which ran 3 of these 15 suites");
+  const r = (timedSuites: number) => ({ row: { hardwareId: "hw" }, challenges: [15, 24], timedSuites }) as ScopedRow;
+  expect(costSource(r(15), ds)).toBe("Wall time, speed and memory measured on Apple M5 Max 128GB");
+  expect(costSource(r(3), ds)).toBe("Wall time, speed and memory measured on Apple M5 Max 128GB, which ran 3 of these 15 suites");
 });

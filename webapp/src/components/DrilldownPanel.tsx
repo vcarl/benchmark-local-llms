@@ -303,7 +303,7 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
           {otherMachines.length > 0 && (
             <>
               <Stat label="Also run on" value={list(otherMachines.map((id) => hardwareLabel(dataset, id)))} />
-              <Stat label="Cost figures" value={r.cost === null ? "none for these suites" : costSource(r, dataset)} />
+              <Stat label="Measurements" value={costSource(r, dataset)} />
             </>
           )}
           <Stat label={p.submitters.length > 1 ? "Contributors" : "Contributor"} value={list(p.submitters)} />

@@ -4,6 +4,7 @@ import { computeTpsDomain, opacityForTps, starPointsForWallTime, type ScatterPoi
 describe("starPointsForWallTime", () => {
   // formula: round(0.4 + 0.55 * max(s,1)^0.32), clamped to [2, 24]
   it("short runs clamped to 2 points (minimum)", () => {
+    expect(starPointsForWallTime(null)).toBe(2);
     expect(starPointsForWallTime(0)).toBe(2);
     expect(starPointsForWallTime(1)).toBe(2);
     expect(starPointsForWallTime(10)).toBe(2);

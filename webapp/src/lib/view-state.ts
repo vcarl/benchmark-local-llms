@@ -204,7 +204,7 @@ const passes = (r: ScopedRow, f: Filters, skip?: Facet): boolean =>
     (k) => k === skip || f[k].length === 0 || facetValues(r, k).some((v) => f[k].includes(v)),
   ) &&
   (!f.complete || r.complete) &&
-  (f.mem === null || (r.cost !== null && r.cost.peakMemoryGb <= f.mem));
+  (f.mem === null || (r.cost !== null && r.cost.peakMemoryGb > 0 && r.cost.peakMemoryGb <= f.mem));
 
 export const applyFilters = (rows: ScopedRow[], f: Filters): ScopedRow[] =>
   rows.filter((r) => passes(r, f));

@@ -6,7 +6,7 @@ import { modelFamily } from "../lib/artifact";
 import { scoreBand } from "../lib/constants";
 import type { TpsDomain } from "../lib/encoding";
 import { CONFIRMED_RUNS, disagreement, evidence } from "../lib/evidence";
-import { formatWallTime } from "../lib/format";
+import { formatMeasured, formatWallTime } from "../lib/format";
 import { type Group, type Scope, type ScopedRow, shownRate, type Standing } from "../lib/model";
 import { COST_COLUMNS, type CostColumn, costSource, missingLabel, rankCell } from "../lib/ranking-list";
 import type { Row, RowsDataset } from "../lib/rows";
@@ -42,7 +42,7 @@ const scoreTitle = (r: ScopedRow): string => {
 
 const effTitle = (r: ScopedRow): string =>
   r.efficiency === null || r.tokensPerItem === null
-    ? "No cost data in scope"
+    ? "Needs tokens, wall time, speed and memory for every suite in scope"
     : `Efficiency ${(r.efficiency * 100).toFixed(0)}: pass rate ${pct(r.score)}${r.complete ? "" : " counting missing suites as fails"}, ${r.tokensPerItem.toFixed(0)} tokens and ${(r.wallPerItem ?? 0).toFixed(1)} s per item, relative to the other rows in the set`;
 
 const mixedTitle = (row: Row): string => {
@@ -59,8 +59,8 @@ const COST: Record<CostColumn, { head: string; headTitle?: string; value: (r: Sc
     title: effTitle,
   },
   tokens: { head: "tok", value: (r) => (r.cost === null ? "—" : `${(r.cost.tokens / 1000).toFixed(0)}k`) },
-  speed: { head: "tok/s", value: (r) => (r.cost === null ? "—" : r.cost.genTps.toFixed(0)) },
-  memory: { head: "GB", value: (r) => (r.cost === null ? "—" : r.cost.peakMemoryGb.toFixed(1)) },
+  speed: { head: "tok/s", value: (r) => (r.cost === null ? "—" : formatMeasured(r.cost.genTps, 0)) },
+  memory: { head: "GB", value: (r) => (r.cost === null ? "—" : formatMeasured(r.cost.peakMemoryGb, 1)) },
   wall: { head: "wall", value: (r) => (r.cost === null ? "—" : formatWallTime(r.cost.wallSec)) },
 };
 
@@ -157,7 +157,7 @@ function ListRow({
         </span>
         {costCells((k) => ({
           text: k.value(r),
-          title: [k.title?.(r), c === null ? undefined : costSource(r, props.dataset)].filter((t) => t !== undefined).join(". ") || undefined,
+          title: [k.title?.(r), c === null || k === COST.tokens ? undefined : costSource(r, props.dataset)].filter((t) => t !== undefined).join(". ") || undefined,
         }))}
       </button>
       {toggle}

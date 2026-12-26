@@ -36,10 +36,10 @@ export const rankCell = (r: ScopedRow, sub: boolean, s: Standing): RankCell => {
 export const COST_COLUMNS = ["efficiency", "tokens", "speed", "memory", "wall"] as const;
 export type CostColumn = (typeof COST_COLUMNS)[number];
 
-/** Where a row's cost figures come from: its machine, and how many of the suites run that machine ran when not all. */
+/** Where a row's wall time, speed and memory come from: its machine, and how many of the suites run that machine ran when not all. */
 export const costSource = (r: ScopedRow, ds: RowsDataset): string => {
   const ran = r.challenges[0];
-  return `Measured on ${hardwareLabel(ds, r.row.hardwareId)}${r.costSuites < ran ? `, which ran ${r.costSuites} of these ${ran} suites` : ""}`;
+  return `Wall time, speed and memory measured on ${hardwareLabel(ds, r.row.hardwareId)}${r.timedSuites < ran ? `, which ran ${r.timedSuites} of these ${ran} suites` : ""}`;
 };
 
 /** The toggle of the section below the ranking. */

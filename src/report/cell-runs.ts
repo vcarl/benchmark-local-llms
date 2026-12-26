@@ -1,6 +1,6 @@
 /**
  * Which complete runs a row counts (every one but copies of one run, which
- * legacy conversion makes), and which machine its cost figures come from.
+ * legacy conversion makes), and which machine its wall time, speed and memory come from.
  */
 import type { VerifiedBundle } from "../store/bundle.js";
 
@@ -30,8 +30,9 @@ export const distinctRuns = (complete: ReadonlyArray<VerifiedBundle>): VerifiedB
 };
 
 /**
- * The machine (`hardwareId`) a row's cost figures come from: its runs cover the
- * most challenges, then are the most, then include the newest. Undefined without runs.
+ * The machine (`hardwareId`) a row's wall time, speed and memory come from:
+ * its runs cover the most challenges, then are the most, then include the newest.
+ * Undefined without runs.
  */
 export const costMachine = (runs: ReadonlyArray<VerifiedBundle>): string | undefined => {
   const byMachine = new Map<string, VerifiedBundle[]>();

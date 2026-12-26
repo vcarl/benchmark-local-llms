@@ -7,15 +7,14 @@ import { Scatter } from "../components/Scatter";
 import { ScatterLegend } from "../components/ScatterLegend";
 import { Pane, Sashay, type SashayHandle } from "@vcarl/sashay/react";
 import "@vcarl/sashay/style.css";
-import { modelFamily } from "../lib/artifact";
 import { familyColor } from "../lib/colors";
 import { issueTemplateUrl } from "../lib/constants";
-import { computeTpsDomain, type ScatterPoint } from "../lib/encoding";
+import { computeTpsDomain } from "../lib/encoding";
 import { changedCells, errataOnRelease } from "../lib/errata";
-import { groupRows, scopeRow, shownRate, sortRows, splitGroups, standing, withEfficiency } from "../lib/model";
+import { groupRows, scopeRow, sortRows, splitGroups, standing, withEfficiency } from "../lib/model";
 import { defaultEntry, entryFor, type IndexEntry, useIndex, useSnapshot } from "../lib/snapshots";
 import { applyFilters, applyView, funnel, inScope, parseView, resolveRows, toSearch, type ViewState } from "../lib/view-state";
-import { fitXDomain, fitYDomain } from "../lib/scatter-layout";
+import { fitXDomain, fitYDomain, scatterPoints } from "../lib/scatter-layout";
 import { clampViewport, toUnit, type Viewport } from "../lib/viewport";
 import styles from "./index.module.css";
 
@@ -106,34 +105,7 @@ function Shell({ index }: { index: IndexEntry[] }) {
   // Ranks are fixed by the scope alone: neither a filter nor the zoom moves them.
   const ranks = useMemo(() => standing(scopedIn, ranked), [scopedIn, ranked]);
   const plotted = useMemo(() => (showMissing ? visible : visible.filter((r) => r.complete)), [visible, showMissing]);
-  const points = useMemo<ScatterPoint[]>(
-    () =>
-      plotted.flatMap((r) => {
-        const y = shownRate(r);
-        return r.cost === null || y === null
-          ? []
-          : [
-              {
-                id: r.row.rowId,
-                model: r.row.modelKey,
-                artifact: r.row.artifact,
-                family: modelFamily(r.row.artifact),
-                runtime: r.row.runtime,
-                quant: r.row.quant,
-                temperature: r.row.temperature,
-                x: r.cost.tokens,
-                y,
-                yCI: r.ci,
-                peak_memory_gb: r.cost.peakMemoryGb,
-                generation_tps: r.cost.genTps,
-                wall_time_sec: r.cost.wallSec,
-                complete: r.complete,
-                suites: r.challenges,
-              },
-            ];
-      }),
-    [plotted],
-  );
+  const points = useMemo(() => scatterPoints(plotted), [plotted]);
   // The zoom filters the list: clamped into the extent the scatter fits to the
   // filtered points (as the scatter does), then one more row filter. The scatter
   // keeps every filtered point, so its extent never depends on the zoom.

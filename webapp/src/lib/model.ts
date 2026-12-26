@@ -46,13 +46,16 @@ export interface ScopedRow {
    * items, so equal keys mean equal items. Paired tests use these.
    */
   paired: Map<string, Cluster>;
-  /** Cost of the scored cells in scope that have one; null when none. */
+  /**
+   * Cost of the scored cells in scope that have one; null when none. Its
+   * `wallSec` is null unless every scored cell has a wall time.
+   */
   cost: CellCost | null;
-  /** The number of those cells. */
-  costSuites: number;
-  /** Generation tokens per item over those cells (all their items: cost is not split by scope). */
+  /** Scored cells in scope with a wall time: those the row's machine ran. */
+  timedSuites: number;
+  /** Generation tokens per item over the cells with a cost (all their items: cost is not split by scope). */
   tokensPerItem: number | null;
-  /** Wall seconds per item over those cells (same items as tokensPerItem); null without cost. */
+  /** Wall seconds per item (same items as tokensPerItem); null when `cost.wallSec` is. */
   wallPerItem: number | null;
   /** Null from scopeRow; withEfficiency fills it over the pool. */
   efficiency: number | null;
@@ -171,6 +174,8 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
   const score = den === 0 ? 0 : num / den;
   const tokens = costs.reduce((s, c) => s + c.tokens, 0);
   const tokensPerItem = costItems === 0 ? null : tokens / costItems;
+  const walls = costs.flatMap((c) => c.wallSec ?? []);
+  const wallSec = walls.length < scored ? null : walls.reduce((s, w) => s + w, 0);
   const complete = total > 0 && scored === total;
   const se = complete ? passRateSE(clusters) : null;
   // Total tokens over total decode time; a cell with no measured speed (0) drops out.
@@ -193,19 +198,19 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
         ? null
         : {
             tokens,
-            wallSec: costs.reduce((s, c) => s + c.wallSec, 0),
+            wallSec,
             peakMemoryGb: Math.max(...costs.map((c) => c.peakMemoryGb)),
             genTps: decodeSec === 0 ? 0 : timed.reduce((s, c) => s + c.tokens, 0) / decodeSec,
           },
-    costSuites: costs.length,
+    timedSuites: walls.length,
     tokensPerItem,
-    wallPerItem: costItems === 0 ? null : costs.reduce((s, c) => s + c.wallSec, 0) / costItems,
+    wallPerItem: costItems === 0 || wallSec === null ? null : wallSec / costItems,
     efficiency: null,
     executedTo,
   };
 };
 
-// Each key's natural direction; a row missing the value sorts last.
+// Each key's natural direction; a row missing the value (speed and memory: 0) sorts last.
 const sortValue = (r: ScopedRow, key: SortKey): number | null => {
   switch (key) {
     case "score":
@@ -213,9 +218,9 @@ const sortValue = (r: ScopedRow, key: SortKey): number | null => {
     case "efficiency":
       return r.efficiency === null ? null : -r.efficiency;
     case "speed":
-      return r.cost === null ? null : -r.cost.genTps;
+      return -(r.cost?.genTps ?? 0) || null;
     case "memory":
-      return r.cost?.peakMemoryGb ?? null;
+      return r.cost?.peakMemoryGb || null;
     case "recent":
       return r.executedTo === null ? null : -Date.parse(r.executedTo);
   }

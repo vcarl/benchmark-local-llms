@@ -42,7 +42,7 @@ export const starPath = (
 export interface GlyphEncoding {
   family: string | null;
   peak_memory_gb: number;
-  wall_time_sec: number;
+  wall_time_sec: number | null;
   generation_tps: number;
 }
 

@@ -119,7 +119,7 @@ export interface Cell {
    * it can be fractional; a run with more samples per item has more lines to count.
    */
   readonly failureKinds: Record<string, number>;
-  /** Cost of one pass over the counted lines; null unless scored, or when no run is on the row's machine. */
+  /** Cost of one pass over the counted lines; null unless scored. */
   readonly cost: CellCost | null;
   /** Min / max samples per item; null unless scored. */
   readonly samples: Span | null;
@@ -145,7 +145,8 @@ export interface Cell {
   readonly reasoningBodies?: number;
   /**
    * Scored v4 cells only: the cell's complete runs, newest first. The cell is
-   * their mean, but its `cost` covers only the runs on the row's machine.
+   * their mean, but its wall time, speed and memory cover only the runs on the
+   * row's machine.
    */
   readonly runs?: ReadonlyArray<CellRun>;
   /**
@@ -173,8 +174,10 @@ export interface CellRun {
 
 /** Item-mean tokens and wall time summed, peak memory max, generation speed Σ tokens / Σ decode seconds over lines (0 when unmeasured). */
 export interface CellCost {
+  /** A v4 cell's mean over all its runs: tokens do not depend on the machine, the other figures do. */
   readonly tokens: number;
-  readonly wallSec: number;
+  /** Null when no run is on the row's machine; speed and memory are then 0. */
+  readonly wallSec: number | null;
   readonly peakMemoryGb: number;
   readonly genTps: number;
 }
@@ -187,7 +190,7 @@ export interface Row {
   readonly modelName: string;
   readonly configHash: string;
   readonly configId: string;
-  /** The machine the row's cost figures come from; a legacy row's only machine. */
+  /** The machine the row's wall time, speed and memory come from; a legacy row's only machine. */
   readonly hardwareId: string;
   readonly artifact: string;
   readonly runtime: string;

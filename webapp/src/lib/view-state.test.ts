@@ -100,6 +100,8 @@ describe("filters and facet counts", () => {
   it("filters hide rows by facet, completeness and memory cap", () => {
     expect(applyFilters(rows, f).map((r) => r.row.rowId)).toEqual(["a", "c"]);
     expect(applyFilters(rows, { ...defaultView("alpha").filters, mem: 32 }).map((r) => r.row.rowId)).toEqual(["a", "c"]);
+    const unmeasured = scopeRow(row("d", "mlx", "4bit", 0), { items: "all", challenges: [] });
+    expect(applyFilters([unmeasured], { ...defaultView("alpha").filters, mem: 32 })).toEqual([]);
   });
 
   it("matches a row on any of its runs' machines or contributors", () => {

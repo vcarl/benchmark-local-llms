@@ -3,7 +3,7 @@ import styles from "./Scatter.module.css";
 import type { ScatterPoint } from "../lib/encoding";
 import { computeTpsDomain } from "../lib/encoding";
 import { familyColor } from "../lib/colors";
-import { formatWallTime } from "../lib/format";
+import { formatMeasured, formatWallTime } from "../lib/format";
 import { glyphDrawParams, starPath } from "./ScatterGlyph";
 import { fitXDomain, fitYDomain, paretoFrontier, placeLabels, pointLabels, type AxisDomain } from "../lib/scatter-layout";
 import { type Action, type GestureEvent, type GestureState, IDLE, type Rect, step } from "../lib/gesture";
@@ -567,12 +567,12 @@ export function Scatter({ points, hovered, onHover, selected, onTap, viewport, o
         <div className={styles.scatterTip} ref={tipRef}>
           <div className={styles.scatterTipTitle}>{tip.dot.artifact}</div>
           <div className={styles.scatterTipMeta}>
-            {tip.dot.quant ?? "—"} · {tip.dot.runtime} · t{tip.dot.temperature} · {tip.dot.generation_tps.toFixed(0)} tok/s · {formatWallTime(tip.dot.wall_time_sec)}
+            {tip.dot.quant ?? "—"} · {tip.dot.runtime} · t{tip.dot.temperature} · {formatMeasured(tip.dot.generation_tps, 0)} tok/s · {formatWallTime(tip.dot.wall_time_sec)}
           </div>
           <div>
             {tip.dot.complete ? "Pass" : "Partial pass"}: <strong>{(tip.dot.y * 100).toFixed(0)}%</strong>
             {tip.dot.yCI !== null && <> ± {(tip.dot.yCI * 100).toFixed(0)}</>}
-            {!tip.dot.complete && ` · ${tip.dot.suites[0]} of ${tip.dot.suites[1]} suites`} · Tokens: <strong>{Math.round(tip.dot.x).toLocaleString()}</strong> · Mem: <strong>{tip.dot.peak_memory_gb.toFixed(1)} GB</strong>
+            {!tip.dot.complete && ` · ${tip.dot.suites[0]} of ${tip.dot.suites[1]} suites`} · Tokens: <strong>{Math.round(tip.dot.x).toLocaleString()}</strong> · Mem: <strong>{formatMeasured(tip.dot.peak_memory_gb, 1)} GB</strong>
           </div>
         </div>
       )}

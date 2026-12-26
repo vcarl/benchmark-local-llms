@@ -29,6 +29,11 @@ const meanCounts = (xs: ReadonlyArray<Cell["scopes"]>): Cell["scopes"] =>
     ]),
   );
 
+const meanOrNull = (xs: ReadonlyArray<number | null>) => {
+  const values = known(xs);
+  return values.length === 0 ? null : mean(values);
+};
+
 const meanCost = (costs: ReadonlyArray<CellCost>): CellCost | null => {
   if (costs.length === 0) return null;
   // 0 is "unmeasured" for both speed and memory.
@@ -36,15 +41,10 @@ const meanCost = (costs: ReadonlyArray<CellCost>): CellCost | null => {
   const decodeSec = sum(timed.map((c) => c.tokens / c.genTps));
   return {
     tokens: mean(costs.map((c) => c.tokens)),
-    wallSec: mean(costs.map((c) => c.wallSec)),
+    wallSec: meanOrNull(costs.map((c) => c.wallSec)),
     peakMemoryGb: mean(costs.map((c) => c.peakMemoryGb).filter((gb) => gb > 0)),
     genTps: decodeSec === 0 ? 0 : sum(timed.map((c) => c.tokens)) / decodeSec,
   };
-};
-
-const meanOrNull = (xs: ReadonlyArray<number | null>) => {
-  const values = known(xs);
-  return values.length === 0 ? null : mean(values);
 };
 
 /** The mean of one cell's scored runs (at least one); a single run comes back as is. */

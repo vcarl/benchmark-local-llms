@@ -262,7 +262,7 @@ describe("renderLlms", () => {
       expect(page).not.toContain("server error");
       expect(page).toContain("- Samples per item: 1 per run;");
       expect(page).toContain("- Failures (sample lines, mean per run): ");
-      expect(page).toContain("Figures are for one run of the suites, averaged over the runs on that machine.");
+      expect(page).toContain("Figures are for one run of the suites: tokens averaged over all runs, the rest over the runs on that machine.");
     });
 
     it("counts server errors", () => {
@@ -276,7 +276,7 @@ describe("renderLlms", () => {
     it("names each run's contributor and machine, and the machine behind the cost, when there are several", () => {
       const profile = (cpu: string, memoryGb: number) => ({ cpu, cpuCores: 8, memoryGb, os: "Test 1" });
       const theirs = repeated([70], {}, { contributor: "bob", hardwareId: "box", startedAt: "2026-12-04T10:00:00.000Z" });
-      const cells = { c1: { ...repeated([60]), runs: [...theirs.runs!, ...repeated([60]).runs!] }, c2: { ...theirs, cost: null } };
+      const cells = { c1: { ...repeated([60]), runs: [...theirs.runs!, ...repeated([60]).runs!] }, c2: { ...theirs, cost: { tokens: 300, wallSec: null, peakMemoryGb: 0, genTps: 0 } } };
       const r = row("a", 5, { cells });
       r.provenance = { ...r.provenance, submitters: ["local", "bob"] };
       const pages = renderLlms({
@@ -287,9 +287,11 @@ describe("renderLlms", () => {
       expect(page).toContain("## Evidence: 1–2 runs, 2 contributors, agree");
       expect(page).toContain("- Run 1 · local · Mac 128GB · 2026-12-01 · b1 · 60.0% · 1 of 2 suites\n- Run 2 · bob · Ryzen 64GB · 2026-12-04 · b1 · 70.0%\n");
       expect(page).toContain("> a on llamacpp Q4_K_M, Mac 128GB and Ryzen 64GB.");
-      expect(page).toContain("- Hardware behind the cost figures: Mac (8 CPU cores), 128 GB, Test 1 (`hw`)");
+      expect(page).toContain("- Hardware behind the wall time, speed and memory: Mac (8 CPU cores), 128 GB, Test 1 (`hw`)");
       expect(page).toContain("- Also run on: Ryzen 64GB (`box`)");
-      expect(page).toContain("Measured on Mac 128GB, which ran 1 of these 2 suites;");
+      expect(page).toContain("Wall time, speed and memory measured on Mac 128GB, which ran 1 of these 2 suites;");
+      expect(page).toContain("- Generation tokens: 400 total, 2 per item\n- Wall time: —\n- Generation speed: 20.0 tok/s\n- Peak memory: 8.0 GB");
+      expect(page).toMatch(/challenges\/c2\.md\) \|.*\| 300 \| — \| — \| — \|/);
       expect(evidenceCell(pages)).toBe("1–2 runs, 2 contributors, agree");
       expect(pages.get("llms.txt")).toContain("benchmarked on 2 machines (Mac 128GB; Ryzen 64GB)");
     });

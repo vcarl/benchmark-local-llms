@@ -13,8 +13,8 @@
  *   run is one bundle holding a current execution of every item; items are never
  *   pooled across bundles to complete one. With no complete bundle the cell is
  *   `not_run`.
- * - Cost is not averaged across machines: a cell's is the mean over its runs on
- *   the row's machine ({@link costMachine}), null without one.
+ * - Tokens are averaged over every run. Wall time, speed and memory cover the
+ *   runs on the row's machine ({@link costMachine}), unmeasured without one.
  * - A missing score record fails the build (`./bench score` first); two
  *   records of one (execution, scorer) that disagree fail it naming the item.
  *
@@ -148,6 +148,12 @@ const counted = ({ bundle, execution, record }: ScoredExecution): Counted => ({
   restamped: false,
 });
 
+/** `cell` with nothing measured but its tokens: its run is not on the row's machine. */
+const onlyTokens = (cell: Cell): Cell => ({
+  ...cell,
+  cost: cell.cost && { tokens: cell.cost.tokens, wallSec: null, peakMemoryGb: 0, genTps: 0 },
+});
+
 /** The rows of the listed bundles (`scored` and `stale`) over the challenge set. */
 export const v4RowsOf = (
   {
@@ -215,7 +221,7 @@ export const v4RowsOf = (
       cells[id] = {
         ...averageCells(
           runs.map(({ bundle, cell }) =>
-            bundle.header.env.hardwareId === hardwareId ? cell : { ...cell, cost: null },
+            bundle.header.env.hardwareId === hardwareId ? cell : onlyTokens(cell),
           ),
         ),
         runs: runs.map(({ bundle, cell }) => ({

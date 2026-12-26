@@ -271,9 +271,20 @@ describe("v4 rows", () => {
 
     const server = { ...header().env.hardware, cpu: "Server CPU", memoryGb: 512 };
     const SERVER = { hardware: server, hardwareId: hardwareIdOf(server), runtimeVersion: "b2" };
-    /** Every execution ten times slower than the fixture's. */
+    /** Every execution longer, slower and larger than the fixture's. */
     const slow = Object.fromEntries(
-      ALL.map((i) => [i, { measured: { ...exec(i, "4").measured, wallTimeSec: 5 } }]),
+      ALL.map((i) => [
+        i,
+        {
+          measured: {
+            ...exec(i, "4").measured,
+            generationTokens: 10,
+            generationTps: 1,
+            peakMemoryGb: 9,
+            wallTimeSec: 5,
+          },
+        },
+      ]),
     );
 
     it("merges two contributors on two machines into one row, its cost from one machine", async () => {
@@ -299,7 +310,8 @@ describe("v4 rows", () => {
       // Both machines ran the one suite; the laptop has the most runs.
       expect(row?.hardwareId).toBe(laptop.hardwareId);
       const cell = row?.cells["math"];
-      expect(cell?.cost?.wallSec).toBe(2);
+      // Tokens over all three runs (8, 8 and 40); the rest over the laptop's two.
+      expect(cell?.cost).toEqual({ tokens: 56 / 3, wallSec: 2, peakMemoryGb: 1, genTps: 20 });
       expect(cell?.runs?.map((r) => [r.contributor, r.hardwareId, r.cost?.wallSec])).toEqual([
         ["bob", SERVER.hardwareId, 20],
         ["local", laptop.hardwareId, 2],
@@ -307,7 +319,7 @@ describe("v4 rows", () => {
       ]);
     });
 
-    it("scores a suite that only another machine ran, without a cost", async () => {
+    it("keeps the tokens of a suite that only another machine ran, the rest unmeasured", async () => {
       const draft = path.join(opts.releasesDir, "draft");
       await fsp.writeFile(
         path.join(draft, "challenges", "extra.yaml"),
@@ -336,9 +348,13 @@ describe("v4 rows", () => {
       await manifest([await on("math", 2, "local", {}), await on("extra", 1, "bob", SERVER)]);
       await score();
       const row = (await snapshot()).rows[0];
-      expect(row?.cells["extra"]).toMatchObject({ status: "scored", cost: null });
-      expect(row?.cells["extra"]?.runs?.[0]?.cost).not.toBeNull();
-      expect(row?.cells["math"]?.cost).not.toBeNull();
+      expect(row?.cells["extra"]).toMatchObject({
+        status: "scored",
+        cost: { tokens: 8, wallSec: null, peakMemoryGb: 0, genTps: 0 },
+      });
+      const measured = { tokens: 8, wallSec: 2, peakMemoryGb: 1, genTps: 20 };
+      expect(row?.cells["extra"]?.runs?.[0]?.cost).toEqual(measured);
+      expect(row?.cells["math"]?.cost).toEqual(measured);
       expect(row?.completeness.state).toBe("complete");
     });
 
