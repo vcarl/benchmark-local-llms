@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attemptsOf, changedSuites, disagreement, evidence, runPasses } from "./evidence";
+import { attemptsOf, changedSuites, disagreement, evidence, runPasses, serverErrors } from "./evidence";
 import { type Scope, scopeRow } from "./model";
 import type { Cell, CellRun, Row } from "./rows";
 
@@ -190,5 +190,13 @@ describe("attemptsOf", () => {
       { id: "x", label: "x" },
       { id: "y", label: "y" },
     ]);
+  });
+});
+
+describe("serverErrors", () => {
+  it("counts the lost answers, and says nothing when there are none", () => {
+    expect(serverErrors(0)).toBeNull();
+    expect(serverErrors(1)).toBe("1 answer failed with a server error");
+    expect(serverErrors(3)).toBe("3 answers failed with a server error");
   });
 });

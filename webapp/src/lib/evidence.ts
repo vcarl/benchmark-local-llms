@@ -86,6 +86,10 @@ export const disagreement = ({ agree, widest }: Agreement): string | null =>
     ? null
     : `These runs differ by more than chance explains: ${pct(widest.a)} and ${pct(widest.b)} on the same ${widest.suites === 1 ? "suite" : `${widest.suites} suites`}.`;
 
+/** The answers the counted runs lost to a server error, in words; null without any. */
+export const serverErrors = (n: number): string | null =>
+  n === 0 ? null : `${n} ${n === 1 ? "answer" : "answers"} failed with a server error`;
+
 /** One run of a row: the j-th run of each suite that has one. */
 export interface RunPass {
   /** Span of its suites' start times. */
@@ -128,6 +132,9 @@ export const runPasses = (r: ScopedRow, scope: Scope): { suites: number; counted
     otherSetup: [...others].sort().flatMap((v) => passesOf(cells, scope, (x) => !x.counted && x.runtimeVersion === v)),
   };
 };
+
+/** Suites listed as most changed: enough to see where a config wavers. */
+export const CHANGED_SHOWN = 5;
 
 export interface ChangedSuite {
   id: string;

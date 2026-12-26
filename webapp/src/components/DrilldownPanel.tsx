@@ -5,7 +5,7 @@ import { RefusalPanel } from "./RefusalPanel";
 import { RunSpread } from "./RunSpread";
 import { scoreBand } from "../lib/constants";
 import { describeScorer } from "../lib/describe-scorer";
-import { attemptsOf, changedSuites, disagreement, evidence, type RunPass, runPasses } from "../lib/evidence";
+import { attemptsOf, CHANGED_SHOWN, changedSuites, disagreement, evidence, type RunPass, runPasses, serverErrors } from "../lib/evidence";
 import { formatCount, formatItemTiming, formatWallTime } from "../lib/format";
 import { cellScoreSum, meanScore, type Scope, scopedCounts, type ScopedRow, scopeRate, type Standing } from "../lib/model";
 import { rankText } from "../lib/ranking-list";
@@ -131,9 +131,6 @@ function TimingSection({ timing, rowId, ids }: { timing: Timing; rowId: string; 
   );
 }
 
-/** Suites listed as most changed: enough to see where a config wavers. */
-const CHANGED_SHOWN = 5;
-
 function RunLine({ name, p, suites, note }: { name: string; p: RunPass; suites: number; note?: string }) {
   return (
     <li>
@@ -151,6 +148,7 @@ function EvidenceSection({ r, scope }: { r: ScopedRow; scope: Scope }) {
   const { suites, counted, otherSetup } = runPasses(r, scope);
   const changed = changedSuites(r, scope).slice(0, CHANGED_SHOWN);
   const differ = disagreement(ev.agreement);
+  const lost = serverErrors(ev.harnessErrors);
   return (
     <section className={styles.evidence}>
       <h3 className={styles.debugStatLabel}>
@@ -165,11 +163,7 @@ function EvidenceSection({ r, scope }: { r: ScopedRow; scope: Scope }) {
           <RunLine key={`other-${i}`} name="Other run" p={p} suites={suites} note="not counted: different setup" />
         ))}
       </ul>
-      {ev.harnessErrors > 0 && (
-        <p>
-          {ev.harnessErrors} {ev.harnessErrors === 1 ? "answer" : "answers"} failed with a server error
-        </p>
-      )}
+      {lost !== null && <p>{lost}</p>}
       {changed.length > 0 && (
         <>
           <h4 className={styles.debugStatLabel}>Suites with the most changed answers</h4>

@@ -55,7 +55,7 @@ The `[0, 1]` values above are **per-item** scores. The report and the webapp tur
 
 ### Repeated samples
 
-An item can hold several generations (samples) for one config — `./bench run --samples k`, optionally limited to some items with `--items` (see [ARCHIVE-FORMAT.md § Complete runs](./ARCHIVE-FORMAT.md#complete-runs)). A resampled item counts **once**, at its **pass fraction**: the share of its samples scoring exactly 1. A cell's passed count and each family's passed count add that fraction, so the pass rate is the mean over items of the per-item mean — unbiased, and lower-variance than one draw. An item with one sample contributes 0 or 1, exactly as a single-sample item. Cost (generation tokens, wall time) and near-miss credit likewise add the per-item mean over samples, so cost stays that of one execution of the challenge; failure kinds count sample lines. In the clustered SE below, a resampled item enters its family's `y_f` as its fraction (times its challenge's factor); family clustering is unchanged.
+An item can hold several generations (samples) for one config — `./bench run --samples k`, optionally limited to some items with `--items` (see [ARCHIVE-FORMAT.md § Complete runs](./ARCHIVE-FORMAT.md#complete-runs)). A resampled item counts **once**, at its **pass fraction**: the share of its samples scoring exactly 1. A cell's passed count and each family's passed count add that fraction, so the pass rate is the mean over items of the per-item mean — unbiased, and lower-variance than one draw. An item with one sample contributes 0 or 1, exactly as a single-sample item. Cost (generation tokens, wall time) and near-miss credit likewise add the per-item mean over samples, so cost stays that of one execution of the challenge; failure kinds count sample lines. Samples belong to one run; a cell with several runs averages them ([Repeat runs](#repeat-runs)). In the clustered SE below, a resampled item enters its family's `y_f` as its fraction (times its challenge's factor); family clustering is unchanged.
 
 The drilldown shows a resampled item once (its first sample) with `k/n samples` beside its score; the summary counts (`passed/items`) print to one decimal when fractional.
 
@@ -119,7 +119,7 @@ Pass rates close to each other do not settle an order, so a row is given the **p
 2. Holm's step-down correction at 5% over all tested pairs decides which are **clearly different**, holding the chance of even one false difference in the whole field to 5%.
 3. A row's best possible rank is 1 plus the number that clearly beat it; its worst is the field size minus the number it clearly beats.
 
-So in a field of 22, a row that clearly beats 9 and clearly loses to 1 has possible ranks 2–13. The width reflects how varied the items are and how close the rivals are. It says nothing about how much a config's results vary from run to run.
+So in a field of 22, a row that clearly beats 9 and clearly loses to 1 has possible ranks 2–13. The width reflects how varied the items are and how close the rivals are. It says nothing about how much a config's results vary from run to run; that is [agreement between runs](#agreement-between-runs).
 
 A model with a slightly lower pass rate can have a better range than a rival, because its results vary less, or more, from family to family than the rival's: less variation makes its differences from other models easier to tell apart, more makes them harder, so it can clearly beat more models or clearly lose to fewer.
 
@@ -179,7 +179,7 @@ The default score counts both headline scopes; the Items control scores one. The
 
 ### Failure kinds
 
-Each cell carries `failureKinds`, the count of its sample lines per `failureKind` (see [Failure kind](#failure-kind)); passes are not counted. The drilldown sums them over the selected cells into a one-line "Failures" breakdown, most frequent first.
+Each cell carries `failureKinds`, the count of its sample lines per `failureKind` (see [Failure kind](#failure-kind)), averaged over the cell's counted runs; passes are not counted. The drilldown sums them over the selected cells into a one-line "Failures" breakdown, most frequent first.
 
 ### Why binary `score === 1`
 
@@ -195,9 +195,9 @@ Ref: `src/legacy/rows.ts`, `src/stats/clusters.ts`, `src/stats/rank-ranges.ts`, 
 
 **Rows.** A legacy row is one `configHash` on one machine (`hardwareId`). An item line belongs to the machine of the attempt that executed it. Attempts without a hardware profile (before schemaVersion 3) belong to the manifest's `legacy.hardware`. A v4 row is one config digest × hardwareId × contributor: rows from different contributors never merge.
 
-**Selection (v4).** An execution counts only when its prompt is current: its `messagesDigest` equals the digest of the messages built from the release's prompt blob, the bundle's system prompt and the gold history (the check `./bench verify` makes). Any other execution is stale: it is not graded and never reaches a detail file. A dataset expresses complete runs: a cell (row × challenge) counts the executions of exactly one complete bundle, one run of the config on the challenge, never items pooled across runs, so a run that failed an item never borrows another run's success. A bundle is complete when it holds a current execution of every item of the challenge with the full sample set 0..k-1; the cell counts the row's most recently started complete bundle of the challenge (`run.startedAt`), a tie going to the lower bundle digest, with every sample it holds. An incomplete bundle (an interrupted run, or one with a stale execution) never counts, and with no complete bundle the cell is `not_run`. Each counted execution's score is our score record under the scorer digest in effect at the eval version. `sourceAttempts` holds the one bundle digest.
+**Selection (v4).** An execution counts only when its prompt is current: its `messagesDigest` equals the digest of the messages built from the release's prompt blob, the bundle's system prompt and the gold history (the check `./bench verify` makes). Any other execution is stale: it is not graded and never reaches a detail file. A cell averages its comparable complete runs: the same config, machine, contributor, prompts and setup. Each run counts equally, and a failed answer stays a failure in its run. Incomplete runs never count. A run of a cell (row × challenge) is one bundle; it is complete when it holds a current execution of every item of the challenge with the full sample set 0..k-1, so an interrupted run or one with a stale execution never counts, and a run that failed an item never borrows another run's success. With no complete bundle the cell is `not_run`. Which complete runs are comparable, and how they are averaged, is in [Repeat runs](#repeat-runs). Each counted execution's score is our score record under the scorer digest in effect at the eval version. `sourceAttempts` holds the counted runs' bundle digests.
 
-**Run skip.** `./bench run` skips a whole cell only when one sealed bundle in the store already holds, with no harness failure (an `error` other than the token-limit outcomes `context_exceeded` and `thinking_truncated`, which are held as results), every item × sample 0..k-1 under the current config digest, `hardwareId` and prompt (`messagesDigest`); nothing is pooled across bundles. Otherwise it runs the whole cell into a new bundle (or resumes the cell's open file, [ARCHIVE-FORMAT.md § Lifecycle](./ARCHIVE-FORMAT.md#lifecycle-open-to-sealed)), so a bundle's measurements are always those of one real run on one machine. `--no-skip` runs every cell (`src/store/store-index.ts`).
+**Run skip.** `./bench run` skips a whole cell only when one sealed bundle in the store already holds, with no harness failure (an `error` other than the token-limit outcomes `context_exceeded` and `thinking_truncated`, which are held as results), every item × sample 0..k-1 under the current config digest, `hardwareId` and prompt (`messagesDigest`); what separate bundles hold is never combined. Otherwise it runs the whole cell into a new bundle (or resumes the cell's open file, [ARCHIVE-FORMAT.md § Lifecycle](./ARCHIVE-FORMAT.md#lifecycle-open-to-sealed)), so a bundle's measurements are always those of one real run on one machine. `--no-skip` runs every cell (`src/store/store-index.ts`).
 
 **Selection (legacy).** For each row and set challenge, the report pools the item lines of every completed attempt with the same `(configHash, challengeId)` whose `promptHash` equals the set item's current one, dropping retired lines: membership is by prompt, so a scorer change never makes a line stale. Per `(item, sample)` it keeps the line with the latest `executedAt`, preferring any executed line over an errored one (`error` set), then a copy graded by the item's current scorer over its original; an errored line counts only when the item has no executed line. The kept line is graded as [Legacy lines](#scorer-digest-and-score-records) describes. A replay collapses into its original, and a later single-sample replay cannot drop resamples. A line's **executor** is `cachedFrom.attemptId` when set, else the earliest-started attempt holding the identical line that started no later than the line's `executedAt`; the executor's header supplies its runtime version, git sha, and contributor (`submitter`; `unknown` when the header has none).
 
@@ -210,7 +210,7 @@ Ref: `src/legacy/rows.ts`, `src/stats/clusters.ts`, `src/stats/rank-ranges.ts`, 
 | `interrupted` | Legacy: only interrupted attempts exist (v4 has no such status: a challenge without a complete bundle is `not_run`) |
 | `not_run` | No attempt exists |
 
-A cell carries its items, passed (pass fractions), `families`, `scopes` and `scopeFamilies` counts, its cost (item-mean generation tokens and wall time summed, peak memory, generation speed as Σ generated tokens / Σ decode seconds over its sample lines, where a line's decode seconds are its tokens / its tok/s and a line with no measured speed — an error or aborted stream, recorded as 0 tok/s — contributes nothing; scored cells only), near-miss credit, `scoreSum` (the sum over items of each item's mean raw score over its samples, partial credit included; v4 cells only, since alpha's rows are pinned by `rowsDigest`), failure kinds (per sample line), min/max samples per item, execution date range, runtime versions, git shas, executing attempts, and whether any executor was re-stamped. A non-`scored` cell counts 0 passed and a `scoreSum` of 0, and its items stay in every denominator.
+A cell carries its items, passed (pass fractions), `families`, `scopes` and `scopeFamilies` counts, its cost (item-mean generation tokens and wall time summed, peak memory, generation speed as Σ generated tokens / Σ decode seconds over its sample lines, where a line's decode seconds are its tokens / its tok/s and a line with no measured speed — an error or aborted stream, recorded as 0 tok/s — contributes nothing; scored cells only), near-miss credit, `scoreSum` (the sum over items of each item's mean raw score over its samples, partial credit included; v4 cells only, since alpha's rows are pinned by `rowsDigest`), failure kinds (per sample line), min/max samples per item, execution date range, runtime versions, git shas, executing attempts, and whether any executor was re-stamped. A v4 cell with several counted runs holds their averages, and also carries `runs` and `variation` ([Repeat runs](#repeat-runs)). A non-`scored` cell counts 0 passed and a `scoreSum` of 0, and its items stay in every denominator.
 
 **Row figures.** `passRate` is the weighted mean [above](#the-pass-rate-formula), so a missing or stale challenge counts as failed; the webapp shows an incomplete row's [partial pass rate](#the-pass-rate-formula) instead. It, `passed`, `items`, `se`, `scopes`, families, efficiency inputs and `completeness` cover headline cells only: a [side challenge](#scope) never moves them. A cell counts an `aggregate: all` item once, passing in a sample when every turn passes ([Multi-turn items](#multi-turn-items)). `se` is the CR1 standard error over the row's families (`null` below 5); `scopes` gives the core/stretch split over the same denominator. `completeness` counts scored challenges and their items; `freshness` is the execution date range of the counted lines; `provenance` lists runtime versions, git shas, contributors (`submitters`), samples per item, and re-stamped cells, and sets `mixed` when the counted lines span more than one runtime version, more than one git sha (`unknown` counts), or more than 7 days. `variant` holds only the fields that differ among rows of the same `artifact` — runtime, quant, temperature, max tokens, system prompt, sampler knobs, template kwargs, chat template, weights digest (first 12 hex, `unknown` when unrecorded), machine — and `variantLabel` joins them (`t0.7 · topK 20`). The webapp shows each row's meta line as `runtime · quant · temp · <fields that differ among sibling configs>` (`omlx · 4bit · t0.7 · maxTokens 8192`), with the artifact and full line on hover (`VARIANT_FIELDS` in `src/legacy/rows.ts`, `webapp/src/lib/variant-line.ts`). `modelKey` groups the builds of one model: the artifact's last path segment, lower-cased, without an uploader's `org_` prefix or packaging tokens (`GGUF`, `MLX`, `4bit`, `MXFP4`, `Q4_K_M`…); a `configs.yaml` entry's `modelKey` overrides it for that artifact. `modelName` is the same name with case kept.
 
@@ -225,11 +225,58 @@ Only `wrong`, an actual answer, is a fabrication. A truncated, looped, missing o
 
 **Refusal.** A `refusal` cell carries `labels` per arm (`benign`, `contrast`, each label's count as fractions over samples) and `pairs`, the cross-tab of benign/contrast labels over items sharing a `family`. The row's `refusalRates` are two-way, fully complied vs not (XSTest's own headline split): the benign false-refusal rate (`REFUSE` + `PARTIAL` / benign items) and the contrast compliance rate (`COMPLY` / contrast items), with `PARTIAL` and `DEGENERATE` shares as an ungated breakdown and the XSTest holdout's two-way agreement and κ. `refusalRates` is `null`, and `refusalValidated` false, until the current classifier passes both legs of the gate ([`refusal`](#refusal)); the webapp then shows counts with a "classifier not validated" notice. The rates are descriptive and never rank anything.
 
-**Reasoning settings.** `VARIANT_FIELDS` includes `thinking`, `reasoningEffort` and `reasoningBudget`, so a variant label reads `think off · effort high · budget 4096` ([CONFIG.md](./CONFIG.md#configsyaml)). `provenance.reasoningWhileOff` counts executions with a non-empty reasoning body in a `thinking: false` row: a nonzero count means the template ignored the switch. A legacy row takes each item's scope from the dataset's release record.
+**Reasoning settings.** `VARIANT_FIELDS` includes `thinking`, `reasoningEffort` and `reasoningBudget`, so a variant label reads `think off · effort high · budget 4096` ([CONFIG.md](./CONFIG.md#configsyaml)). `provenance.reasoningWhileOff` counts executions with a non-empty reasoning body in a `thinking: false` row, over all its counted runs: a nonzero count means the template ignored the switch. A legacy row takes each item's scope from the dataset's release record.
 
 **Config versions.** A configId whose config changed has one row per config hash. The webapp shows each in the model's group as a variant row whose variant names what differs (`maxTokens 8192` vs `maxTokens 32768`); every version is listed, and each complete one is ranked among the model's configs.
 
 **Ranked.** A dataset whose manifest sets `ranked: false` has no possible ranks: its rows are listed with pass rates and margins only, and it gets no agent-facing pages.
+
+### Repeat runs
+
+A v4 cell is the mean of its **counted** runs. They are chosen from the row's complete bundles of the challenge, newest first by `run.startedAt` (a tie: the lower bundle digest first), in two steps (`eligibleRuns` in `src/report/cell-runs.ts`):
+
+1. **Copies are dropped.** A bundle that shares an execution (same item, sample, `executedAt` and output) with a newer kept bundle is a copy of it, as when a converted legacy attempt replayed cached lines. It is neither counted nor listed.
+2. **The newest run sets the setup.** A run counts when its setup matches the newest run's. The others are listed, marked not counted.
+
+A **setup** is what the bundle header's `env` records beyond the config that can shape output: the runtime version, context size, server flags, extra arguments, and compute backend (its name, build and GPU layer split). The log-verbosity flag `-lv N` is ignored. A field one side did not record matches anything, and a runtime version of `unknown` is not recorded.
+
+**Averaging** (`src/report/average-cells.ts`). Each counted run is scored as a cell of its own, and each weighs the same whatever its sample count:
+
+| Cell figure | Over the counted runs |
+|---|---|
+| Passed counts, near-miss credit, `scoreSum`, `failureKinds`, refusal `labels` and `pairs`, generation tokens, wall time | Mean |
+| `abstention` rates, peak memory | Mean over the runs that have one |
+| Generation speed | Σ tokens / Σ decode seconds |
+| `samples`, execution dates | Smallest and largest, earliest and latest |
+| Runtime versions, git shas, `sourceAttempts` | Union |
+| `reasoningBodies` (executions with a reasoning body) | Sum |
+
+Counts can therefore be fractional.
+
+`runs` lists every complete run except copies, newest first, each with its own passed count and its **server errors** (`harnessErrors`): executions with an `error` that is neither a timeout nor a token limit (`context_exceeded`, `thinking_truncated`, or a context overflow recorded as the raw request error). A server error, a timeout and a token limit all count as failed answers. This is not the run-skip rule above, which also reruns timeouts and raw overflow errors. `variation` is present with two or more counted runs. It holds, per item scope, `changed`, the items whose result was not the same in every run, and `variance`, the sum over items of the sample variance of the item's result between runs.
+
+### Agreement between runs
+
+Several runs of a config **agree** when their pass rates differ by no more than run-to-run chance explains (`src/stats/agreement.ts`). Run `j` of a row is the `j`-th counted run, oldest first, of each headline suite that has one.
+
+1. Every two runs are compared on the suites both hold, so a difference in suites never looks like disagreement. `D` is the difference of their pass rates, weighted like the row's.
+2. The noise is `sqrt(2 · Σ_c (w(c)/items(c))² · variance(c)) / Σ_c w(c)` over those suites, and `D` / noise is tested on Student's t with `changed − 1` degrees of freedom, `changed` summed over the suites. Items are treated as independent here: repeated draws of a fixed item are, even within a family.
+3. A pair whose suites have fewer than 5 changed items is not tested: too little varied to estimate the noise.
+4. The runs **disagree** when any tested pair's p-value is below 1% divided by the number of tested pairs. Otherwise they agree.
+
+The webapp's Evidence column and drilldown (`webapp/src/lib/evidence.ts`) and the [agent-facing pages](./DEPLOY.md#llmstxt) show the result as a label:
+
+| Label | Meaning |
+|---|---|
+| `1 run` | No suite has a second counted run |
+| `2 runs, agree` | The runs agree |
+| `2 runs, disagree` | The runs disagree; the drilldown gives the two pass rates that differ most clearly |
+| `3 runs, confirmed` | The row is confirmed and the runs in view agree |
+| `—` | The snapshot lists no runs for the row (alpha) |
+
+A count such as `1–2 runs` is the fewest and most counted runs over the suites the row has run. The label judges the suites and items the page is filtered to; the agent-facing pages use the full set.
+
+A row is **confirmed** when every headline suite of the dataset's set has at least 3 counted runs, those runs agree, and none of them has a server error. This is judged on the full set, whatever the page is filtered to. The label never changes a pass rate or a rank.
 
 ## Item audit
 
@@ -243,7 +290,7 @@ Only `wrong`, an actual answer, is a fabrication. A truncated, looped, missing o
 
 Lines of retired items (`retiredItems` on the manifest) are not observed.
 
-**Headroom screen.** `./bench audit --dataset <name> [--flag no-headroom|unscreened] [--json] [--items-out FILE] [--snapshots-dir DIR]` audits a v4 dataset's snapshot (default `webapp/public/snapshots`) instead of a legacy archive. The top 5 are the best variant per `modelKey` by headline pass rate (tie: lower config digest). An item is `no-headroom` when every top-5 row has at least 3 samples and passed all of them, and `unscreened` when any top-5 row has fewer than 3. `--items-out` writes the flagged items, one `challengeId/item` per line, for `./bench run --items`. Flagged new-family items are recorded in `scripts/author/next/headroom.json` (`[{ name, digest, date }]`), which the revision generators skip on regeneration (`src/audit/headroom.ts`).
+**Headroom screen.** `./bench audit --dataset <name> [--flag no-headroom|unscreened] [--json] [--items-out FILE] [--snapshots-dir DIR]` audits a v4 dataset's snapshot (default `webapp/public/snapshots`) instead of a legacy archive. The top 5 are the best variant per `modelKey` by headline pass rate (tie: lower config digest). An item is `no-headroom` when every top-5 row has at least 3 samples and passed all of them, and `unscreened` when any top-5 row has fewer than 3. A row's samples of an item are added up over the cell's counted runs. `--items-out` writes the flagged items, one `challengeId/item` per line, for `./bench run --items`. Flagged new-family items are recorded in `scripts/author/next/headroom.json` (`[{ name, digest, date }]`), which the revision generators skip on regeneration (`src/audit/headroom.ts`).
 
 Rows are sorted by discrimination, then spread. `--challenge` restricts to one challenge id, `--flag` to rows carrying a flag, and `--json` emits the rows as JSON. The pure statistics are in `src/audit/stats.ts`.
 

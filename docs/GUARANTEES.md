@@ -40,7 +40,7 @@ Ref: `src/store/bundle.ts` (`readBundle`), `src/cli/commands/verify.ts`.
 
 ## Complete-run skip
 
-A cell's results are always those of one real run on one machine: `./bench run` skips a cell only when a single complete bundle already holds all of it, and otherwise runs the whole cell; nothing is copied from another bundle. Mechanism: [SCORING.md § Report rows](./SCORING.md#report-rows) (run skip).
+A bundle's results are always those of one real run on one machine: `./bench run` skips a cell only when a single complete bundle already holds all of it, and otherwise runs the whole cell; nothing is copied from another bundle. Mechanism: [SCORING.md § Report rows](./SCORING.md#report-rows) (run skip).
 
 Ref: `src/store/store-index.ts`, `src/orchestration/run-challenge.ts`.
 
@@ -90,9 +90,9 @@ Ref: `src/orchestration/hardware.ts`, `src/orchestration/run-loop.ts`, `src/stor
 
 ## Report row selection
 
-A cell counts exactly one complete run, the most recent; items are never pooled across runs, an incomplete run never counts, and rows from different contributors never merge. Mechanism: [SCORING.md § Report rows](./SCORING.md#report-rows).
+A cell averages its comparable complete runs: the same config, machine, contributor, prompts and setup. Each run counts equally, and a failed answer stays a failure in its run. Incomplete runs never count. Rows from different contributors never merge. Mechanism: [SCORING.md § Report rows](./SCORING.md#report-rows), [§ Repeat runs](./SCORING.md#repeat-runs).
 
-Ref: `src/report/v4-rows.ts`, `src/legacy/rows.ts`.
+Ref: `src/report/v4-rows.ts`, `src/report/cell-runs.ts`, `src/report/average-cells.ts`, `src/legacy/rows.ts`.
 
 ## Scorer isolation
 

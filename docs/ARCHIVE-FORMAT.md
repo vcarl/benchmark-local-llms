@@ -88,7 +88,7 @@ Every v4 identity is a full SHA-256 as 64 lowercase hex characters. `digestOf(va
 
 ### Complete runs
 
-What makes a bundle complete, which complete bundle a cell counts, and when `./bench run` skips a cell are defined in [SCORING.md § Report rows](./SCORING.md#report-rows).
+A cell averages its comparable complete runs: the same config, machine, contributor, prompts and setup. Each run counts equally, and a failed answer stays a failure in its run. Incomplete runs never count. What makes a bundle complete and when `./bench run` skips a cell are defined in [SCORING.md § Report rows](./SCORING.md#report-rows); which runs are comparable, in [§ Repeat runs](./SCORING.md#repeat-runs).
 
 ### Verifying reader
 
@@ -170,9 +170,10 @@ prompts/<sha256>.json   prompt packs: { item_id: prompt text }, shared across de
 
 - A snapshot is `{ schemaVersion: 4, dataset: { label, title, release, version, ranked, legacy, archiveDir, challengesDir, errata }, inputs: { manifest, release, configs, runners, scoringRules, harnessGitSha, harnessDirty }, releaseFile, challengeSet, hardware, rows, timing }`. `timing` holds the evaluation-timing label counts per row and the dates behind them (item freeze dates from the releases, weights dates from the counted bundles' `env.weightsSource`), beside `rows` so a `rowsDigest` never covers it; it is null for a dataset on release `0` or the draft ([EVAL-TIMING.md](./EVAL-TIMING.md#in-the-snapshot)). `releaseFile` is the release's `release.json` without its items (label, dates, item-set digest). `inputs.manifest`, `inputs.release` and `inputs.configs` are the SHA-256 of the manifest file, `release.json` and `configs.yaml` (null when absent); `inputs.runners` and `inputs.scoringRules` are the sandbox runners and scoring rules versions that graded the counted executions (`1` for an alpha line that keeps its stored score); `./bench report` refuses a tree with tracked changes under `src/`, `releases/`, `datasets/`, `configs.yaml` or `system-prompts.yaml`, and `--allow-dirty` builds one anyway with `harnessDirty: true` and a `-dirty` sha; `errata` are the release's errata up to the eval version, public fields only. It carries no build timestamp, so anyone holding the manifest's inputs, the release and the harness at `harnessGitSha` rebuilds it byte for byte.
 - A row's `cells` carry the per-challenge figures [SCORING.md § Report rows](./SCORING.md#report-rows) lists. `scoreSum` is present on v4 cells only: a legacy cell omits it so that alpha's `rowsDigest` holds.
+- A scored v4 cell also carries `runs`, newest first: `[{ bundle, startedAt, runtimeVersion, gitSha, counted, passed, scopes, harnessErrors }]`, where `bundle` is the bundle digest and `counted: false` marks a run on another setup. With two or more counted runs it carries `variation`: `{ "<scope>": { variance, changed } }`, one entry per item scope of the cell and no total. [SCORING.md § Repeat runs](./SCORING.md#repeat-runs) defines the values.
 - Every config version is its own row (a row is one config hash × machine × contributor); the webapp shows a configId's versions as variant rows of its model.
 - A snapshot file is never rewritten: an existing `<digest>.json` must hold identical bytes or the build fails with `SnapshotInvalid`. A new eval version or manifest change yields a new file and index entry; the index holds one snapshot per (dataset, eval version), the newest build, and a snapshot a newer build replaces is removed from the index and the output directory. Entries of other eval versions of the dataset stay while their file is present and still hashes to its digest; any other is dropped with a warning. A draft (null eval version) keeps its latest snapshot only.
-- `details/<id>.json`: `id` is whatever a row's `sourceAttempts` holds, the `attemptId` for a legacy row and the bundle digest for a v4 row. Its `prompts` field names the prompt pack holding its items' prompt text (the SHA-256 of the pack's bytes); its items carry no `prompt_text`. `./bench report` removes a detail file that no indexed snapshot references.
+- `details/<id>.json`: `id` is whatever a row's `sourceAttempts` holds, the `attemptId` for a legacy row and the bundle digest of each counted run for a v4 row. Its `prompts` field names the prompt pack holding its items' prompt text (the SHA-256 of the pack's bytes); its items carry no `prompt_text`. `./bench report` removes a detail file that no indexed snapshot references.
 - Index order: `alpha`, other legacy datasets, releases newest first, drafts last; within a dataset the newest eval version first.
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md#report-pipeline) for the pipeline and [SCORING.md § Report rows](./SCORING.md#report-rows) for selection.
@@ -213,7 +214,7 @@ No legacy score is carried; `./bench score` grades the converted bundles. Bundle
 
 The alpha challenge set is never converted: it stays the archival legacy dataset its `rowsDigest` pins. The draft is converted: `datasets/draft.yaml` lists v4 bundles only, and its source manifest `datasets/sources/draft-legacy.yaml` sits outside `datasets/`'s top level, so the report builds no snapshot of it.
 
-Converted bundles are selected like any v4 bundle ([SCORING.md § Report rows](./SCORING.md#report-rows)): a cell counts one complete run, the most recent, so where a legacy row took an earlier run's success for an item a later run failed, the converted row counts the later run as it ran.
+Converted bundles are selected like any v4 bundle ([SCORING.md § Report rows](./SCORING.md#report-rows)): each run counts as it ran, so where a legacy row takes an earlier run's success for an item a later run failed, the converted row keeps that failure in the later run.
 
 ### Inferred weights digests (draft, 2026-11)
 

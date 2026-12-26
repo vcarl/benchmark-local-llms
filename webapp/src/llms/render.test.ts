@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CREDITS } from "../lib/credits";
 import { scopeRow } from "../lib/model";
-import type { Cell, Row, RowsDataset } from "../lib/rows";
+import type { Cell, CellRun, Row, RowsDataset } from "../lib/rows";
 import type { IndexEntry } from "../lib/snapshots";
 import { renderLlms } from "./render";
 
@@ -191,6 +191,101 @@ describe("renderLlms", () => {
     const src = out.get("llms/sources.md") ?? "";
     for (const c of CREDITS) expect(src).toContain(`[${c.name}](${c.url})`);
     expect(out.get("llms.txt")).toContain("llms/sources.md");
+  });
+
+  describe("run evidence", () => {
+    /** A cell of 100 items whose counted runs passed `passes`, oldest first; the snapshot lists runs newest first. */
+    const repeated = (passes: number[], o: Partial<Cell> = {}, run: Partial<CellRun> = {}): Cell => ({
+      ...cell(100, 50),
+      runs: passes
+        .map((passed, i) => ({
+          bundle: `run${i}`,
+          startedAt: `2026-12-0${i + 1}T10:00:00.000Z`,
+          runtimeVersion: `b${i + 1}`,
+          gitSha: "sha",
+          counted: true,
+          passed,
+          scopes: { core: [100, passed] as [number, number] },
+          harnessErrors: 0,
+          ...run,
+        }))
+        .reverse(),
+      ...o,
+    });
+    const steady = { variation: { core: { variance: 0, changed: 0 } } };
+    // Ten items flipped: enough to test, and noise far below the 20-point gap.
+    const moved = { variation: { core: { variance: 5, changed: 10 } } };
+    const c2 = { ...ds.challengeSet[0]!, id: "c2" };
+    const render = (cells: Record<string, Cell>) =>
+      renderLlms({ ...input, snapshots: new Map([["d1", { ...ds, challengeSet: [...ds.challengeSet, c2], rows: [row("a", 5, { cells })] }]]) });
+    const pageOf = (cells: Record<string, Cell>) => render(cells).get("llms/draft/configs/a.md") ?? "";
+    const evidenceCell = (pages: Map<string, string>) => {
+      const lines = (pages.get("llms/draft/leaderboard.md") ?? "").split("\n");
+      const line = lines.findIndex((l) => l.includes("configs/a.md"));
+      const cells = (l: string | undefined) => l?.replace(/^\| | \|$/g, "").split(" | ") ?? [];
+      return cells(lines[line])[cells(lines.slice(0, line).filter((l) => l.includes("Config |")).at(-1)).indexOf("Evidence")];
+    };
+
+    it("labels each leaderboard row like the webapp, and shows — without recorded runs", () => {
+      expect(evidenceCell(render({ c1: repeated([60]), c2: repeated([60]) }))).toBe("1 run");
+      expect(evidenceCell(render({ c1: repeated([40, 60], moved), c2: repeated([60]) }))).toBe("1–2 runs, disagree");
+      expect(evidenceCell(render({ c1: repeated([60, 60, 60], steady), c2: repeated([60, 60, 60], steady) }))).toBe("3 runs, confirmed");
+      expect(evidenceCell(out)).toBe("—");
+    });
+
+    it("labels a row with missing suites", () => {
+      const skipped: Cell = { ...cell(100, 0), status: "not_run", cost: null };
+      const pages = render({ c1: repeated([60, 60, 60], steady), c2: skipped });
+      expect(pages.get("llms/draft/leaderboard.md")).toContain("## Not ranked: missing suites");
+      expect(evidenceCell(pages)).toBe("3 runs, agree");
+    });
+
+    it("lists a config's runs, their disagreement and the most changed suites", () => {
+      const page = pageOf({ c1: repeated([40, 60], moved), c2: repeated([60]) });
+      expect(page).toContain(
+        [
+          "## Evidence: 1–2 runs, disagree",
+          "",
+          "These runs differ by more than chance explains: 40.0% and 60.0% on the same suite.",
+          "",
+          "- Run 1 · 2026-12-01 · b1 · 50.0%",
+          "- Run 2 · 2026-12-02 · b2 · 60.0% · 1 of 2 suites",
+          "",
+          "Suites with the most changed answers:",
+          "",
+          "- c1: 40 → 60 of 100, 10 changed",
+          "",
+          "## Score",
+        ].join("\n"),
+      );
+      expect(page).not.toContain("server error");
+      expect(page).toContain("- Samples per item: 1 per run;");
+      expect(page).toContain("- Failures (sample lines, mean per run): ");
+      expect(page).toContain("Figures are for one run of the suites, averaged over the counted runs.");
+    });
+
+    it("marks a run on another setup, and counts server errors", () => {
+      const c1 = repeated([60], {}, { harnessErrors: 2 });
+      const other = { ...repeated([30], {}, { counted: false, runtimeVersion: "b0" }).runs![0]!, startedAt: "2026-11-30T23:00:00.000Z" };
+      const page = pageOf({ c1: { ...c1, runs: [...c1.runs!, other] }, c2: repeated([60]) });
+      expect(page).toContain("## Evidence: 1 run\n");
+      expect(page).toContain("- Other run · 2026-11-30 · b0 · 30.0% · 1 of 2 suites · not counted: different setup");
+      expect(page).toContain("\n\n2 answers failed with a server error\n\n");
+      expect(page).not.toContain("differ by more than chance");
+      expect(page).not.toContain("most changed answers");
+    });
+
+    it("has no runs section without recorded runs", () => {
+      const page = out.get("llms/draft/configs/a.md") ?? "";
+      expect(page).not.toMatch(/evidence|per run|counted runs/i);
+    });
+
+    it("explains the labels in the methodology", () => {
+      const text = out.get("llms/methodology.md") ?? "";
+      expect(text).toContain("**Evidence.**");
+      expect(text).toContain("A cell averages its comparable complete runs");
+      expect(text).not.toMatch(/pooled|newest complete run/);
+    });
   });
 
   it("rounds failure counts averaged over runs", () => {
