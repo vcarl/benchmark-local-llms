@@ -1,7 +1,8 @@
 import type { ItemTimingDetail } from "./use-attempt-detail";
 
-// Wall-time (seconds) → compact human string: "45s", "3m 12s", "2h 5m".
-export const formatWallTime = (s: number): string => {
+// Wall-time (seconds) → compact human string: "45s", "3m 12s", "2h 5m"; "—" when unknown.
+export const formatWallTime = (s: number | null): string => {
+  if (s === null) return "—";
   if (s < 60) return `${Math.round(s)}s`;
   if (s < 3600) {
     const m = Math.floor(s / 60);
@@ -36,6 +37,9 @@ export const formatItemTiming = (t: ItemTimingDetail): string =>
   ]
     .filter(Boolean)
     .join(" · ");
+
+// A speed or a memory figure, where 0 means it was not measured.
+export const formatMeasured = (n: number, digits: number): string => (n > 0 ? n.toFixed(digits) : "—");
 
 // An item count that may be fractional (resampled items count their pass
 // fraction): whole numbers print as-is, others to one decimal.

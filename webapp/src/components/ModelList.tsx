@@ -5,9 +5,10 @@ import { ScatterGlyph } from "./ScatterGlyph";
 import { modelFamily } from "../lib/artifact";
 import { scoreBand } from "../lib/constants";
 import type { TpsDomain } from "../lib/encoding";
-import { formatWallTime } from "../lib/format";
-import { type Group, type ScopedRow, shownRate, type Standing } from "../lib/model";
-import { COST_COLUMNS, type CostColumn, missingLabel, rankCell } from "../lib/ranking-list";
+import { CONFIRMED_RUNS, disagreement, evidence } from "../lib/evidence";
+import { formatMeasured, formatWallTime } from "../lib/format";
+import { type Group, type Scope, type ScopedRow, shownRate, type Standing } from "../lib/model";
+import { COST_COLUMNS, type CostColumn, costSource, missingLabel, rankCell } from "../lib/ranking-list";
 import type { Row, RowsDataset } from "../lib/rows";
 import { variantLine, variantTitle } from "../lib/variant-line";
 
@@ -20,6 +21,7 @@ interface Props {
   /** Groups are models; false: one group per config. */
   grouped: boolean;
   dataset: RowsDataset;
+  scope: Scope;
   standing: Standing;
   tpsDomain: TpsDomain;
   hovered: string | null;
@@ -40,7 +42,7 @@ const scoreTitle = (r: ScopedRow): string => {
 
 const effTitle = (r: ScopedRow): string =>
   r.efficiency === null || r.tokensPerItem === null
-    ? "No cost data in scope"
+    ? "Needs a wall time for every suite it ran, and a measured speed and memory"
     : `Efficiency ${(r.efficiency * 100).toFixed(0)}: pass rate ${pct(r.score)}${r.complete ? "" : " counting missing suites as fails"}, ${r.tokensPerItem.toFixed(0)} tokens and ${(r.wallPerItem ?? 0).toFixed(1)} s per item, relative to the other rows in the set`;
 
 const mixedTitle = (row: Row): string => {
@@ -57,8 +59,8 @@ const COST: Record<CostColumn, { head: string; headTitle?: string; value: (r: Sc
     title: effTitle,
   },
   tokens: { head: "tok", value: (r) => (r.cost === null ? "—" : `${(r.cost.tokens / 1000).toFixed(0)}k`) },
-  speed: { head: "tok/s", value: (r) => (r.cost === null ? "—" : r.cost.genTps.toFixed(0)) },
-  memory: { head: "GB", value: (r) => (r.cost === null ? "—" : r.cost.peakMemoryGb.toFixed(1)) },
+  speed: { head: "tok/s", value: (r) => (r.cost === null ? "—" : formatMeasured(r.cost.genTps, 0)) },
+  memory: { head: "GB", value: (r) => (r.cost === null ? "—" : formatMeasured(r.cost.peakMemoryGb, 1)) },
   wall: { head: "wall", value: (r) => (r.cost === null ? "—" : formatWallTime(r.cost.wallSec)) },
 };
 
@@ -89,6 +91,7 @@ function ListRow({
   const { row } = r;
   const c = r.cost;
   const rate = shownRate(r);
+  const ev = evidence(r, props.scope);
   const { text, title: rankTitle, range } = rankCell(r, sub, props.standing);
   return (
     <div className={styles.rowWrap}>
@@ -146,7 +149,16 @@ function ListRow({
         </span>
         <span className={styles.wins}>{range?.wins}</span>
         <span className={styles.wins}>{range?.losses}</span>
-        {costCells((k) => ({ text: k.value(r), title: k.title?.(r) }))}
+        <span
+          className={`${styles.evidence}${ev?.agreement.agree === false ? ` ${styles.disagree}` : ""}`}
+          title={ev === null ? "This set does not list separate runs" : (disagreement(ev.agreement) ?? undefined)}
+        >
+          {ev === null ? "—" : ev.label}
+        </span>
+        {costCells((k) => ({
+          text: k.value(r),
+          title: [k.title?.(r), c === null || k === COST.tokens ? undefined : costSource(r, props.dataset)].filter((t) => t !== undefined).join(". ") || undefined,
+        }))}
       </button>
       {toggle}
     </div>
@@ -217,6 +229,12 @@ export function ModelList(props: Props) {
         </span>
         <span className={styles.wins} title="How many of the others clearly beat this one: other models, or the model's other configs in an expanded row">
           Loses to
+        </span>
+        <span
+          className={styles.evidence}
+          title={`How many times each suite was run, and whether the results agree. Disagree: the runs differ by more than chance explains. Confirmed: at least ${CONFIRMED_RUNS} runs of every suite, which agree and have no server errors.`}
+        >
+          Evidence
         </span>
         {costCells((k) => ({ text: k.head, title: k.headTitle }))}
       </div>

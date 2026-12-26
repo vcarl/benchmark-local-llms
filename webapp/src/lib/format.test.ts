@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCount, formatItemTiming } from "./format";
+import { formatCount, formatItemTiming, formatMeasured, formatWallTime } from "./format";
 
 describe("formatCount", () => {
   it("prints whole counts as-is and resampled (fractional) counts to one decimal", () => {
@@ -33,4 +33,9 @@ describe("formatItemTiming", () => {
       "3.0s wall · 10 prompt tok · 5 gen tok",
     );
   });
+});
+
+it("prints an unmeasured figure as a dash", () => {
+  expect([formatWallTime(null), formatWallTime(75)]).toEqual(["—", "1m 15s"]);
+  expect([formatMeasured(0, 1), formatMeasured(42.04, 1)]).toEqual(["—", "42.0"]);
 });

@@ -104,6 +104,14 @@
 }
 .debugTallyNum { font-variant-numeric: tabular-nums; font-weight: 600; }
 
+/* ─── Evidence: the row's runs and whether they agree ─────────────────────── */
+.evidence { margin-bottom: var(--space-6); font-size: var(--fz-11); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.evidence h3, .evidence h4 { margin: var(--space-3) 0 var(--space-1); font-weight: 400; }
+.evidence p { margin: var(--space-2) 0; }
+.evidence .disagree { color: var(--warn-orange); }
+.evidence h3 span { text-transform: none; letter-spacing: 0; }
+.runList { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+
 /* ─── Per-item thinking <details> ─────────────────────────────────────────── */
 .thinking { margin: var(--space-2) 0; }
 .thinkingSummary {

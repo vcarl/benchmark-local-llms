@@ -15,7 +15,7 @@
  * defects that bubble past this module.
  */
 import { Clock, Effect } from "effect";
-import { LlmRequestError } from "../errors/index.js";
+import { isContextOverflow, LlmRequestError } from "../errors/index.js";
 import {
   ChatCompletion,
   type CompletionParams,
@@ -88,21 +88,12 @@ const quantLabel = (model: ModelConfig): string => model.quant ?? "";
  * with how existing archives record failures.
  *
  * One error is the model's limit, not a fault: the prompt does not fit the
- * context window. llama-server answers HTTP 400 `exceed_context_size_error`
- * (`server-context.cpp`); oMLX answers HTTP 400 "Prompt too long: N tokens
- * exceeds max context window of M tokens". Both are recorded as
+ * context window ({@link isContextOverflow}). It is recorded as
  * `"context_exceeded"`, which `classifyFailure` reports as its own failure
  * kind and the run's skip rule holds as a model outcome.
  */
-const CONTEXT_OVERFLOW =
-  /exceed_context_size_error|Prompt too long: \d+ tokens exceeds max context window/;
-
 export const stringifyLlmError = (cause: unknown): string => {
-  if (
-    cause instanceof LlmRequestError &&
-    cause.cause.startsWith("HTTP 400") &&
-    CONTEXT_OVERFLOW.test(cause.cause)
-  ) {
+  if (cause instanceof LlmRequestError && isContextOverflow(cause.cause)) {
     return "context_exceeded";
   }
   if (typeof cause === "object" && cause !== null && "_tag" in cause) {

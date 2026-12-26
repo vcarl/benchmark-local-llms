@@ -20,14 +20,14 @@ These words have one meaning each across code, docs, CLI and webapp. The target 
 | **Item** | One prompt plus its scorer, keyed `challengeId/itemName`. Each turn of a multi-turn item is an item. |
 | **Challenge** | A named suite of items on one topic, one `releases/<release>/challenges/<id>.yaml`. |
 | **Scorer** | How an item's output is graded (exact/regex/numeric, constraint checks, set/ordered match, `code_exec`, `custom`). Its result is the item's **score**, in `[0, 1]`. |
-| **Contributor** | The public handle a bundle names as its producer (`run.contributor`, set by `BENCH_CONTRIBUTOR`, default `local`). |
+| **Contributor** | The public handle a bundle names as its producer (`run.contributor`, set by `BENCH_CONTRIBUTOR`, default `local`). A row merges every contributor's runs, and names them. |
 | **Release** | A frozen item set, `0` (the alpha challenge set) or `YYYY.N`, in `releases/<release>/`. Its **release file**, `release.json`, records each item's prompt and scorer digest and, once frozen, a digest over the item set. |
 | **Erratum** | A documented change to items after a release, numbered `<release>.<n>`, in the release's `errata.yaml`. |
 | **Eval version** | A release plus its errata 1..n, written `<release>.<n>`. Fixes which scorer grades each item. |
 | **Dataset** | `datasets/<name>.yaml`: a release, an eval version, and exactly the bundles (v4) or pinned legacy attempts that count — one data format per dataset. The report scores them against that release's challenge set and ranks them together. The archival `alpha` dataset is release `0` (the alpha challenge set) in the legacy format; the `draft` dataset is the pre-release, v4 only. |
 | **Draft** | The complete set of the upcoming release under development: `releases/draft/challenges/` holds every release item an erratum does not retire (identical to `releases/0/challenges/` unless a pending-next-release erratum names it) plus the new candidate items. Reported as the `draft` dataset. |
-| **Row** | One config on one machine within a dataset: config digest × hardwareId × contributor for v4, `configHash × hardwareId` for legacy. Every config version is its own row. A model is ranked by its best row that ran every challenge, and its complete rows are ranked among themselves ([SCORING.md § Ranges of possible ranks](./SCORING.md#ranges-of-possible-ranks)). |
-| **Cell** | One row's results for one challenge. |
+| **Row** | One config within a dataset: a config digest for v4, whatever contributor or machine ran it; `configHash × hardwareId` for legacy. Every config version is its own row. A model is ranked by its best row that ran every challenge, and its complete rows are ranked among themselves ([SCORING.md § Ranges of possible ranks](./SCORING.md#ranges-of-possible-ranks)). |
+| **Cell** | One row's results for one challenge; for v4, the mean of its complete runs ([SCORING.md § Repeat runs](./SCORING.md#repeat-runs)). |
 | **Pass rate** | Of a cell: the fraction of its items whose score is exactly 1. Of a row: the weighted mean of its headline cells' pass rates (alpha: item-weighted). A snapshot's `passRate` counts a challenge the row did not run as failed; the webapp shows such a row's partial pass rate instead. |
 | **Partial pass rate** | The same mean over only the challenges the row ran. |
 
@@ -87,10 +87,13 @@ src/scoring/rules.ts     SCORING_RULES, the harness-wide scoring rules version
 src/stats/               pure statistics, no Effect or Node imports: shared by the report and the webapp
   clusters.ts            weighted pass rate over family clusters, CR1 standard error, 95% interval, paired difference
   rank-ranges.ts         range of possible ranks: paired tests over a field, Holm-corrected at 5%
+  agreement.ts           whether a config's repeat runs agree
 
 src/report/
   index.ts               pipeline entry (runReport, buildSnapshot), the snapshot index
   v4-rows.ts             a v4 dataset's rows: bundles + score records, detail files
+  cell-runs.ts           a cell's separate runs (copies dropped), and the machine a row's wall time, speed and memory come from
+  average-cells.ts       a cell's runs → their mean, and how much its items varied
   model-key.ts           modelKey: the model identity GGUF / MLX builds share
 
 src/legacy/              the schemaVersion 1-3 attempt reader (the only code that reads them)
@@ -136,10 +139,10 @@ then:          details/<id>.json + prompts/<sha256>.json (index order) → index
 2. **Challenge set.** The release's challenge YAML, every file of which must load (a failure names the file), checked against `release.json` as `./bench release verify` checks it (`challengeDrift`): a draft must match exactly, a release must be covered by its errata. Drift fails the build, naming the items.
 3. **Rows.**
    - A **legacy** manifest is read by `loadLegacyDataset`: only the attempt files it lists, each checked against its SHA-256 before it is parsed, and blobs through a reader that checks their pins (a mismatch or a missing file fails the report). `buildRows` (`src/legacy/rows.ts`) selects one row per `configHash × hardwareId`; attempts without a hardware profile belong to the manifest's `legacy.hardware`.
-   - A **v4** manifest is read by `scoredExecutions` (`src/report/v4-rows.ts`): every listed bundle through the verifying reader, naming the manifest's release, each execution with our score record under the scorer digest in effect at the eval version. A missing record fails the build (`./bench score --dataset <name>` first); records of one execution and scorer that disagree fail it naming the item. `v4RowsOf` selects one row per config digest × hardwareId × contributor.
+   - A **v4** manifest is read by `scoredExecutions` (`src/report/v4-rows.ts`): every listed bundle through the verifying reader, naming the manifest's release, each execution with our score record under the scorer digest in effect at the eval version. A missing record fails the build (`./bench score --dataset <name>` first); records of one execution and scorer that disagree fail it naming the item. `v4RowsOf` selects one row per config digest; `distinctRuns` drops the copies among each cell's complete runs, `averageCells` averages them, and `costMachine` picks the machine whose wall time, speed and memory the row shows.
    Both build cells with `buildCell` and rows with `assembleRows`, so a cell means the same thing in either; the rules are in [SCORING.md § Report rows](./SCORING.md#report-rows).
 4. **Snapshot file.** The snapshot's canonical bytes, written to `<sha256 of the bytes>.json` and never rewritten; its fields and `inputs` are in [ARCHIVE-FORMAT.md § Snapshots](./ARCHIVE-FORMAT.md#snapshots). `configs.yaml` enters `inputs` because its `modelKey` overrides group rows.
-5. **Details.** `details/<id>.json` per `sourceAttempts` id: a legacy attempt's (`writeDetails`, joining the reconstructed prompt / scorer / system text with the in-memory output, reasoning, score, error and per-item timing; a non-reconstructible attempt is skipped and its row still counts it) or a bundle's (the same JSON, `detailPayload`, with prompt text from the release's prompt blob). Each item's prompt text goes to a prompt pack, `prompts/<sha256>.json` (`{ item_id: text }`), named by the detail's `prompts` field, so every config's detail for a challenge shares one pack. An id shared by two datasets is written by the first in index order.
+5. **Details.** `details/<id>.json` per `sourceAttempts` id: a legacy attempt's (`writeDetails`, joining the reconstructed prompt / scorer / system text with the in-memory output, reasoning, score, error and per-item timing; a non-reconstructible attempt is skipped and its row still counts it) or a counted bundle's (the same JSON, `detailPayload`, with prompt text from the release's prompt blob). Each item's prompt text goes to a prompt pack, `prompts/<sha256>.json` (`{ item_id: text }`), named by the detail's `prompts` field, so every config's detail for a challenge shares one pack. An id shared by two datasets is written by the first in index order.
 6. **Index.** `index.json` = `{ snapshots: [{ dataset, title, release, evalVersion, ranked, legacy, digest, rows, challenges, span }] }`: this build's snapshots plus earlier entries of other (dataset, eval version) pairs whose file is still in the output and still hashes to its digest (any other is dropped with a warning; a snapshot this build replaces is removed with its file); alpha first, then other legacy datasets, releases newest first (within a dataset the newest eval version, then this build's snapshot), drafts last.
 7. **Prune.** A detail file that no indexed snapshot's `sourceAttempts` names is removed.
 

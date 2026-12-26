@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { groupRows, scopeRow, type ScopedRow } from "./model";
-import type { Cell, Row } from "./rows";
+import type { Cell, CellRun, Row } from "./rows";
 import {
+  resolveRows,
   activePreset,
   applyFilters,
   applyPreset,
@@ -99,6 +100,41 @@ describe("filters and facet counts", () => {
   it("filters hide rows by facet, completeness and memory cap", () => {
     expect(applyFilters(rows, f).map((r) => r.row.rowId)).toEqual(["a", "c"]);
     expect(applyFilters(rows, { ...defaultView("alpha").filters, mem: 32 }).map((r) => r.row.rowId)).toEqual(["a", "c"]);
+    const unmeasured = scopeRow(row("d", "mlx", "4bit", 0), { items: "all", challenges: [] });
+    expect(applyFilters([unmeasured], { ...defaultView("alpha").filters, mem: 32 })).toEqual([]);
+  });
+
+  it("matches a row on any of its runs' machines or contributors", () => {
+    const run = (contributor: string, hardwareId: string) => ({ contributor, hardwareId }) as CellRun;
+    const two = row("two", "mlx", "4bit", 20);
+    two.cells.c!.runs = [run("bob", "server"), run("ann", "hw")];
+    two.provenance.submitters = ["ann", "bob"];
+    const both = [...rows, scopeRow(two, { items: "all", challenges: [] })];
+    const none = defaultView("alpha").filters;
+    const ids = (f: Partial<typeof none>) => applyFilters(both, { ...none, ...f }).map((r) => r.row.rowId);
+    expect(ids({ hw: ["server"] })).toEqual(["two"]);
+    expect(ids({ hw: ["hw"] })).toEqual(["a", "b", "c", "two"]);
+    expect(ids({ sub: ["bob"] })).toEqual(["two"]);
+    expect(facetCounts(both, none, "hw")).toEqual(new Map([["hw", 4], ["server", 1]]));
+  });
+});
+
+describe("resolveRows", () => {
+  const view = (row?: string, sel?: string) => ({ ...defaultView("draft"), row, sel });
+  const of = (ids: string[], row?: string, sel?: string) => {
+    const v = resolveRows(view(row, sel), ids.map((id) => ({ rowId: id }) as Row));
+    return [v.row, v.sel];
+  };
+
+  it("opens the config's row for an id that names a machine and a contributor", () => {
+    expect(of(["d1", "d2"], "d2@hw@bob", "d1@hw@local")).toEqual(["d2", "d1"]);
+    expect(of(["d1"], "d1", undefined)).toEqual(["d1", undefined]);
+  });
+
+  it("keeps an id the snapshot has, and one it does not know", () => {
+    expect(of(["h@m1", "h@m2"], "h@m2", "h@m1")).toEqual(["h@m2", "h@m1"]);
+    expect(of(["d@hw@ann", "d@hw@bob"], "d@hw@bob")).toEqual(["d@hw@bob", undefined]);
+    expect(of(["h"], "h@m1", "gone@hw@bob")).toEqual(["h@m1", "gone@hw@bob"]);
   });
 });
 

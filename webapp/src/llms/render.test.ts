@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CREDITS } from "../lib/credits";
 import { scopeRow } from "../lib/model";
-import type { Cell, Row, RowsDataset } from "../lib/rows";
+import type { Cell, CellRun, Row, RowsDataset } from "../lib/rows";
 import type { IndexEntry } from "../lib/snapshots";
 import { renderLlms } from "./render";
 
@@ -191,5 +191,149 @@ describe("renderLlms", () => {
     const src = out.get("llms/sources.md") ?? "";
     for (const c of CREDITS) expect(src).toContain(`[${c.name}](${c.url})`);
     expect(out.get("llms.txt")).toContain("llms/sources.md");
+  });
+
+  describe("run evidence", () => {
+    /** A cell of 100 items whose runs passed `passes`, oldest first; the snapshot lists runs newest first. */
+    const repeated = (passes: number[], o: Partial<Cell> = {}, run: Partial<CellRun> = {}): Cell => ({
+      ...cell(100, 50),
+      runs: passes
+        .map((passed, i) => ({
+          bundle: `run${i}`,
+          startedAt: `2026-12-0${i + 1}T10:00:00.000Z`,
+          runtimeVersion: `b${i + 1}`,
+          gitSha: "sha",
+          contributor: "local",
+          hardwareId: "hw",
+          passed,
+          scopes: { core: [100, passed] as [number, number] },
+          harnessErrors: 0,
+          ...run,
+        }))
+        .reverse(),
+      ...o,
+    });
+    const steady = { variation: { core: { variance: 0, changed: 0 } } };
+    // Ten items flipped: enough to test, and noise far below the 20-point gap.
+    const moved = { variation: { core: { variance: 5, changed: 10 } } };
+    const c2 = { ...ds.challengeSet[0]!, id: "c2" };
+    const render = (cells: Record<string, Cell>) =>
+      renderLlms({ ...input, snapshots: new Map([["d1", { ...ds, challengeSet: [...ds.challengeSet, c2], rows: [row("a", 5, { cells })] }]]) });
+    const pageOf = (cells: Record<string, Cell>) => render(cells).get("llms/draft/configs/a.md") ?? "";
+    const evidenceCell = (pages: Map<string, string>) => {
+      const lines = (pages.get("llms/draft/leaderboard.md") ?? "").split("\n");
+      const line = lines.findIndex((l) => l.includes("configs/a.md"));
+      const cells = (l: string | undefined) => l?.replace(/^\| | \|$/g, "").split(" | ") ?? [];
+      return cells(lines[line])[cells(lines.slice(0, line).filter((l) => l.includes("Config |")).at(-1)).indexOf("Evidence")];
+    };
+
+    it("labels each leaderboard row like the webapp, and shows — without recorded runs", () => {
+      expect(evidenceCell(render({ c1: repeated([60]), c2: repeated([60]) }))).toBe("1 run");
+      expect(evidenceCell(render({ c1: repeated([40, 60], moved), c2: repeated([60]) }))).toBe("1–2 runs, disagree");
+      expect(evidenceCell(render({ c1: repeated([60, 60, 60], steady), c2: repeated([60, 60, 60], steady) }))).toBe("3 runs, confirmed");
+      expect(evidenceCell(out)).toBe("—");
+    });
+
+    it("labels a row with missing suites", () => {
+      const skipped: Cell = { ...cell(100, 0), status: "not_run", cost: null };
+      const pages = render({ c1: repeated([60, 60, 60], steady), c2: skipped });
+      expect(pages.get("llms/draft/leaderboard.md")).toContain("## Not ranked: missing suites");
+      expect(evidenceCell(pages)).toBe("3 runs, agree");
+    });
+
+    it("lists a config's runs, their disagreement and the most changed suites", () => {
+      const page = pageOf({ c1: repeated([40, 60], moved), c2: repeated([60]) });
+      expect(page).toContain(
+        [
+          "## Evidence: 1–2 runs, disagree",
+          "",
+          "These runs differ by more than chance explains: 40.0% and 60.0% on the same suite.",
+          "",
+          "- Run 1 · 2026-12-01 · b1 · 50.0%",
+          "- Run 2 · 2026-12-02 · b2 · 60.0% · 1 of 2 suites",
+          "",
+          "Suites with the most changed answers:",
+          "",
+          "- c1: 40 → 60 of 100, 10 changed",
+          "",
+          "## Score",
+        ].join("\n"),
+      );
+      expect(page).not.toContain("server error");
+      expect(page).toContain("- Samples per item: 1 per run;");
+      expect(page).toContain("- Failures (sample lines, mean per run): ");
+      expect(page).toContain("Figures are for one run of the suites: tokens averaged over all runs, the rest over the runs on that machine.");
+    });
+
+    it("counts server errors", () => {
+      const page = pageOf({ c1: repeated([60], {}, { harnessErrors: 2 }), c2: repeated([60]) });
+      expect(page).toContain("## Evidence: 1 run\n");
+      expect(page).toContain("\n\n2 answers failed with a server error\n\n");
+      expect(page).not.toContain("differ by more than chance");
+      expect(page).not.toContain("most changed answers");
+    });
+
+    it("names each run's contributor and machine, and the machine behind the cost, when there are several", () => {
+      const profile = (cpu: string, memoryGb: number) => ({ cpu, cpuCores: 8, memoryGb, os: "Test 1" });
+      const theirs = repeated([70], {}, { contributor: "bob", hardwareId: "box", startedAt: "2026-12-04T10:00:00.000Z" });
+      const cells = { c1: { ...repeated([60]), runs: [...theirs.runs!, ...repeated([60]).runs!] }, c2: { ...theirs, cost: { tokens: 300, wallSec: null, peakMemoryGb: 0, genTps: 0 } } };
+      const r = row("a", 5, { cells });
+      r.provenance = { ...r.provenance, submitters: ["local", "bob"] };
+      const pages = renderLlms({
+        ...input,
+        snapshots: new Map([["d1", { ...ds, challengeSet: [...ds.challengeSet, c2], hardware: { hw: profile("Mac", 128), box: profile("Ryzen", 64) }, rows: [r] }]]),
+      });
+      const page = pages.get("llms/draft/configs/a.md") ?? "";
+      expect(page).toContain("## Evidence: 1–2 runs, 2 contributors, agree");
+      expect(page).toContain("- Run 1 · local · Mac 128GB · 2026-12-01 · b1 · 60.0% · 1 of 2 suites\n- Run 2 · bob · Ryzen 64GB · 2026-12-04 · b1 · 70.0%\n");
+      expect(page).toContain("> a on llamacpp Q4_K_M, Mac 128GB and Ryzen 64GB.");
+      expect(page).toContain("- Hardware behind the wall time, speed and memory: Mac (8 CPU cores), 128 GB, Test 1 (`hw`)");
+      expect(page).toContain("- Also run on: Ryzen 64GB (`box`)");
+      expect(page).toContain("Wall time, speed and memory measured on Mac 128GB, which ran 1 of these 2 suites;");
+      expect(page).toContain("- Generation tokens: 400 total, 2 per item\n- Wall time: —\n- Generation speed: 20.0 tok/s\n- Peak memory: 8.0 GB");
+      expect(page).toMatch(/challenges\/c2\.md\) \|.*\| 300 \| — \| — \| — \|/);
+      expect(evidenceCell(pages)).toBe("1–2 runs, 2 contributors, agree");
+      expect(pages.get("llms.txt")).toContain("benchmarked on 2 machines (Mac 128GB; Ryzen 64GB)");
+    });
+
+    it("counts two machines that share a CPU and memory", () => {
+      const profile = (gpuCores: number) => ({ cpu: "Mac", cpuCores: 8, gpuCores, memoryGb: 128, os: "Test 1" });
+      const pages = renderLlms({
+        ...input,
+        snapshots: new Map([["d1", { ...ds, hardware: { hw: profile(32), box: profile(40) }, rows: [row("a", 5)] }]]),
+      });
+      expect(pages.get("llms.txt")).toContain("benchmarked on 2 machines (Mac 128GB, 32 GPU cores; Mac 128GB, 40 GPU cores)");
+    });
+
+    it("counts one machine once when two datasets name it by different ids", () => {
+      const mac = { cpu: "Mac", cpuCores: 8, memoryGb: 128, os: "Test 1" };
+      const pages = renderLlms({
+        ...input,
+        index: [entry, { ...entry, dataset: "alpha", digest: "d2" }],
+        snapshots: new Map([
+          ["d1", { ...ds, hardware: { abcdef: mac } }],
+          ["d2", { ...ds, dataset: { ...ds.dataset, label: "alpha" }, hardware: { abc: mac } }],
+        ]),
+      });
+      expect(pages.get("llms.txt")).toContain("benchmarked on one workstation (Mac 128GB)");
+    });
+
+    it("has no runs section without recorded runs", () => {
+      const page = out.get("llms/draft/configs/a.md") ?? "";
+      expect(page).not.toMatch(/evidence|per run|averaged over/i);
+    });
+
+    it("explains the labels in the methodology", () => {
+      const text = out.get("llms/methodology.md") ?? "";
+      expect(text).toContain("**Evidence.**");
+      expect(text).toContain("A cell averages every accepted complete run of its config, from any contributor, machine or runtime version.");
+      expect(text).not.toMatch(/pooled|newest complete run/);
+    });
+  });
+
+  it("rounds failure counts averaged over runs", () => {
+    const c = { ...cell(6, 5), failureKinds: { wrong: 4 / 3, loop: 2 } };
+    const pages = renderLlms({ ...input, snapshots: new Map([["d1", { ...ds, rows: [row("a", 5, { cells: { c1: c } })] }]]) });
+    expect(pages.get("llms/draft/configs/a.md")).toContain("- Failures (sample lines): loop 2, wrong 1.3\n");
   });
 });

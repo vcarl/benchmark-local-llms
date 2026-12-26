@@ -65,17 +65,17 @@ It reads `<site-dir>/snapshots/` and writes next to it:
 | Path | Contents |
 |---|---|
 | `llms.txt` | [llmstxt.org](https://llmstxt.org) index: what the benchmark measures, usage notes, absolute links to every page below |
-| `llms/methodology.md` | Pass rule, pass rate, missing suites, intervals, possible ranks, scope, provenance, with links to these docs on GitHub |
+| `llms/methodology.md` | Pass rule, pass rate, missing suites, intervals, possible ranks, run evidence, scope, provenance, with links to these docs on GitHub |
 | `llms/sources.md` | Item sources: the vendored datasets behind the suites, with links, licences and the suites using each (generated from the vendor folders) |
-| `llms/<dataset>/leaderboard.md` | Per ranked dataset (its current snapshot): one row per model (its best complete config) with possible ranks, clear wins and losses, config, model, runtime, quant, pass rate ± 95% CI, core and stretch pass rates; then the models' other complete configs, ranked within their model; then the configs with missing suites, with partial pass rate and suites run |
-| `llms/<dataset>/configs/<configId>.md` | One per row: config, runtime versions, config hash, hardware, harness commits, pass rate, possible ranks, failures, cost, per-challenge results (closed-book suites add their two rates), side results. A configId with several rows gets `-<configHash[:8]>` appended |
+| `llms/<dataset>/leaderboard.md` | Per ranked dataset (its current snapshot): one row per model (its best complete config) with possible ranks, clear wins and losses, config, model, runtime, quant, pass rate ± 95% CI, core and stretch pass rates, [evidence label](./SCORING.md#agreement-between-runs); then the models' other complete configs, ranked within their model; then the configs with missing suites, with partial pass rate, evidence label and suites run |
+| `llms/<dataset>/configs/<configId>.md` | One per row: config, runtime versions, config hash, hardware (the machine behind the wall time, speed and memory, then the others), harness commits, evidence (each run, with its contributor and machine when the row has several, any disagreement, server errors, the most changed suites; left out when the snapshot lists no runs), pass rate, possible ranks, failures, cost, per-challenge results (closed-book suites add their two rates), side results. A configId with several rows gets `-<configHash[:8]>` appended |
 | `llms/<dataset>/challenges/<id>.md` | Items, scopes, families, a link to the challenge YAML, per-config pass rates (closed-book suites add knows it and makes it up; side challenges: per-config side results) |
 | `llms/<dataset>/release.md` | Release notes: release file facts, challenges, snapshot digests to cite |
 | `llms/<dataset>/errata.md` | The snapshot's errata with their measured `scoresChanged`, when it has any |
 
-Every number comes from the webapp's own model, the same `scopeRow`, `sortRows`, `groupRows` and `standing` the page uses, over all items and challenges ([SCORING.md § Ranges of possible ranks](./SCORING.md#ranges-of-possible-ranks)). The pages omit the efficiency score: it is relative to the pool on one machine. A row's weights digest appears only when it distinguishes the row from the model's other rows (the variant label); the config hash always covers it.
+Every number comes from the webapp's own model, the same `scopeRow`, `sortRows`, `groupRows`, `standing` and `evidence` the page uses, over all items and challenges ([SCORING.md § Ranges of possible ranks](./SCORING.md#ranges-of-possible-ranks)). The pages omit the efficiency score: it is relative to the pool, whose wall time and speed depend on the machines. A row's weights digest appears only when it distinguishes the row from the model's other rows (the variant label); the config hash always covers it.
 
-There is no `llms-full.txt`. The pages total about 1.2 MB, all of it served through Netlify, so `llms.txt` links pages for an agent to fetch one at a time instead.
+There is no `llms-full.txt`. The pages total about 1.4 MB, all of it served through Netlify, so `llms.txt` links pages for an agent to fetch one at a time instead.
 
 ## Analytics
 

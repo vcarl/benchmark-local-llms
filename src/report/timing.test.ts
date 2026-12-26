@@ -75,6 +75,26 @@ describe("timingOf (frozen release)", () => {
     });
   });
 
+  it("uses the weights date a cell's several bundles agree on, else none", () => {
+    const [jan, march] = [weights("2027-01-01T00:00:00.000Z"), weights("2027-03-01T00:00:00.000Z")];
+    const t = timingOf(
+      [row("same", ["b1", "b2"]), row("differ", ["b1", "b3"]), row("missing", ["b1", "b4"])],
+      [challenge("ch", ["old"])],
+      frozenAt(releases),
+      new Map([
+        ["b1", jan],
+        ["b2", jan],
+        ["b3", march],
+      ]),
+    );
+    const none = { weights: null, labels: { predates: 0, exposable: 0, unknown: 1 } };
+    expect(t.rows).toEqual({
+      same: { ch: { weights: jan, labels: { predates: 1, exposable: 0, unknown: 0 } } },
+      differ: { ch: none },
+      missing: { ch: none },
+    });
+  });
+
   it("gives alpha and draft no timing labels", () => {
     expect(hasTiming("0")).toBe(false);
     expect(hasTiming("draft")).toBe(false);

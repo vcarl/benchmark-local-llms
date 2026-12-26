@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type HeadroomRow, headroom, type ItemSamples, topRows } from "./headroom.js";
+import { type HeadroomRow, headroom, type ItemSamples, sampleCounts, topRows } from "./headroom.js";
 
 const cell = (passed: number, scopes: string[] = ["core"], status = "scored") =>
   ({ status, scopes: Object.fromEntries(scopes.map((s) => [s, [10, passed]])) }) as never;
@@ -64,5 +64,25 @@ describe("headroom", () => {
     expect(by["a/hard"]?.perTop.map((p) => p.row)).toEqual(tops);
     expect(by["a/hard"]?.passCubed).toEqual([1, 1, 1, 1, 0]);
     expect(by["a/thin"]?.passCubed[1]).toBeNull();
+  });
+});
+
+describe("sampleCounts", () => {
+  it("adds an item's samples across a cell's bundles", () => {
+    expect([
+      ...sampleCounts("a", [
+        [
+          { item_id: "x", score: 1 },
+          { item_id: "y", score: 0.5 },
+        ],
+        [
+          { item_id: "x", score: 1, samples: [2, 3] },
+          { item_id: "y", score: 1 },
+        ],
+      ]),
+    ]).toEqual([
+      ["a/x", [3, 4]],
+      ["a/y", [1, 2]],
+    ]);
   });
 });

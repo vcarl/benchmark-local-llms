@@ -7,7 +7,13 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { Command, Options } from "@effect/cli";
 import { Effect, Option } from "effect";
-import { type HeadroomRow, headroom, type ItemSamples, topRows } from "../../audit/headroom.js";
+import {
+  type HeadroomRow,
+  headroom,
+  type ItemSamples,
+  sampleCounts,
+  topRows,
+} from "../../audit/headroom.js";
 import {
   type AuditOptions,
   auditItems,
@@ -117,16 +123,12 @@ const headroomOf = (
     const samples = new Map<string, Map<string, readonly [number, number]>>();
     for (const r of topRows(rows, 5)) {
       const m = new Map<string, readonly [number, number]>();
-      for (const [cid, c] of Object.entries(r.cells) as [string, { sourceAttempts: string[] }][])
-        for (const id of c.sourceAttempts.slice(0, 1)) {
-          const d = yield* readJson(path.join(dir, "details", `${id}.json`));
-          for (const i of d.items as {
-            item_id: string;
-            score: number;
-            samples?: [number, number];
-          }[])
-            m.set(`${cid}/${i.item_id}`, i.samples ?? [i.score === 1 ? 1 : 0, 1]);
-        }
+      for (const [cid, c] of Object.entries(r.cells)) {
+        const details = [];
+        for (const id of c.sourceAttempts)
+          details.push((yield* readJson(path.join(dir, "details", `${id}.json`))).items);
+        for (const [item, counts] of sampleCounts(cid, details)) m.set(item, counts);
+      }
       samples.set(r.rowId, m);
     }
     const out = headroom(rows, samples as ItemSamples, { top: 5, samples: 3 }).filter(

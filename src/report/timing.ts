@@ -33,7 +33,7 @@ export const timingLabel = (itemAt: string, weightsAt: string | null | undefined
 export interface Timing {
   /** `<challenge>/<item>` → its publication date; an item in no frozen release is absent and unlabelled. */
   readonly items: Record<string, string>;
-  /** rowId → scored challenge → the weights its bundle loaded and its items per label (a row's share sums these). */
+  /** rowId → scored challenge → the weights its bundles loaded and its items per label (a row's share sums these). */
   readonly rows: Record<
     string,
     Record<
@@ -70,8 +70,10 @@ export const frozenAt = (
 
 /**
  * The timing block of `rows` over the challenge set. A cell's items are
- * labelled against the one bundle it counts (`sourceAttempts`); `weightsOf`
- * maps a bundle digest to its header's `env.weightsSource`.
+ * labelled against the weights date that every bundle it counts
+ * (`sourceAttempts`) records. The date is unknown when the bundles record
+ * different dates, and when only some of them record one. `weightsOf` maps a
+ * bundle digest to its header's `env.weightsSource`.
  */
 export const timingOf = (
   rows: ReadonlyArray<Row>,
@@ -91,9 +93,11 @@ export const timingOf = (
     for (const c of challenges) {
       const cell = row.cells[c.id];
       if (cell?.status !== "scored") continue;
-      // A cell never pools bundles; were it to, no single weights date applies.
-      const [only, ...more] = cell.sourceAttempts;
-      const weights = only === undefined || more.length > 0 ? null : (weightsOf.get(only) ?? null);
+      const [first, ...others] = cell.sourceAttempts.map((d) => weightsOf.get(d));
+      const weights =
+        first !== undefined && others.every((w) => w?.publishedAt === first.publishedAt)
+          ? first
+          : null;
       const labels = { predates: 0, exposable: 0, unknown: 0 };
       for (const i of c.items) {
         const at = items[`${c.id}/${i.itemId}`];

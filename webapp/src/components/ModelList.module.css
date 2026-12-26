@@ -4,8 +4,8 @@
    name stays pinned at its left edge. */
 .list {
   --toggle: 28px;
-  --cols: 124px 34px minmax(0, 1fr) 76px 34px 34px;
-  min-width: 900px;
+  --cols: 124px 34px minmax(0, 1fr) 76px 34px 34px 216px;
+  min-width: 1124px;
   font-size: var(--fz-13);
 }
 .head,
@@ -74,7 +74,10 @@
 .margin { font-size: var(--fz-11); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .done { font-size: var(--fz-10); color: var(--text-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stat, .wins { text-align: right; font-size: var(--fz-12); color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.head .stat, .head .wins, .head .score { color: var(--text-faint); font-size: var(--fz-10); }
+/* Wide enough for `3–4 runs, 2 contributors, confirmed`. */
+.evidence { padding-left: var(--space-4); font-size: var(--fz-12); color: var(--text-secondary); white-space: nowrap; }
+.disagree { color: var(--warn-orange); }
+.head .stat, .head .wins, .head .evidence, .head .score { color: var(--text-faint); font-size: var(--fz-10); }
 .head .score { white-space: nowrap; }
 .head .wins { white-space: normal; letter-spacing: 0; }
 

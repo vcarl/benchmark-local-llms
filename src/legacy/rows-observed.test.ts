@@ -6,6 +6,7 @@ import {
   buildCell,
   type Counted,
   type Dataset,
+  itemResults,
   type RowSource,
   type SetChallenge,
 } from "./rows.js";
@@ -322,5 +323,23 @@ describe("scoreSum", () => {
     const turns = [0, 1].map((t) => item(`p_t${t}`, { aggregate: "all", parentItemId: "p" }));
     const cell = buildCell(ch("p", turns), [samples(line(1)), samples(line(0.5))], "not_run");
     expect([cell.items, cell.passed, cell.scoreSum]).toEqual([1, 0, 0.75]);
+  });
+});
+
+describe("itemResults", () => {
+  it("gives an all-turns item one value, the share of samples in which every turn passed", () => {
+    const turns = [0, 1].map((t) =>
+      item(`p_t${t}`, { aggregate: "all", parentItemId: "p", scope: "stretch" }),
+    );
+    expect(
+      itemResults(ch("p", [...turns, item("q")]), [
+        samples(line(1), line(1)),
+        samples(line(1), line(0)),
+        samples(line(1), line(1), line(0), line(0.75)),
+      ]),
+    ).toEqual([
+      { scope: "stretch", value: 0.5 },
+      { scope: "core", value: 0.5 },
+    ]);
   });
 });

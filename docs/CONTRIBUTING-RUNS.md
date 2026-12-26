@@ -6,7 +6,7 @@ If you use a coding agent (Claude Code, Codex, ...), give it the fork and tell i
 
 ## Before you start
 
-A contribution keeps the machine busy for the whole run, which can take minutes to hours depending on the configs and the hardware. Doctor's `disk` check prints the total size of the weights to download before anything is downloaded. Your handle is public: it is written into every bundle and names your rows in the published results. On a Mac the run goes under `caffeinate` so the machine stays awake (see [Prerequisites](#prerequisites)).
+A contribution keeps the machine busy for the whole run, which can take minutes to hours depending on the configs and the hardware. Doctor's `disk` check prints the total size of the weights to download before anything is downloaded. Your handle is public: it is written into every bundle and named in the published results, where your runs are averaged with everyone's runs of the same config. On a Mac the run goes under `caffeinate` so the machine stays awake (see [Prerequisites](#prerequisites)).
 
 ## Contributor side
 

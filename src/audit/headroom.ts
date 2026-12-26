@@ -36,6 +36,30 @@ export const topRows = <R extends HeadroomRow>(rows: ReadonlyArray<R>, top: numb
   return rated.filter((r) => !seen.has(r.modelKey) && seen.add(r.modelKey)).slice(0, top);
 };
 
+/**
+ * `"challenge/item" → [passed, n]` of one cell, added up over the detail items
+ * of its bundles; an item without `samples` ran once.
+ */
+export const sampleCounts = (
+  challenge: string,
+  bundles: ReadonlyArray<
+    ReadonlyArray<{
+      readonly item_id: string;
+      readonly score: number;
+      readonly samples?: readonly [number, number];
+    }>
+  >,
+): Map<string, readonly [number, number]> => {
+  const out = new Map<string, readonly [number, number]>();
+  for (const i of bundles.flat()) {
+    const key = `${challenge}/${i.item_id}`;
+    const [k, n] = out.get(key) ?? [0, 0];
+    const [passed, count] = i.samples ?? [i.score === 1 ? 1 : 0, 1];
+    out.set(key, [k + passed, n + count]);
+  }
+  return out;
+};
+
 const choose3 = (n: number) => (n * (n - 1) * (n - 2)) / 6;
 const comb3 = (k: number) => (k < 3 ? 0 : choose3(k));
 

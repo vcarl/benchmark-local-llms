@@ -14,6 +14,23 @@ export class LlmRequestError extends Data.TaggedError("LlmRequestError")<{
   readonly cause: string;
 }> {}
 
+/**
+ * Whether a failed request's text says the prompt does not fit the context
+ * window. llama-server answers HTTP 400 "request (N tokens) exceeds the
+ * available context size", type `exceed_context_size_error`
+ * (`server-context.cpp`); oMLX answers HTTP 400 "Prompt too long: N tokens
+ * exceeds max context window of M tokens".
+ *
+ * `text` is an {@link LlmRequestError}'s `cause`, or that error serialized into
+ * an execution's `error`: truncated, so the type is cut off and the message may
+ * be too. A quote inside another error's text is escaped, so `,"cause":"`
+ * matches only the field itself.
+ */
+export const isContextOverflow = (text: string): boolean =>
+  /(?:^|,"cause":")HTTP 400\b.*(?:exceed_context_size_error|request \(\d+ tokens\) exceeds|Prompt too long: \d+ tokens exceeds)/s.test(
+    text,
+  );
+
 /** The request did not complete within the per-prompt timeout (default 600s). */
 export class LlmTimeoutError extends Data.TaggedError("LlmTimeoutError")<{
   readonly model: string;

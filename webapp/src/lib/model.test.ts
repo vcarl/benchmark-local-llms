@@ -48,6 +48,28 @@ const row = (rowId: string, cells: Record<string, Cell>, o: Partial<Row> = {}): 
 const ALL = { items: "all" as const, challenges: [] };
 
 describe("scopeRow", () => {
+  it("counts every suite's tokens, and leaves wall time unknown when a suite has none", () => {
+    const r = scopeRow(
+      row("r", { c1: cell({ items: 10, passed: 5 }), c2: cell({ items: 40, passed: 40, cost: { tokens: 900, wallSec: null, peakMemoryGb: 0, genTps: 0 } }), c3: missing(50) }),
+      ALL,
+    );
+    expect([r.passed, r.challenges, r.timedSuites]).toEqual([45, [2, 3], 1]);
+    expect(r.cost).toEqual({ tokens: 1000, wallSec: null, peakMemoryGb: 8, genTps: 20 });
+    expect([r.tokensPerItem, r.wallPerItem]).toEqual([20, null]);
+    // Without a wall time there is no efficiency, and the row stays out of the pool.
+    const full = (id: string, tokens: number) => scopeRow(row(id, { c1: cell({ items: 10, passed: 5, cost: { tokens, wallSec: 10, peakMemoryGb: 8, genTps: 20 } }) }), ALL);
+    const [part, ...others] = withEfficiency([r, full("x", 10), full("y", 90)]);
+    expect(part?.efficiency).toBeNull();
+    expect(others.map((o) => o.efficiency)).toEqual(withEfficiency([full("x", 10), full("y", 90)]).map((o) => o.efficiency));
+  });
+
+  it("sorts a row without a measured speed or memory last", () => {
+    const at = (id: string, peakMemoryGb: number, genTps: number) => scopeRow(row(id, { c: cell({ items: 1, passed: 1, cost: { tokens: 1, wallSec: null, peakMemoryGb, genTps } }) }), ALL);
+    const rows = [at("none", 0, 0), at("big", 40, 10), at("small", 8, 90)];
+    expect(sortRows(rows, "memory").map((r) => r.row.rowId)).toEqual(["small", "big", "none"]);
+    expect(sortRows(rows, "speed").map((r) => r.row.rowId)).toEqual(["small", "big", "none"]);
+  });
+
   it("scores the weighted mean of challenge pass rates, a missing challenge counting 0 at its weight", () => {
     const r = scopeRow(
       row("w", {

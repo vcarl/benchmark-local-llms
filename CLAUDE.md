@@ -12,7 +12,7 @@ Each line links to the doc that owns the rule. Change the owner, not this file, 
 - **Errata.** Items and prompts are public. A released item changes only via a published erratum `<release>.<n>` whose `scoresChanged` states measured counts (lines, configs). [ERRATA § Erratum fields](docs/ERRATA.md#erratum-fields)
 - **Alpha is archival.** Closed at eval `0.7`, never modified; its rows are pinned by `rowsDigest` in `datasets/alpha.yaml` and `./bench report` fails on drift. Never re-stamp or rewrite archives. [ARCHIVE-FORMAT § Datasets](docs/ARCHIVE-FORMAT.md#datasets)
 - **Datasets.** `datasets/<name>.yaml` is exactly its listed bundles, in exactly one format (legacy pins or v4 bundles, never mixed). [ARCHIVE-FORMAT § Datasets](docs/ARCHIVE-FORMAT.md#datasets)
-- **Complete runs only.** A cell (config × challenge) counts one complete bundle, newest by `run.startedAt` (tie: lower digest); nothing is pooled across runs; an incomplete bundle never counts (no complete bundle: `not_run`). `run` skips a cell only when one bundle holds all of it. [SCORING § Report rows](docs/SCORING.md#report-rows)
+- **Complete runs only.** A cell averages every accepted complete run of its config, from any contributor, machine or runtime version. Accepted means listed in the dataset. Each run counts equally, and a failed answer stays a failure in its run. Incomplete runs never count. No complete run: `not_run`. `run` skips a cell only when one bundle holds all of it. [SCORING § Repeat runs](docs/SCORING.md#repeat-runs)
 - **Resume.** An interrupted cell resumes its own open file in `store/open/` (original header and run id kept). [ARCHIVE-FORMAT § Lifecycle](docs/ARCHIVE-FORMAT.md#lifecycle-open-to-sealed)
 - **Provenance before reuse.** Convert old records only when provenance is proven (`./bench legacy convert`); otherwise rerun. [ARCHIVE-FORMAT § Converting](docs/ARCHIVE-FORMAT.md#converting-a-legacy-dataset)
 - **Draft inclusion.** An execution counts only when its prompt is current (`messagesDigest`) and is graded under the release's scorer digest; every config version is its own variant row. [SCORING § Report rows](docs/SCORING.md#report-rows)
@@ -54,7 +54,7 @@ npm run e2e:linux           # contributor flow in a Linux container, owner impor
 | `src/dataset/` | Dataset manifests |
 | `src/contribute/` | Machine key, contribution tarball (writer, hostile reader), owner import |
 | `src/report/` | Manifests → snapshots, v4 rows, detail files |
-| `src/stats/` | Cluster statistics and ranges of possible ranks, shared by the report and the webapp |
+| `src/stats/` | Cluster statistics, ranges of possible ranks and agreement between runs, shared by the report and the webapp |
 | `src/legacy/` | Read-only schemaVersion 1–3 reader, freeze, convert, legacy rows |
 | `src/audit/`, `src/export/` | Item audit stats; EEE export |
 | `src/schema/`, `src/errors/` | Effect schemas; tagged errors |

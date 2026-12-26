@@ -21,7 +21,7 @@ export interface Timing {
 export const LABEL_HELP: Record<TimingLabel, string> = {
   predates: "The weights were published on an earlier day than the item's release was frozen.",
   exposable: "The weights were published on a later day than the item's release was frozen.",
-  unknown: "Same day, or the run recorded no weights publication date.",
+  unknown: "Same day, or no single weights publication date: no run recorded one, only some runs did, or the runs recorded different dates.",
 };
 
 export const TIMING_NOTE =

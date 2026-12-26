@@ -2,8 +2,7 @@
 // score distributions and failure-kind profiles. Complete rows only — a partial
 // run's missing challenges would read as failures.
 
-import { cellScoreSum, type Scope, type ScopedRow } from "./model";
-import type { Cell } from "./rows";
+import { cellScoreSum, type Scope, scopedCounts, type ScopedRow } from "./model";
 
 export interface Box {
   id: string;
@@ -43,9 +42,6 @@ const quantile = (sorted: number[], p: number): number => {
   const a = sorted[lo] as number;
   return a + ((sorted[Math.ceil(i)] as number) - a) * (i - lo);
 };
-
-const scopedCounts = (c: Cell, scope: Scope): [number, number] =>
-  scope.items === "all" ? [c.items, c.passed] : (c.scopes[scope.items] ?? [0, 0]);
 
 export const completeRuns = (rows: ScopedRow[]): ScopedRow[] => rows.filter((r) => r.complete);
 
@@ -87,6 +83,9 @@ export const failureProfiles = (runs: ScopedRow[]): FailureProfile[] => {
         kinds[k] = (kinds[k] ?? 0) + n;
         tagged += n;
       }
+      // A cell that lists its runs records a kind for every failure; its mean over
+      // runs of different sample counts would not match items × samples.
+      if (c.runs !== undefined) continue;
       kinds.untagged = (kinds.untagged ?? 0) + Math.max(0, Math.round((c.items - c.passed) * (c.samples?.[1] ?? 1) - tagged));
     }
     const v = FAILURE_AXES.map((k) => kinds[k] ?? 0);

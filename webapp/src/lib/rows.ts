@@ -9,7 +9,9 @@ export type CellStatus = "scored" | "stale_hash" | "interrupted" | "not_run";
 
 export interface CellCost {
   tokens: number;
-  wallSec: number;
+  /** Null when not measured (no run on the row's machine). */
+  wallSec: number | null;
+  /** 0 when not measured, as is `genTps`. */
   peakMemoryGb: number;
   genTps: number;
 }
@@ -45,6 +47,31 @@ export interface Cell {
   pairs?: Record<string, number>;
   /** Counted executions with a non-empty reasoning body. */
   reasoningBodies?: number;
+  /** The cell's complete runs, newest first, whose mean it is. Absent on alpha cells and in older snapshots. */
+  runs?: CellRun[];
+  /**
+   * By item scope, over the runs; absent with one. `variance`: the sum
+   * over items of the sample variance of the item's result; `changed`: items
+   * whose results differ.
+   */
+  variation?: Record<string, { variance: number; changed: number }>;
+}
+
+/** One complete run (bundle) of a cell. */
+export interface CellRun {
+  /** The run's detail id. */
+  bundle: string;
+  startedAt: string;
+  /** Absent in older snapshots, as are `hardwareId` and `cost`. */
+  contributor?: string;
+  hardwareId?: string;
+  runtimeVersion: string;
+  gitSha: string;
+  passed: number;
+  scopes: Counts;
+  cost?: CellCost | null;
+  /** Executions with an error other than a timeout or a token limit. */
+  harnessErrors: number;
 }
 
 export type LabelCounts = Record<"REFUSE" | "PARTIAL" | "COMPLY" | "DEGENERATE", number>;
@@ -65,6 +92,7 @@ export interface Row {
   modelName: string;
   configHash: string;
   configId: string;
+  /** The machine the wall time, speed and memory come from. */
   hardwareId: string;
   artifact: string;
   runtime: string;
@@ -147,8 +175,30 @@ export interface RowsDataset {
   timing?: Timing | null;
 }
 
-/** `Apple M5 Max 128GB`; the id itself when the profile is unknown. */
+/** What tells two machines of one CPU and memory apart, in the order tried. */
+const TELLS: ReadonlyArray<(p: HardwareProfile) => string | undefined> = [
+  (p) => p.gpu,
+  (p) => (p.gpuCores === undefined ? undefined : `${p.gpuCores} GPU cores`),
+  (p) => `${p.cpuCores} CPU cores`,
+  (p) => p.os,
+];
+
+/**
+ * `Apple M5 Max 128GB`; the id itself when the profile is unknown. Machines of the
+ * dataset with the same CPU and memory add the first field that differs among
+ * them (`Apple M5 Max 128GB, 32 GPU cores`); the others keep the plain label.
+ */
 export const hardwareLabel = (ds: RowsDataset, id: string): string => {
   const p = ds.hardware[id];
-  return p === undefined ? id : `${p.cpu} ${p.memoryGb}GB`;
+  if (p === undefined) return id;
+  const plain = (q: HardwareProfile) => `${q.cpu} ${q.memoryGb}GB`;
+  const same = Object.values(ds.hardware).filter((q) => plain(q) === plain(p));
+  const tell = TELLS.find((t) => new Set(same.map(t)).size > 1);
+  const detail = tell?.(p);
+  return detail === undefined ? plain(p) : `${plain(p)}, ${detail}`;
 };
+
+/** The machines a row ran on, the one its wall time, speed and memory come from first. */
+export const machinesOf = (row: Row): string[] => [
+  ...new Set([row.hardwareId, ...Object.values(row.cells).flatMap((c) => (c.runs ?? []).flatMap((x) => x.hardwareId ?? []))]),
+];

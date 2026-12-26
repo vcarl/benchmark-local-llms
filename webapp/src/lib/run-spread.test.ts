@@ -77,4 +77,11 @@ describe("failureProfiles", () => {
     expect(omlx?.mean[at("loop")]).toBe(1);
     expect(omlx?.mean[at("untagged")]).toBe(0);
   });
+
+  it("reads no untagged failures into a cell whose runs took different sample counts", () => {
+    // Runs of 1 and 3 samples per item, 2 of 4 items failing in each: 2 and 6 failed samples, 4 on average.
+    const c: Cell = { ...cell(4, 2, { wrong: 4 }), samples: [1, 3], runs: [] };
+    const [p] = failureProfiles([scopeRow(row("a", "mlx", { x: c }), scope)]);
+    expect(p?.mean[FAILURE_AXES.indexOf("untagged")]).toBe(0);
+  });
 });

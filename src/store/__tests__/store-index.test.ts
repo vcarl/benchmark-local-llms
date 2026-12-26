@@ -2,9 +2,22 @@ import * as fsp from "node:fs/promises";
 import { NodeContext } from "@effect/platform-node";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  LlmEmptyResponse,
+  LlmMalformedResponse,
+  LlmRequestError,
+  LlmTimeoutError,
+} from "../../errors/index.js";
+import { stringifyLlmError } from "../../orchestration/run-prompt.js";
 import { appendExecution, createOpenBundle, sealBundle } from "../bundle.js";
 import { digestOf } from "../digest.js";
-import { executionKey, findOpenBundle, loadPresent } from "../store-index.js";
+import {
+  executionKey,
+  findOpenBundle,
+  heldOf,
+  isHarnessError,
+  loadPresent,
+} from "../store-index.js";
 import { execution, header, makeStoreDir } from "./fixtures.js";
 
 const run = <A, E>(eff: Effect.Effect<A, E, NodeContext.NodeContext>) =>
@@ -73,6 +86,63 @@ describe("loadPresent (skip-if-present)", () => {
     const empty = await makeStoreDir();
     expect(await run(loadPresent(empty))).toEqual([]);
     await fsp.rm(empty, { recursive: true, force: true });
+  });
+});
+
+describe("isHarnessError", () => {
+  const at = { model: "org/model", promptName: "p" };
+  const timeout = stringifyLlmError(new LlmTimeoutError({ ...at, timeoutSec: 1200 }));
+
+  it("leaves out no error, token limits and a recorded timeout", () => {
+    for (const e of [null, "thinking_truncated", "context_exceeded", timeout])
+      expect(isHarnessError(e)).toBe(false);
+  });
+
+  it("takes any other error, even one quoting a timeout field", () => {
+    const body = '{"a":1,"timeoutSec":3}';
+    for (const e of [
+      "HTTP 500",
+      stringifyLlmError(new LlmEmptyResponse(at)),
+      stringifyLlmError(new LlmMalformedResponse({ ...at, body })),
+    ])
+      expect(isHarnessError(e)).toBe(true);
+  });
+
+  /** A failed request as recorded before `context_exceeded`: serialized, cut at 200 characters. */
+  const recorded = (cause: string, model = "phi-4-4bit") =>
+    JSON.stringify(new LlmRequestError({ model, promptName: "longctx_count_32k", cause })).slice(
+      0,
+      200,
+    );
+  const llamacpp =
+    'HTTP 400: {"error":{"code":400,"message":"request (25734 tokens) exceeds the available context size (16384 tokens), try increasing it","type":"exceed_context_size_error"}}';
+  const overflows = [
+    recorded(llamacpp),
+    // A long model name cuts the message itself: "... exceeds the available c".
+    recorded(llamacpp, "bartowski/nvidia_Llama-3.1-Nemotron-Nano-8B-v1-GGUF"),
+    recorded(
+      'HTTP 400: {"error":{"message":"Prompt too long: 25720 tokens exceeds max context window of 16384 tokens","type":"invalid_request_error"}}',
+    ),
+  ];
+
+  it("leaves out a context overflow recorded as the raw request error", () => {
+    expect(overflows.map(isHarnessError)).toEqual([false, false, false]);
+  });
+
+  it("takes any other failed request, and an overflow text that is not an HTTP 400", () => {
+    for (const cause of [
+      'HTTP 400: {"error":{"message":"invalid temperature"}}',
+      'HTTP 500: {"error":{"message":"internal error"}}',
+      llamacpp.replace("HTTP 400", "HTTP 500"),
+    ])
+      expect(isHarnessError(recorded(cause))).toBe(true);
+    const body = llamacpp;
+    expect(isHarnessError(stringifyLlmError(new LlmMalformedResponse({ ...at, body })))).toBe(true);
+  });
+
+  it("leaves run skip retrying a timeout and a raw context overflow", () => {
+    for (const error of [timeout, ...overflows])
+      expect(heldOf(h, [execution("slow", 0, { error, output: "" })]).size).toBe(0);
   });
 });
 

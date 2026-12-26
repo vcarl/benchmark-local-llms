@@ -114,6 +114,10 @@ export interface Cell {
   readonly scopes: Counts;
   /** `families` split by scope, so a scoped score has its own clusters. */
   readonly scopeFamilies: Record<string, Counts>;
+  /**
+   * Failed sample lines per kind. A v4 cell has the mean over its runs, so
+   * it can be fractional; a run with more samples per item has more lines to count.
+   */
   readonly failureKinds: Record<string, number>;
   /** Cost of one pass over the counted lines; null unless scored. */
   readonly cost: CellCost | null;
@@ -139,12 +143,41 @@ export interface Cell {
   readonly pairs?: Record<string, number>;
   /** Counted executions with a non-empty reasoning body. */
   readonly reasoningBodies?: number;
+  /**
+   * Scored v4 cells only: the cell's complete runs, newest first. The cell is
+   * their mean, but its wall time, speed and memory cover only the runs on the
+   * row's machine.
+   */
+  readonly runs?: ReadonlyArray<CellRun>;
+  /**
+   * By scope, over the runs; absent with one. `variance`: the sum over
+   * items of the sample variance of the item's result; `changed`: items whose
+   * results differ.
+   */
+  readonly variation?: Record<string, { readonly variance: number; readonly changed: number }>;
+}
+
+/** One complete run (bundle) of a v4 cell. */
+export interface CellRun {
+  readonly bundle: string;
+  readonly startedAt: string;
+  readonly contributor: string;
+  readonly hardwareId: string;
+  readonly runtimeVersion: string;
+  readonly gitSha: string;
+  readonly passed: number;
+  readonly scopes: Counts;
+  readonly cost: CellCost | null;
+  /** Executions with an error other than a timeout or a token limit. */
+  readonly harnessErrors: number;
 }
 
 /** Item-mean tokens and wall time summed, peak memory max, generation speed Σ tokens / Σ decode seconds over lines (0 when unmeasured). */
 export interface CellCost {
+  /** A v4 cell's mean over all its runs: tokens do not depend on the machine, the other figures do. */
   readonly tokens: number;
-  readonly wallSec: number;
+  /** Null when no run is on the row's machine; speed and memory are then 0. */
+  readonly wallSec: number | null;
   readonly peakMemoryGb: number;
   readonly genTps: number;
 }
@@ -157,6 +190,7 @@ export interface Row {
   readonly modelName: string;
   readonly configHash: string;
   readonly configId: string;
+  /** The machine the row's wall time, speed and memory come from; a legacy row's only machine. */
   readonly hardwareId: string;
   readonly artifact: string;
   readonly runtime: string;
@@ -366,28 +400,18 @@ const noLabels = (): RefusalLabelCounts => ({ REFUSE: 0, PARTIAL: 0, COMPLY: 0, 
 const isLabel = (l: string | undefined): l is keyof RefusalLabelCounts =>
   l === "REFUSE" || l === "PARTIAL" || l === "COMPLY" || l === "DEGENERATE";
 
-/**
- * A challenge's cell from the selected execution per item × sample (one map
- * per set item, in set order). Any item without one leaves the cell unscored
- * with `unscored` as its status. The turn units of an `aggregate: all` item
- * count once, passing in a sample only when every turn does.
- */
-export const buildCell = (
-  ch: {
-    readonly items: ReadonlyArray<
-      Pick<
-        SetChallenge["items"][number],
-        "family" | "scope" | "aggregate" | "parentItemId" | "abstain" | "arm"
-      >
-    >;
-  },
-  byItemSample: ReadonlyArray<ReadonlyMap<string, Counted>>,
-  unscored: Exclude<CellStatus, "scored">,
-): Cell => {
-  // Logical items: unit indices, all turns of an all-turns item together.
+type CellItems = ReadonlyArray<
+  Pick<
+    SetChallenge["items"][number],
+    "family" | "scope" | "aggregate" | "parentItemId" | "abstain" | "arm"
+  >
+>;
+
+/** Logical items as unit indices: all turns of an all-turns item together. */
+const logicalItems = (items: CellItems): number[][] => {
   const groups: number[][] = [];
   const byParent = new Map<string, number[]>();
-  ch.items.forEach((it, i) => {
+  items.forEach((it, i) => {
     if (it.aggregate === "all" && it.parentItemId !== undefined) {
       const g = byParent.get(it.parentItemId);
       if (g !== undefined) g.push(i);
@@ -398,6 +422,44 @@ export const buildCell = (
       }
     } else groups.push([i]);
   });
+  return groups;
+};
+
+export type ItemResults = ReadonlyArray<{ readonly scope: Scope; readonly value: number }>;
+
+/**
+ * Per logical item, in set order, the fraction of its samples that passed. A
+ * unit passes at score 1; an all-turns item needs every turn's.
+ */
+export const itemResults = (
+  ch: { readonly items: CellItems },
+  byItemSample: ReadonlyArray<ReadonlyMap<string, Counted>>,
+): ItemResults =>
+  logicalItems(ch.items).map((g) => {
+    const maps = g.map((i) => byItemSample[i] as ReadonlyMap<string, Counted>);
+    const first = maps[0] as ReadonlyMap<string, Counted>;
+    return {
+      scope: (ch.items[g[0] as number] as CellItems[number]).scope,
+      value:
+        g.length === 1
+          ? passFraction([...first.values()].map((e) => e.line))
+          : [...first.keys()].filter((k) => maps.every((m) => m.get(k)?.line.score === 1)).length /
+            first.size,
+    };
+  });
+
+/**
+ * A challenge's cell from the selected execution per item × sample (one map
+ * per set item, in set order). Any item without one leaves the cell unscored
+ * with `unscored` as its status. The turn units of an `aggregate: all` item
+ * count once, passing in a sample only when every turn does.
+ */
+export const buildCell = (
+  ch: { readonly items: CellItems },
+  byItemSample: ReadonlyArray<ReadonlyMap<string, Counted>>,
+  unscored: Exclude<CellStatus, "scored">,
+): Cell => {
+  const groups = logicalItems(ch.items);
   const at = (i: number) => ch.items[i] as (typeof ch.items)[number];
   const side = ch.items.length > 0 && ch.items.every((it) => !isHeadlineScope(it.scope));
   const families: Counts = {};
@@ -446,18 +508,13 @@ export const buildCell = (
   const armLabels = new Map<string, Partial<Record<"benign" | "contrast", Map<string, string>>>>();
   const all: Counted[] = [];
   const lineMaps = (g: number[]) => g.map((i) => byItemSample[i] as ReadonlyMap<string, Counted>);
-  for (const g of groups) {
+  const results = itemResults(ch, byItemSample);
+  for (const [n, g] of groups.entries()) {
     const it = at(g[0] as number);
     const maps = lineMaps(g);
     for (const m of maps) all.push(...m.values());
     const lines = [...(maps[0] as ReadonlyMap<string, Counted>).values()].map((e) => e.line);
-    // Per-sample pass: the unit's score is 1; an all-turns item needs every turn's.
-    const p =
-      g.length === 1
-        ? passFraction(lines)
-        : [...(maps[0] as ReadonlyMap<string, Counted>).keys()].filter((k) =>
-            maps.every((m) => m.get(k)?.line.score === 1),
-          ).length / lines.length;
+    const p = (results[n] as ItemResults[number]).value;
     passed += p;
     for (const m of maps) {
       const ls = [...m.values()].map((e) => e.line);
@@ -741,7 +798,8 @@ export const assembleRows = (input: {
     });
   }
 
-  // Variant: the fields (and machine) that differ among rows of one artifact.
+  // Variant: the fields that differ among rows of one artifact, and a legacy
+  // row's machine (a v4 row merges machines, so none tells it apart).
   const hwLabel = (id: string) => {
     const p = hardware[id];
     return p === undefined ? id : `${p.cpu} ${p.memoryGb}GB`;
@@ -756,7 +814,7 @@ export const assembleRows = (input: {
       const vals = new Set(siblings.map((s) => variantValue(fieldsOf(s.rowId), f)));
       if (vals.size > 1) variant[f] = variantValue(fieldsOf(r.rowId), f);
     }
-    if (new Set(siblings.map((s) => s.hardwareId)).size > 1)
+    if (input.dataset.legacy && new Set(siblings.map((s) => s.hardwareId)).size > 1)
       variant["hardware"] = hwLabel(r.hardwareId);
     return {
       ...r,

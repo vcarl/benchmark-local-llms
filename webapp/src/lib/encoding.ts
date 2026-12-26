@@ -17,7 +17,8 @@ export interface ScatterPoint {
   yCI: number | null;
   peak_memory_gb: number;
   generation_tps: number;
-  wall_time_sec: number;
+  /** Null when unknown. */
+  wall_time_sec: number | null;
   /** False: `y` covers only the suites the row ran, so it stays off the frontier. */
   complete: boolean;
   /** [scored, total] suites in scope. */
@@ -28,9 +29,9 @@ export interface ScatterPoint {
 
 // Wall-time (seconds) → star-point count. Power curve fit to 30s→2, 5m→4,
 // 30m→6, 2h→10, 10h→16 bumps; clamped to [2, 24] so the shape stays legible
-// at both ends.
-export const starPointsForWallTime = (seconds: number): number => {
-  const n = Math.round(0.4 + 0.55 * Math.max(seconds, 1) ** 0.32);
+// at both ends. An unknown wall time gets the lowest count.
+export const starPointsForWallTime = (seconds: number | null): number => {
+  const n = Math.round(0.4 + 0.55 * Math.max(seconds ?? 0, 1) ** 0.32);
   return Math.max(2, Math.min(24, n));
 };
 

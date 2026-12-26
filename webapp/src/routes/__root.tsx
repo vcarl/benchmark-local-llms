@@ -7,15 +7,14 @@ import { Scatter } from "../components/Scatter";
 import { ScatterLegend } from "../components/ScatterLegend";
 import { Pane, Sashay, type SashayHandle } from "@vcarl/sashay/react";
 import "@vcarl/sashay/style.css";
-import { modelFamily } from "../lib/artifact";
 import { familyColor } from "../lib/colors";
 import { issueTemplateUrl } from "../lib/constants";
-import { computeTpsDomain, type ScatterPoint } from "../lib/encoding";
+import { computeTpsDomain } from "../lib/encoding";
 import { changedCells, errataOnRelease } from "../lib/errata";
-import { groupRows, scopeRow, shownRate, sortRows, splitGroups, standing, withEfficiency } from "../lib/model";
+import { groupRows, scopeRow, sortRows, splitGroups, standing, withEfficiency } from "../lib/model";
 import { defaultEntry, entryFor, type IndexEntry, useIndex, useSnapshot } from "../lib/snapshots";
-import { applyFilters, applyView, funnel, inScope, parseView, toSearch, type ViewState } from "../lib/view-state";
-import { fitXDomain, fitYDomain } from "../lib/scatter-layout";
+import { applyFilters, applyView, funnel, inScope, parseView, resolveRows, toSearch, type ViewState } from "../lib/view-state";
+import { fitXDomain, fitYDomain, scatterPoints } from "../lib/scatter-layout";
 import { clampViewport, toUnit, type Viewport } from "../lib/viewport";
 import styles from "./index.module.css";
 
@@ -38,7 +37,11 @@ function Shell({ index }: { index: IndexEntry[] }) {
   const DEFAULT_SET = defaultEntry(index)?.dataset ?? "alpha";
   const navigate = useNavigate();
   const search = useSearch({ strict: false }) as Record<string, unknown>;
-  const view = useMemo(() => parseView(search, DEFAULT_SET), [search]);
+  const parsed = useMemo(() => parseView(search, DEFAULT_SET), [search]);
+  const entry = entryFor(index, parsed.set);
+  const snapshot = useSnapshot(entry);
+  const dataset = snapshot.status === "loaded" ? snapshot.value : undefined;
+  const view = useMemo(() => resolveRows(parsed, dataset?.rows ?? []), [parsed, dataset]);
   const setView = useCallback(
     (v: ViewState) => navigate({ search: toSearch(v, DEFAULT_SET) as never }),
     [navigate],
@@ -93,9 +96,6 @@ function Shell({ index }: { index: IndexEntry[] }) {
   // Models without a complete config sit behind the list's bottom expando; closed, the scatter drops every incomplete row.
   const [showMissing, setShowMissing] = useState(false);
 
-  const entry = entryFor(index, view.set);
-  const snapshot = useSnapshot(entry);
-  const dataset = snapshot.status === "loaded" ? snapshot.value : undefined;
   const scopeKey = JSON.stringify(view.scope);
   // biome-ignore lint/correctness/useExhaustiveDependencies: scopeKey stands for view.scope
   const scoped = useMemo(() => (dataset?.rows ?? []).map((r) => scopeRow(r, view.scope)), [dataset, scopeKey]);
@@ -105,34 +105,7 @@ function Shell({ index }: { index: IndexEntry[] }) {
   // Ranks are fixed by the scope alone: neither a filter nor the zoom moves them.
   const ranks = useMemo(() => standing(scopedIn, ranked), [scopedIn, ranked]);
   const plotted = useMemo(() => (showMissing ? visible : visible.filter((r) => r.complete)), [visible, showMissing]);
-  const points = useMemo<ScatterPoint[]>(
-    () =>
-      plotted.flatMap((r) => {
-        const y = shownRate(r);
-        return r.cost === null || y === null
-          ? []
-          : [
-              {
-                id: r.row.rowId,
-                model: r.row.modelKey,
-                artifact: r.row.artifact,
-                family: modelFamily(r.row.artifact),
-                runtime: r.row.runtime,
-                quant: r.row.quant,
-                temperature: r.row.temperature,
-                x: r.cost.tokens,
-                y,
-                yCI: r.ci,
-                peak_memory_gb: r.cost.peakMemoryGb,
-                generation_tps: r.cost.genTps,
-                wall_time_sec: r.cost.wallSec,
-                complete: r.complete,
-                suites: r.challenges,
-              },
-            ];
-      }),
-    [plotted],
-  );
+  const points = useMemo(() => scatterPoints(plotted), [plotted]);
   // The zoom filters the list: clamped into the extent the scatter fits to the
   // filtered points (as the scatter does), then one more row filter. The scatter
   // keeps every filtered point, so its extent never depends on the zoom.
@@ -286,6 +259,7 @@ function Shell({ index }: { index: IndexEntry[] }) {
                   onToggleMissing={() => setShowMissing((v) => !v)}
                   grouped={view.group === "model"}
                   dataset={dataset}
+                  scope={view.scope}
                   standing={ranks}
                   tpsDomain={tpsDomain}
                   hovered={hovered}
