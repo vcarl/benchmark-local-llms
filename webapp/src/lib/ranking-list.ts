@@ -1,7 +1,7 @@
 // What the ranking list shows beside a row's rate: the rank cell, the bar's
-// geometry, and which cost columns give way first in a narrow pane.
+// geometry, and the cost columns.
 import type { RankRange } from "../../../src/stats/rank-ranges";
-import type { ScopedRow, SortKey, Standing } from "./model";
+import type { ScopedRow, Standing } from "./model";
 
 /** `1–4`, or `1` when only one rank is possible. */
 export const rankText = ({ lo, hi }: RankRange): string => (lo === hi ? String(lo) : `${lo}–${hi}`);
@@ -34,10 +34,6 @@ export const rankCell = (r: ScopedRow, sub: boolean, s: Standing): RankCell => {
 
 export const COST_COLUMNS = ["efficiency", "tokens", "speed", "memory", "wall"] as const;
 export type CostColumn = (typeof COST_COLUMNS)[number];
-
-/** Cost columns, most important first: the sorted one, then list order. A narrow pane hides from the end. */
-export const costPriority = (sort: SortKey): CostColumn[] =>
-  [...COST_COLUMNS].sort((a, b) => Number(b === sort) - Number(a === sort));
 
 /** The toggle of the section below the ranking. */
 export const missingLabel = (n: number, grouped: boolean, open: boolean): string =>

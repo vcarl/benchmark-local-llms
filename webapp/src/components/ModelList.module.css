@@ -1,11 +1,11 @@
-/* Model list. Header and rows share one track set; cost columns sit in auto
-   columns after it, so hiding one needs no other track list. The container
-   queries at the end follow the pane's width. */
+/* Model list: one table at every pane width. Header and rows share one track
+   set, with the cost columns in auto columns after it. A pane narrower than
+   `min-width` scrolls sideways (the scroller is the list's parent) and the model
+   name stays pinned at its left edge. */
 .list {
   --toggle: 28px;
   --cols: 124px 34px minmax(0, 1fr) 76px 34px 34px;
-  container-type: inline-size;
-  min-width: 260px;
+  min-width: 900px;
   font-size: var(--fz-13);
 }
 .head,
@@ -20,7 +20,7 @@
 .head {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
   align-items: end;
   padding: var(--space-4) var(--space-6) var(--space-4) var(--toggle);
   background: var(--surface);
@@ -37,7 +37,7 @@
   width: 100%;
   padding: var(--space-4) var(--space-6) var(--space-4) var(--toggle);
   border: none;
-  background: transparent;
+  background: var(--surface);
   color: var(--text-primary);
   font: inherit;
   text-align: inherit;
@@ -48,7 +48,7 @@
 .hot { box-shadow: inset 2px 0 0 0 var(--accent-300); }
 /* Selected (URL `sel`): stays while the drilldown is open and across filter changes. */
 .sel,
-.sel:hover { background: color-mix(in srgb, var(--accent-700) 55%, transparent); box-shadow: inset 3px 0 0 0 var(--accent-300); }
+.sel:hover { background: color-mix(in srgb, var(--accent-700) 55%, var(--surface)); box-shadow: inset 3px 0 0 0 var(--accent-300); }
 
 .sub { padding-top: var(--space-2); padding-bottom: var(--space-2); font-size: var(--fz-12); }
 .sub .name { font-weight: 400; color: var(--text-secondary); font-size: var(--fz-11); }
@@ -58,7 +58,9 @@
 .rank { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--space-4); align-items: center; }
 .range { text-align: right; font-size: var(--fz-12); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sub .range { color: var(--text-secondary); font-weight: 400; }
-.modelHead { grid-column: span 2; }
+/* Pinned: opaque in its row's own colour, over the columns that slide under it. */
+.model, .modelHead { position: sticky; left: 0; z-index: 1; margin-left: calc(-1 * var(--space-4)); padding-left: var(--space-4); background: inherit; }
+.modelHead { align-self: stretch; display: flex; align-items: flex-end; }
 .model { min-width: 0; display: flex; flex-direction: column; }
 .name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta { font-size: var(--fz-11); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -95,22 +97,3 @@
 /* Expando for models without a complete config. */
 .missingToggle { display: block; width: 100%; margin-top: 8px; padding: 8px 12px; border: 0; border-top: 1px solid var(--border-subtle); background: none; color: var(--text-faint); font: inherit; font-size: var(--fz-12); text-align: left; cursor: pointer; }
 .missingToggle:hover { color: inherit; }
-
-/* Narrow pane: cost columns go first, least important first; then the bar moves
-   under its range and the glyph goes; then the clear wins. */
-@container (max-width: 832px) { .stat[data-cost="4"] { display: none; } }
-@container (max-width: 772px) { .stat[data-cost="3"] { display: none; } }
-@container (max-width: 712px) { .stat[data-cost="2"] { display: none; } }
-@container (max-width: 652px) { .stat[data-cost="1"] { display: none; } }
-@container (max-width: 592px) { .stat[data-cost="0"] { display: none; } }
-@container (max-width: 500px) {
-  .head, .row { grid-template-columns: 50px minmax(0, 1fr) 76px 34px 34px; }
-  .rank { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-  .range { text-align: left; }
-  .glyph { display: none; }
-  .modelHead { grid-column: auto; }
-}
-@container (max-width: 420px) {
-  .head, .row { grid-template-columns: 50px minmax(0, 1fr) 76px; }
-  .wins { display: none; }
-}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RankRange } from "../../../src/stats/rank-ranges";
 import type { ScopedRow, Standing } from "./model";
-import { barSpan, costPriority, missingLabel, rankCell, rankText } from "./ranking-list";
+import { barSpan, missingLabel, rankCell, rankText } from "./ranking-list";
 
 const range = (o: Partial<RankRange>): RankRange => ({ lo: 1, hi: 4, wins: 18, losses: 0, position: 1, field: 22, ...o });
 const row = (rowId: string, complete = true) => ({ row: { rowId, modelKey: "m" }, complete }) as ScopedRow;
@@ -41,11 +41,6 @@ describe("rankCell", () => {
     expect(rankCell(row("part", false), true, s)).toEqual({ text: "—" });
     expect(rankCell(row("best"), false, { models: new Map(), configs: new Map(), leaders: new Map() })).toEqual({ text: "" });
   });
-});
-
-it("costPriority keeps the sorted column longest", () => {
-  expect(costPriority("score")).toEqual(["efficiency", "tokens", "speed", "memory", "wall"]);
-  expect(costPriority("memory")).toEqual(["memory", "efficiency", "tokens", "speed", "wall"]);
 });
 
 it("missingLabel counts models, or configs when ungrouped", () => {
