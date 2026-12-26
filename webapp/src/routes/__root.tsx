@@ -285,7 +285,6 @@ function Shell({ index }: { index: IndexEntry[] }) {
                   showMissing={showMissing}
                   onToggleMissing={() => setShowMissing((v) => !v)}
                   grouped={view.group === "model"}
-                  sort={view.sort}
                   dataset={dataset}
                   standing={ranks}
                   tpsDomain={tpsDomain}

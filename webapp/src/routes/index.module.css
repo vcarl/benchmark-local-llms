@@ -69,6 +69,10 @@
    own strip; the list scrolls below them. */
 .listLane { display: flex; flex-direction: column; height: 100%; min-width: 0; }
 .listScroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+/* Always drawn while the table is wider than the pane: macOS hides scrollbars at rest, and with them the sign that columns continue. */
+.listScroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.listScroll::-webkit-scrollbar-corner { background: transparent; }
+.listScroll::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 5px; background: var(--border-default) content-box; }
 /* Container for the panel's @container rules: they follow the pane width, not the viewport. */
 .detailsLane { height: 100%; overflow-y: auto; container-type: inline-size; }
 
