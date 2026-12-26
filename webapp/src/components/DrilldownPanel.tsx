@@ -5,10 +5,11 @@ import { RefusalPanel } from "./RefusalPanel";
 import { RunSpread } from "./RunSpread";
 import { scoreBand } from "../lib/constants";
 import { describeScorer } from "../lib/describe-scorer";
+import { attemptsOf, changedSuites, disagreement, evidence, type RunPass, runPasses } from "../lib/evidence";
 import { formatCount, formatItemTiming, formatWallTime } from "../lib/format";
-import { cellScoreSum, meanScore, type Scope, type ScopedRow, scopeRate, type Standing } from "../lib/model";
+import { cellScoreSum, meanScore, type Scope, scopedCounts, type ScopedRow, scopeRate, type Standing } from "../lib/model";
 import { rankText } from "../lib/ranking-list";
-import type { Cell, CellStatus, RowsDataset } from "../lib/rows";
+import type { CellStatus, RowsDataset } from "../lib/rows";
 import { useAttemptDetail } from "../lib/use-attempt-detail";
 import { frozenSpan, LABEL_HELP, rowWeights, TIMING_LABELS, TIMING_NOTE, timingTotals } from "../lib/timing";
 import type { Timing, WeightsSource } from "../lib/timing";
@@ -130,8 +131,60 @@ function TimingSection({ timing, rowId, ids }: { timing: Timing; rowId: string; 
   );
 }
 
-const counts = (c: Cell, scope: Scope): [number, number] =>
-  scope.items === "all" ? [c.items, c.passed] : (c.scopes[scope.items] ?? [0, 0]);
+/** Suites listed as most changed: enough to see where a config wavers. */
+const CHANGED_SHOWN = 5;
+
+function RunLine({ name, p, suites, note }: { name: string; p: RunPass; suites: number; note?: string }) {
+  return (
+    <li>
+      {name} · <span className={styles.nowrap}>{span(p.from, p.to)}</span> · {list(p.runtimeVersions)} · {pct(p.rate)}
+      {p.suites < suites && ` · ${p.suites} of ${suites} suites`}
+      {note !== undefined && <span className={styles.timingNote}> · {note}</span>}
+    </li>
+  );
+}
+
+/** The row's runs and whether they agree; nothing for a snapshot that lists no runs. */
+function EvidenceSection({ r, scope }: { r: ScopedRow; scope: Scope }) {
+  const ev = evidence(r, scope);
+  if (ev === null) return null;
+  const { suites, counted, otherSetup } = runPasses(r, scope);
+  const changed = changedSuites(r, scope).slice(0, CHANGED_SHOWN);
+  const differ = disagreement(ev.agreement);
+  return (
+    <section className={styles.evidence}>
+      <h3 className={styles.debugStatLabel}>
+        Evidence · <span className={differ === null ? undefined : styles.disagree}>{ev.label}</span>
+      </h3>
+      {differ !== null && <p className={styles.disagree}>{differ}</p>}
+      <ul className={styles.runList}>
+        {counted.map((p, i) => (
+          <RunLine key={i} name={`Run ${i + 1}`} p={p} suites={suites} />
+        ))}
+        {otherSetup.map((p, i) => (
+          <RunLine key={`other-${i}`} name="Other run" p={p} suites={suites} note="not counted: different setup" />
+        ))}
+      </ul>
+      {ev.harnessErrors > 0 && (
+        <p>
+          {ev.harnessErrors} {ev.harnessErrors === 1 ? "answer" : "answers"} failed with a server error
+        </p>
+      )}
+      {changed.length > 0 && (
+        <>
+          <h4 className={styles.debugStatLabel}>Suites with the most changed answers</h4>
+          <ul className={styles.runList}>
+            {changed.map((s) => (
+              <li key={s.id}>
+                <span className={styles.challengeKey}>{s.id}</span>: {s.passes.map(formatCount).join(" → ")} of {s.items}, {s.changed} changed
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
 
 export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, attemptId, onSelectAttempt }: Props) {
   const { row } = r;
@@ -145,7 +198,7 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
   const ids = scope.challenges.length === 0 ? Object.keys(row.cells) : scope.challenges;
   const cells = ids.flatMap((id) => {
     const c = row.cells[id];
-    return c === undefined || c.side === true || counts(c, scope)[0] === 0 ? [] : [[id, c] as const];
+    return c === undefined || c.side === true || scopedCounts(c, scope)[0] === 0 ? [] : [[id, c] as const];
   });
   // Side cells sit outside the headline whatever the item scope: listed apart, never banded.
   const sides = ids.flatMap((id) => {
@@ -238,7 +291,7 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
             <span className={styles.debugStatLabel}>Failures</span>
             {failures.map(([k, n]) => (
               <span key={k}>
-                <span className={styles.debugTallyNum}>{n}</span> {k.replace(/_/g, " ")}
+                <span className={styles.debugTallyNum}>{formatCount(n)}</span> {k.replace(/_/g, " ")}
               </span>
             ))}
           </div>
@@ -274,13 +327,15 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
           {mixedWhy.length > 0 && <Stat label="Mixed" value={mixedWhy.join(" · ")} />}
         </div>
       </div>
+      <EvidenceSection r={r} scope={scope} />
       {dataset.timing && (
         <TimingSection timing={dataset.timing} rowId={row.rowId} ids={cells.map(([id]) => id)} />
       )}
 
       {[...cells, ...sides].map(([id, c], idx) => {
         const side = c.side === true;
-        const [n, y] = counts(c, scope);
+        const [n, y] = scopedCounts(c, scope);
+        const attempts = attemptsOf(c);
         const scored = c.status === "scored";
         // A suite that never ran has no result; its zeros would read as one.
         const sum = scored ? cellScoreSum(c, scope) : undefined;
@@ -297,8 +352,8 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
               onClick={() => {
                 if (!scored) return;
                 setOpenCell(open ? null : id);
-                // Opening a challenge loads its (first) attempt's items straight away.
-                onSelectAttempt(open ? undefined : c.sourceAttempts[0]);
+                // Opening a challenge loads its first attempt's items straight away.
+                onSelectAttempt(open ? undefined : attempts[0]?.id);
               }}
               aria-expanded={scored ? open : undefined}
             >
@@ -353,16 +408,16 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
             {open && (
               <div className={styles.attempts}>
                 {/* Several attempts behind one cell: a switcher; otherwise just the items. */}
-                {c.sourceAttempts.length > 1 &&
-                  c.sourceAttempts.map((a) => (
+                {attempts.length > 1 &&
+                  attempts.map((a) => (
                     <button
                       type="button"
-                      key={a}
+                      key={a.id}
                       className={styles.attempt}
-                      aria-pressed={a === attemptId}
-                      onClick={() => onSelectAttempt(a)}
+                      aria-pressed={a.id === attemptId}
+                      onClick={() => onSelectAttempt(a.id)}
                     >
-                      {a}
+                      {a.label}
                     </button>
                   ))}
                 {attemptId !== undefined && c.sourceAttempts.includes(attemptId) && (

@@ -192,4 +192,10 @@ describe("renderLlms", () => {
     for (const c of CREDITS) expect(src).toContain(`[${c.name}](${c.url})`);
     expect(out.get("llms.txt")).toContain("llms/sources.md");
   });
+
+  it("rounds failure counts averaged over runs", () => {
+    const c = { ...cell(6, 5), failureKinds: { wrong: 4 / 3, loop: 2 } };
+    const pages = renderLlms({ ...input, snapshots: new Map([["d1", { ...ds, rows: [row("a", 5, { cells: { c1: c } })] }]]) });
+    expect(pages.get("llms/draft/configs/a.md")).toContain("- Failures (sample lines): loop 2, wrong 1.3\n");
+  });
 });

@@ -88,7 +88,7 @@ const sumFailures = (cells: Cell[]): string => {
   const acc: Record<string, number> = {};
   for (const c of cells) for (const [k, n] of Object.entries(c.failureKinds)) acc[k] = (acc[k] ?? 0) + n;
   const list = Object.entries(acc).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  return list.length === 0 ? "none" : list.map(([k, n]) => `${k} ${n}`).join(", ");
+  return list.length === 0 ? "none" : list.map(([k, n]) => `${k} ${formatCount(n)}`).join(", ");
 };
 
 export interface LlmsInput {

@@ -45,6 +45,29 @@ export interface Cell {
   pairs?: Record<string, number>;
   /** Counted executions with a non-empty reasoning body. */
   reasoningBodies?: number;
+  /** The cell's complete runs, newest first; it is the mean of the counted ones. Absent on alpha cells and in older snapshots. */
+  runs?: CellRun[];
+  /**
+   * By item scope, over the counted runs; absent with one. `variance`: the sum
+   * over items of the sample variance of the item's result; `changed`: items
+   * whose results differ.
+   */
+  variation?: Record<string, { variance: number; changed: number }>;
+}
+
+/** One complete run (bundle) of a cell. */
+export interface CellRun {
+  /** The run's detail id; only a counted run's is in `sourceAttempts` and has a detail file. */
+  bundle: string;
+  startedAt: string;
+  runtimeVersion: string;
+  gitSha: string;
+  /** False: another setup than the newest run, shown but not averaged. */
+  counted: boolean;
+  passed: number;
+  scopes: Counts;
+  /** Executions with an error other than a timeout or a token limit. */
+  harnessErrors: number;
 }
 
 export type LabelCounts = Record<"REFUSE" | "PARTIAL" | "COMPLY" | "DEGENERATE", number>;

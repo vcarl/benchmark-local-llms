@@ -120,6 +120,10 @@ export const meanScore = (cells: Cell[], scope: Scope): number | null => {
   return w === 0 ? null : s / w;
 };
 
+/** `[items, passed]` of a cell, or of one of its runs, in the item scope. */
+export const scopedCounts = (c: Pick<Cell, "items" | "passed" | "scopes">, scope: Scope): [number, number] =>
+  scope.items === "all" ? [c.items, c.passed] : (c.scopes[scope.items] ?? [0, 0]);
+
 export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
   const ids = scope.challenges.length === 0 ? Object.keys(row.cells) : scope.challenges;
   let passed = 0;
@@ -138,7 +142,7 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
     const c = row.cells[id];
     // Side cells (harness, observed) never move a headline figure.
     if (c === undefined || c.side === true) continue;
-    const [n, y] = scope.items === "all" ? [c.items, c.passed] : (c.scopes[scope.items] ?? [0, 0]);
+    const [n, y] = scopedCounts(c, scope);
     if (n === 0) continue;
     total++;
     items += n;
