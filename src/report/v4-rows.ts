@@ -47,6 +47,7 @@ import { ScorerBlob } from "../scoring/rules.js";
 import { bundlePath, type Execution, readBundle, type VerifiedBundle } from "../store/bundle.js";
 import { digestOf } from "../store/digest.js";
 import { conflicts, readScores, type ScoreRecord } from "../store/scores.js";
+import { later } from "./cell-runs.js";
 
 /** One execution of a listed bundle with its score record at the eval version. */
 export interface ScoredExecution {
@@ -126,11 +127,6 @@ export const scoredExecutions = (
 
 const rowIdOf = ({ header }: VerifiedBundle) =>
   `${header.configDigest}@${header.env.hardwareId}@${header.run.contributor}`;
-
-/** The more recently started bundle; a tie goes to the lower digest. */
-const later = (a: VerifiedBundle, b: VerifiedBundle) =>
-  a.header.run.startedAt > b.header.run.startedAt ||
-  (a.header.run.startedAt === b.header.run.startedAt && a.digest < b.digest);
 
 const counted = ({ bundle, execution, record }: ScoredExecution): Counted => ({
   line: {
