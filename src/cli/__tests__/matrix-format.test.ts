@@ -29,10 +29,11 @@ it("renders a grid with a totals line", () => {
   const cells: MatrixCell[] = [
     { configId: "m1", challengeStem: "code", challengeId: "code", status: "PASS", score: 1 },
     { configId: "m1", challengeStem: "math", challengeId: "math", status: "FAIL", score: 0.5 },
+    { configId: "m1", challengeStem: "refusal", challengeId: "refusal", status: "SKIPPED" },
   ];
-  const grid = formatMatrixGrid(cells, ["m1"], ["code", "math"]);
+  const grid = formatMatrixGrid(cells, ["m1"], ["code", "math", "refusal"]);
   expect(grid).toContain("m1");
   expect(grid).toContain("code");
   expect(grid).toContain("math");
-  expect(grid).toMatch(/1 \/ 2 cells passed/);
+  expect(grid).toMatch(/1 \/ 3 cells passed, 1 skipped/);
 });

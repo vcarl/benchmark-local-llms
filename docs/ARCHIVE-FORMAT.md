@@ -274,7 +274,9 @@ The profile is probed once per process; any probe that fails leaves its field ab
 
 ## Memory
 
-`peakMemoryGb` is best-effort. The supervisor samples the model server's RSS (`ps -o rss=`) once immediately after the health gate (post model-load) and then every 30 s. For an attempt shorter than the poll interval, the recorded value reflects the loaded footprint at health rather than a true sustained peak. `0` legitimately means "unknown" (no sample landed, or `ps` could not be read) — it is not a failure. On Apple Silicon the figure is RSS only and undercounts Metal/MLX wired GPU buffers.
+`peakMemoryGb` is the model server's peak RSS from its boot to the end of that execution. `run` and `contribute` boot a server per challenge, so a challenge's figure (the maximum over its executions) covers that challenge alone. Figures are comparable between challenges only when each server ran just that challenge: bundles whose run shared one server across challenges carry the server's peak so far, including the challenges that ran before.
+
+The figure is best-effort. The supervisor samples the model server's RSS (`ps -o rss=`) once immediately after the health gate (post model-load) and then every 30 s. For an attempt shorter than the poll interval, the recorded value reflects the loaded footprint at health rather than a true sustained peak. `0` legitimately means "unknown" (no sample landed, or `ps` could not be read) — it is not a failure. On Apple Silicon the figure is RSS only and undercounts Metal/MLX wired GPU buffers.
 
 ## Request timing
 

@@ -52,9 +52,8 @@ export const formatMatrixGrid = (
   });
 
   const passed = cells.filter((c) => c.status === "PASS").length;
-  const skippedRows = new Set(cells.filter((c) => c.status === "SKIPPED").map((c) => c.configId))
-    .size;
-  const totals = `${passed} / ${cells.length} cells passed, ${skippedRows} row(s) skipped`;
+  const skipped = cells.filter((c) => c.status === "SKIPPED").length;
+  const totals = `${passed} / ${cells.length} cells passed, ${skipped} skipped`;
 
   return [head, ...rows, "", totals].join("\n");
 };

@@ -4,7 +4,7 @@ The harness runs work as **bundles**: one `(configuration × challenge)` pairing
 
 ## Scope-managed resources
 
-Every subprocess, HTTP session, and SSE connection is acquired inside an `Effect.Scope`. Closing the scope runs all registered finalizers in LIFO order, so acquisition implies guaranteed release — no path through completion or interruption leaves a resource live. Each configuration's server is acquired inside an `Effect.scoped` region that also covers every bundle written against it. The server's shutdown finalizer is installed **before** the health wait, so even a boot-time health timeout escalates termination cleanly instead of orphaning a half-started server.
+Every subprocess, HTTP session, and SSE connection is acquired inside an `Effect.Scope`. Closing the scope runs all registered finalizers in LIFO order, so acquisition implies guaranteed release — no path through completion or interruption leaves a resource live. Each executed cell's server is acquired inside an `Effect.scoped` region that also covers the bundle written against it. The server's shutdown finalizer is installed **before** the health wait, so even a boot-time health timeout escalates termination cleanly instead of orphaning a half-started server.
 
 Ref: `src/orchestration/run-matrix.ts`, `src/llm/servers/supervisor.ts`.
 
