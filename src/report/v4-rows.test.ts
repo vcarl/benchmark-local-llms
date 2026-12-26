@@ -9,11 +9,15 @@ import { writeManifest } from "../dataset/manifest.js";
 import { LlmTimeoutError } from "../errors/index.js";
 import type { Cell } from "../legacy/rows.js";
 import { stringifyLlmError } from "../orchestration/run-prompt.js";
-import { MESSAGES_DIGEST, makeDraftRelease } from "../release/__tests__/fixtures.js";
-import { commitRelease } from "../release/release.js";
+import {
+  MATH_CHALLENGE,
+  MESSAGES_DIGEST,
+  makeDraftRelease,
+} from "../release/__tests__/fixtures.js";
+import { commitRelease, syncRelease } from "../release/release.js";
 import { execution, header } from "../store/__tests__/fixtures.js";
 import type { BundleHeader, Execution } from "../store/bundle.js";
-import { appendExecution, createOpenBundle, sealBundle } from "../store/bundle.js";
+import { appendExecution, createOpenBundle, hardwareIdOf, sealBundle } from "../store/bundle.js";
 import { digestOf } from "../store/digest.js";
 import { appendScores, readScores } from "../store/scores.js";
 import { buildSnapshot, type ReportOptions, runReport } from "./index.js";
@@ -100,7 +104,7 @@ const snapshot = async () =>
 const ALL = ["a", "b", "chain#1", "chain#2"];
 
 describe("v4 rows", () => {
-  it("one row per config × hardware × contributor, cells over the release's challenge set", async () => {
+  it("one row per config, cells over the release's challenge set", async () => {
     const mine = await seal("r1", [
       exec("a", "4"),
       exec("b", "9"),
@@ -119,11 +123,9 @@ describe("v4 rows", () => {
       ranked: false,
     });
     expect(snap.inputs.runners).toEqual([]);
-    expect(
-      snap.rows.map((r) => [r.rowId.split("@")[2], r.passed, r.items, r.cells["math"]?.status]),
-    ).toEqual([
-      ["local", 4, 4, "scored"],
-      ["bob", 0, 4, "not_run"],
+    // Bob's bundle is incomplete, so it adds nothing to the row.
+    expect(snap.rows.map((r) => [r.rowId, r.passed, r.items, r.cells["math"]?.status])).toEqual([
+      [header().configDigest, 4, 4, "scored"],
     ]);
     const row = snap.rows[0];
     expect(row?.cells["math"]?.sourceAttempts).toEqual([mine]);
@@ -146,6 +148,12 @@ describe("v4 rows", () => {
     // Run 2's results only: no pooling of run 1's pass on a, run 3 is incomplete.
     expect(cell).toMatchObject({ status: "scored", passed: 1, scoreSum: 1, sourceAttempts: [two] });
 
+    // Another contributor's copy is still a copy.
+    const sent = await seal("r6", all({ b: "9" }), "bob", day(3));
+    await manifest([one, two, sent]);
+    await score();
+    expect((await snapshot()).rows[0]?.cells["math"]?.runs?.map((r) => r.bundle)).toEqual([sent]);
+
     // Two copies started together: the lower bundle digest counts.
     const tieA = await seal("r4", all({ a: "4" }), "local", day(4));
     const tieB = await seal("r5", all({ a: "4", b: "9" }), "local", day(4));
@@ -162,12 +170,16 @@ describe("v4 rows", () => {
     const runOn = (
       d: number,
       outputs: Record<string, string>,
-      over: { env?: Partial<BundleHeader["env"]>; exec?: Record<string, Partial<Execution>> } = {},
+      over: {
+        env?: Partial<BundleHeader["env"]>;
+        exec?: Record<string, Partial<Execution>>;
+        contributor?: string;
+      } = {},
     ) =>
       seal(
         `run-${d}`,
         ALL.map((i) => ({ ...exec(i, outputs[i] ?? "wrong", day(d)), ...over.exec?.[i] })),
-        "local",
+        over.contributor ?? "local",
         day(d),
         over.env,
       );
@@ -190,13 +202,19 @@ describe("v4 rows", () => {
         sourceAttempts: [one, two].sort(),
         variation: { core: { variance: 0.5, changed: 1 } },
       });
-      const common = { runtimeVersion: "test", gitSha: "0".repeat(40), harnessErrors: 0 };
+      const common = {
+        contributor: "local",
+        hardwareId: header().env.hardwareId,
+        runtimeVersion: "test",
+        gitSha: "0".repeat(40),
+        harnessErrors: 0,
+        cost: { tokens: 8, wallSec: 2, peakMemoryGb: 1, genTps: 20 },
+      };
       expect(cell?.runs).toEqual([
         {
           ...common,
           bundle: two,
           startedAt: day(2),
-          counted: true,
           passed: 2,
           scopes: { core: [4, 2] },
         },
@@ -204,7 +222,6 @@ describe("v4 rows", () => {
           ...common,
           bundle: one,
           startedAt: day(1),
-          counted: true,
           passed: 1,
           scopes: { core: [4, 1] },
         },
@@ -235,22 +252,94 @@ describe("v4 rows", () => {
       expect(cell?.samples).toEqual([1, 3]);
     });
 
-    it("lists a run on another runtime version without counting it", async () => {
+    it("counts runs on older runtime versions beside a newer one", async () => {
       const older = await runOn(1, { a: "4", b: "9" }, { env: { runtimeVersion: "old" } });
       const newer = await runOn(3, { a: "4" });
       const between = await runOn(2, { b: "9", a: "4" }, { env: { runtimeVersion: "old" } });
       const cell = await cellOf([older, newer, between]);
       expect(cell).toMatchObject({
-        passed: 1,
-        sourceAttempts: [newer],
-        runtimeVersions: ["test"],
+        sourceAttempts: [older, newer, between].sort(),
+        runtimeVersions: ["old", "test"],
       });
-      expect(cell).not.toHaveProperty("variation");
-      expect(cell?.runs?.map((r) => [r.bundle, r.counted, r.passed, r.runtimeVersion])).toEqual([
-        [newer, true, 1, "test"],
-        [between, false, 2, "old"],
-        [older, false, 2, "old"],
+      expect(cell?.passed).toBeCloseTo(5 / 3, 12);
+      expect(cell?.runs?.map((r) => [r.bundle, r.passed, r.runtimeVersion])).toEqual([
+        [newer, 1, "test"],
+        [between, 2, "old"],
+        [older, 2, "old"],
       ]);
+    });
+
+    const server = { ...header().env.hardware, cpu: "Server CPU", memoryGb: 512 };
+    const SERVER = { hardware: server, hardwareId: hardwareIdOf(server), runtimeVersion: "b2" };
+    /** Every execution ten times slower than the fixture's. */
+    const slow = Object.fromEntries(
+      ALL.map((i) => [i, { measured: { ...exec(i, "4").measured, wallTimeSec: 5 } }]),
+    );
+
+    it("merges two contributors on two machines into one row, its cost from one machine", async () => {
+      const laptop = header().env;
+      const mine = [await runOn(1, { a: "4" }), await runOn(2, { a: "4" })];
+      const theirs = await runOn(
+        3,
+        { a: "4", b: "9", "chain#1": "2", "chain#2": "4" },
+        { env: SERVER, contributor: "bob", exec: slow },
+      );
+      await manifest([...mine, theirs]);
+      await score();
+      const snap = await snapshot();
+      expect(snap.rows).toHaveLength(1);
+      const row = snap.rows[0];
+      expect(row?.passed).toBe(2);
+      expect(row?.passRate).toBe(0.5);
+      expect([...(row?.provenance.submitters ?? [])].sort()).toEqual(["bob", "local"]);
+      expect(snap.hardware).toEqual({
+        [laptop.hardwareId]: laptop.hardware,
+        [SERVER.hardwareId]: server,
+      });
+      // Both machines ran the one suite; the laptop has the most runs.
+      expect(row?.hardwareId).toBe(laptop.hardwareId);
+      const cell = row?.cells["math"];
+      expect(cell?.cost?.wallSec).toBe(2);
+      expect(cell?.runs?.map((r) => [r.contributor, r.hardwareId, r.cost?.wallSec])).toEqual([
+        ["bob", SERVER.hardwareId, 20],
+        ["local", laptop.hardwareId, 2],
+        ["local", laptop.hardwareId, 2],
+      ]);
+    });
+
+    it("scores a suite that only another machine ran, without a cost", async () => {
+      const draft = path.join(opts.releasesDir, "draft");
+      await fsp.writeFile(
+        path.join(draft, "challenges", "extra.yaml"),
+        MATH_CHALLENGE.replace("id: math", "id: extra"),
+      );
+      await run(syncRelease(draft));
+      const on = (
+        challenge: string,
+        d: number,
+        contributor: string,
+        env: Partial<BundleHeader["env"]>,
+      ) =>
+        run(
+          Effect.gen(function* () {
+            const h = header({
+              challenge,
+              run: { ...header().run, id: challenge, contributor, startedAt: day(d) },
+              env: { ...header().env, ...env },
+            });
+            const open = yield* createOpenBundle(opts.store, h);
+            for (const i of ALL)
+              yield* appendExecution(open, { ...exec(i, "4"), item: `${challenge}/${i}` });
+            return yield* sealBundle(opts.store, open, "2026-01-01T00:01:00.000Z");
+          }),
+        );
+      await manifest([await on("math", 2, "local", {}), await on("extra", 1, "bob", SERVER)]);
+      await score();
+      const row = (await snapshot()).rows[0];
+      expect(row?.cells["extra"]).toMatchObject({ status: "scored", cost: null });
+      expect(row?.cells["extra"]?.runs?.[0]?.cost).not.toBeNull();
+      expect(row?.cells["math"]?.cost).not.toBeNull();
+      expect(row?.completeness.state).toBe("complete");
     });
 
     it("counts an errored execution as failed, and as a harness error unless it is a limit", async () => {
@@ -363,6 +452,33 @@ describe("v4 rows", () => {
     ]);
   });
 
+  it("labels a config by its settings, never by the machine that ran it", async () => {
+    const elsewhere = { ...header().env.hardware, memoryGb: 512 };
+    const bundle = (maxTokens: number, env: Partial<BundleHeader["env"]>) =>
+      run(
+        Effect.gen(function* () {
+          const config = { ...header().config, maxTokens };
+          const open = yield* createOpenBundle(opts.store, {
+            ...header({ run: { ...header().run, id: `r${maxTokens}` } }),
+            config,
+            configDigest: digestOf(config),
+            env: { ...header().env, ...env },
+          });
+          yield* appendExecution(open, exec("a", "4"));
+          return yield* sealBundle(opts.store, open, "2026-01-01T00:01:00.000Z");
+        }),
+      );
+    await manifest([
+      await bundle(128, {}),
+      await bundle(256, { hardware: elsewhere, hardwareId: hardwareIdOf(elsewhere) }),
+    ]);
+    await score();
+    const { rows, hardware } = await snapshot();
+    expect(rows.map((r) => r.variantLabel).sort()).toEqual(["maxTokens 128", "maxTokens 256"]);
+    // Neither row has a complete run; each still names its machine.
+    expect(rows.every((r) => hardware[r.hardwareId] !== undefined)).toBe(true);
+  });
+
   it("tells config versions apart by weights digest, unknown when unrecorded", async () => {
     const config = (weightsDigest: string | null) => ({ ...header().config, weightsDigest });
     const bundle = (runId: string, weightsDigest: string | null) =>
@@ -461,17 +577,22 @@ describe("v4 rows", () => {
 });
 
 describe("evaluation timing", () => {
-  it("labels a frozen release's items against each counted bundle's weights date", async () => {
+  it("labels a frozen release's items against each row's weights date", async () => {
     await run(commitRelease(opts.releasesDir, "2027.1", path.join(opts.releasesDir, "draft")));
     const frozen = JSON.parse(
       await fsp.readFile(path.join(opts.releasesDir, "2027.1", "release.json"), "utf8"),
     );
-    const bundle = (contributor: string, publishedAt: string | null) =>
+    // One config per weights date, told apart by configId.
+    const bundle = (configId: string, publishedAt: string | null) =>
       run(
         Effect.gen(function* () {
+          const config = { ...header().config, artifact: `o/${configId}` };
           const h = header({
             release: "2027.1",
-            run: { ...header().run, id: contributor, contributor },
+            configId,
+            config,
+            configDigest: digestOf(config),
+            run: { ...header().run, id: configId },
           });
           const weightsSource = { repo: "o/m", revision: "a".repeat(40), publishedAt };
           const open = yield* createOpenBundle(opts.store, {
@@ -500,10 +621,7 @@ describe("evaluation timing", () => {
     await score();
     const { timing, rows } = await snapshot();
     expect(Object.values(timing?.items ?? {})).toEqual(ALL.map(() => frozen.committedAt));
-    const labels = rows.map((r) => [
-      r.provenance.submitters[0],
-      timing?.rows[r.rowId]?.["math"]?.labels,
-    ]);
+    const labels = rows.map((r) => [r.configId, timing?.rows[r.rowId]?.["math"]?.labels]);
     expect(Object.fromEntries(labels)).toEqual({
       old: { predates: 4, exposable: 0, unknown: 0 },
       new: { predates: 0, exposable: 4, unknown: 0 },

@@ -115,11 +115,11 @@ export interface Cell {
   /** `families` split by scope, so a scoped score has its own clusters. */
   readonly scopeFamilies: Record<string, Counts>;
   /**
-   * Failed sample lines per kind. A v4 cell has the mean over its counted runs, so
+   * Failed sample lines per kind. A v4 cell has the mean over its runs, so
    * it can be fractional; a run with more samples per item has more lines to count.
    */
   readonly failureKinds: Record<string, number>;
-  /** Cost of one pass over the counted lines; null unless scored. */
+  /** Cost of one pass over the counted lines; null unless scored, or when no run is on the row's machine. */
   readonly cost: CellCost | null;
   /** Min / max samples per item; null unless scored. */
   readonly samples: Span | null;
@@ -143,10 +143,13 @@ export interface Cell {
   readonly pairs?: Record<string, number>;
   /** Counted executions with a non-empty reasoning body. */
   readonly reasoningBodies?: number;
-  /** Scored v4 cells only: the cell's complete runs, newest first; it is the mean of the counted ones. */
+  /**
+   * Scored v4 cells only: the cell's complete runs, newest first. The cell is
+   * their mean, but its `cost` covers only the runs on the row's machine.
+   */
   readonly runs?: ReadonlyArray<CellRun>;
   /**
-   * By scope, over the counted runs; absent with one. `variance`: the sum over
+   * By scope, over the runs; absent with one. `variance`: the sum over
    * items of the sample variance of the item's result; `changed`: items whose
    * results differ.
    */
@@ -157,12 +160,13 @@ export interface Cell {
 export interface CellRun {
   readonly bundle: string;
   readonly startedAt: string;
+  readonly contributor: string;
+  readonly hardwareId: string;
   readonly runtimeVersion: string;
   readonly gitSha: string;
-  /** False: another setup than the newest run, shown but not averaged. */
-  readonly counted: boolean;
   readonly passed: number;
   readonly scopes: Counts;
+  readonly cost: CellCost | null;
   /** Executions with an error other than a timeout or a token limit. */
   readonly harnessErrors: number;
 }
@@ -183,6 +187,7 @@ export interface Row {
   readonly modelName: string;
   readonly configHash: string;
   readonly configId: string;
+  /** The machine the row's cost figures come from; a legacy row's only machine. */
   readonly hardwareId: string;
   readonly artifact: string;
   readonly runtime: string;
@@ -790,7 +795,8 @@ export const assembleRows = (input: {
     });
   }
 
-  // Variant: the fields (and machine) that differ among rows of one artifact.
+  // Variant: the fields that differ among rows of one artifact, and a legacy
+  // row's machine (a v4 row merges machines, so none tells it apart).
   const hwLabel = (id: string) => {
     const p = hardware[id];
     return p === undefined ? id : `${p.cpu} ${p.memoryGb}GB`;
@@ -805,7 +811,7 @@ export const assembleRows = (input: {
       const vals = new Set(siblings.map((s) => variantValue(fieldsOf(s.rowId), f)));
       if (vals.size > 1) variant[f] = variantValue(fieldsOf(r.rowId), f);
     }
-    if (new Set(siblings.map((s) => s.hardwareId)).size > 1)
+    if (input.dataset.legacy && new Set(siblings.map((s) => s.hardwareId)).size > 1)
       variant["hardware"] = hwLabel(r.hardwareId);
     return {
       ...r,

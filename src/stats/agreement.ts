@@ -11,10 +11,9 @@ export interface RepeatedCell {
   /** Items in scope. */
   readonly items: number;
   /**
-   * Items passed by each listed run, oldest first, in scope; null for a run that
-   * does not count. Its slot stays, so slot `j` is the same rerun in every cell.
-   * A cell with no listed run from an earlier session is offset by one from the
-   * cells that have it: nothing recorded tells the two cases apart.
+   * Items passed in scope by the run in each slot, oldest slot first; null where
+   * the cell has no run in it. Every cell has the same slots, so slot `j` is the
+   * same pass in every cell.
    */
   readonly passes: ReadonlyArray<number | null>;
   /** Sum over in-scope items of each item's per-run variance; 0 with one run. */
@@ -24,7 +23,7 @@ export interface RepeatedCell {
 }
 
 export interface Agreement {
-  /** Fewest and most counted runs over the cells. */
+  /** Fewest and most runs over the cells. */
   readonly runs: readonly [number, number];
   readonly agree: boolean;
   /**
@@ -49,7 +48,7 @@ interface Pair {
   readonly p: number;
 }
 
-/** Runs `i` and `j`, over the cells where both count. */
+/** Slots `i` and `j`, over the cells with a run in both. */
 const pairOf = (cells: ReadonlyArray<RepeatedCell>, i: number, j: number): Pair | null => {
   const shared = cells.flatMap((c) => {
     const [a, b] = [c.passes[i] ?? null, c.passes[j] ?? null];
