@@ -4,7 +4,7 @@ import { agreement, type RepeatedCell } from "./agreement.js";
 const cell = (
   weight: number,
   items: number,
-  passes: ReadonlyArray<number>,
+  passes: ReadonlyArray<number | null>,
   changed: number,
   variance = changed / 2,
 ): RepeatedCell => ({ weight, items, passes, variance, changed });
@@ -74,6 +74,35 @@ describe("agreement", () => {
     expect(r.agree).toBe(false);
     expect(r.widest?.a).toBeCloseTo(0.5, 6);
     expect(r.widest?.b).toBeCloseTo(0.8, 6);
+  });
+
+  describe("three reruns of 24 suites, the second 2 points low, 8 other answers per suite changing", () => {
+    const CHANGED = 2 + 8;
+    // Each changed answer differs in one run of n: a variance of 1/n.
+    const suites = (count: number, passes: ReadonlyArray<number | null>) =>
+      Array.from({ length: count }, () =>
+        cell(1, 100, passes, CHANGED, CHANGED / passes.filter((p) => p !== null).length),
+      );
+
+    it("disagrees when every suite holds the same runs", () => {
+      const r = agreement(suites(24, [80, 78, 80]));
+      expect(r).toMatchObject({ runs: [3, 3], agree: false, widest: { suites: 24 } });
+      expect(r.widest?.a).toBeCloseTo(0.8, 6);
+      expect(r.widest?.b).toBeCloseTo(0.78, 6);
+    });
+
+    it("disagrees when the older run counts in only 8 suites", () => {
+      const r = agreement([...suites(16, [null, 80, 78, 80]), ...suites(8, [80, 80, 78, 80])]);
+      expect(r).toMatchObject({ runs: [3, 4], agree: false, widest: { suites: 24 } });
+      expect(r.widest?.a).toBeCloseTo(0.8, 6);
+      expect(r.widest?.b).toBeCloseTo(0.78, 6);
+    });
+
+    it("misses it when 16 suites leave out the slot of the older run: the caller must keep it", () => {
+      expect(agreement([...suites(16, [80, 78, 80]), ...suites(8, [80, 80, 78, 80])]).agree).toBe(
+        true,
+      );
+    });
   });
 
   it("never returns NaN when the noise is 0", () => {

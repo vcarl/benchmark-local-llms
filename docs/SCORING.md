@@ -257,9 +257,9 @@ Counts can therefore be fractional.
 
 ### Agreement between runs
 
-Several runs of a config **agree** when their pass rates differ by no more than run-to-run chance explains (`src/stats/agreement.ts`). Run `j` of a row is the `j`-th counted run, oldest first, of each headline suite that has one.
+Several runs of a config **agree** when their pass rates differ by no more than run-to-run chance explains (`src/stats/agreement.ts`). Run `j` of a row is the `j`-th **listed** run, oldest first, of each headline suite that has one. A listed run that is not counted keeps its place but is left out, so a rerun of all suites is one run even when an older run counts in only some of them. Limit: a suite with no listed run from an earlier session is offset by one from the suites that have it, because a snapshot does not record which runs belong to one session.
 
-1. Every two runs are compared on the suites both hold, so a difference in suites never looks like disagreement. `D` is the difference of their pass rates, weighted like the row's.
+1. Every two runs are compared on the suites where both count, so a difference in suites never looks like disagreement. `D` is the difference of their pass rates, weighted like the row's.
 2. The noise is `sqrt(2 · Σ_c (w(c)/items(c))² · variance(c)) / Σ_c w(c)` over those suites, and `D` / noise is tested on Student's t with `changed − 1` degrees of freedom, `changed` summed over the suites. Items are treated as independent here: repeated draws of a fixed item are, even within a family.
 3. A pair whose suites have fewer than 5 changed items is not tested: too little varied to estimate the noise.
 4. The runs **disagree** when any tested pair's p-value is below 1% divided by the number of tested pairs. Otherwise they agree.

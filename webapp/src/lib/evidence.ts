@@ -1,6 +1,8 @@
 // What repeat runs say about a row: how many there are, whether they agree, and
-// the runs behind them. A cell's passes are taken oldest first, so "run j" is
-// the j-th counted run of every suite that has one.
+// the runs behind them. Runs are matched across suites by slot: slot j is a
+// suite's j-th listed run, oldest first, and a run that does not count leaves
+// its slot empty, so a rerun stays one run. A suite with no listed run from an
+// earlier session is offset by one from the suites that have it.
 import { type Agreement, agreement, type RepeatedCell } from "../../../src/stats/agreement";
 import { type Scope, scopedCounts, type ScopedRow } from "./model";
 import type { Cell, CellRun, Row } from "./rows";
@@ -37,7 +39,8 @@ const cellsInScope = (row: Row, scope: Scope): SuiteCell[] =>
 
 const isCounted = (x: CellRun): boolean => x.counted;
 
-const oldestFirst = (c: Cell, keep: (x: CellRun) => boolean): CellRun[] => (c.runs ?? []).filter(keep).reverse();
+/** The cell's listed runs, oldest first, null in the slots of the runs not kept. */
+const slotsOf = (c: Cell, keep: (x: CellRun) => boolean): (CellRun | null)[] => (c.runs ?? []).map((x) => (keep(x) ? x : null)).reverse();
 
 const passedIn = (c: Cell, x: CellRun, scope: Scope): number => scopedCounts({ ...x, items: c.items }, scope)[1];
 
@@ -47,14 +50,14 @@ const repeated = (c: Cell, scope: Scope): RepeatedCell => {
   return {
     weight: weightOf(c),
     items: scopedCounts(c, scope)[0],
-    passes: oldestFirst(c, isCounted).map((x) => passedIn(c, x, scope)),
+    passes: slotsOf(c, isCounted).map((x) => x && passedIn(c, x, scope)),
     variance: vs.reduce((s, v) => s + v.variance, 0),
     changed: vs.reduce((s, v) => s + v.changed, 0),
   };
 };
 
 const errorsIn = (cells: SuiteCell[]): number =>
-  cells.reduce((s, [, c]) => s + oldestFirst(c, isCounted).reduce((t, x) => t + x.harnessErrors, 0), 0);
+  cells.reduce((s, [, c]) => s + (c.runs ?? []).filter(isCounted).reduce((t, x) => t + x.harnessErrors, 0), 0);
 
 const isConfirmed = (row: Row): boolean => {
   const headline = cellsInScope(row, FULL_SET).filter(([, c]) => weightOf(c) > 0);
@@ -90,7 +93,7 @@ export const disagreement = ({ agree, widest }: Agreement): string | null =>
 export const serverErrors = (n: number): string | null =>
   n === 0 ? null : `${n} ${n === 1 ? "answer" : "answers"} failed with a server error`;
 
-/** One run of a row: the j-th run of each suite that has one. */
+/** One run of a row: the runs in one slot of its suites. */
 export interface RunPass {
   /** Span of its suites' start times. */
   from: string;
@@ -101,20 +104,27 @@ export interface RunPass {
   suites: number;
 }
 
+/** One pass per slot that any suite fills. */
 const passesOf = (cells: SuiteCell[], scope: Scope, keep: (x: CellRun) => boolean): RunPass[] => {
-  const lists = cells.map(([, c]) => ({ c, xs: oldestFirst(c, keep) }));
-  const most = Math.max(0, ...lists.map(({ xs }) => xs.length));
-  return Array.from({ length: most }, (_, j) => {
-    const held = lists.flatMap(({ c, xs }) => xs.slice(j, j + 1).map((x) => ({ c, x })));
+  const lists = cells.map(([, c]) => ({ c, xs: slotsOf(c, keep) }));
+  const slots = Math.max(0, ...lists.map(({ xs }) => xs.length));
+  return Array.from({ length: slots }, (_, j) => j).flatMap((j) => {
+    const held = lists.flatMap(({ c, xs }) => {
+      const x = xs[j] ?? null;
+      return x === null ? [] : [{ c, x }];
+    });
+    if (held.length === 0) return [];
     const starts = held.map(({ x }) => x.startedAt).sort();
     const weight = held.reduce((s, { c }) => s + weightOf(c), 0);
-    return {
-      from: starts[0] as string,
-      to: starts[starts.length - 1] as string,
-      runtimeVersions: [...new Set(held.map(({ x }) => x.runtimeVersion))].sort(),
-      rate: held.reduce((s, { c, x }) => s + (weightOf(c) * passedIn(c, x, scope)) / scopedCounts(c, scope)[0], 0) / weight,
-      suites: held.length,
-    };
+    return [
+      {
+        from: starts[0] as string,
+        to: starts[starts.length - 1] as string,
+        runtimeVersions: [...new Set(held.map(({ x }) => x.runtimeVersion))].sort(),
+        rate: held.reduce((s, { c, x }) => s + (weightOf(c) * passedIn(c, x, scope)) / scopedCounts(c, scope)[0], 0) / weight,
+        suites: held.length,
+      },
+    ];
   });
 };
 
@@ -149,7 +159,7 @@ export const changedSuites = (r: ScopedRow, scope: Scope): ChangedSuite[] =>
   cellsInScope(r.row, scope)
     .map(([id, c]) => {
       const { passes, items, changed } = repeated(c, scope);
-      return { id, passes: [...passes], items, changed };
+      return { id, passes: passes.filter((p) => p !== null), items, changed };
     })
     .filter((s) => s.changed > 0)
     .sort((a, b) => b.changed - a.changed || a.id.localeCompare(b.id));

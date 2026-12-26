@@ -110,6 +110,17 @@ describe("evidence", () => {
     expect(label(cells, view)).toBe("3 runs, disagree");
   });
 
+  it("finds a low rerun when the older run counts in only some suites", () => {
+    // 24 suites, three reruns, the second 2 points low, 8 other answers per suite changing.
+    const older = (counted: boolean) => runs("old", [80], { counted, startedAt: "2026-11-30T10:30:00.000Z" });
+    const suite = (counted: boolean) =>
+      cell([...runs("r", [80, 78, 80]), ...older(counted)], { variation: { core: { variance: 10 / (counted ? 4 : 3), changed: 10 } } });
+    const cells = Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`s${i}`, suite(i < 8)]));
+    const e = evidence(scoped(cells), ALL);
+    expect(e?.label).toBe("3–4 runs, disagree");
+    expect(disagreement(e!.agreement)).toBe("These runs differ by more than chance explains: 80.0% and 78.0% on the same 24 suites.");
+  });
+
   it("does not count runs on another setup", () => {
     const other = runs("old", [10], { counted: false, harnessErrors: 3 });
     expect(evidence(scoped({ a: cell([...runs("a", [60]), ...other]) }), ALL)).toMatchObject({ label: "1 run", harnessErrors: 0 });
@@ -138,13 +149,32 @@ describe("runPasses", () => {
     });
   });
 
+  it("keeps a rerun in one line when the run before it counts in only one suite", () => {
+    const suite = (counted: boolean) =>
+      cell([...runs("r", [60, 70, 80]), ...runs("orig", [50], { counted, startedAt: "2026-11-30T10:30:00.000Z", runtimeVersion: "b0" })]);
+    const { counted, otherSetup } = runPasses(scoped({ a: suite(false), b: suite(true) }), ALL);
+    expect(counted.map((p) => [p.from.slice(0, 10), p.to.slice(0, 10), p.rate, p.suites])).toEqual([
+      ["2026-11-30", "2026-11-30", 0.5, 1],
+      ["2026-12-01", "2026-12-01", 0.6, 2],
+      ["2026-12-02", "2026-12-02", 0.7, 2],
+      ["2026-12-03", "2026-12-03", 0.8, 2],
+    ]);
+    expect(otherSetup.map((p) => [p.rate, p.suites])).toEqual([[0.5, 1]]);
+  });
+
+  it("leaves no gap for a run no suite counts", () => {
+    const old = runs("old", [50], { counted: false, startedAt: "2026-11-30T10:30:00.000Z" });
+    const r = scoped({ a: cell([...runs("a", [60, 70]), ...old]), b: cell([...runs("b", [60, 70]), ...old]) });
+    expect(runPasses(r, ALL).counted.map((p) => p.rate)).toEqual([0.6, 0.7]);
+  });
+
   it("lists runs on another setup apart, one group per runtime version", () => {
     const old = (v: string, passed: number) => runs(v, [passed], { counted: false, runtimeVersion: v });
-    const r = scoped({ a: cell([...runs("a", [60]), ...old("v2", 30), ...old("v1", 10)]), b: cell([...runs("b", [60]), ...old("v2", 50)]) });
+    const r = scoped({ a: cell([...runs("a", [60]), ...old("v2", 30), ...old("v1", 10)]), b: cell([...runs("b", [60]), ...old("v2", 50), ...old("v1", 30)]) });
     const { counted, otherSetup } = runPasses(r, ALL);
     expect(counted.map((p) => p.rate)).toEqual([0.6]);
     expect(otherSetup.map((p) => [p.runtimeVersions, p.rate, p.suites])).toEqual([
-      [["v1"], 0.1, 1],
+      [["v1"], 0.2, 2],
       [["v2"], 0.4, 2],
     ]);
   });
@@ -158,11 +188,13 @@ describe("changedSuites", () => {
       many: cell(runs("many", [10, 12]), v(8)),
       still: cell(runs("still", [5, 5]), v(0)),
       once: cell(runs("once", [5])),
+      older: cell([...runs("older", [20, 21]), ...runs("old", [9], { counted: false })], v(1)),
       side: cell(runs("side", [5, 9]), { side: true, ...v(9) }),
     });
     expect(changedSuites(r, ALL)).toEqual([
       { id: "many", passes: [10, 12], items: ITEMS, changed: 8 },
       { id: "few", passes: [60, 66, 63], items: ITEMS, changed: 2 },
+      { id: "older", passes: [20, 21], items: ITEMS, changed: 1 },
     ]);
   });
 });
