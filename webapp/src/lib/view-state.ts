@@ -3,6 +3,7 @@
 // setting of the controls, and the active preset is derived, never stored.
 import { modelFamily } from "./artifact";
 import { type GroupBy, type ItemScope, type Scope, type ScopedRow, type SortKey, shownRate } from "./model";
+import { machinesOf, type Row } from "./rows";
 import { formatViewport, inView, parseViewport, type Viewport } from "./viewport";
 
 export const FACETS = ["runtime", "quant", "family", "hw", "sub"] as const;
@@ -82,6 +83,21 @@ export const parseView = (s: Record<string, unknown>, defaultSet: string): ViewS
     ...(vp === undefined ? {} : { vp }),
     ...(layout === undefined ? {} : { layout }),
   };
+};
+
+/**
+ * The view with its row ids as `rows` has them. A v4 row's id is its config
+ * digest; a link may hold `<digest>@<machine>@<contributor>`, which opens the
+ * same config. An id no row answers to stays as it is.
+ */
+export const resolveRows = (v: ViewState, rows: Row[]): ViewState => {
+  const ids = new Set(rows.map((r) => r.rowId));
+  const resolve = (id: string | undefined): string | undefined => {
+    if (id === undefined || ids.has(id)) return id;
+    const [digest = id, , contributor] = id.split("@");
+    return contributor !== undefined && ids.has(digest) ? digest : id;
+  };
+  return { ...v, row: resolve(v.row), sel: resolve(v.sel) };
 };
 
 /** State → URL search, defaults omitted. */
@@ -177,7 +193,7 @@ const facetValues = (r: ScopedRow, f: Facet): string[] => {
     case "family":
       return [modelFamily(r.row.artifact)];
     case "hw":
-      return [r.row.hardwareId];
+      return machinesOf(r.row);
     case "sub":
       return r.row.provenance.submitters;
   }

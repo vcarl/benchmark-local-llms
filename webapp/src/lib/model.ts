@@ -46,11 +46,13 @@ export interface ScopedRow {
    * items, so equal keys mean equal items. Paired tests use these.
    */
   paired: Map<string, Cluster>;
-  /** Cost of the scored cells in scope; null when none. */
+  /** Cost of the scored cells in scope that have one; null when none. */
   cost: CellCost | null;
-  /** Generation tokens per item over the scored cells (all their items: cost is not split by scope). */
+  /** The number of those cells. */
+  costSuites: number;
+  /** Generation tokens per item over those cells (all their items: cost is not split by scope). */
   tokensPerItem: number | null;
-  /** Wall seconds per item over the scored cells (same items as tokensPerItem); null without cost. */
+  /** Wall seconds per item over those cells (same items as tokensPerItem); null without cost. */
   wallPerItem: number | null;
   /** Null from scopeRow; withEfficiency fills it over the pool. */
   efficiency: number | null;
@@ -195,6 +197,7 @@ export const scopeRow = (row: Row, scope: Scope): ScopedRow => {
             peakMemoryGb: Math.max(...costs.map((c) => c.peakMemoryGb)),
             genTps: decodeSec === 0 ? 0 : timed.reduce((s, c) => s + c.tokens, 0) / decodeSec,
           },
+    costSuites: costs.length,
     tokensPerItem,
     wallPerItem: costItems === 0 ? null : costs.reduce((s, c) => s + c.wallSec, 0) / costItems,
     efficiency: null,

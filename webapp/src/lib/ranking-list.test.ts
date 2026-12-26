@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { RankRange } from "../../../src/stats/rank-ranges";
 import type { ScopedRow, Standing } from "./model";
-import { barSpan, missingLabel, rankCell, rankText } from "./ranking-list";
+import type { RowsDataset } from "./rows";
+import { barSpan, costSource, missingLabel, rankCell, rankText } from "./ranking-list";
 
 const range = (o: Partial<RankRange>): RankRange => ({ lo: 1, hi: 4, wins: 18, losses: 0, position: 1, field: 22, ...o });
 const row = (rowId: string, complete = true) => ({ row: { rowId, modelKey: "m" }, complete }) as ScopedRow;
@@ -46,4 +47,11 @@ describe("rankCell", () => {
 it("missingLabel counts models, or configs when ungrouped", () => {
   expect(missingLabel(12, true, false)).toBe("Show 12 models with missing suites");
   expect(missingLabel(1, false, true)).toBe("Hide 1 config with missing suites");
+});
+
+it("costSource names the machine, and the suites it ran when others ran more", () => {
+  const ds = { hardware: { hw: { cpu: "Apple M5 Max", memoryGb: 128 } } } as unknown as RowsDataset;
+  const r = (costSuites: number) => ({ row: { hardwareId: "hw" }, challenges: [15, 24], costSuites }) as ScopedRow;
+  expect(costSource(r(15), ds)).toBe("Measured on Apple M5 Max 128GB");
+  expect(costSource(r(3), ds)).toBe("Measured on Apple M5 Max 128GB, which ran 3 of these 15 suites");
 });

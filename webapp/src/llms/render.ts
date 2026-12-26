@@ -14,12 +14,13 @@ import {
   evidence,
   type RunPass,
   runPasses,
+  runSource,
   serverErrors,
 } from "../lib/evidence";
 import { formatCount } from "../lib/format";
 import { groupRows, type Scope, type ScopedRow, scopeRate, scopeRow, shownRate, sortRows, splitGroups, type Standing, standing } from "../lib/model";
-import { rankText } from "../lib/ranking-list";
-import { type Cell, hardwareLabel, type Row, type RowsDataset } from "../lib/rows";
+import { costSource, rankText } from "../lib/ranking-list";
+import { type Cell, hardwareLabel, machinesOf, type Row, type RowsDataset } from "../lib/rows";
 import { type IndexEntry, releaseHeading } from "../lib/snapshots";
 import { inScope } from "../lib/view-state";
 
@@ -49,28 +50,25 @@ const closedBook = (c: Cell | undefined) =>
 const CLOSED_BOOK_NOTE =
   "Knows it: real items answered correctly, over real items. Makes it up: fabricated items given a wrong answer instead of UNKNOWN, over fabricated items (lower is better; a truncated or missing answer is not counted).";
 /** `Run 1 · 2026-12-01 – 2026-12-02 · b9000 · 71.4% · 3 of 15 suites`, as the drilldown lists it. */
-const runLine = (name: string, p: RunPass, suites: number, note?: string) => {
+const runLine = (name: string, source: string[], p: RunPass, suites: number) => {
   const [from, to] = [p.from.slice(0, 10), p.to.slice(0, 10)];
   return `- ${[
     name,
+    ...source,
     from === to ? from : `${from} – ${to}`,
     p.runtimeVersions.join(", "),
     pct(p.rate),
     ...(p.suites < suites ? [`${p.suites} of ${suites} suites`] : []),
-    ...(note === undefined ? [] : [note]),
   ].join(" · ")}`;
 };
 /** A config's runs and whether they agree, as in the drilldown. */
-const evidenceSection = (s: ScopedRow, ev: Evidence): string => {
-  const { suites, counted, otherSetup } = runPasses(s, ALL);
+const evidenceSection = (s: ScopedRow, ev: Evidence, ds: RowsDataset): string => {
+  const { suites, passes } = runPasses(s, ALL);
   const changed = changedSuites(s, ALL).slice(0, CHANGED_SHOWN);
   return [
     `## Evidence: ${ev.label}`,
     disagreement(ev.agreement),
-    [
-      ...counted.map((p, i) => runLine(`Run ${i + 1}`, p, suites)),
-      ...otherSetup.map((p) => runLine("Other run", p, suites, "not counted: different setup")),
-    ].join("\n"),
+    passes.map((p, i) => runLine(`Run ${i + 1}`, runSource(p, s.row, ds), p, suites)).join("\n"),
     serverErrors(ev.harnessErrors),
     ...(changed.length === 0
       ? []
@@ -194,7 +192,7 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
       page(
         `# Leaderboard: ${ds.dataset.title}`,
         `> ${cite} ${listed.length} configs of ${new Set(listed.map((s) => s.row.modelKey)).size} models over ${ds.challengeSet.length} challenges (${ds.challengeSet.reduce((n, c) => n + c.items, 0)} items).`,
-        `One row per model: its best config among those that ran every suite. ${RANGES_NOTE} Beats and Loses to count the other models this one clearly beats and clearly loses to. Rows are in order of pass rate: the weighted mean of the per-challenge pass rates over every headline challenge of the set (each challenge file's weight; on the alpha set, items passed over every item), a failed item counting as a fail. ± is the 95% interval half-width in points (clustered by item family). Core and stretch are the pass rates over each item scope. Evidence is how many times the suites were run and whether the runs agree (— where the set does not list separate runs). Each config is one model on one stack (runtime, quant, chat template, sampler settings) on one machine. Method: [methodology](${links.methodology}). Interactive view: ${siteUrl}`,
+        `One row per model: its best config among those that ran every suite. ${RANGES_NOTE} Beats and Loses to count the other models this one clearly beats and clearly loses to. Rows are in order of pass rate: the weighted mean of the per-challenge pass rates over every headline challenge of the set (each challenge file's weight; on the alpha set, items passed over every item), a failed item counting as a fail. ± is the 95% interval half-width in points (clustered by item family). Core and stretch are the pass rates over each item scope. Evidence is how many times the suites were run and whether the runs agree (— where the set does not list separate runs). Each config is one model on one stack (runtime, quant, chat template, sampler settings); its page names the machines that ran it. Method: [methodology](${links.methodology}). Interactive view: ${siteUrl}`,
         table(
           RANK_COLUMNS,
           leads.flatMap((s) => {
@@ -247,6 +245,7 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
       ];
       const ev = evidence(s, ALL);
       const hw = ds.hardware[row.hardwareId];
+      const [, ...otherMachines] = machinesOf(row);
       const weights = row.variant.weights;
       const p = row.provenance;
       const all = ds.challengeSet.flatMap((c) => {
@@ -259,7 +258,7 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
         `${dir}/configs/${keyOf(s)}.md`,
         page(
           `# ${row.configId}: ${ds.dataset.title}`,
-          `> ${row.modelName} on ${row.runtime}${row.quant === null ? "" : ` ${row.quant}`}, ${hardwareLabel(ds, row.hardwareId)}. ${[rate, ...standings].join(". ")}. ${cite}`,
+          `> ${row.modelName} on ${row.runtime}${row.quant === null ? "" : ` ${row.quant}`}, ${machinesOf(row).map((id) => hardwareLabel(ds, id)).join(" and ")}. ${[rate, ...standings].join(". ")}. ${cite}`,
           [
             "## Config",
             `- Model: ${row.modelName} (\`${row.artifact}\`)`,
@@ -268,12 +267,13 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
             ...(row.variantLabel === "" ? [] : [`- Variant (what sets it apart from the model's other rows): ${row.variantLabel}`]),
             `- Config hash: \`${row.configHash}\` (covers weights, chat template, system prompt and sampler settings)`,
             `- Weights digest: ${weights === undefined ? "not shown in the snapshot; the config hash covers it" : `\`${weights}\` (prefix)`}`,
-            `- Hardware: ${hw === undefined ? row.hardwareId : `${hw.cpu} (${hw.cpuCores} CPU cores${hw.gpuCores === undefined ? "" : `, ${hw.gpuCores} GPU cores`}), ${hw.memoryGb} GB, ${hw.os}`} (\`${row.hardwareId}\`)`,
+            `- Hardware${otherMachines.length === 0 ? "" : " behind the cost figures"}: ${hw === undefined ? row.hardwareId : `${hw.cpu} (${hw.cpuCores} CPU cores${hw.gpuCores === undefined ? "" : `, ${hw.gpuCores} GPU cores`}), ${hw.memoryGb} GB, ${hw.os}`} (\`${row.hardwareId}\`)`,
+            ...(otherMachines.length === 0 ? [] : [`- Also run on: ${otherMachines.map((id) => `${hardwareLabel(ds, id)} (\`${id}\`)`).join(", ")}`]),
             `- Harness commits: ${p.gitShas.map((g) => `\`${g}\``).join(", ") || "not recorded"}`,
             `- Samples per item: ${p.samples === null ? "not recorded" : p.samples[0] === p.samples[1] ? p.samples[0] : `${p.samples[0]}–${p.samples[1]}`}${ev === null ? "" : " per run"}; submitters: ${p.submitters.join(", ")}`,
             `- Executed: ${row.freshness.executedFrom ?? "?"} – ${row.freshness.executedTo ?? "?"}`,
           ].join("\n"),
-          ev !== null && evidenceSection(s, ev),
+          ev !== null && evidenceSection(s, ev, ds),
           [
             "## Score",
             `- ${rate}`,
@@ -287,7 +287,7 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
             ? "## Cost\n\nNo cost recorded."
             : [
                 "## Cost",
-                `Measured on the hardware above; wall time and speed describe this machine and runtime, not the model alone.${ev === null ? "" : " Figures are for one run of the suites, averaged over the counted runs."}`,
+                `${costSource(s, ds)}; wall time and speed describe that machine and runtime, not the model alone.${ev === null ? "" : " Figures are for one run of the suites, averaged over the runs on that machine."}`,
                 "",
                 `- Generation tokens: ${s.cost.tokens.toFixed(0)} total, ${s.tokensPerItem?.toFixed(0) ?? "—"} per item`,
                 `- Wall time: ${s.cost.wallSec.toFixed(0)} s total, ${s.wallPerItem?.toFixed(1) ?? "—"} s per item`,
@@ -431,15 +431,15 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
       "> How the pass rates, intervals and ranks on these pages are computed. The repository docs are authoritative; this page summarizes them.",
       `- **Items and scorers.** Each challenge is a set of items with a deterministic scorer: exact match on a marked answer, constraint checks, JSON or tool-call matching, or code run against tests in a sandbox. There is no LLM judge. Items and prompts are public. [SCORING.md](${DOCS}/SCORING.md)`,
       `- **Pass rule.** An item passes only at a score of exactly 1. Partial credit (including the 0.75 for a correct answer in the wrong format) is recorded for diagnosis but counts as a fail. Errors, timeouts and malformed output are failures and are never filtered out. A resampled item counts once, at the share of its samples that passed. [§ Per-execution score vs pass rate](${DOCS}/SCORING.md#per-execution-score-vs-pass-rate)`,
-      `- **Pass rate.** A config's pass rate is the weighted mean of its per-challenge pass rates, Σ w·passed/items over Σ w across every headline challenge of the dataset's set (weights from the challenge files, default 1; the alpha set keeps its item-weighted rate, passed items over every item). A cell averages its comparable complete runs: the same config, machine, contributor, prompts and setup. Each run counts equally, and a failed answer stays a failure in its run. Incomplete runs never count. The alpha set does not average runs: from all completed attempts it keeps one result per item sample, the latest, and an errored one only when there is no other. [§ The pass-rate formula](${DOCS}/SCORING.md#the-pass-rate-formula), [§ Repeat runs](${DOCS}/SCORING.md#repeat-runs)`,
+      `- **Pass rate.** A config's pass rate is the weighted mean of its per-challenge pass rates, Σ w·passed/items over Σ w across every headline challenge of the dataset's set (weights from the challenge files, default 1; the alpha set keeps its item-weighted rate, passed items over every item). A cell averages every accepted complete run of its config, from any contributor, machine or runtime version. Accepted means listed in the dataset. Each run counts equally, and a failed answer stays a failure in its run. Incomplete runs never count. The alpha set does not average runs: from all completed attempts it keeps one result per item sample, the latest, and an errored one only when there is no other. [§ The pass-rate formula](${DOCS}/SCORING.md#the-pass-rate-formula), [§ Repeat runs](${DOCS}/SCORING.md#repeat-runs)`,
       `- **Missing suites.** A config that has not run every challenge has no interval and no rank. These pages show its partial pass rate, the same mean over only the challenges it ran, in a list of its own. A snapshot's \`passRate\` field counts each missing challenge as 0.`,
       `- **Intervals.** Items sharing a scenario are correlated, so the sampling unit is the item family. The 95% interval is the cluster-robust (CR1) standard error of the pass rate over families (each item scaled by its challenge's weight over its item count), times the Student-t critical value with (families − 1) degrees of freedom; none is given below 5 families or for a config with missing suites. [§ Uncertainty and statistical ties](${DOCS}/SCORING.md#uncertainty-and-statistical-ties)`,
       datasets.length > 0 &&
         `- **Possible ranks.** ${RANGES_NOTE} A model is ranked by its best config that ran every suite; its other such configs are ranked among themselves the same way. [§ Ranges of possible ranks](${DOCS}/SCORING.md#ranges-of-possible-ranks)`,
       datasets.length > 0 &&
-        `- **Evidence.** How many times each suite was run and whether the results agree. \`1 run\`: nothing to compare yet. \`agree\`: no two runs differ by more than chance explains, or too few answers changed between them to test. \`disagree\`: two runs differ by more than chance explains. \`confirmed\`: at least ${CONFIRMED_RUNS} runs of every headline suite, which agree and have no server errors. A range such as \`1–2 runs\` means some suites were run more often than others. [§ Agreement between runs](${DOCS}/SCORING.md#agreement-between-runs)`,
+        `- **Evidence.** How many times each suite was run and whether the results agree. \`1 run\`: nothing to compare yet. \`agree\`: no two runs differ by more than chance explains, or too few answers changed between them to test. \`disagree\`: two runs differ by more than chance explains. \`confirmed\`: at least ${CONFIRMED_RUNS} runs of every headline suite, which agree and have no server errors. A range such as \`1–2 runs\` means some suites were run more often than others, and the label counts the contributors when there are several. Runs on every machine and runtime version are compared, so a difference between those shows as disagreement. [§ Agreement between runs](${DOCS}/SCORING.md#agreement-between-runs)`,
       `- **Scope.** Items are core (short, practical work) or stretch (solver-backed multi-step reasoning); the core and stretch columns are the pass rate over each. [§ Scope](${DOCS}/SCORING.md#scope)`,
-      `- **What a row is.** A row is one config (model weights, runtime, quant, chat template, system prompt, sampler settings) on one machine. Results describe a model on that stack, not the model in the abstract. Cost figures (tokens, wall time, speed, memory) come from that one machine and do not transfer to other hardware; the webapp's efficiency score is notional for the same reason and is not reproduced here.`,
+      `- **What a row is.** A row is one config (model weights, runtime, quant, chat template, system prompt, sampler settings), whoever ran it and on whatever machine; on the alpha set, one config on one machine. Results describe a model on that stack, not the model in the abstract. Cost figures (tokens, wall time, speed, memory) come from one machine, which the config's page names, and do not transfer to other hardware; the webapp's efficiency score is notional for the same reason and is not reproduced here.`,
       `- **Releases and errata.** A release is a frozen item set; the draft (pre-release) may still change. Released items change only through published errata that state the scores they changed. [ERRATA-PROCESS.md](${DOCS}/ERRATA-PROCESS.md), [ARCHITECTURE.md § Vocabulary](${DOCS}/ARCHITECTURE.md#vocabulary)`,
       `- **Provenance.** Every page cites the snapshot digest it was built from; the snapshots are published at ${dataOrigin}snapshots/ (\`index.json\` lists them) and these pages rebuild from them byte for byte. [ARCHIVE-FORMAT.md § Snapshots](${DOCS}/ARCHIVE-FORMAT.md#snapshots)`,
     ),
@@ -457,7 +457,7 @@ export const renderLlms = ({ index, snapshots, siteUrl, dataOrigin }: LlmsInput)
   const machines = [...new Set(datasets.flatMap(({ ds }) => Object.keys(ds.hardware).map((id) => hardwareLabel(ds, id))))];
   const llms = page(
     "# Local LLM benchmark",
-    `> Local language models benchmarked on one workstation (${machines.join("; ")}) on bounded, checkable text work: code, math and finance, logic, extraction, instruction constraints, tool calls. Every item has a deterministic scorer; there is no LLM judge. Each result describes a model on a stack (runtime, quant, chat template, sampler settings) on that machine; one that ran every suite has a 95% interval.`,
+    `> Local language models benchmarked on ${machines.length > 1 ? `${machines.length} machines` : "one workstation"} (${machines.join("; ")}) on bounded, checkable text work: code, math and finance, logic, extraction, instruction constraints, tool calls. Every item has a deterministic scorer; there is no LLM judge. Each result describes a model on a stack (runtime, quant, chat template, sampler settings); one that ran every suite has a 95% interval.`,
     [
       "Notes:",
       "",

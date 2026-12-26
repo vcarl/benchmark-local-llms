@@ -27,6 +27,7 @@ export interface Cell {
   scopes: Counts;
   scopeFamilies: Record<string, Counts>;
   failureKinds: Record<string, number>;
+  /** Null unless scored, or when no run is on the row's machine. */
   cost: CellCost | null;
   samples: [number, number] | null;
   executedFrom: string | null;
@@ -45,10 +46,10 @@ export interface Cell {
   pairs?: Record<string, number>;
   /** Counted executions with a non-empty reasoning body. */
   reasoningBodies?: number;
-  /** The cell's complete runs, newest first; it is the mean of the counted ones. Absent on alpha cells and in older snapshots. */
+  /** The cell's complete runs, newest first, whose mean it is. Absent on alpha cells and in older snapshots. */
   runs?: CellRun[];
   /**
-   * By item scope, over the counted runs; absent with one. `variance`: the sum
+   * By item scope, over the runs; absent with one. `variance`: the sum
    * over items of the sample variance of the item's result; `changed`: items
    * whose results differ.
    */
@@ -57,15 +58,17 @@ export interface Cell {
 
 /** One complete run (bundle) of a cell. */
 export interface CellRun {
-  /** The run's detail id; only a counted run's is in `sourceAttempts` and has a detail file. */
+  /** The run's detail id. */
   bundle: string;
   startedAt: string;
+  /** Absent in older snapshots, as are `hardwareId` and `cost`. */
+  contributor?: string;
+  hardwareId?: string;
   runtimeVersion: string;
   gitSha: string;
-  /** False: another setup than the newest run, shown but not averaged. */
-  counted: boolean;
   passed: number;
   scopes: Counts;
+  cost?: CellCost | null;
   /** Executions with an error other than a timeout or a token limit. */
   harnessErrors: number;
 }
@@ -88,6 +91,7 @@ export interface Row {
   modelName: string;
   configHash: string;
   configId: string;
+  /** The machine the cost figures come from. */
   hardwareId: string;
   artifact: string;
   runtime: string;
@@ -175,3 +179,8 @@ export const hardwareLabel = (ds: RowsDataset, id: string): string => {
   const p = ds.hardware[id];
   return p === undefined ? id : `${p.cpu} ${p.memoryGb}GB`;
 };
+
+/** The machines a row ran on, the one its cost figures come from first. */
+export const machinesOf = (row: Row): string[] => [
+  ...new Set([row.hardwareId, ...Object.values(row.cells).flatMap((c) => (c.runs ?? []).flatMap((x) => x.hardwareId ?? []))]),
+];

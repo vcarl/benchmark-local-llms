@@ -5,11 +5,11 @@ import { RefusalPanel } from "./RefusalPanel";
 import { RunSpread } from "./RunSpread";
 import { scoreBand } from "../lib/constants";
 import { describeScorer } from "../lib/describe-scorer";
-import { attemptsOf, CHANGED_SHOWN, changedSuites, disagreement, evidence, type RunPass, runPasses, serverErrors } from "../lib/evidence";
+import { attemptsOf, CHANGED_SHOWN, changedSuites, disagreement, evidence, type RunPass, runPasses, runSource, serverErrors } from "../lib/evidence";
 import { formatCount, formatItemTiming, formatWallTime } from "../lib/format";
 import { cellScoreSum, meanScore, type Scope, scopedCounts, type ScopedRow, scopeRate, type Standing } from "../lib/model";
-import { rankText } from "../lib/ranking-list";
-import type { CellStatus, RowsDataset } from "../lib/rows";
+import { costSource, rankText } from "../lib/ranking-list";
+import { type CellStatus, hardwareLabel, machinesOf, type RowsDataset } from "../lib/rows";
 import { useAttemptDetail } from "../lib/use-attempt-detail";
 import { frozenSpan, LABEL_HELP, rowWeights, TIMING_LABELS, TIMING_NOTE, timingTotals } from "../lib/timing";
 import type { Timing, WeightsSource } from "../lib/timing";
@@ -131,21 +131,20 @@ function TimingSection({ timing, rowId, ids }: { timing: Timing; rowId: string; 
   );
 }
 
-function RunLine({ name, p, suites, note }: { name: string; p: RunPass; suites: number; note?: string }) {
+function RunLine({ name, source, p, suites }: { name: string; source: string[]; p: RunPass; suites: number }) {
   return (
     <li>
-      {name} · <span className={styles.nowrap}>{span(p.from, p.to)}</span> · {list(p.runtimeVersions)} · {pct(p.rate)}
+      {[name, ...source].join(" · ")} · <span className={styles.nowrap}>{span(p.from, p.to)}</span> · {list(p.runtimeVersions)} · {pct(p.rate)}
       {p.suites < suites && ` · ${p.suites} of ${suites} suites`}
-      {note !== undefined && <span className={styles.timingNote}> · {note}</span>}
     </li>
   );
 }
 
 /** The row's runs and whether they agree; nothing for a snapshot that lists no runs. */
-function EvidenceSection({ r, scope }: { r: ScopedRow; scope: Scope }) {
+function EvidenceSection({ r, scope, dataset }: { r: ScopedRow; scope: Scope; dataset: RowsDataset }) {
   const ev = evidence(r, scope);
   if (ev === null) return null;
-  const { suites, counted, otherSetup } = runPasses(r, scope);
+  const { suites, passes } = runPasses(r, scope);
   const changed = changedSuites(r, scope).slice(0, CHANGED_SHOWN);
   const differ = disagreement(ev.agreement);
   const lost = serverErrors(ev.harnessErrors);
@@ -156,11 +155,8 @@ function EvidenceSection({ r, scope }: { r: ScopedRow; scope: Scope }) {
       </h3>
       {differ !== null && <p className={styles.disagree}>{differ}</p>}
       <ul className={styles.runList}>
-        {counted.map((p, i) => (
-          <RunLine key={i} name={`Run ${i + 1}`} p={p} suites={suites} />
-        ))}
-        {otherSetup.map((p, i) => (
-          <RunLine key={`other-${i}`} name="Other run" p={p} suites={suites} note="not counted: different setup" />
+        {passes.map((p, i) => (
+          <RunLine key={i} name={`Run ${i + 1}`} source={runSource(p, r.row, dataset)} p={p} suites={suites} />
         ))}
       </ul>
       {lost !== null && <p>{lost}</p>}
@@ -188,6 +184,7 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
   );
   const detail = useAttemptDetail(attemptId);
   const hw = dataset.hardware[row.hardwareId];
+  const [, ...otherMachines] = machinesOf(row);
   const p = row.provenance;
   const ids = scope.challenges.length === 0 ? Object.keys(row.cells) : scope.challenges;
   const cells = ids.flatMap((id) => {
@@ -303,7 +300,13 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
                 : `${hw.cpu} · ${hw.cpuCores} cores${hw.gpuCores === undefined ? "" : ` · ${hw.gpuCores} GPU cores`} · ${hw.memoryGb} GB · ${hw.os}`
             }
           />
-          <Stat label="Contributor" value={list(p.submitters)} />
+          {otherMachines.length > 0 && (
+            <>
+              <Stat label="Also run on" value={list(otherMachines.map((id) => hardwareLabel(dataset, id)))} />
+              <Stat label="Cost figures" value={r.cost === null ? "none for these suites" : costSource(r, dataset)} />
+            </>
+          )}
+          <Stat label={p.submitters.length > 1 ? "Contributors" : "Contributor"} value={list(p.submitters)} />
         </div>
         {dataset.timing && (
           <TimingSummary timing={dataset.timing} rowId={row.rowId} challenges={ids} />
@@ -321,7 +324,7 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
           {mixedWhy.length > 0 && <Stat label="Mixed" value={mixedWhy.join(" · ")} />}
         </div>
       </div>
-      <EvidenceSection r={r} scope={scope} />
+      <EvidenceSection r={r} scope={scope} dataset={dataset} />
       {dataset.timing && (
         <TimingSection timing={dataset.timing} rowId={row.rowId} ids={cells.map(([id]) => id)} />
       )}
@@ -346,7 +349,7 @@ export function DrilldownPanel({ r, runs, dataset, scope, standing, changed, att
               onClick={() => {
                 if (!scored) return;
                 setOpenCell(open ? null : id);
-                // Opening a challenge loads its newest counted run's items (its first attempt's when it lists no runs) straight away.
+                // Opening a challenge loads its newest run's items (its first attempt's when it lists no runs) straight away.
                 onSelectAttempt(open ? undefined : attempts[0]?.id);
               }}
               aria-expanded={scored ? open : undefined}

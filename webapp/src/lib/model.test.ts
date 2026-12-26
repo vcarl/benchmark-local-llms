@@ -48,6 +48,16 @@ const row = (rowId: string, cells: Record<string, Cell>, o: Partial<Row> = {}): 
 const ALL = { items: "all" as const, challenges: [] };
 
 describe("scopeRow", () => {
+  it("takes totals and per-item cost over the suites with a cost, and scores every suite", () => {
+    const r = scopeRow(
+      row("r", { c1: cell({ items: 10, passed: 5 }), c2: cell({ items: 40, passed: 40, cost: null }), c3: missing(50) }),
+      ALL,
+    );
+    expect([r.passed, r.challenges, r.costSuites]).toEqual([45, [2, 3], 1]);
+    expect(r.cost).toEqual({ tokens: 100, wallSec: 10, peakMemoryGb: 8, genTps: 20 });
+    expect([r.tokensPerItem, r.wallPerItem]).toEqual([10, 1]);
+  });
+
   it("scores the weighted mean of challenge pass rates, a missing challenge counting 0 at its weight", () => {
     const r = scopeRow(
       row("w", {

@@ -194,7 +194,7 @@ describe("renderLlms", () => {
   });
 
   describe("run evidence", () => {
-    /** A cell of 100 items whose counted runs passed `passes`, oldest first; the snapshot lists runs newest first. */
+    /** A cell of 100 items whose runs passed `passes`, oldest first; the snapshot lists runs newest first. */
     const repeated = (passes: number[], o: Partial<Cell> = {}, run: Partial<CellRun> = {}): Cell => ({
       ...cell(100, 50),
       runs: passes
@@ -203,7 +203,8 @@ describe("renderLlms", () => {
           startedAt: `2026-12-0${i + 1}T10:00:00.000Z`,
           runtimeVersion: `b${i + 1}`,
           gitSha: "sha",
-          counted: true,
+          contributor: "local",
+          hardwareId: "hw",
           passed,
           scopes: { core: [100, passed] as [number, number] },
           harnessErrors: 0,
@@ -261,29 +262,47 @@ describe("renderLlms", () => {
       expect(page).not.toContain("server error");
       expect(page).toContain("- Samples per item: 1 per run;");
       expect(page).toContain("- Failures (sample lines, mean per run): ");
-      expect(page).toContain("Figures are for one run of the suites, averaged over the counted runs.");
+      expect(page).toContain("Figures are for one run of the suites, averaged over the runs on that machine.");
     });
 
-    it("marks a run on another setup, and counts server errors", () => {
-      const c1 = repeated([60], {}, { harnessErrors: 2 });
-      const other = { ...repeated([30], {}, { counted: false, runtimeVersion: "b0" }).runs![0]!, startedAt: "2026-11-30T23:00:00.000Z" };
-      const page = pageOf({ c1: { ...c1, runs: [...c1.runs!, other] }, c2: repeated([60]) });
+    it("counts server errors", () => {
+      const page = pageOf({ c1: repeated([60], {}, { harnessErrors: 2 }), c2: repeated([60]) });
       expect(page).toContain("## Evidence: 1 run\n");
-      expect(page).toContain("- Other run · 2026-11-30 · b0 · 30.0% · 1 of 2 suites · not counted: different setup");
       expect(page).toContain("\n\n2 answers failed with a server error\n\n");
       expect(page).not.toContain("differ by more than chance");
       expect(page).not.toContain("most changed answers");
     });
 
+    it("names each run's contributor and machine, and the machine behind the cost, when there are several", () => {
+      const profile = (cpu: string, memoryGb: number) => ({ cpu, cpuCores: 8, memoryGb, os: "Test 1" });
+      const theirs = repeated([70], {}, { contributor: "bob", hardwareId: "box", startedAt: "2026-12-04T10:00:00.000Z" });
+      const cells = { c1: { ...repeated([60]), runs: [...theirs.runs!, ...repeated([60]).runs!] }, c2: { ...theirs, cost: null } };
+      const r = row("a", 5, { cells });
+      r.provenance = { ...r.provenance, submitters: ["local", "bob"] };
+      const pages = renderLlms({
+        ...input,
+        snapshots: new Map([["d1", { ...ds, challengeSet: [...ds.challengeSet, c2], hardware: { hw: profile("Mac", 128), box: profile("Ryzen", 64) }, rows: [r] }]]),
+      });
+      const page = pages.get("llms/draft/configs/a.md") ?? "";
+      expect(page).toContain("## Evidence: 1–2 runs, 2 contributors, agree");
+      expect(page).toContain("- Run 1 · local · Mac 128GB · 2026-12-01 · b1 · 60.0% · 1 of 2 suites\n- Run 2 · bob · Ryzen 64GB · 2026-12-04 · b1 · 70.0%\n");
+      expect(page).toContain("> a on llamacpp Q4_K_M, Mac 128GB and Ryzen 64GB.");
+      expect(page).toContain("- Hardware behind the cost figures: Mac (8 CPU cores), 128 GB, Test 1 (`hw`)");
+      expect(page).toContain("- Also run on: Ryzen 64GB (`box`)");
+      expect(page).toContain("Measured on Mac 128GB, which ran 1 of these 2 suites;");
+      expect(evidenceCell(pages)).toBe("1–2 runs, 2 contributors, agree");
+      expect(pages.get("llms.txt")).toContain("benchmarked on 2 machines (Mac 128GB; Ryzen 64GB)");
+    });
+
     it("has no runs section without recorded runs", () => {
       const page = out.get("llms/draft/configs/a.md") ?? "";
-      expect(page).not.toMatch(/evidence|per run|counted runs/i);
+      expect(page).not.toMatch(/evidence|per run|averaged over/i);
     });
 
     it("explains the labels in the methodology", () => {
       const text = out.get("llms/methodology.md") ?? "";
       expect(text).toContain("**Evidence.**");
-      expect(text).toContain("A cell averages its comparable complete runs");
+      expect(text).toContain("A cell averages every accepted complete run of its config, from any contributor, machine or runtime version.");
       expect(text).not.toMatch(/pooled|newest complete run/);
     });
   });

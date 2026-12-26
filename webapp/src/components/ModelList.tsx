@@ -5,10 +5,10 @@ import { ScatterGlyph } from "./ScatterGlyph";
 import { modelFamily } from "../lib/artifact";
 import { scoreBand } from "../lib/constants";
 import type { TpsDomain } from "../lib/encoding";
-import { CONFIRMED_RUNS, evidence, evidenceTitle } from "../lib/evidence";
+import { CONFIRMED_RUNS, disagreement, evidence } from "../lib/evidence";
 import { formatWallTime } from "../lib/format";
 import { type Group, type Scope, type ScopedRow, shownRate, type Standing } from "../lib/model";
-import { COST_COLUMNS, type CostColumn, missingLabel, rankCell } from "../lib/ranking-list";
+import { COST_COLUMNS, type CostColumn, costSource, missingLabel, rankCell } from "../lib/ranking-list";
 import type { Row, RowsDataset } from "../lib/rows";
 import { variantLine, variantTitle } from "../lib/variant-line";
 
@@ -151,11 +151,14 @@ function ListRow({
         <span className={styles.wins}>{range?.losses}</span>
         <span
           className={`${styles.evidence}${ev?.agreement.agree === false ? ` ${styles.disagree}` : ""}`}
-          title={ev === null ? "This set does not list separate runs" : evidenceTitle(ev)}
+          title={ev === null ? "This set does not list separate runs" : (disagreement(ev.agreement) ?? undefined)}
         >
           {ev === null ? "—" : ev.label}
         </span>
-        {costCells((k) => ({ text: k.value(r), title: k.title?.(r) }))}
+        {costCells((k) => ({
+          text: k.value(r),
+          title: [k.title?.(r), c === null ? undefined : costSource(r, props.dataset)].filter((t) => t !== undefined).join(". ") || undefined,
+        }))}
       </button>
       {toggle}
     </div>

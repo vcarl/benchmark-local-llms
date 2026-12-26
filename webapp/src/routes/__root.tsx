@@ -14,7 +14,7 @@ import { computeTpsDomain, type ScatterPoint } from "../lib/encoding";
 import { changedCells, errataOnRelease } from "../lib/errata";
 import { groupRows, scopeRow, shownRate, sortRows, splitGroups, standing, withEfficiency } from "../lib/model";
 import { defaultEntry, entryFor, type IndexEntry, useIndex, useSnapshot } from "../lib/snapshots";
-import { applyFilters, applyView, funnel, inScope, parseView, toSearch, type ViewState } from "../lib/view-state";
+import { applyFilters, applyView, funnel, inScope, parseView, resolveRows, toSearch, type ViewState } from "../lib/view-state";
 import { fitXDomain, fitYDomain } from "../lib/scatter-layout";
 import { clampViewport, toUnit, type Viewport } from "../lib/viewport";
 import styles from "./index.module.css";
@@ -38,7 +38,11 @@ function Shell({ index }: { index: IndexEntry[] }) {
   const DEFAULT_SET = defaultEntry(index)?.dataset ?? "alpha";
   const navigate = useNavigate();
   const search = useSearch({ strict: false }) as Record<string, unknown>;
-  const view = useMemo(() => parseView(search, DEFAULT_SET), [search]);
+  const parsed = useMemo(() => parseView(search, DEFAULT_SET), [search]);
+  const entry = entryFor(index, parsed.set);
+  const snapshot = useSnapshot(entry);
+  const dataset = snapshot.status === "loaded" ? snapshot.value : undefined;
+  const view = useMemo(() => resolveRows(parsed, dataset?.rows ?? []), [parsed, dataset]);
   const setView = useCallback(
     (v: ViewState) => navigate({ search: toSearch(v, DEFAULT_SET) as never }),
     [navigate],
@@ -93,9 +97,6 @@ function Shell({ index }: { index: IndexEntry[] }) {
   // Models without a complete config sit behind the list's bottom expando; closed, the scatter drops every incomplete row.
   const [showMissing, setShowMissing] = useState(false);
 
-  const entry = entryFor(index, view.set);
-  const snapshot = useSnapshot(entry);
-  const dataset = snapshot.status === "loaded" ? snapshot.value : undefined;
   const scopeKey = JSON.stringify(view.scope);
   // biome-ignore lint/correctness/useExhaustiveDependencies: scopeKey stands for view.scope
   const scoped = useMemo(() => (dataset?.rows ?? []).map((r) => scopeRow(r, view.scope)), [dataset, scopeKey]);
