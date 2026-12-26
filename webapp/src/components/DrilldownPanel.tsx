@@ -74,7 +74,7 @@ function TimingSummary({ timing, rowId, challenges }: { timing: Timing; rowId: s
 }
 
 function WeightsDate({ w }: { w: WeightsSource | null }) {
-  if (w === null) return <>unknown (no Hugging Face revision recorded)</>;
+  if (w === null) return <>unknown (no single Hugging Face revision recorded)</>;
   return (
     <>
       {w.publishedAt === null ? "unknown" : day(w.publishedAt)}{" "}
