@@ -32,7 +32,7 @@ What is wrong today (draft snapshot `0b843af9`, code at `889e5fa2`):
 - Changing item scores, the pass rule, suite weights or the efficiency formula.
 - Changing alpha's rows. They stay pinned by `rowsDigest`.
 - Scheduling runs automatically.
-- Comparing contributors or machines as repeats of each other.
+- A page for "how does this run on hardware X". The snapshot records what it needs (see [Amendment](#amendment-scores-merge-across-submissions)); it is a filter, not a score.
 
 ## Anti-goals
 
@@ -227,3 +227,14 @@ Module and file names, the t and chi-square implementations, snapshot field layo
 
 - The cause of Nemotron's 7.3-point gap. If a setting outside the config digest caused it, row identity needs its own fix.
 - Sharper ranges need more independent item families. For Qwen4, run noise is about a quarter of the variance, so unlimited repeats would narrow its margin by only about 13%.
+
+## Amendment: scores merge across submissions
+
+Carl, 2026-12-25: "Run averages should be cross-contributor, with scores displaying an aggregate of accepted runs", merged "pretty widely across submissions"; "How will this run and perform on X hardware" is a UI filter rather than scoring. Where this section differs from section 1, it wins.
+
+- **Row identity is the config digest.** A row merges every contributor and machine.
+- **Every accepted complete run counts, equally.** Accepted means listed in the dataset manifest. Setup (runtime version, context size, flags, compute backend) no longer decides what counts. Copies still count once, stale prompts and incomplete bundles never count, and a failed answer is still a failure. The remedy for a broken run stays the same: take its bundle out of the manifest.
+- **Cost figures come from one machine.** Averaging wall time or speed over different machines means nothing. The row's machine is the one whose runs cover the most suites, then the one with the most runs, then the one with the newest run. A suite that machine did not run has no cost.
+- **Each run records its contributor, machine and cost**, so a hardware filter can be built from the snapshot alone.
+- **Agreement matches runs within a contributor and machine.** Run `j` of one contributor on one machine is one pass. The label names the contributors when there are several: `5 runs, 3 contributors, agree`. Disagreement between machines or runtime versions shows as disagreement.
+- **Confirmed** is unchanged: three runs of every headline suite, by anyone, that agree and have no server errors.
