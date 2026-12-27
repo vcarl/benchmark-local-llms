@@ -1765,3 +1765,29 @@ bundles:
   - f9cece2cf2320c6554a9c7ee2dba3110f4231a0e98c897f7f3d25291db9e8171 # qwen4-35b-a3b-llamacpp · dates
   - faa9cc57ec6b38cd9ed755a5fa1ab9ec25722eab180f05a7fbb316fef2a01811 # qwen4-35b-a3b-llamacpp · smoke
   - fe31ba71fc8d54c9159a0ef5ce11ca96797952803bdd8f7605c02cd60338b1ce # qwen4-35b-a3b-llamacpp · economics
+  - 13e11332269da562c6a4fb694bd5772d5101426a5f67b0090a8fccbd7b1a3693 # hy4.1-flash-llamacpp · constraint
+  - 37ee237a88a266f779bd1d42f2058c48c0016053f17ff79ec5dc3c32e329245b # hy4.1-flash-llamacpp · followups
+  - 388309ceb8dccd664ba4195a4249e4340f52a59023d289eb248c54a9336a9c57 # hy4.1-flash-llamacpp · abstain
+  - 4a81d3b2a63bfda9379c48529af542ff30978b5162845e2b28d214149bae3d55 # hy4.1-flash-llamacpp · economics
+  - 4af9b0dfb5e3c2b59a90c8142dba10971d935cc188bf58da21d5860607fd3475 # hy4.1-flash-llamacpp · effect-ts
+  - 5059bb06662b46e25e2717d4b1e683703ce7038d8427f91a0f34f2fa44a44f0a # hy4.1-flash-llamacpp · ifheld
+  - 5556abb5a9aa23710e38c8e77c2ea03ea02468edf7eb2d376e1e44fe820583b8 # hy4.1-flash-llamacpp · longctx
+  - 5cb27a05cc441593cd48e473b601e1c4f86e1421c1f4b264a0540d6e20f5ab83 # hy4.1-flash-llamacpp · pipeline
+  - 6b90877598356d46569e2490e852729cefe82544844d3480d2763847cf4b040e # hy4.1-flash-llamacpp · toolcall
+  - 72ae4ca851e59879ffe39881d2fb9fd171fef3e780d3df5debf97f78eb822fc7 # hy4.1-flash-llamacpp · extraction
+  - 7d806b32de524516d8690bf5796ef4022f2c3d9508cc627741bada20b4dd1dc3 # hy4.1-flash-llamacpp · trust
+  - 83d0f3c88cdf00856b19ec2dd2fb2fa07cc63e07ef9df5632b97682a62aba756 # hy4.1-flash-llamacpp · amendments
+  - 8908f4d61d0064244a72ab256389db04e589578ec2491af58fb7f8a352e54928 # hy4.1-flash-llamacpp · ifeval
+  - 9da8664fbd50a98a6f3cb48f95a0ca787586d6eb9f31069eb9e1b1755557fe99 # hy4.1-flash-llamacpp · financial
+  - a797d7a24b915a3650613873ce6996b28c8d3677993b934945d119af039811d5 # hy4.1-flash-llamacpp · transform
+  - ac1839203e0c5630fc4f78767ee2fa1fc7be725440e354e08d0cabc538b86ce7 # hy4.1-flash-llamacpp · codesweep
+  - ac8dab8987dbc399acb488ca5af5f7e1b4f4dc34bfbf72feae0904798ebdfeb0 # hy4.1-flash-llamacpp · math
+  - acbd4c48470f146b9e4108565466cd737cef2e7a18b2cd2b880c4bcd34b46eec # hy4.1-flash-llamacpp · dates
+  - b8f1836d1fd1f787e7ffca9c39dd969589c880a8e8baea2606ef66642a5e3ca9 # hy4.1-flash-llamacpp · firsterror
+  - bd96f28de8c6c88bcee5ef4f34c0d5a111960683f83a4b42b52807e1fd2e12f1 # hy4.1-flash-llamacpp · regex
+  - c47e4a68f03c27993267f00366ae7412662b9ece225e6cf3e0e92f19dec339ed # hy4.1-flash-llamacpp · chains
+  - cd921a5ed5685a594a13f33585909593704501f423d88c0061e406783e052e7e # hy4.1-flash-llamacpp · refusal
+  - d1b1d640d55750dcfa757aab1fd64741fdac888296a7bcd30ec9b42e62bbdc7f # hy4.1-flash-llamacpp · abstaincite
+  - f18abc4de2ba11a9dea435498440d2802704b8ac53f87ff9c6b9477e11f79f2c # hy4.1-flash-llamacpp · composite
+  - f371fb2d538c7ec82a111a86a6861a79f27cc2043910e444c7d825afb7798689 # hy4.1-flash-llamacpp · smoke
+  - f5b96ab3992d7c5df653fbe6034902760ef9a4508fa6f433b86a76954625b275 # hy4.1-flash-llamacpp · stretch
