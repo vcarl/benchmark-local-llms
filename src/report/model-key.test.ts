@@ -108,6 +108,9 @@ describe("model groups of configs.yaml", () => {
         "hunyuan-a13b-instruct": [
           "mlx-community/Hunyuan-A13B-Instruct-4bit",
         ],
+        "hy4.1-flash": [
+          "bartowski/Hy4.1-flash-GGUF",
+        ],
         "inkling-2-mini": [
           "ggml-org/Inkling-2-Mini-GGUF",
           "mlx-community/Inkling-2-Mini-4bit",
